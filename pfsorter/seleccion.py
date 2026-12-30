@@ -262,16 +262,51 @@ class AgregarRutas(QDialog):
             self.accept()
 
 
+class CasillasCarpeta(QStyledItemDelegate):
+    """Keep the native check state and hit target visible in both palettes."""
+    def paint(self,p,opcion,indice):
+        super().paint(p,opcion,indice)
+        estado=indice.data(Qt.CheckStateRole)
+        if estado is None:
+            return
+        o=QStyleOptionViewItem(opcion)
+        self.initStyleOption(o,indice)
+        r=o.widget.style().subElementRect(QStyle.SE_ItemViewItemCheckIndicator,o,o.widget)
+        if r.isEmpty():
+            return
+        rect=QRectF(r).adjusted(.5,.5,-.5,-.5)
+        x,y=rect.center().x(),rect.center().y()
+        marcada=estado==Qt.Checked
+        p.save()
+        p.setClipRect(opcion.rect,Qt.IntersectClip)
+        p.setRenderHint(QPainter.Antialiasing)
+        fondo=tinta("#11191e")
+        borde=tinta("#aec5ce")
+        if marcada:
+            fondo=borde="#76dfbc" if o.state&QStyle.State_Selected else tinta("#76dfbc")
+        p.setBrush(QColor(fondo))
+        p.setPen(QPen(QColor(borde),1.25))
+        p.drawRoundedRect(rect,3,3)
+        if marcada:
+            color="#123c30" if o.state&QStyle.State_Selected else tinta("#123c30")
+            p.setPen(QPen(QColor(color),2,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
+            p.drawPolyline(QPolygonF([QPointF(x-4,y),QPointF(x-1,y+3),QPointF(x+4,y-3)]))
+        p.restore()
+
+
 class Alcance(QWidget):
     def __init__(self,owner):
         super().__init__()
         self.owner=owner
         self.raices=set()
+        self.pendientes=set()
         self.ambito=""
         self.bloqueo=False
         self.cambio=False
         self.etiqueta=etiqueta("","menor",True)
         self.arbol=QTreeWidget()
+        self.arbol.setObjectName("arbol")
+        self.arbol.setItemDelegate(CasillasCarpeta(self.arbol))
         self.arbol.setHeaderHidden(True)
         self.arbol.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.arbol.itemExpanded.connect(self.expandir)
@@ -287,8 +322,9 @@ class Alcance(QWidget):
               etiqueta(tr("Usa Ctrl o Mayús para seleccionar varias. Solo se abre la rama que despliegas."),"menor",True),
               margen=14,espacio=9)
         self.anadir=boton(tr("Añadir rutas"),self.por_ruta,"liga","excluirRutas")
+        self.incluir=boton(tr("Incluir seleccionadas"),self.restaurar,"liga")
         derecha=panel(self.cuantas,self.excluidas,
-              fila(boton(tr("Incluir seleccionadas"),self.restaurar,"liga"),1,self.anadir),
+              fila(self.incluir,1,self.anadir),
               etiqueta(tr("Cada exclusión abarca todas sus subcarpetas. No se cuenta el contenido de esas ramas."),"menor",True),margen=14,espacio=9)
         self.perfil=opciones(list(PERFILES))
         self.perfil.setMinimumWidth(154)
@@ -336,6 +372,7 @@ class Alcance(QWidget):
             campo.setVisible(not buscar)
         self.etiqueta.setText(ruta_visible(self.base))
         self.raices=set(r["exclusiones"])
+        self.pendientes={r["exclusiones"][i] for i in r["pendientes"]}
         self.ambito=r["ambito"]
         self.cambio=r["cambio"]
         self.arbol.clear()
@@ -345,7 +382,8 @@ class Alcance(QWidget):
         root.setChildIndicatorPolicy(QTreeWidgetItem.ShowIndicator)
         self.arbol.addTopLevelItem(root)
         self.actualizar()
-        root.setExpanded(True)
+        if not self.pendientes:
+            root.setExpanded(True)
         o=r["opciones"]
         self.perfil.setCurrentIndex(max(0,self.perfil.findData(o["perfil"])))
         self.perfil_nuevo()
@@ -360,32 +398,49 @@ class Alcance(QWidget):
         self.gpu.setEnabled(self.owner.info["acelerador"]=="PENDIENTE" and
                             self.owner.info["modelos"]["clip.f16"] and self.owner.info["disponible"]>=2600<<20)
         self.gpu.setChecked(False)
-        if self.cambio:
+        if self.pendientes:
+            mensaje(self,tr("Revisa las exclusiones"),tr(ERRORES["REVISAR_RAICES"]))
+        elif self.cambio:
             mensaje(self,tr("Revisa las exclusiones"),tr("Una carpeta del perfil cambió de identidad o desapareció. Comprueba las raíces antes de continuar."))
     def expandir(self,item):
+        if not item.childCount():
+            self.pagina(item)
+    def pagina(self,item,desde="",siguiente=None):
         r=item.data(0,Qt.UserRole)
-        if item.childCount() or r in self.raices:
+        if r is None or r in self.raices or self.pendientes:
             return
         ruta=self.base+("/"+r if r else "")
-        desde=""
-        while True:
-            d=self.owner.peticion("carpetas",ruta=ruta,desde=desde)
-            if d is None:
+        d=self.owner.peticion("carpetas",ruta=ruta,desde=desde)
+        if d is None:
+            if siguiente is None:
                 item.setExpanded(False)
-                return
-            self.bloqueo=True
+            return
+        self.bloqueo=True
+        try:
+            if siguiente is not None:
+                self.arbol.removeItemWidget(siguiente,0)
+                item.takeChild(item.indexOfChild(siguiente))
             for nombre in d["rutas"]:
                 ruta_hija=(r+"/" if r else "")+nombre
                 h=QTreeWidgetItem([ruta_visible(nombre)])
                 h.setData(0,Qt.UserRole,ruta_hija)
                 h.setFlags(h.flags()|Qt.ItemIsUserCheckable)
-                h.setCheckState(0,Qt.Checked if ruta_hija in self.raices else Qt.Unchecked)
-                h.setChildIndicatorPolicy(QTreeWidgetItem.ShowIndicator)
+                marcada=ruta_hija in self.raices
+                h.setCheckState(0,Qt.Checked if marcada else Qt.Unchecked)
+                h.setChildIndicatorPolicy(QTreeWidgetItem.DontShowIndicator if marcada
+                                          else QTreeWidgetItem.ShowIndicator)
                 item.addChild(h)
+            if d["mas"] and d["rutas"]:
+                # Fetch one page per click, even when a directory contains
+                # many thousands of siblings. Never expand children here.
+                otra=QTreeWidgetItem()
+                otra.setFlags(Qt.ItemIsEnabled)
+                item.addChild(otra)
+                ultimo=d["rutas"][-1]
+                b=boton(tr("Más carpetas"),lambda:self.pagina(item,ultimo,otra),"liga")
+                self.arbol.setItemWidget(otra,0,b)
+        finally:
             self.bloqueo=False
-            if not d["mas"]:
-                break
-            desde=d["rutas"][-1]
         if not item.childCount():
             item.setChildIndicatorPolicy(QTreeWidgetItem.DontShowIndicator)
         self.filtrar()
@@ -396,13 +451,14 @@ class Alcance(QWidget):
         finally:
             d.texto.clear()
             d.deleteLater()
-    def aplicar(self,ramas,agregar=False):
+    def aplicar(self,ramas,agregar=False,resolver=False):
         self.owner.invalidar()
-        d=self.owner.peticion("marcar",ramas=sorted(ramas),agregar=agregar)
+        d=self.owner.peticion("marcar",ramas=sorted(ramas),agregar=agregar,resolver=resolver)
         if d is None:
             self.actualizar()
             return False
         self.raices=set(d["ramas"])
+        self.pendientes={d["ramas"][i] for i in d["pendientes"]}
         self.ambito=d["ambito"]
         self.cambio=bool(d["cambio"])
         self.actualizar()
@@ -414,13 +470,19 @@ class Alcance(QWidget):
         if r:
             self.aplicar(self.raices|{r} if item.checkState(0)==Qt.Checked else self.raices-{r})
     def lote(self,excluir):
-        lista={k.data(0,Qt.UserRole) for k in self.arbol.selectedItems()}-{""}
+        lista={k.data(0,Qt.UserRole) for k in self.arbol.selectedItems()}-{"",None}
         if lista:
             self.aplicar(self.raices|lista if excluir else self.raices-lista)
     def restaurar(self):
         elegidas={k.data(Qt.UserRole) for k in self.excluidas.selectedItems()}
-        if elegidas:
-            self.aplicar(self.raices-elegidas)
+        if self.pendientes:
+            if not elegidas or not elegidas<=self.pendientes:
+                mensaje(self,tr("Revisa las exclusiones"),tr("Solo se pueden revisar las exclusiones señaladas. Selecciona una o varias en la lista de la derecha."))
+                return
+            if not confirmar(self,tr("Revisa las exclusiones"),
+                    tr("Vas a retirar {0} exclusiones del perfil actual. Las carpetas anteriores podrían estar en otra ubicación. Si quieres mantenerlas fuera, vuelve a marcarlas en su ubicación actual antes de iniciar. El análisis seguirá detenido.",len(elegidas)),tr("Retirar del perfil")):
+                return
+        if elegidas and self.aplicar(self.raices-elegidas,resolver=bool(self.pendientes)) and not self.pendientes:
             self.arbol.collapseAll()
             root=self.arbol.topLevelItem(0)
             root.takeChildren()
@@ -443,15 +505,24 @@ class Alcance(QWidget):
         if self.arbol.topLevelItemCount():
             rec(self.arbol.topLevelItem(0))
         self.excluidas.clear()
-        self.cuantas.setText(tr("Raíces excluidas   ·   ")+str(len(self.raices)))
-        for r in sorted(self.raices):
-            item=QListWidgetItem(ruta_visible(r,None))
+        for w in (self.arbol,self.filtro,self.anadir,self.arrancar):
+            w.setEnabled(not self.pendientes)
+        self.incluir.setText(tr("Revisar seleccionadas") if self.pendientes else tr("Incluir seleccionadas"))
+        self.cuantas.setText(tr("Cambios por revisar   ·   {0}",len(self.pendientes))
+                            if self.pendientes else tr("Raíces excluidas   ·   ")+str(len(self.raices)))
+        for r in sorted(self.raices,key=lambda p:(p not in self.pendientes,p)):
+            texto=ruta_visible(r,None)
+            item=QListWidgetItem(tr("Revisar   ·   {0}",texto) if r in self.pendientes else texto)
+            if self.pendientes and r not in self.pendientes:
+                item.setFlags(Qt.NoItemFlags)
             item.setData(Qt.UserRole,r)
             self.excluidas.addItem(item)
         self.bloqueo=False
     def filtrar(self):
         s=self.filtro.text().strip().casefold()
         def rec(a):
+            if a.data(0,Qt.UserRole) is None:
+                return False
             interesa=s in a.text(0).casefold()
             for i in range(a.childCount()):
                 interesa=rec(a.child(i)) or interesa
@@ -460,6 +531,9 @@ class Alcance(QWidget):
         if self.arbol.topLevelItemCount():
             rec(self.arbol.topLevelItem(0))
     def confirmar(self):
+        if self.pendientes:
+            self.owner.fallo("REVISAR_RAICES")
+            return
         modo=("todo","muestra","reanudar")[self.modo.currentIndex()]
         o=dict(perfil=self.perfil.currentData(),procesos=self.procesos.value(),
                caras=self.caras.isChecked(),ocr=self.ocr.isChecked(),gpu=self.gpu.isChecked())

@@ -117,7 +117,7 @@ class Vulkan:
         p=C.c_void_p
         i=C.c_uint32
         self.lib.iniciar.argtypes=[p,C.c_size_t,i,i]
-        self.lib.multiplicar.argtypes=[p,p,p,i,i,i]
+        self.lib.pf_multiplicar_v2.argtypes=[p,C.c_size_t,p,C.c_size_t,p,C.c_size_t,i,i,i]
         self.lib.ocupado.restype=C.c_uint64
         self.lib.liberar.restype=None
         with open("/app/matriz.spv","rb") as f:
@@ -127,11 +127,14 @@ class Vulkan:
         self.clip=Clip(multiplicar=self.producto)
 
     def producto(self,x,w):
-        x=np.ascontiguousarray(x,dtype="f")
-        comprobar(w.dtype==np.float32 and w.flags.c_contiguous and x.ndim==2 and
-                  w.ndim==2 and x.shape[1]==w.shape[0],"MODELO")
+        comprobar(w.dtype==np.float32 and w.flags.c_contiguous and w.flags.aligned and
+                  x.ndim==2 and w.ndim==2 and 1<=x.shape[0]<=50 and
+                  1<=x.shape[1]==w.shape[0]<=3072 and 1<=w.shape[1]<=3072,"MODELO")
+        x=np.require(x,dtype="f",requirements=("C","A"))
         y=np.empty((x.shape[0],w.shape[1]),dtype="f")
-        comprobar(not self.lib.multiplicar(x.ctypes.data,w.ctypes.data,y.ctypes.data,*x.shape,w.shape[1]),"MODELO")
+        estado=self.lib.pf_multiplicar_v2(x.ctypes.data,x.nbytes,w.ctypes.data,w.nbytes,
+                                          y.ctypes.data,y.nbytes,*x.shape,w.shape[1])
+        comprobar(estado==0,"MODELO")
         return y
 
     def inferir(self,img):

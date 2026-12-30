@@ -2,7 +2,7 @@
  * Producto de matrices de CLIP. La ruta AVX2 se elige tras comprobar el procesador.
  */
 #include <immintrin.h>
-#include <stddef.h>
+#include "limites.h"
 
 __attribute__((target("avx2,fma")))
 static void vectorial(const float *a,const float *b,float *c,int m,int k,int n) {
@@ -33,10 +33,14 @@ int admite_bloques(void) {
     return !!(__builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma"));
 }
 
-int producto(const float *restrict a,const float *restrict b,float *restrict c,
-             int m,int k,int n) {
-    if(m<1||m>1024||k<1||k>4096||n<1||n>4096) return -1;
-    if(admite_bloques() && n%16==0) {
+int pf_producto_v2(const void *pa,size_t na,const void *pb,size_t nb,void *pc,size_t nc,
+                   int m,int k,int n,int bloques) {
+    if(!pf_matrices(pa,na,pb,nb,pc,nc,m,k,n)) return -1;
+    if(bloques!=(admite_bloques() && n%16==0)) return -1;
+    const float *restrict a=pa;
+    const float *restrict b=pb;
+    float *restrict c=pc;
+    if(bloques) {
         vectorial(a,b,c,m,k,n);
         return 0;
     }

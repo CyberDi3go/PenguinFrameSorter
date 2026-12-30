@@ -141,8 +141,14 @@ def alcance(lanzador):
         # Cambio hecho por el verificador con la aplicación cerrada.
         (o/"Familia").rename(o/"Renombrada")
         (o/"Familia").mkdir()
-        with no_acceso(vigilar[8:]+[o/"Familia",o/"Renombrada"]):
-            l.hacer("c_cambio")
+        (o/"Extensa/Separada").rename(o/"Extensa/Reubicada")
+        movidas=[o/"Renombrada"/p.relative_to(o/"Familia") for p in vigilar[:8]]
+        movidas+=[o/"Extensa/Reubicada"/p.relative_to(o/"Extensa/Separada") for p in vigilar[8:16]]
+        despues=mapa(o)
+        with no_acceso(vigilar[16:]+[o/"Familia"]+movidas):
+            assert b"PERFIL_CAMBIADO_OK" in l.hacer("c_cambio")
+        assert mapa(o)==despues
+        print("PERFIL_CAMBIADO_OK · Dos raíces pendientes, revisión por separado y cero accesos vigilados.")
         assert len(list(l.trabajo.rglob("*.sqlite")))==1
         assert not list(l.trabajo.rglob("*-journal"))
         assert len([p for p in l.salida.rglob("*") if p.is_file() and p.suffix!=".jsonl"])==3

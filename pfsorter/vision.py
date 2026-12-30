@@ -62,10 +62,14 @@ def nativa(nombre):
     return C.CDLL(os.environ.get("PFSORTER_NATIVE","/lib")+"/"+nombre+".so")
 
 calculo=nativa("calculo")
-calculo.producto.argtypes=[P,P,P,I,I,I]
+calculo.pf_producto_v2.argtypes=[P,Z,P,Z,P,Z,I,I,I,I]
+calculo.admite_bloques.argtypes=[]
 
 def cpu(x,w):
-    x=np.ascontiguousarray(x,dtype="f")
+    comprobar(x.ndim==2 and 1<=x.shape[0]<=1024 and 1<=x.shape[1]<=4096 and
+              w.ndim in (2,3) and w.dtype==np.float32 and w.flags.c_contiguous and
+              w.flags.aligned,"MODELO")
+    x=np.require(x,dtype="f",requirements=("C","A"))
     # En AVX2, 16 columnas contiguas de todos los pesos se preparan una sola vez.
     if w.ndim==3:
         n,k,w16=w.shape
@@ -74,9 +78,11 @@ def cpu(x,w):
     else:
         k,n=w.shape
         comprobar(n%16!=0 or not calculo.admite_bloques(),"MODELO")
-    comprobar(x.ndim==2 and x.shape[1]==k and w.dtype==np.float32 and w.flags.c_contiguous,"MODELO")
+    comprobar(x.shape[1]==k and 1<=n<=4096,"MODELO")
     y=np.empty((x.shape[0],n),dtype="f")
-    comprobar(calculo.producto(x.ctypes.data,w.ctypes.data,y.ctypes.data,*x.shape,n)==0,"MODELO")
+    estado=calculo.pf_producto_v2(x.ctypes.data,x.nbytes,w.ctypes.data,w.nbytes,
+                                   y.ctypes.data,y.nbytes,*x.shape,n,int(w.ndim==3))
+    comprobar(estado==0,"MODELO")
     return y
 
 def norma(v):
@@ -216,10 +222,12 @@ redes.soltar.argtypes=[P]
 redes.soltar.restype=None
 redes.nombre.argtypes=[P,I]
 redes.nombre.restype=C.c_char_p
-redes.inferir.argtypes=[P,P,I,P,Z,P]
+redes.pf_inferir_v2.argtypes=[P,P,Z,I,P,Z,P,Z]
 
 class Red:
     def __init__(self,modelo):
+        comprobar(modelo in ("yunet.onnx","sface.onnx"),"MODELO")
+        self.lado=640 if modelo=="yunet.onnx" else 112
         datos=archivo(modelo)
         self.r=redes.cargar(datos,len(datos))
         comprobar(self.r,"MODELO")
@@ -229,12 +237,13 @@ class Red:
             redes.soltar(self.r)
 
     def evaluar(self,imagen):
-        x=np.ascontiguousarray(imagen.transpose(2,0,1),dtype="f")
-        comprobar(x.shape[0]==3 and x.shape[1]==x.shape[2],"MODELO")
+        comprobar(imagen.shape==(self.lado,self.lado,3),"MODELO")
+        x=np.require(imagen.transpose(2,0,1),dtype="f",requirements=("C","A"))
         y=np.empty(200000,dtype="f")
         ns=np.zeros(16,dtype=np.int32)
-        n=redes.inferir(self.r,x.ctypes.data,x.shape[1],y.ctypes.data,len(y),ns.ctypes.data)
-        comprobar(n>0,"MODELO")
+        n=redes.pf_inferir_v2(self.r,x.ctypes.data,x.nbytes,self.lado,
+                               y.ctypes.data,y.nbytes,ns.ctypes.data,ns.nbytes)
+        comprobar(1<=n<=len(ns) and (ns[:n]>0).all() and int(ns[:n].sum())<=len(y),"MODELO")
         res={}
         pos=0
         for i in range(n):

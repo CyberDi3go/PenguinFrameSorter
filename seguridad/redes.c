@@ -2,6 +2,7 @@
  * Únicamente para YuNet / SFace comprobados por SHA-256, sin extensiones.
  */
 #include "onnxruntime_c_api.h"
+#include "limites.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -34,7 +35,7 @@ void soltar(Red *r) {
     free(r);
 }
 Red *cargar(const void *datos,size_t tam) {
-    if(tam<32 || tam>16*1024*1024) return NULL;
+    if(tam<32 || tam>16*1024*1024 || !pf_tramo(datos,tam,tam,1)) return NULL;
     api=OrtGetApiBase()->GetApi(ORT_API_VERSION);
     if(!api) return NULL;
     Red *r=calloc(1,sizeof(Red));
@@ -62,14 +63,21 @@ error:
 }
 const char *nombre(Red *r, int i) { return r && i>=0 && i<(int)r->n ? r->sale[i]:NULL; }
 
-int inferir(Red *r,float *x,int lado,float *buf,size_t limite,int *cuentas) {
-    if(!r || lado<32 || lado>1024) return -1;
+int pf_inferir_v2(Red *r,void *x,size_t nx,int lado,void *y,size_t ny,void *ns,size_t nn) {
+    if(!r || !api || !r->n || r->n>16 || (lado!=112 && lado!=640)) return -1;
+    const size_t limite=200000;
+    if(!pf_tramo(x,nx,(size_t)3*lado*lado*sizeof(float),_Alignof(float)) ||
+       !pf_tramo(y,ny,limite*sizeof(float),_Alignof(float)) ||
+       !pf_tramo(ns,nn,16*sizeof(int),_Alignof(int)) ||
+       !pf_tres(x,nx,y,ny,ns,nn)) return -1;
+    float *buf=y;
+    int *cuentas=ns;
     const int64_t dims[]={1,3,lado,lado};
     OrtValue *in=NULL,*out[16]={NULL};
     OrtTensorTypeAndShapeInfo *shape=NULL;
     size_t pos=0;
     int res=-1;
-    OK(CreateTensorWithDataAsOrtValue(r->mem,x,3*lado*lado*sizeof(float),dims,4,
+    OK(CreateTensorWithDataAsOrtValue(r->mem,x,nx,dims,4,
                                       ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,&in));
     OK(Run(r->red,NULL,(const char*const*)&r->entra,(const OrtValue*const*)&in,1,
            (const char*const*)r->sale,r->n,out));
@@ -80,8 +88,9 @@ int inferir(Red *r,float *x,int lado,float *buf,size_t limite,int *cuentas) {
         OK(GetTensorTypeAndShape(out[i],&shape));
         OK(GetTensorShapeElementCount(shape,&n));
         OK(GetTensorElementType(shape,&tipo));
-        if(n>limite-pos || tipo!=ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT) goto error;
+        if(!n || n>limite-pos || tipo!=ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT) goto error;
         OK(GetTensorMutableData(out[i],&v));
+        if(!v) goto error;
         memcpy(buf+pos,v,n*sizeof(float));
         pos+=n;
         cuentas[i]=(int)n;

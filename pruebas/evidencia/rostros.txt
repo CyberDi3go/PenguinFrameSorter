@@ -1,0 +1,8 @@
+rostros_inicio OK
+['grupos', 1, 'fotos', 13, 'protegidos', 4, 'rostros por grupo', [9]]
+['correcciones', 'nombre', 'separar', 'unir', 'error', 'deshacer']
+rostros_apagados OK
+rostros_reanudar OK
+['grupos', 1, 'fotos', 13, 'protegidos', 4, 'rostros por grupo', [8]]
+['privacidad documento', 'OK']
+Redes YuNet y SFace ejecutadas sobre dibujos. Sin recortes persistentes. Identidad de una persona real · No ejecutada.

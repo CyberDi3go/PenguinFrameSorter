@@ -1,0 +1,6 @@
+Cálculo · 80 productos exactos con referencia de doble precisión.
+CPU · 33 rechazos antes de modificar entradas o salida.
+Vulkan sin iniciar · 32 rechazos. Funcionamiento con Mesa en prueba aparte.
+ONNX · Avisos del proveedor por doble registro del mismo esquema 567
+ONNX · 27 rechazos y una salida de 128 elementos verificada.
+MATRICES_OK · Tamaño, forma, alineación y solapamiento comprobados.

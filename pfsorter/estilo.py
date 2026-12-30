@@ -10,7 +10,7 @@ from PyQt5.QtWidgets import (QApplication,QWidget,QLabel,QLineEdit,QPushButton,Q
     QVBoxLayout,QHBoxLayout,QGridLayout,QFormLayout,QFrame,QMainWindow,QScrollArea,
     QDialog,QMessageBox,QAbstractItemView,QSlider,QSplitter,QStackedWidget,
     QComboBox as _Combo,QCheckBox as _Casilla,QSpinBox as _Entero,QDoubleSpinBox as _Decimal,
-    QStyleOptionButton,QStyleOptionSpinBox,QTreeWidget,QTreeWidgetItem,
+    QStyleOptionButton,QStyleOptionSpinBox,QStyleOptionViewItem,QTreeWidget,QTreeWidgetItem,
     QTableWidget,QTableWidgetItem,QHeaderView,QListWidget,QListWidgetItem,
     QListView,QStyledItemDelegate,QStyle,QSizePolicy,QButtonGroup,QProgressBar,
     QShortcut,QAbstractButton,QPlainTextEdit,QLayout,QDialogButtonBox)
@@ -71,6 +71,7 @@ QCheckBox:disabled {color:#73848e;}
 QAbstractItemView { outline:0; border:1px solid #29373f; background:#11191e;
    border-radius:8px; alternate-background-color:#172128; selection-background-color:#235046; selection-color:#effffb; padding:4px; }
 QListView::item, QTreeView::item { min-height:26px; padding:3px; }
+QTreeWidget#arbol::indicator { width:16px; height:16px; }
 QTreeView::item:selected, QTableView::item:selected, QListView::item:selected { background:#235046; }
 QTableView { gridline-color:#283640; }
 QHeaderView::section { border:0; padding:8px; background:#222d35; color:#b9c9d1; font-weight:bold; }

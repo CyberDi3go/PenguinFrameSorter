@@ -330,6 +330,7 @@ class Ventana(QMainWindow):
         self.alcance.filtro.clear()
         self.alcance.excluidas.clear()
         self.alcance.raices.clear()
+        self.alcance.pendientes.clear()
         self.alcance.ambito=""
         self.alcance.base=""
         self.alcance.etiqueta.clear()
@@ -361,6 +362,10 @@ class Ventana(QMainWindow):
             if self.buscar:
                 return
             if self.origen:
+                if self.alcance.pendientes:
+                    self.bts["Selección"].setChecked(True)
+                    self.fallo("REVISAR_RAICES")
+                    return
                 origen,ramas=self.origen,sorted(self.alcance.raices)
                 sello=self.alcance.ambito
                 cambio=self.alcance.cambio

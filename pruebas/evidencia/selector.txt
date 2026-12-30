@@ -1,8 +1,12 @@
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
 Rutas literales · 28 rechazos, dos límites y varias altas sin accesos
 es · consultas al abrir o editar 0 · selección, límites, paginación y cambios comprobados
 es · visor y página privada. Salto a la primera muestra del tema y ocultación comprobados
 es · filtro de aceptadas y candidatas por tema, búsqueda sin aplicar y cambio de perfil comprobados
+es · dos conflictos, cancelación, 2.013 carpetas en tres consultas explícitas y selección por teclado
 en · consultas al abrir o editar 0 · selección, límites, paginación y cambios comprobados
 en · visor y página privada. Salto a la primera muestra del tema y ocultación comprobados
 en · filtro de aceptadas y candidatas por tema, búsqueda sin aplicar y cambio de perfil comprobados
+en · dos conflictos, cancelación, 2.013 carpetas en tres consultas explícitas y selección por teclado
 SELECTOR_OK

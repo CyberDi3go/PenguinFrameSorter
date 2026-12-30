@@ -40,6 +40,7 @@ ERRORES = {
     "ENLACE": "Enlace o ruta ambigua. No se ha seguido.",
     "MONTAJE": "Hay un montaje anidado. Selecciona una rama sin submontajes.",
     "EXCLUIDA": "La carpeta está excluida. Revisa el perfil.",
+    "REVISAR_RAICES": "Hay exclusiones que han cambiado o ya no existen. Selecciona las marcadas para revisar. Puedes cerrar y restaurar esas carpetas en el disco antes de volver a abrir el catálogo.",
     "EXCLUSION_CAMBIADA": "El origen o una carpeta excluida cambió desde la selección. No se inició el recorrido. Vuelve a elegir el origen y revisa las exclusiones.",
     "RUTA_EXCLUSION": "No se añadió ninguna carpeta. Comprueba que cada ruta sea una carpeta local existente dentro del origen, sin enlaces ni montajes anidados.",
     "TOPE_EXCLUSIONES": "La lista supera el límite de 4.096 exclusiones o su tamaño máximo. Selecciona un origen más pequeño o agrupa las ramas.",

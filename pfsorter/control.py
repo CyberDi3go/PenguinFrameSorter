@@ -166,6 +166,7 @@ class Control:
         self.bloqueadas=[]
         self.vetadas=set()
         self.marcadas={}
+        self.pendientes=set()
         self.ids={}
         self.activo=False
         self.memoria=False
@@ -214,6 +215,7 @@ class Control:
         self.bloqueadas=[]
         self.vetadas=set()
         self.marcadas={}
+        self.pendientes=set()
         self.exclusiones={}
         self.ultima=0
 
@@ -266,18 +268,28 @@ class Control:
         self.exclusiones=res["exclusiones"]
         self.bloqueadas=[origen+"/"+k for k in self.exclusiones]
         self.vetadas={tuple(d[:2]) for d in self.exclusiones.values()}
-        try:
-            actuales=self.validar_exclusiones(list(self.exclusiones))
-            res["cambio"]=actuales!=self.exclusiones
-            self.marcadas=actuales
-            self.vetadas.update(tuple(v[:2]) for v in actuales.values())
-            res["ambito"]=self.firma_alcance(actuales)
-        except (Fallo,OSError):
-            self.marcadas=self.exclusiones.copy()
-            res["ambito"]=""
-            res["cambio"]=True
-        self.cambio=res["cambio"]
-        res["exclusiones"]=list(self.exclusiones)
+        # A previous root may now live elsewhere under the source. Never drop
+        # its identity just because another directory reused its original name.
+        tabla=montajes()
+        ramas=limpiar_exclusiones(list(self.exclusiones))
+        comprobar(len(ramas)==len(self.exclusiones),"PERFIL")
+        self.marcadas=self.exclusiones.copy()
+        for r in ramas:
+            try:
+                actual=identidad_actual(origen+"/"+r,tabla)
+            except (Fallo,OSError) as e:
+                if codigo(e) in ("PROTECCION","INTERCAMBIO","DISCO"):
+                    raise
+                self.pendientes.add(r)
+            else:
+                if actual!=self.exclusiones[r]:
+                    self.pendientes.add(r)
+                    self.vetadas.add(tuple(actual[:2]))
+                    self.marcadas[r]=actual
+        self.cambio=bool(self.pendientes)
+        res.update(cambio=self.cambio,exclusiones=ramas,
+                   pendientes=[i for i,r in enumerate(ramas) if r in self.pendientes],
+                   ambito="" if self.pendientes else self.firma_alcance(self.marcadas))
         return res
 
     def validar_exclusiones(self,ramas):
@@ -287,7 +299,7 @@ class Control:
     def firma_alcance(self,perfil):
         # Keep the origin and exclusions bound together across an in-session
         # handover to search. Nothing in this value grants access by itself.
-        return hashlib.sha256(serializar([self.ids[self.origen],perfil])).hexdigest()
+        return hashlib.sha256(serializar([self.ids[self.origen],dict(sorted(perfil.items()))])).hexdigest()
 
     def verificar_marcadas(self,perfil,q):
         # A confirmation about an earlier, known change does not also approve
@@ -312,9 +324,21 @@ class Control:
     def marcar(self,q):
         self.interrumpir_perfil()
         agregar=q.get("agregar",False)
-        comprobar(type(agregar) is bool,"SELECCION")
+        resolver=q.get("resolver",False)
+        comprobar(type(agregar) is bool and type(resolver) is bool,"SELECCION")
         ramas=limpiar_exclusiones(q.get("ramas"))
         anteriores={p[len(self.origen)+1:] for p in self.bloqueadas}
+        if self.pendientes:
+            # Resolving a stale root is an explicit removal. Do not mix it with
+            # additions or edits to healthy exclusions. No scan can start here.
+            quitar=anteriores.difference(ramas)
+            comprobar(resolver and not agregar and set(ramas)<anteriores and
+                      quitar<=self.pendientes,"REVISAR_RAICES")
+            self.validar(True)
+            perfil={r:self.marcadas[r] for r in ramas}
+            self.pendientes.difference_update(quitar)
+            return self.fijar_marcadas(ramas,perfil)
+        comprobar(not resolver,"SELECCION")
         if agregar:
             juntar=anteriores.union(ramas)
             comprobar(len(juntar)<=4096,"TOPE_EXCLUSIONES")
@@ -338,13 +362,18 @@ class Control:
                 raise Fallo("RUTA_EXCLUSION" if nueva else "EXCLUSION_CAMBIADA") from None
         comprobar(len(serializar(perfil))<=4<<20,"TOPE_EXCLUSIONES")
         self.verificar_marcadas(perfil,q)
+        return self.fijar_marcadas(ramas,perfil)
+
+    def fijar_marcadas(self,ramas,perfil):
         # Only commit a new selection after checking every root. A typo cannot
         # partially apply a paste or remove a previously approved exclusion.
         self.marcadas=perfil
         self.vetadas={tuple(d[:2]) for d in perfil.values()}
         self.vetadas.update(tuple(self.exclusiones[r][:2]) for r in ramas if r in self.exclusiones)
         self.bloqueadas=[self.origen+"/"+r for r in ramas]
-        return {"ramas":ramas,"cambio":self.cambio,"ambito":self.firma_alcance(perfil)}
+        return {"ramas":ramas,"cambio":self.cambio,
+                "pendientes":[i for i,r in enumerate(ramas) if r in self.pendientes],
+                "ambito":"" if self.pendientes else self.firma_alcance(perfil)}
 
     def abandonar_lector(self):
         if self.lector_delegado:
@@ -369,6 +398,7 @@ class Control:
             self.liberar_salida()
         self.validar(True)
         comprobar(q.get("confirmado") is True,"PERFIL")
+        comprobar(not self.pendientes,"REVISAR_RAICES")
         ramas=limpiar_exclusiones(q.get("ramas"))
         # Removing a root requires an explicit selection change before launch.
         seleccion=set(ramas)
@@ -446,6 +476,7 @@ class Control:
         if op=="fin":
             return {}
         if op=="carpetas":
+            comprobar(not self.pendientes,"REVISAR_RAICES")
             if recinto.FLATPAK:
                 vista=recinto.navegar(q["ruta"])
                 if vista is not None:

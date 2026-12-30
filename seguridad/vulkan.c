@@ -3,7 +3,7 @@
  * fallo se termina ese proceso y el clasificador puede repetir el cálculo en CPU.
  */
 #include <vulkan/vulkan.h>
-#include <stdint.h>
+#include "limites.h"
 #include <string.h>
 #ifdef LABORATORIO
 #include <unistd.h>
@@ -17,6 +17,7 @@ typedef struct {
     const void *clave;
 } Matriz;
 static VkInstance instancia;
+static enum { NUEVO, INICIANDO, LISTO, CERRADO } estado_gpu;
 static VkPhysicalDevice gpu;
 static VkDevice dispositivo;
 static VkQueue cola;
@@ -119,7 +120,9 @@ static int memoria(Matriz *a,VkDeviceSize t,VkBufferUsageFlags uso,VkMemoryPrope
 }
 
 int iniciar(const uint32_t *codigo,size_t n,uint32_t pci,uint32_t menor) {
-    COMPROBAR(!instancia && n>32 && n%4==0 && n<65536 && codigo[0]==0x07230203);
+    COMPROBAR(estado_gpu==NUEVO && n>32 && n%4==0 && n<65536);
+    COMPROBAR(pf_tramo(codigo,n,n,_Alignof(uint32_t)) && codigo[0]==0x07230203);
+    estado_gpu=INICIANDO;
     COMPROBAR(!elegir(pci,menor));
     VkShaderModuleCreateInfo sm={.sType=VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,.codeSize=n,.pCode=codigo};
     BIEN(vkCreateShaderModule(dispositivo,&sm,NULL,&sombreador));
@@ -148,6 +151,7 @@ int iniciar(const uint32_t *codigo,size_t n,uint32_t pci,uint32_t menor) {
     COMPROBAR(!memoria(&origen,TAM,VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,HOST));
     COMPROBAR(!memoria(&resultado,TAM,VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,HOST));
     COMPROBAR(!memoria(&carga,WMAX,VK_BUFFER_USAGE_TRANSFER_SRC_BIT,HOST));
+    estado_gpu=LISTO;
     return 0;
 }
 
@@ -206,11 +210,13 @@ uint64_t ocupado(void) { return usado; }
 
 /* La matriz w es inmutable y vive toda la sesión. Ni el índice de los pesos
    ni las dimensiones proceden de una imagen o de un fichero externo. */
-int multiplicar(const float *x,const float *w,float *y,uint32_t m,uint32_t k,uint32_t n) {
-    COMPROBAR(m>=1 && m<=50 && n && n<=3072 && n%4==0 && k && k<=3072 && k%16==0);
+int pf_multiplicar_v2(const void *x,size_t nx,const void *w,size_t nw,void *y,size_t ny,
+                      uint32_t m,uint32_t k,uint32_t n) {
+    COMPROBAR(pf_matrices(x,nx,w,nw,y,ny,m,k,n));
+    COMPROBAR(estado_gpu==LISTO && m<=50 && n<=3072 && n%4==0 && k<=3072 && k%16==0);
     Matriz *a;
-    COMPROBAR(!fijar(w,(size_t)k*n*sizeof(float),&a));
-    size_t tx=(size_t)m*k*sizeof(float),ty=(size_t)m*n*sizeof(float);
+    COMPROBAR(!fijar(w,nw,&a));
+    size_t tx=nx,ty=ny;
     COMPROBAR(tx<=origen.tam && ty<=resultado.tam);
     memcpy(origen.mapa,x,tx);
     VkDescriptorBufferInfo datos[]={{origen.objeto,0,tx},{a->objeto,0,a->tam},{resultado.objeto,0,ty}};
@@ -244,7 +250,10 @@ static void soltar(Matriz *a) {
 }
 
 void liberar(void) {
-    if(dispositivo && vkDeviceWaitIdle(dispositivo)==VK_SUCCESS) {
+    if(estado_gpu==NUEVO || estado_gpu==CERRADO) return;
+    estado_gpu=CERRADO;
+    if(dispositivo) {
+        if(vkDeviceWaitIdle(dispositivo)!=VK_SUCCESS) return;
         vkDestroyFence(dispositivo,lista,NULL);
         vkDestroyCommandPool(dispositivo,comandos,NULL);
         vkDestroyDescriptorPool(dispositivo,reserva,NULL);
@@ -256,5 +265,5 @@ void liberar(void) {
         soltar(&origen); soltar(&resultado); soltar(&carga);
         vkDestroyDevice(dispositivo,NULL);
     }
-    vkDestroyInstance(instancia,NULL);
+    if(instancia) vkDestroyInstance(instancia,NULL);
 }
