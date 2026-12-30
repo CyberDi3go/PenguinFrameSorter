@@ -4,8 +4,9 @@ import re
 import select
 import signal
 from base import *
-from rutas import (montajes,anclar,separar,disco,carpetas,limpiar_exclusiones,lector,
+from rutas import (montajes,anclar,separar,disco,carpetas,limpiar_exclusiones,lector,excluida,
                    cruza,debajo,LOCALES,comprobar_destino)
+from conceptos import indice_mb
 import motor
 import medios
 import gpu
@@ -48,12 +49,15 @@ def recursos():
     cpu=len(os.sched_getaffinity(0))
     ram=os.sysconf("SC_PHYS_PAGES")*os.sysconf("SC_PAGE_SIZE")
     disponible=ram
+    medido=False
+    para_indice=0
     # Tener en cuenta los límites efectivos del grupo de control si existen.
     try:
         with open("/proc/meminfo") as f:
             for linea in f:
                 if linea.startswith("MemAvailable:"):
                     disponible=min(ram,1024*int(linea.split()[1]))
+                    medido=True
                     break
         with open("/sys/fs/cgroup/memory.max") as f:
             tope=f.read(40).strip()
@@ -62,6 +66,8 @@ def recursos():
                 actual=int(f.read(40))
             ram=min(ram,int(tope))
             disponible=min(disponible,max(0,ram-actual))
+        if medido:
+            para_indice=disponible
     except (OSError,ValueError):
         pass
     try:
@@ -71,7 +77,8 @@ def recursos():
             cpu=min(cpu,max(1,int(cuota)//int(periodo)))
     except (OSError,ValueError,ZeroDivisionError):
         pass
-    return dict(cpu=cpu,ram=ram,disponible=disponible,gpu=[] if recinto.FLATPAK else gpu.detectar(),swap=intercambio())
+    return dict(cpu=cpu,ram=ram,disponible=disponible,para_indice=para_indice,
+                gpu=[] if recinto.FLATPAK else gpu.detectar(),swap=intercambio())
 
 def acceso_menu(sock,fd,quitar,ruta):
     encerrar(fd)
@@ -158,6 +165,7 @@ class Control:
         self.origen=self.trabajo=self.salida=""
         self.bloqueadas=[]
         self.vetadas=set()
+        self.marcadas={}
         self.ids={}
         self.activo=False
         self.memoria=False
@@ -205,6 +213,8 @@ class Control:
         self.buscar=False
         self.bloqueadas=[]
         self.vetadas=set()
+        self.marcadas={}
+        self.exclusiones={}
         self.ultima=0
 
     def validar(self,forzar=False):
@@ -259,7 +269,12 @@ class Control:
         try:
             actuales=self.validar_exclusiones(list(self.exclusiones))
             res["cambio"]=actuales!=self.exclusiones
+            self.marcadas=actuales
+            self.vetadas.update(tuple(v[:2]) for v in actuales.values())
+            res["ambito"]=self.firma_alcance(actuales)
         except (Fallo,OSError):
+            self.marcadas=self.exclusiones.copy()
+            res["ambito"]=""
             res["cambio"]=True
         self.cambio=res["cambio"]
         res["exclusiones"]=list(self.exclusiones)
@@ -268,6 +283,68 @@ class Control:
     def validar_exclusiones(self,ramas):
         tabla=montajes()
         return {r:identidad_actual(self.origen+"/"+r,tabla) for r in limpiar_exclusiones(ramas)}
+
+    def firma_alcance(self,perfil):
+        # Keep the origin and exclusions bound together across an in-session
+        # handover to search. Nothing in this value grants access by itself.
+        return hashlib.sha256(serializar([self.ids[self.origen],perfil])).hexdigest()
+
+    def verificar_marcadas(self,perfil,q):
+        # A confirmation about an earlier, known change does not also approve
+        # the replacement of a just-marked directory before the scan starts.
+        if (any(r in self.marcadas and self.marcadas[r]!=v for r,v in perfil.items()) or
+                "ambito" in q and q["ambito"]!=self.firma_alcance(perfil)):
+            self.cambio=True
+            self.vetadas.update(tuple(v[:2]) for r,v in perfil.items() if r in self.marcadas)
+            raise Fallo("EXCLUSION_CAMBIADA")
+
+    def interrumpir_perfil(self):
+        # Stop any previous scan before validating an edit. Even a rejected
+        # batch must not leave the old reader running behind the selection UI.
+        if self.activo:
+            try:
+                pedir(self.cliente,"cerrar_perfil")
+            finally:
+                self.activo=False
+                self.abandonar_lector()
+                self.liberar_salida()
+
+    def marcar(self,q):
+        self.interrumpir_perfil()
+        agregar=q.get("agregar",False)
+        comprobar(type(agregar) is bool,"SELECCION")
+        ramas=limpiar_exclusiones(q.get("ramas"))
+        anteriores={p[len(self.origen)+1:] for p in self.bloqueadas}
+        if agregar:
+            juntar=anteriores.union(ramas)
+            comprobar(len(juntar)<=4096,"TOPE_EXCLUSIONES")
+            ramas=limpiar_exclusiones(list(juntar))
+            comprobar(set(ramas)!=anteriores,"YA_EXCLUIDA")
+        comprobar(len(serializar(ramas))<=2<<20,"TOPE_EXCLUSIONES")
+        self.validar(True)
+        tabla=montajes()
+        perfil={}
+        for r in ramas:
+            nueva=r not in anteriores
+            if nueva:
+                # A child cannot be probed through a still excluded parent.
+                comprobar(not excluida(r,anteriores),"EXCLUIDA")
+            try:
+                with cerrar(anclar(self.origen+"/"+r,tabla,vetadas=self.vetadas if nueva else ())) as fd:
+                    perfil[r]=disco(fd,tabla)
+            except (Fallo,OSError) as e:
+                if codigo(e) in ("PROTECCION","INTERCAMBIO","DISCO"):
+                    raise
+                raise Fallo("RUTA_EXCLUSION" if nueva else "EXCLUSION_CAMBIADA") from None
+        comprobar(len(serializar(perfil))<=4<<20,"TOPE_EXCLUSIONES")
+        self.verificar_marcadas(perfil,q)
+        # Only commit a new selection after checking every root. A typo cannot
+        # partially apply a paste or remove a previously approved exclusion.
+        self.marcadas=perfil
+        self.vetadas={tuple(d[:2]) for d in perfil.values()}
+        self.vetadas.update(tuple(self.exclusiones[r][:2]) for r in ramas if r in self.exclusiones)
+        self.bloqueadas=[self.origen+"/"+r for r in ramas]
+        return {"ramas":ramas,"cambio":self.cambio,"ambito":self.firma_alcance(perfil)}
 
     def abandonar_lector(self):
         if self.lector_delegado:
@@ -286,22 +363,26 @@ class Control:
                       0<len(q["frase"])<=120,"FRASE")
         else:
             comprobar("frase" not in q,"SELECCION")
-        if not self.activo:
+        if self.activo:
+            self.interrumpir_perfil()
+        else:
             self.liberar_salida()
         self.validar(True)
         comprobar(q.get("confirmado") is True,"PERFIL")
-        perfil=self.validar_exclusiones(q["ramas"])
+        ramas=limpiar_exclusiones(q.get("ramas"))
+        # Removing a root requires an explicit selection change before launch.
+        seleccion=set(ramas)
+        comprobar(all(excluida(r,seleccion) for r in self.marcadas),"PERFIL")
+        perfil=self.validar_exclusiones(ramas)
+        comprobar(len(serializar(perfil))<=4<<20,"TOPE_EXCLUSIONES")
+        self.verificar_marcadas(perfil,q)
         if self.cambio or any(self.exclusiones.get(k,v)!=v for k,v in perfil.items()):
             comprobar(q.get("revisado") is True,"PERFIL")
         self.bloqueadas=[self.origen+"/"+k for k in perfil]
         self.vetadas={tuple(d[:2]) for d in perfil.values()}
         self.exclusiones=perfil
+        self.marcadas=perfil
         self.cambio=False
-        if self.activo:
-            pedir(self.cliente,"cerrar_perfil")
-            self.abandonar_lector()
-            self.liberar_salida()
-            self.activo=False
         tabla=montajes()
         with cerrar(anclar(self.origen,tabla)) as fd:
             comprobar_destino(self.origen,fd,self.ids,self.reservadas)
@@ -319,9 +400,12 @@ class Control:
             raise
         self.activo=True
         self.validar(True)
-        perfil_id=hashlib.sha256(serializar([self.ids[self.origen],perfil])).hexdigest()
+        perfil_id=self.firma_alcance(perfil)
+        extra={}
+        if self.buscar:
+            extra=dict(frase=q.pop("frase"),indice=indice_mb(self.info.get("para_indice"),q["opciones"]["perfil"]))
         return pedir(self.cliente,"iniciar",exclusiones=perfil,perfil_id=perfil_id,
-                   modo=q["modo"],opciones=q["opciones"],**({"frase":q.pop("frase")} if self.buscar else {}))
+                   modo=q["modo"],opciones=q["opciones"],**extra)
 
     def simular(self,q):
         comprobar(all(type(q.get(k,False)) is bool for k in ("privados","fecha","temas_privados","carpetas_en")),"SELECCION")
@@ -384,24 +468,7 @@ class Control:
                     return inicio_hijo(a)
         comprobar(self.cliente is not None,"ORIGEN")
         if op=="marcar":
-            if self.activo:
-                pedir(self.cliente,"cerrar_perfil")
-                self.abandonar_lector()
-                self.liberar_salida()
-                self.activo=False
-            ramas=limpiar_exclusiones(q["ramas"])
-            tabla=montajes()
-            identidades=set()
-            for r in ramas:
-                if r in self.exclusiones:
-                    identidades.add(tuple(self.exclusiones[r][:2]))
-                try:
-                    identidades.add(tuple(identidad_actual(self.origen+"/"+r,tabla)[:2]))
-                except (Fallo,OSError):
-                    self.cambio=True
-            self.vetadas=identidades
-            self.bloqueadas=[self.origen+"/"+r for r in ramas]
-            return {"ramas":ramas,"cambio":self.cambio}
+            return self.marcar(q)
         if op=="iniciar":
             return self.iniciar(q)
         comprobar(self.activo,"REVISION")

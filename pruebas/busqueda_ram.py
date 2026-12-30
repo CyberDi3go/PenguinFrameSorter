@@ -14,6 +14,7 @@ os.environ["PFSORTER_LIB"]=os.path.abspath("build/barrera.so")
 from base import Fallo
 from busqueda import Buscador,comprobar_muestras,puntuar,PASO
 from frases import interpretar
+from conceptos import indice_mb
 import busqueda
 
 def rechazar(codigo,fn,*args):
@@ -24,10 +25,10 @@ def rechazar(codigo,fn,*args):
         return
     raise AssertionError("Faltó un rechazo")
 
-def crear():
+def crear(tamano=256):
     m=SimpleNamespace(memoria=True,opciones={"ocr":False,"caras":False},trabajo=None,
                         avance={"fotogramas":0,"n_foto":0,"n_video":0})
-    b=Buscador(m,"test")
+    b=Buscador(m,"test",tamano)
     b.pendiente=None
     b.consulta=np.eye(1,512,dtype=np.float32)[0]
     return b
@@ -63,9 +64,14 @@ def negativos():
     par=muestra(-b.consulta)["_bin"]+c
     assert puntuar(par,b.consulta)==(1.,1) and puntuar(par,-b.consulta)==(1.,0)
     # Force both memory limits independently at low cost.
-    anterior=busqueda.VECTORES,busqueda.FICHAS
+    for mb in (-1,0,257,1024,True,None,"512",512.0):
+        rechazar("SELECCION",crear,mb)
+    for gb,esperado in ((7,(256,256,256)),(8,(256,512,512)),(11,(256,512,512)),(12,(256,512,768))):
+        assert tuple(indice_mb(gb<<30,p) for p in ("Ahorro","Equilibrado","Máxima precisión"))==esperado
+    assert indice_mb(None,"Máxima precisión")==indice_mb((8<<30)-1,"Equilibrado")==256
+    anterior=busqueda.FICHAS
     try:
-        busqueda.VECTORES=PASO+64
+        b.tope_vectores=PASO+64
         b.anotar("a",[],"foto","jpeg",x)
         assert b.vectores is not None
         b.anotar("b",[],"foto","jpeg",x)
@@ -76,21 +82,54 @@ def negativos():
         rechazar("BUSQUEDA_LLENA",b.anotar,"c",[],"foto","jpeg",x)
         assert len(b.fichas)==2
     finally:
-        busqueda.VECTORES,busqueda.FICHAS=anterior
+        busqueda.FICHAS=anterior
     print("Búsqueda RAM · filtros ES/EN, longitudes, datos no finitos, privacidad y dos límites comprobados.")
 
-def escala(n):
-    b=crear()
+def paridad():
+    # Test every possible frame count, ties and the short final batch against
+    # the single-path scorer. Repeat with the same and a new text direction.
+    rng=np.random.default_rng(8149)
+    b=crear(512)
+    for i in range(593):
+        n=1+i%18
+        m=rng.normal(size=(n,512)).astype("f")
+        m/=np.linalg.norm(m,axis=1,keepdims=True)
+        if i%7==0:
+            m[:]=m[0]
+        b.anotar("r"+str(i),[],("foto" if n==1 else "video"),"jpeg" if n==1 else "mp4",
+                 {"tiempos":list(range(n)),"_bin":m.astype("<f2").tobytes()})
+    for turno in range(3):
+        q=b.consulta if not turno else rng.normal(size=512).astype("f")
+        q=q/np.linalg.norm(q)
+        individual=[puntuar(v,q) for v in b.vectores]
+        assert len(list(b.ordenar(q)))==3
+        assert list(b.instante)==[i for _,i in individual]
+        d=np.asarray(b.pesos)-np.array([p for p,_ in individual],dtype="f")
+        assert np.isfinite(d).all() and np.abs(d).max()<2e-6
+        if not turno:
+            assert not np.count_nonzero(d)
+    print("Búsqueda por lotes · 593 fichas con 1 a 18 muestras, 3 consultas y 1.779 instantes coincidentes.")
+
+def escala(n,mixta=False):
+    b=crear(512 if mixta else 256)
     t=time.monotonic()
     v=np.zeros(512,dtype="f")
     for i in range(n):
         v[0]=i%1024/1024
         v[1]=np.sqrt(1.-v[0]*v[0])
         tipo,fmt=("foto","jpeg") if i%10 else ("video","mp4")
+        archivo=muestra(v)
+        if mixta and tipo=="video":
+            c=v.copy()
+            c[0]=-c[0]
+            archivo={"tiempos":list(range(7)),"_bin":c.astype("<f2").tobytes()*6+archivo["_bin"]}
         b.anotar("carpeta/"+str(i),[3,1000000000+i,348530,1453425671027356248,1453425671027356248,33152,1],
-                 tipo,fmt,muestra(v))
+                 tipo,fmt,archivo)
     fin=time.monotonic()
     assert b.estado()["repetir"] and len(b.vectores)==n
+    if mixta:
+        assert b.estado()["limite"]==512<<20 and b.tam_vectores>256<<20 and b.instante[10]==6
+        assert b.m.avance["fotogramas"]==320000
     assert 0<b.pagina({})["total"]<n
     rechazar("SELECCION",b.pagina,{"ampliar":1})
     p=b.pagina({"pos":0,"ampliar":True})
@@ -111,12 +150,18 @@ def escala(n):
     b.orden=None
     p=b.pagina({})
     assert p["filas"][0]["i"]==0 and set(b.m.avance)=={"fotogramas","n_foto","n_video"}
-    print("Descriptores simulados",n,"· fotos",b.m.avance["n_foto"],"vídeos",b.m.avance["n_video"])
+    assert not any(b.instante)
+    print("Descriptores simulados",b.m.avance["fotogramas"],"· fotos",b.m.avance["n_foto"],"vídeos",b.m.avance["n_video"])
     print("Carga sintética %.3f s · cuatro páginas %.3f s · segunda consulta numérica %.3f s"%(
         fin-t,consultas-fin,time.monotonic()-consultas))
     print("Presupuesto aplicado",b.estado()["bytes"],"bytes · RSS máximo",resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,"KiB")
-    print("BUSQUEDA_RAM_OK · Sin imágenes, lectura, decodificación ni tiempos de inferencia.")
+    if mixta:
+        print("BUSQUEDA_MIXTA_OK · 200000 fichas, 7 muestras por vídeo y presupuesto de 512 MiB.")
+    else:
+        print("BUSQUEDA_RAM_OK · Sin imágenes, lectura, decodificación ni tiempos de inferencia.")
 
 if __name__=="__main__":
     negativos()
+    paridad()
     escala(200000)
+    escala(200000,True)

@@ -256,7 +256,7 @@ class Ventana(QMainWindow):
         self.configurar.setEnabled(True)
 
     def fallo(self,c):
-        if c in ("CAMBIO","CERRADO","PROTECCION","EXCLUIDA","INTERCAMBIO"):
+        if c in ("CAMBIO","EXCLUSION_CAMBIADA","CERRADO","PROTECCION","EXCLUIDA","INTERCAMBIO"):
             if self.buscar:
                 self.visual.vaciar()
                 self.timer.stop()
@@ -330,6 +330,7 @@ class Ventana(QMainWindow):
         self.alcance.filtro.clear()
         self.alcance.excluidas.clear()
         self.alcance.raices.clear()
+        self.alcance.ambito=""
         self.alcance.base=""
         self.alcance.etiqueta.clear()
         self.stack.setCurrentIndex(0)
@@ -361,6 +362,8 @@ class Ventana(QMainWindow):
                 return
             if self.origen:
                 origen,ramas=self.origen,sorted(self.alcance.raices)
+                sello=self.alcance.ambito
+                cambio=self.alcance.cambio
                 if not confirmar(self,tr("Buscar con IA"),
                     tr("Se cerrará la colección actual. Se conservarán el origen y las exclusiones para revisarlos. Las decisiones de una prueba solo en memoria se perderán."),
                     tr("Continuar")) or not self.nuevo(True):
@@ -370,7 +373,7 @@ class Ventana(QMainWindow):
                         self.bts["Selección"].setChecked(True)
                     return
                 self.entrada.origen.setText(origen)
-                self.entrada.fijar((origen,ramas))
+                self.entrada.fijar((origen,ramas,sello,cambio))
             if not self.entrada.origen.text():
                 self.entrada.origen.setText(self.portada.origen.text())
             self.portada.clave.setText("")

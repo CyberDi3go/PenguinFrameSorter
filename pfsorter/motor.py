@@ -262,7 +262,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
                 if q.get("modo")=="busqueda":
                     comprobar(self.memoria,"SOLO_RAM")
                     self.operacion="busqueda"
-                    self.buscador=Buscador(self,q.pop("frase",None))
+                    self.buscador=Buscador(self,q.pop("frase",None),q.get("indice"))
                     self.trabajo=self.buscador.ejecutar()
                 else:
                     self.trabajo=self.ejecutar_analisis(q)

@@ -1,3 +1,4 @@
+Rutas literales · 28 rechazos, dos límites y varias altas sin accesos
 es · consultas al abrir o editar 0 · selección, límites, paginación y cambios comprobados
 es · visor y página privada. Salto a la primera muestra del tema y ocultación comprobados
 es · filtro de aceptadas y candidatas por tema, búsqueda sin aplicar y cambio de perfil comprobados

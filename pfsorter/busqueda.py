@@ -20,7 +20,6 @@ from rutas import excluida
 
 PAGINA=12
 FICHAS=128<<20
-VECTORES=256<<20
 MAX_RUTAS=300000
 DIM=512
 PASO=DIM*2
@@ -36,6 +35,22 @@ def puntuar(datos,consulta):
     i=int(valores.argmax())
     return float(valores[i]),i
 
+def puntuar_lote(lote,consulta):
+    """Batch equal frame counts without changing each path's sample order."""
+    grupos={}
+    for i,datos in enumerate(lote):
+        grupos.setdefault(len(datos)//PASO,[]).append(i)
+    pesos=np.empty(len(lote),dtype="f")
+    tiempos=np.zeros(len(lote),dtype="u1")
+    for n,ids in grupos.items():
+        raw=b"".join(lote[i] for i in ids)
+        a=np.frombuffer(raw,dtype="<f2").reshape(len(ids),n,DIM).astype("f")
+        valores=a@consulta
+        indices=valores.argmax(axis=1)
+        pesos[ids]=valores[np.arange(len(ids)),indices]
+        tiempos[ids]=indices
+    return pesos,tiempos
+
 def comprobar_muestras(res):
     t=res.get("tiempos")
     v=res.get("_bin")
@@ -47,7 +62,9 @@ def comprobar_muestras(res):
     return t,bytes(v)
 
 class Buscador:
-    def __init__(self,motor,frase):
+    def __init__(self,motor,frase,indice=256):
+        comprobar(type(indice) is int and indice in (256,512,768),"SELECCION")
+        self.tope_vectores=indice<<20
         comprobar(motor.memoria and motor.opciones["caras"] is False and
                   motor.opciones["ocr"] is False,"SOLO_RAM")
         self.m=motor
@@ -70,7 +87,7 @@ class Buscador:
         # Reserve space for the maximum three decoders still completing
         # when a new phrase arrives. A partial ranking is never published.
         return self.vectores is not None and (not self.m.trabajo or
-                  self.tam_vectores<=VECTORES-3*(18*PASO+64))
+                  self.tam_vectores<=self.tope_vectores-3*(18*PASO+64))
 
     def cambiar(self,frase):
         comprobar(not self.en_curso and self.pendiente is None,"PENDIENTE")
@@ -87,19 +104,16 @@ class Buscador:
         return dict(preparando=self.en_curso or self.pendiente is not None,
               disponibles=len(self.fichas),parciales=self.parciales,omitidas=self.omitidas,
               repetir=self.admite_cambio(),bytes=self.tam_fichas+self.tam_vectores,
-              tipo=self.tipo,final=self.fin)
+              tipo=self.tipo,final=self.fin,limite=self.tope_vectores)
 
     def ordenar(self,consulta):
         # Images usually have one sample. Batch that common case but cap
         # the scratch memory and yield often enough for cancellation.
         for ini in range(0,len(self.vectores),256):
             lote=self.vectores[ini:ini+256]
-            if all(len(v)==PASO for v in lote):
-                a=np.frombuffer(b"".join(lote),dtype="<f2").reshape(-1,DIM).astype("f")
-                self.pesos[ini:ini+len(lote)]=array.array("f",(a@consulta).tobytes())
-            else:
-                for i,v in enumerate(lote,ini):
-                    self.pesos[i],self.instante[i]=puntuar(v,consulta)
+            pesos,tiempos=puntuar_lote(lote,consulta)
+            self.pesos[ini:ini+len(lote)]=array.array("f",pesos.tobytes())
+            self.instante[ini:ini+len(lote)]=tiempos.tobytes()
             yield
 
     def codificar(self):
@@ -140,7 +154,7 @@ class Buscador:
         self.orden=None
         if self.vectores is not None:
             suma=self.tam_vectores+len(v)+64
-            if suma>VECTORES:
+            if suma>self.tope_vectores:
                 # The current query still covers the full walk. Never return
                 # a partial re-ranking or spill a visual index onto disk.
                 self.vectores=None

@@ -1,5 +1,10 @@
 Búsqueda RAM · filtros ES/EN, longitudes, datos no finitos, privacidad y dos límites comprobados.
+Búsqueda por lotes · 593 fichas con 1 a 18 muestras, 3 consultas y 1.779 instantes coincidentes.
 Descriptores simulados 200000 · fotos 180000 vídeos 20000
-Carga sintética 22.985 s · cuatro páginas 0.109 s · segunda consulta numérica 1.667 s
-Presupuesto aplicado 265888890 bytes · RSS máximo 273476 KiB
+Carga sintética 54.592 s · cuatro páginas 0.241 s · segunda consulta numérica 5.145 s
+Presupuesto aplicado 265888890 bytes · RSS máximo 275844 KiB
 BUSQUEDA_RAM_OK · Sin imágenes, lectura, decodificación ni tiempos de inferencia.
+Descriptores simulados 320000 · fotos 180000 vídeos 20000
+Carga sintética 58.836 s · cuatro páginas 0.076 s · segunda consulta numérica 7.853 s
+Presupuesto aplicado 388968890 bytes · RSS máximo 431424 KiB
+BUSQUEDA_MIXTA_OK · 200000 fichas, 7 muestras por vídeo y presupuesto de 512 MiB.

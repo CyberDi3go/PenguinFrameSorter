@@ -1,0 +1,3 @@
+Espacio 0 0
+Lector {'ro': True, 'aislado': True}
+OK

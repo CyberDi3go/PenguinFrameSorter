@@ -1,0 +1,4 @@
+cambia_buscar · sustitución detectada, sin recorrido ni apertura de las ramas vigiladas
+cambia_herencia · sustitución detectada, sin recorrido ni apertura de las ramas vigiladas
+cambia_catalogo · sustitución detectada, sin recorrido ni apertura de las ramas vigiladas
+EXCLUSIONES_OK · Rutas por lotes, nombres próximos, altas parciales denegadas y tres cambios de identidad.

@@ -1,0 +1,2 @@
+320 mensajes rechazados. Cero descriptores pendientes.
+CANAL_OK · entrada válida, descriptor no heredable y carga parcial en un par UNIX anónimo.

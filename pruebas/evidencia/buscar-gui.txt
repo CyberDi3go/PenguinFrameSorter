@@ -1,4 +1,6 @@
 buscar-inicio
+buscar-por-ruta
+RUTAS_ESCRITAS_OK
 buscar-exclusiones
 buscar-resultados
 buscar-muestras

@@ -101,11 +101,11 @@ class EntradaIA(QWidget):
         if a is None:
             return
         if self.heredar:
-            d=self.owner.peticion("marcar",ramas=self.heredar[1])
+            d=self.owner.peticion("marcar",ramas=self.heredar[1],ambito=self.heredar[2])
             if d is None:
                 self.owner.peticion("nuevo")
                 return
-            a.update(exclusiones=d["ramas"],cambio=d["cambio"])
+            a.update(exclusiones=d["ramas"],cambio=d["cambio"] or self.heredar[3],ambito=d["ambito"])
         self.fijar(None)
         self.owner.abierto(a,True)
 

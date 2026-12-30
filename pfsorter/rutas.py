@@ -226,6 +226,7 @@ def navegar_ro(s,original,tabla,p,bloqueadas,limite,desde,vetadas):
 
 def enumerar(d,tabla,p,bloqueadas,limite,desde,vetadas):
     halladas=[]
+    excluidas=frozenset(bloqueadas)
     # Por demanda, sin iconos, miniaturas, historial, carpetas de otros volúmenes o red.
     with os.scandir(d) as it:
         for ent in it:
@@ -233,7 +234,7 @@ def enumerar(d,tabla,p,bloqueadas,limite,desde,vetadas):
             if k<=desde:
                 continue
             r=p.rstrip("/")+"/"+k
-            if any(debajo(r,x) for x in bloqueadas):
+            if excluida(r,excluidas):
                 continue
             try:
                 locales(r,tabla,False)

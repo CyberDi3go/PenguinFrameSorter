@@ -1,6 +1,6 @@
 """Navegación local sin QFileDialog, portales, historial ni previsualizaciones."""
 from estilo import *
-from conceptos import PERFILES
+from conceptos import PERFILES,indice_mb
 from explorar import entrada_tema,tema_valido
 from base import ruta_visible
 
@@ -198,11 +198,76 @@ class Portada(QWidget):
         if a is not None:
             self.owner.abierto(a)
 
+def rutas_escritas(texto,base):
+    """Parse literal paths only. No expansion, directory reads or partial import."""
+    if len(texto)>65536:
+        raise Fallo("TOPE_EXCLUSIONES")
+    rutas=set()
+    for i,cadena in enumerate(texto.split("\n"),1):
+        if not cadena:
+            continue
+        p=cadena.removesuffix("/")
+        if p.startswith("/") and p.startswith(base+"/"):
+            p=p[len(base)+1:]
+        if (not p or not p.isprintable() or "//" in cadena or p.lower().startswith(("file:","smb:","nfs:")) or
+                p.startswith(("/","~")) or any(c in p for c in "*?[]\\") or
+                any(t!=t.strip() for t in p.split("/")) or not ruta_valida(base+"/"+p)):
+            raise ValueError(i)
+        rutas.add(p)
+        if len(rutas)>4096:
+            raise Fallo("TOPE_EXCLUSIONES")
+    return rutas
+
+class AgregarRutas(QDialog):
+    """Only submit a complete reviewed list. The controller checks identities."""
+    def __init__(self,alcance):
+        super().__init__(alcance)
+        self.alcance=alcance
+        self.setWindowTitle(tr("Excluir carpetas por ruta"))
+        self.resize(665,445)
+        self.texto=QPlainTextEdit()
+        self.texto.setAcceptDrops(False)
+        self.texto.setUndoRedoEnabled(False)
+        self.texto.setContextMenuPolicy(Qt.NoContextMenu)
+        self.texto.setInputMethodHints(Qt.ImhSensitiveData|Qt.ImhNoPredictiveText)
+        self.texto.setPlaceholderText(tr("Ejemplo\nCarpeta privada\nArchivo/Proyectos"))
+        self.texto.setAccessibleName(tr("Carpetas que se excluirán"))
+        self.texto.setTabChangesFocus(True)
+        self.aviso=etiqueta("","menor",True)
+        self.sumar=boton(tr("Añadir a exclusiones"),self.guardar,"primario","sumarRutas")
+        self.setLayout(caja([etiqueta(tr("Excluir carpetas por ruta"),"h2"),
+             etiqueta(tr("Escribe o pega con Ctrl+V una carpeta por línea. Usa rutas relativas al origen o rutas completas dentro de él. No se admiten patrones."),"texto",True),
+             etiqueta(tr("Origen · {0}",ruta_visible(alcance.base,130)),"menor",True),
+             (self.texto,1),self.aviso,fila(boton(tr("Cancelar"),self.reject),1,self.sumar)],margen=20,espacio=13))
+        self.texto.textChanged.connect(self.revisar)
+        self.revisar()
+        ajustar_ventana(self)
+
+    def revisar(self):
+        rutas=set()
+        try:
+            rutas=rutas_escritas(self.texto.toPlainText(),self.alcance.base)
+            s=tr("Se comprobarán {0} rutas sin listar su contenido. Revisa las raíces finales antes de iniciar.",len(rutas))
+        except ValueError as e:
+            s=tr("Revisa la línea {0}. Usa el árbol para nombres con caracteres especiales.",e.args[0])
+        except Fallo:
+            s=tr("Usa grupos más pequeños. Máximo de 65.536 caracteres y 4.096 carpetas.")
+        self.sumar.setEnabled(bool(rutas))
+        self.aviso.setText(s)
+        return rutas
+
+    def guardar(self):
+        rutas=self.revisar()
+        if rutas and self.alcance.aplicar(rutas,True):
+            self.accept()
+
+
 class Alcance(QWidget):
     def __init__(self,owner):
         super().__init__()
         self.owner=owner
         self.raices=set()
+        self.ambito=""
         self.bloqueo=False
         self.cambio=False
         self.etiqueta=etiqueta("","menor",True)
@@ -221,8 +286,9 @@ class Alcance(QWidget):
               fila(boton(tr("Excluir selección"),lambda:self.lote(True)),boton(tr("Volver a incluir"),lambda:self.lote(False)),1),
               etiqueta(tr("Usa Ctrl o Mayús para seleccionar varias. Solo se abre la rama que despliegas."),"menor",True),
               margen=14,espacio=9)
+        self.anadir=boton(tr("Añadir rutas"),self.por_ruta,"liga","excluirRutas")
         derecha=panel(self.cuantas,self.excluidas,
-              fila(boton(tr("Incluir seleccionadas"),self.restaurar,"liga"),1),
+              fila(boton(tr("Incluir seleccionadas"),self.restaurar,"liga"),1,self.anadir),
               etiqueta(tr("Cada exclusión abarca todas sus subcarpetas. No se cuenta el contenido de esas ramas."),"menor",True),margen=14,espacio=9)
         self.perfil=opciones(list(PERFILES))
         self.perfil.setMinimumWidth(154)
@@ -253,7 +319,11 @@ class Alcance(QWidget):
         tope=min(self.owner.info.get("cpu",1),r["procesos"],ram)
         self.procesos.setMaximum(tope)
         self.procesos.setValue(tope)
-        self.detalle.setText(tr("Hasta {0} px · {1} momentos por vídeo más refinamiento · {2} MiB de espacio virtual por decodificador.",r['lado'], r['muestras'], r['mb']))
+        texto=tr("Hasta {0} px · {1} momentos por vídeo más refinamiento · {2} MiB de espacio virtual por decodificador.",r['lado'],r['muestras'],r['mb'])
+        if self.owner.buscar:
+            mb=indice_mb(self.owner.info.get("para_indice"),self.perfil.currentData())
+            texto+=tr(" Índice visual en RAM de hasta {0} MiB.",mb)
+        self.detalle.setText(texto)
     def cargar(self,r):
         self.base=self.owner.origen
         buscar=self.owner.buscar
@@ -266,6 +336,7 @@ class Alcance(QWidget):
             campo.setVisible(not buscar)
         self.etiqueta.setText(ruta_visible(self.base))
         self.raices=set(r["exclusiones"])
+        self.ambito=r["ambito"]
         self.cambio=r["cambio"]
         self.arbol.clear()
         self.filtro.clear()
@@ -318,15 +389,24 @@ class Alcance(QWidget):
         if not item.childCount():
             item.setChildIndicatorPolicy(QTreeWidgetItem.DontShowIndicator)
         self.filtrar()
-    def aplicar(self,ramas):
-        d=self.owner.peticion("marcar",ramas=sorted(ramas))
+    def por_ruta(self):
+        d=AgregarRutas(self)
+        try:
+            d.exec_()
+        finally:
+            d.texto.clear()
+            d.deleteLater()
+    def aplicar(self,ramas,agregar=False):
+        self.owner.invalidar()
+        d=self.owner.peticion("marcar",ramas=sorted(ramas),agregar=agregar)
         if d is None:
             self.actualizar()
-            return
+            return False
         self.raices=set(d["ramas"])
+        self.ambito=d["ambito"]
         self.cambio=bool(d["cambio"])
-        self.owner.invalidar()
         self.actualizar()
+        return True
     def marcada(self,item,col):
         if self.bloqueo:
             return
@@ -394,7 +474,7 @@ class Alcance(QWidget):
                 texto+=tr("\n\nSe probará Vulkan con CLIP y una imagen sintética antes de enviar imágenes reducidas al dispositivo local.")
             if confirmar(self,tr("Confirmar búsqueda local"),texto,tr("Buscar")):
                 self.owner.ejecutar("iniciar",modo="busqueda",opciones=dict(o,caras=False,ocr=False),
-                    frase=self.frase.text(),ramas=sorted(self.raices),confirmado=True,revisado=self.cambio)
+                    frase=self.frase.text(),ramas=sorted(self.raices),ambito=self.ambito,confirmado=True,revisado=self.cambio)
             return
         texto=(tr("{0} · {1} · {2} raíces excluidas\n\nLos originales se abrirán en solo lectura. ",self.modo.currentText(), tr(o['perfil']), len(self.raices)))
         if self.owner.memoria:
@@ -413,4 +493,4 @@ class Alcance(QWidget):
             texto+=tr("\n\nSe probará Vulkan con CLIP y una imagen sintética antes de enviar imágenes reducidas al dispositivo local.")
         if confirmar(self,tr("Confirmar análisis"),texto,tr("Iniciar")):
             self.owner.ejecutar("iniciar",modo=modo,opciones=o,ramas=sorted(self.raices),
-                                  confirmado=True,revisado=self.cambio)
+                                  ambito=self.ambito,confirmado=True,revisado=self.cambio)
