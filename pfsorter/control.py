@@ -1,0 +1,479 @@
+"""El selector es el único proceso de navegación. Tras arrancar no puede escribir."""
+import hashlib
+import re
+import select
+import signal
+from base import *
+from rutas import (montajes,anclar,separar,disco,carpetas,limpiar_exclusiones,lector,
+                   cruza,debajo,LOCALES,comprobar_destino)
+import motor
+import medios
+import gpu
+import exportar
+
+ACEPTADOS={"estado","pausa","cancelar","resumen","consulta","valores","vista","detalle","componentes","accion",
+           "incidencias","medicion","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
+NOMBRE_LANZADOR="org.pfsorter.Organizador.desktop"
+ESCRITURA_SEGURA=frozenset(("ext2","ext3","ext4","xfs","btrfs","f2fs","tmpfs"))
+
+def intercambio():
+    """Solo acepta ausencia comprobada de swap o zram sin escritura diferida."""
+    try:
+        with open("/proc/swaps",encoding="ascii") as f:
+            if next(f,"").split() != ["Filename","Type","Size","Used","Priority"]:
+                return True
+            for linea in f:
+                columnas=linea.split()
+                if len(columnas)!=5 or columnas[1]!="partition":
+                    return True
+                m=re.fullmatch(r"/dev/(zram[0-9]+)",columnas[0])
+                if not m:
+                    return True
+                with open("/sys/block/"+m[1]+"/backing_dev",encoding="ascii") as s:
+                    if s.read(32).strip()!="none":
+                        return True
+        return False
+    except (OSError,UnicodeError):
+        return True
+
+def recursos():
+    cpu=len(os.sched_getaffinity(0))
+    ram=os.sysconf("SC_PHYS_PAGES")*os.sysconf("SC_PAGE_SIZE")
+    disponible=ram
+    # Tener en cuenta los límites efectivos del grupo de control si existen.
+    try:
+        with open("/proc/meminfo") as f:
+            for linea in f:
+                if linea.startswith("MemAvailable:"):
+                    disponible=min(ram,1024*int(linea.split()[1]))
+                    break
+        with open("/sys/fs/cgroup/memory.max") as f:
+            tope=f.read(40).strip()
+        if tope!="max":
+            with open("/sys/fs/cgroup/memory.current") as f:
+                actual=int(f.read(40))
+            ram=min(ram,int(tope))
+            disponible=min(disponible,max(0,ram-actual))
+    except (OSError,ValueError):
+        pass
+    try:
+        with open("/sys/fs/cgroup/cpu.max") as f:
+            cuota,periodo=f.read(64).split()
+        if cuota!="max":
+            cpu=min(cpu,max(1,int(cuota)//int(periodo)))
+    except (OSError,ValueError,ZeroDivisionError):
+        pass
+    return dict(cpu=cpu,ram=ram,disponible=disponible,gpu=[] if recinto.FLATPAK else gpu.detectar(),swap=intercambio())
+
+def acceso_menu(sock,fd,quitar,ruta):
+    encerrar(fd)
+    proteger(lectura=False)
+    comprobar(not any(x in ruta for x in ('%','\\','"','\n','\r','$','\x60')),"INSTALAR")
+    dato=("[Desktop Entry]\nType=Application\nName=Penguin Frame Sorter · Photos and videos\n"
+          "Name[es]=Penguin Frame Sorter · Fotos y vídeos\n"
+          "Comment=Local catalog and verified copies\n"
+          "Comment[es]=Catálogo local y copias verificadas\nTerminal=false\n"
+          'Exec="'+ruta+'/PenguinFrameSorter"\nIcon='+ruta+'/nucleo/PenguinFrameSorter.svg\n'
+          'Categories=Graphics;Photography;\n'
+          "StartupNotify=false\n").encode("utf-8")
+    if quitar:
+        with cerrar(os.open(NOMBRE_LANZADOR,SOLO|NA)) as f:
+            t=os.fstat(f)
+            comprobar(stat.S_ISREG(t.st_mode) and t.st_uid==os.getuid() and t.st_nlink==1 and
+               t.st_size==len(dato) and os.read(f,len(dato)+1)==dato and
+               identidad(t)==identidad(os.stat(NOMBRE_LANZADOR,follow_symlinks=False)),"INSTALAR")
+            os.unlink(NOMBRE_LANZADOR)
+    else:
+        with cerrar(os.open(NOMBRE_LANZADOR,os.O_EXCL|os.O_CREAT|os.O_WRONLY|os.O_NOFOLLOW,0o600)) as f:
+            exportar.escribir(f,dato)
+            os.fsync(f)
+    with cerrar(os.open("/",DIR)) as f:
+        os.fsync(f)
+    enviar(sock,{"instalado":not quitar})
+
+def asignador(s):
+    """Una raíz vacía, sin ficheros ni sockets del equipo. No recibe descriptores del origen."""
+    comprobar(not B.sin_conexiones())
+    if recinto.FLATPAK:
+        recinto.asignador()
+    else:
+        encerrar(CORE+"/vacio")
+    signal.signal(signal.SIGCHLD,signal.SIG_IGN)
+    def asignar(q):
+        if q["op"]=="fin":
+            return {}
+        if q["op"]=="memoria":
+            comprobar("_fd" not in q,"SOLO_RAM")
+            sub,_=hijo(motor.servidor,None,q["origen"],"")
+            return {"_fd":sub.detach()}
+        fd=q["_fd"]
+        comprobar(stat.S_ISDIR(os.fstat(fd).st_mode))
+        if q["op"]=="catalogo":
+            funcion,args=motor.servidor,[fd,q["origen"],q["clave"]]
+        elif q["op"]=="salida":
+            funcion,args=exportar.servidor,[fd]
+        elif q["op"]=="menu" and not recinto.FLATPAK:
+            funcion,args=acceso_menu,[fd,q["quitar"],ROOT]
+        else:
+            raise Fallo("SELECCION")
+        sub,_=hijo(funcion,*args,conservar=(fd,))
+        return {"_fd":sub.detach()}
+    atender(s,asignar)
+
+def identidad_actual(p,tabla):
+    with cerrar(anclar(p,tabla)) as fd:
+        return disco(fd,tabla)
+
+def inicio_hijo(sock):
+    mensaje=recibir(sock)
+    comprobar("error" not in mensaje,mensaje.get("error","PROTECCION"))
+    return mensaje
+
+def crear_analista(modelos,swap,tarjetas=()):
+    a,pid=hijo(medios.servidor,modelos,swap,tarjetas,conservar=[modelos])
+    try:
+        return a,pid,inicio_hijo(a)
+    except BaseException:
+        terminar(a,pid)
+        raise
+
+class Control:
+    def __init__(self,escritor,analista,pid_analista,info,autoridad):
+        self.escritor=escritor
+        self.analista=analista
+        self.pid_analista=pid_analista
+        self.info=info
+        self.cliente=None
+        self.lector_pid=None
+        self.origen=self.trabajo=self.salida=""
+        self.bloqueadas=[]
+        self.vetadas=set()
+        self.ids={}
+        self.activo=False
+        self.memoria=False
+        self.elegido=False
+        self.hogar=os.environ.get("PFSORTER_USUARIO","")
+        self.menu=self.hogar+"/.local/share/applications"
+        self.reservadas=[ROOT,autoridad,self.menu]
+        self.ultima=0
+
+    def modelos_locales(self,ruta):
+        comprobar(not self.elegido and self.cliente is None,"SELECCION")
+        tabla=montajes()
+        elegida=separar([ruta],self.reservadas[:3],tabla)
+        with cerrar(anclar(ruta,tabla)) as fd:
+            comprobar_destino(ruta,fd,elegida,self.reservadas[:3])
+            a,pid,datos=crear_analista(fd,self.info["swap"])
+        if not all(datos["modelos"].values()):
+            terminar(a,pid)
+            raise Fallo("MODELO")
+        terminar(self.analista,self.pid_analista)
+        self.analista,self.pid_analista=a,pid
+        self.reservadas[3:]=[ruta]
+        self.info.update(datos)
+        return datos
+
+    def liberar_salida(self):
+        if self.salida:
+            self.ids.pop(self.salida,None)
+            self.salida=""
+
+    def cerrar(self):
+        if self.cliente:
+            try:
+                pedir(self.cliente,"fin")
+            except Exception:
+                pass
+            self.cliente.close()
+            self.cliente=None
+        if self.lector_pid:
+            terminar(None,self.lector_pid)
+            self.lector_pid=None
+        self.ids={}
+        self.origen=self.trabajo=self.salida=""
+        self.activo=False
+        self.memoria=False
+        self.bloqueadas=[]
+        self.vetadas=set()
+        self.ultima=0
+
+    def validar(self,forzar=False):
+        if not forzar and time.monotonic()-self.ultima<1.5:
+            return
+        vigencia()
+        if (self.info["ocr"] or self.memoria) and intercambio():
+            raise Fallo("INTERCAMBIO")
+        tabla=montajes()
+        comprobar(separar(list(self.ids),self.reservadas,tabla)==self.ids,"CAMBIO")
+        self.ultima=time.monotonic()
+
+    def abrir(self,q):
+        self.cerrar()
+        origen=q["origen"]
+        trabajo=q["trabajo"]
+        memoria=q.get("memoria") is True
+        if recinto.FLATPAK:
+            recinto.comprobar_ruta(origen,0)
+            if not memoria:
+                recinto.comprobar_ruta(trabajo,1)
+        if memoria:
+            comprobar(not trabajo and not q.get("clave"),"SOLO_RAM")
+            comprobar(not self.info["swap"] and not intercambio(),"RAM_NO_SEGURA")
+        tabla=montajes()
+        self.ids=separar([origen] if memoria else [origen,trabajo],self.reservadas,tabla)
+        if memoria:
+            sub=ipc(pedir(self.escritor,"memoria",origen=[origen,self.ids[origen]]))
+        else:
+            with cerrar(anclar(trabajo,tabla)) as d:
+                comprobar_destino(trabajo,d,self.ids,self.reservadas)
+                comprobar(self.ids[trabajo][2] in ESCRITURA_SEGURA,"DESTINO_LOCAL")
+                comprobar(not os.fstatvfs(d).f_flag & os.ST_RDONLY,"PERMISO")
+                sub=ipc(pedir(self.escritor,"catalogo",fd=d,origen=[origen,self.ids[origen]],clave=q.get("clave","")))
+        try:
+            res=inicio_hijo(sub)
+            comprobar(res["memoria"] is memoria)
+            pedir(sub,"medios",fd=self.analista.fileno())
+        except BaseException:
+            sub.close()
+            raise
+        self.cliente=sub
+        self.memoria=memoria
+        self.origen,self.trabajo=origen,trabajo
+        self.elegido=True
+        self.exclusiones=res["exclusiones"]
+        self.bloqueadas=[origen+"/"+k for k in self.exclusiones]
+        self.vetadas={tuple(d[:2]) for d in self.exclusiones.values()}
+        try:
+            actuales=self.validar_exclusiones(list(self.exclusiones))
+            res["cambio"]=actuales!=self.exclusiones
+        except (Fallo,OSError):
+            res["cambio"]=True
+        self.cambio=res["cambio"]
+        res["exclusiones"]=list(self.exclusiones)
+        return res
+
+    def validar_exclusiones(self,ramas):
+        tabla=montajes()
+        return {r:identidad_actual(self.origen+"/"+r,tabla) for r in limpiar_exclusiones(ramas)}
+
+    def abandonar_lector(self):
+        if self.lector_pid:
+            terminar(None,self.lector_pid)
+            self.lector_pid=None
+
+    def iniciar(self,q):
+        if not self.activo:
+            self.liberar_salida()
+        self.validar(True)
+        comprobar(q.get("confirmado") is True,"PERFIL")
+        perfil=self.validar_exclusiones(q["ramas"])
+        if self.cambio or any(self.exclusiones.get(k,v)!=v for k,v in perfil.items()):
+            comprobar(q.get("revisado") is True,"PERFIL")
+        self.bloqueadas=[self.origen+"/"+k for k in perfil]
+        self.vetadas={tuple(d[:2]) for d in perfil.values()}
+        self.exclusiones=perfil
+        self.cambio=False
+        if self.activo:
+            pedir(self.cliente,"cerrar_perfil")
+            self.abandonar_lector()
+            self.liberar_salida()
+            self.activo=False
+        tabla=montajes()
+        with cerrar(anclar(self.origen,tabla)) as fd:
+            comprobar_destino(self.origen,fd,self.ids,self.reservadas)
+            s,pid=hijo(lector,fd,CORE+"/ranura",perfil,conservar=[fd])
+        with s:
+            comprobar(inicio_hijo(s).get("ro"))
+            pedir(self.cliente,"lector",fd=s.fileno())
+        self.lector_pid=pid
+        self.activo=True
+        self.validar(True)
+        perfil_id=hashlib.sha256(serializar([self.ids[self.origen],perfil])).hexdigest()
+        return pedir(self.cliente,"iniciar",exclusiones=perfil,perfil_id=perfil_id,
+                   modo=q["modo"],opciones=q["opciones"])
+
+    def simular(self,q):
+        p=q["destino"]
+        if recinto.FLATPAK:
+            recinto.comprobar_ruta(p,2)
+        tabla=montajes()
+        identidades=separar([self.origen,self.trabajo,p],self.reservadas,tabla)
+        # La salida anterior puede haberse desconectado. Se conserva la validación
+        # de su plan hasta sustituir el escritor por el nuevo ya verificado.
+        comprobar(all(identidades[k]==v for k,v in self.ids.items() if k in identidades),"CAMBIO")
+        with cerrar(anclar(p,tabla)) as fd:
+            comprobar_destino(p,fd,identidades,self.reservadas)
+            ident=identidades[p]
+            comprobar(ident[2] in ESCRITURA_SEGURA,"DESTINO_LOCAL")
+            with ipc(pedir(self.escritor,"salida",fd=fd)) as dest:
+                r=inicio_hijo(dest)
+                comprobar(r["disco"]==[ident[0],ident[1],ident[-1]],"CAMBIO")
+                pedir(self.cliente,"destino",fd=dest.fileno())
+        if self.salida:
+            self.ids.pop(self.salida,None)
+        self.ids[p]=ident
+        self.salida=p
+        d=dict(ruta=p,sello=r["disco"],fs=ident[2],id=ident)
+        return pedir(self.cliente,"simular",destino=d,privados=q["privados"],fecha=q["fecha"],
+                     temas_privados=q.get("temas_privados",False))
+
+    def resolver(self,q):
+        vigencia()
+        op=q["op"]
+        comprobar("_fd" not in q and "_bin" not in q)
+        if op=="inicio":
+            if recinto.FLATPAK:
+                return dict(self.info,inicio=recinto.BASE,menu="",carpetas_fp=recinto.CARPETAS,
+                            montadas_fp=[r in recinto.ACTIVAS for r in recinto.CARPETAS])
+            return dict(self.info,inicio=self.hogar or "/",menu=self.menu)
+        if op=="fin":
+            return {}
+        if op=="carpetas":
+            if recinto.FLATPAK:
+                vista=recinto.navegar(q["ruta"])
+                if vista is not None:
+                    return vista
+            return carpetas(q["ruta"],self.bloqueadas,desde=q.get("desde",""),vetadas=self.vetadas)
+        if op=="abrir":
+            return self.abrir(q)
+        if op=="nuevo":
+            self.cerrar()
+            return {}
+        if recinto.FLATPAK:
+            comprobar(op not in ("menu","modelos_locales"),"INSTALAR")
+        if op=="modelos_locales":
+            return self.modelos_locales(q["ruta"])
+        if op=="menu":
+            comprobar(self.hogar and not self.elegido,"INSTALAR")
+            with cerrar(anclar(self.menu)) as d:
+                comprobar(os.fstat(d).st_uid==os.getuid(),"INSTALAR")
+                with ipc(pedir(self.escritor,"menu",fd=d,quitar=bool(q["quitar"]))) as a:
+                    return inicio_hijo(a)
+        comprobar(self.cliente is not None,"ORIGEN")
+        if op=="marcar":
+            if self.activo:
+                pedir(self.cliente,"cerrar_perfil")
+                self.abandonar_lector()
+                self.liberar_salida()
+                self.activo=False
+            ramas=limpiar_exclusiones(q["ramas"])
+            tabla=montajes()
+            identidades=set()
+            for r in ramas:
+                if r in self.exclusiones:
+                    identidades.add(tuple(self.exclusiones[r][:2]))
+                try:
+                    identidades.add(tuple(identidad_actual(self.origen+"/"+r,tabla)[:2]))
+                except (Fallo,OSError):
+                    self.cambio=True
+            self.vetadas=identidades
+            self.bloqueadas=[self.origen+"/"+r for r in ramas]
+            return {"ramas":ramas,"cambio":self.cambio}
+        if op=="iniciar":
+            return self.iniciar(q)
+        comprobar(self.activo,"REVISION")
+        if self.memoria:
+            comprobar(op not in ("simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
+        if op=="simular":
+            return self.simular(q)
+        comprobar(op in ACEPTADOS,"SELECCION")
+        if op not in ("cancelar","fin","pausa"):
+            try:
+                self.validar(op in ("exportar","detalle"))
+            except BaseException:
+                self.cerrar()
+                raise
+        enviar(self.cliente,q)
+        d=recibir(self.cliente)
+        comprobar("_fd" not in d)
+        return d
+
+def gui(sock,autoridad,fallo):
+    credencial=None
+    if recinto.FLATPAK:
+        recinto.interfaz(autoridad,fallo)
+    elif not fallo:
+        os.unshare(os.CLONE_NEWNS)
+        if os.environ.get("DISPLAY"):
+            tabla=montajes()
+            with cerrar(anclar("/tmp/.X11-unix",tabla,False)) as disp:
+                comprobar(B.enlazar_ro(disp,os.fsencode(CORE+"/tmp/.X11-unix"),0)==0)
+            if autoridad:
+                with cerrar(anclar(autoridad,tabla,False,True)) as auth:
+                    comprobar(B.enlazar_ro(auth,os.fsencode(CORE+"/autoridad"),0)==0)
+            os.environ["XAUTHORITY"]="/autoridad"
+        encerrar(CORE)
+        medios.biblioteca()
+        os.environ["FONTCONFIG_FILE"]="/etc/fonts/fonts.conf"
+        os.environ["QT_PLUGIN_PATH"]="/plugins"
+        os.environ["QT_QPA_PLATFORM_PLUGIN_PATH"]="/plugins/platforms"
+    else:
+        # Este único diálogo, sin canales al motor, puede preceder a chroot.
+        # Limitar también aquí los recursos gráficos a ubicaciones locales.
+        if os.environ.get("DISPLAY"):
+            tabla=montajes()
+            with cerrar(anclar("/tmp/.X11-unix",tabla,True)):
+                pass
+            if autoridad:
+                credencial=anclar(autoridad,tabla,False,True)
+            os.environ["XAUTHORITY"]=("/proc/self/fd/"+str(credencial) if credencial is not None else "/dev/null")
+        for clave in ("HOME","XDG_CONFIG_HOME","XDG_CACHE_HOME","XDG_DATA_HOME","XDG_DATA_DIRS",
+                      "XDG_RUNTIME_DIR","TMPDIR"):
+            os.environ[clave]=CORE+"/vacio/ausente"
+        os.environ["FONTCONFIG_FILE"]=CORE+"/etc/fonts/aviso.conf"
+        os.environ["QT_PLUGIN_PATH"]=CORE+"/plugins"
+        os.environ["QT_QPA_PLATFORM_PLUGIN_PATH"]=CORE+"/plugins/platforms"
+    comprobar(bool(os.environ.get("DISPLAY")),"PROTECCION")
+    os.environ["QT_QPA_PLATFORM"]="xcb"
+    comprobar(not B.solo_lectura())
+    comprobar(not B.cerrar_privilegios())
+    with cerrar(credencial):
+        from interfaz import mostrar_interfaz
+        mostrar_interfaz(sock,fallo)
+
+def ejecutar():
+    # Ninguna ruta personal entra en el selector hasta confirmar el sello.
+    comprobar(not B.solo_ficheros_nss())
+    if recinto.FLATPAK:
+        try:
+            recinto.preparacion()
+            fallo=False
+        except (Fallo,OSError,UnicodeError,ValueError):
+            fallo=True
+    else:
+        fallo=B.espacio()
+    hogar=os.environ.get("PFSORTER_USUARIO","")
+    auth=os.environ.get("XAUTHORITY") or (hogar+"/.Xauthority" if hogar else "")
+    if recinto.FLATPAK:
+        auth=os.environ.get("XAUTHORITY","")
+    if fallo:
+        gui(None,auth,"FLATPAK" if recinto.FLATPAK else "NOMBRES")
+        return
+    basicas=[C.CDLL(n) for n in ("libresolv.so.2","librt.so.1","libpthread.so.0","libdl.so.2","libmvec.so.1","libutil.so.1")]
+    datos=recursos()
+    s_gui,p_gui=hijo(gui,auth,None)
+    escritor,p_esc=hijo(asignador)
+    modelo=B.modelos_incluidos()
+    with cerrar(modelo) as fd:
+        analista,p_ia,estado=crear_analista(fd if fd>=0 else None,datos["swap"],datos["gpu"])
+    comprobar(not B.sin_conexiones() and not B.solo_lectura())
+    if recinto.FLATPAK:
+        recinto.selector()
+    datos.update(estado)
+    control=Control(escritor,analista,p_ia,datos,auth)
+    retorno_interrumpido=False
+    try:
+        atender(s_gui,control.resolver)
+    except ConnectionError:
+        # La interfaz puede terminar entre la recepción de una petición y
+        # el envío de la respuesta. Cerrar todos los hijos también en ese caso.
+        retorno_interrumpido=True
+    finally:
+        control.cerrar()
+        terminar(control.analista,control.pid_analista)
+        terminar(escritor,p_esc)
+        estado_gui=terminar(s_gui,p_gui)
+    if estado_gui!=0 or retorno_interrumpido:
+        # A dead UI also closes its channel. Propagate the unexpected exit
+        # without writing a traceback, paths or media details to any output.
+        raise SystemExit(107)

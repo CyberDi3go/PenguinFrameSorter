@@ -1,0 +1,537 @@
+"""Penguin Frame Sorter, interfaz nativa. No usa WebEngine, red, portales, shell ni miniaturas del escritorio."""
+import sys
+import os
+from base import B,vigencia,comprobar
+from estilo import *
+from seleccion import Portada,Alcance,Selector
+from galeria import Galeria,VISTAS
+from dialogos import Copias,Simulacion,Informe,Etiquetas,Personas,Medicion,Rendimiento
+
+class Trabajo(QWidget):
+    def __init__(self,owner):
+        super().__init__()
+        self.owner=owner
+        self.titulo=etiqueta(tr("Procesando la colección"),"h1")
+        self.fase=etiqueta(tr("Iniciando motores…"),"h2")
+        self.texto=etiqueta("","texto",True)
+        self.metrica=etiqueta("","texto",True)
+        self.progreso=QProgressBar()
+        self.progreso.setTextVisible(False)
+        self.pausa=boton(tr("Pausar"),self.pausar)
+        self.pausado=False
+        self.cancelar=boton(tr("Cancelar"),self.parar)
+        self.contadores=[etiqueta("0","numero") for _ in range(3)]
+        self.incidencia=etiqueta(tr("No se crean vistas previas hasta completar la comprobación de privacidad."),"cuidado",True)
+        self.volver=boton(tr("Volver"),self.regresar,"primario")
+        valores=fila(*[(panel(etiqueta(t,"ceja"),v,margen=16),1) for t,v in zip(
+            [tr("RUTAS"),tr("CONTENIDO LEÍDO"),tr("INCIDENCIAS")],self.contadores)])
+        self.parciales=boton(tr("Ver recuentos"),self.recuentos,"liga")
+        self.setLayout(columna(1,etiqueta(tr("PROCESO LOCAL"),"verde"),self.titulo,
+            panel(fila(self.fase,1,self.parciales),self.progreso,self.texto,margen=25,espacio=16),
+            valores,self.metrica,self.incidencia,fila(self.cancelar,1,self.pausa,self.volver),2,espacio=17))
+    def recuentos(self):
+        r=self.owner.peticion("resumen")
+        if r:
+            mensaje(self,tr("Recuento parcial"),tr("Rutas inventariadas  ")+formato(r["totales"])+tr("\nMedios  ")+formato(r["rutas"])+
+                    tr("\nContenidos  ")+formato(r["principales"])+tr("\nAdicionales  ")+formato(r["adicionales"])+
+                    tr("\nSeguimos comprobando la privacidad. El recuento puede variar."))
+    def reiniciar(self):
+        self.pausado=False
+        self.pausa.show()
+        self.cancelar.show()
+        self.volver.hide()
+        self.pausa.setText(tr("Pausar"))
+        self.fase.setText(tr("Preparando…"))
+        self.progreso.setRange(0,0)
+        self.titulo.setText(tr("Procesando en tu equipo"))
+        self.texto.setText(tr("Se está verificando el entorno."))
+        self.incidencia.setText(tr("Las previsualizaciones se muestran una vez comprobada la privacidad."))
+    def cargar(self,a):
+        p=a["progreso"]
+        self.pausado=a["pausa"]
+        self.pausa.setText(tr("Reanudar") if self.pausado else tr("Pausar"))
+        self.titulo.setText(tr({"analisis":"Analizando la colección","simulacion":"Calculando espacio y conflictos",
+                             "exportacion":"Copiando y verificando"}.get(a["operacion"],"Procesando")))
+        self.fase.setText((tr("En pausa  ·  ") if self.pausado else "")+tr(p["fase"]))
+        if p["total"]:
+            self.progreso.setRange(0,p["total"])
+            self.progreso.setValue(p["hechos"])
+        else:
+            self.progreso.setRange(0,0 if a["trabajando"] else 1)
+        self.contadores[0].setText(formato(p["rutas"] or p["hechos"]))
+        self.contadores[1].setText(bytes_humanos(p["bytes"]+p["en_copia"]))
+        self.contadores[2].setText(formato(p["incidencias"]))
+        self.texto.setText(formato(p["hechos"])+(tr(" de ")+formato(p["total"]) if p["total"] else "")+
+            tr("  ·  {0} elementos/s  ·  Restante de esta fase  ",f"{p['velocidad']:.1f}")+tiempo(p["eta"]))
+        motor=a["motor"].get("acelerador","CPU")
+        etiqueta_motor={"VULKAN":"Vulkan AMD · "+bytes_humanos(a["motor"].get("vram",0))+tr(" reservados"),
+                        "CPU_RESPALDO":tr("CPU · aceleración no disponible")}.get(motor,"CPU")
+        if a["motor"] and not a["motor"].get("clip"):
+            etiqueta_motor=tr("Clasificación visual inactiva")
+        self.owner.conexion.setText(tr("●   Solo local   ·   ")+("GPU" if motor=="VULKAN" else "CPU"))
+        tasa="  ·  "+bytes_humanos(p["tasa"])+"/s" if p.get("tasa") else ""
+        cabecera=tr("Solo en memoria  ") if self.owner.memoria else tr("Catálogo  ")
+        self.metrica.setText(cabecera+bytes_humanos(p["tam_catalogo"])+tr("   ·   Libres  ")+bytes_humanos(p["libres"])+
+          tr("   ·   Pico del catálogo  ")+bytes_humanos(p["rss_catalogo"]*1024)+
+          tr("   ·   Pico de análisis  ")+bytes_humanos(max(p["rss"],a["motor"].get("rss",0))*1024)+
+          tr("\nLectura  ")+tiempo(p["lectura"])+tr("   ·   Fotos  ")+tiempo(p["ia"])+tr("   ·   Vídeo  ")+tiempo(p["video"])+
+          tr("   ·   Verificación y copia  ")+tiempo(p["verificacion"])+
+          "\n"+etiqueta_motor+(tr("   ·   Lectura media")+tasa if tasa else ""))
+        if a["operacion"]=="exportacion":
+            self.incidencia.setText(tr("Una interrupción conserva las salidas verificadas. Los provisionales permanecen marcados como incompletos."))
+        if not a["trabajando"]:
+            self.pausa.hide()
+            self.cancelar.hide()
+            self.volver.show()
+    def pausar(self):
+        a=self.owner.peticion("pausa",valor=not self.pausado)
+        if a:
+            self.cargar(a)
+    def parar(self):
+        texto=(tr("El progreso de la sesión permanece en memoria hasta que cierres o cambies de origen.") if self.owner.memoria
+               else tr("Se conserva el progreso confirmado y todas las copias ya creadas."))
+        if confirmar(self,tr("Cancelar operación"),texto,tr("Detener")):
+            self.fase.setText(tr("Deteniendo la operación y cerrando lectores…"))
+            self.owner.peticion("cancelar")
+    def regresar(self):
+        if self.owner.disponible:
+            self.owner.ir("Biblioteca")
+        else:
+            self.owner.ir("Selección")
+
+class Ventana(QMainWindow):
+    def __init__(self,sock):
+        super().__init__()
+        self.setWindowTitle(tr("Penguin Frame Sorter  ·  Archivo local"))
+        self.info={}
+        self.bus=Puente(sock)
+        self.origen=self.trabajo=self.destino=""
+        self.disponible=self.trabajando=False
+        self.menu_activo=False
+        self.memoria=False
+        self.turno=0
+        self.cerrando=False
+        self.timer=QTimer(self)
+        self.timer.setInterval(460)
+        self.timer.timeout.connect(self.consultar)
+        self.pidiendo=False
+        self.setMinimumSize(984,665)
+        self.resize(1340,855)
+        self.construir()
+        self.bus.pedir("inicio",self.inicial)
+
+    def construir(self):
+        self.setWindowTitle(tr("Penguin Frame Sorter  ·  Archivo local"))
+        lateral=QFrame()
+        lateral.setObjectName("rail")
+        lateral.setFixedWidth(220)
+        marca=QLabel()
+        marca.setPixmap(icono_pfsorter(42))
+        logo=etiqueta("Penguin\nFrame Sorter","h1")
+        logo.setStyleSheet("font-size:17px;letter-spacing:-.3px;")
+        self.bts={}
+        self.nav=QButtonGroup(lateral)
+        self.nav.setExclusive(True)
+        def seccion(s,icono):
+            b=boton(icono+"    "+tr(s),lambda:self.ir(s),"nav")
+            b.setCheckable(True)
+            self.nav.addButton(b)
+            self.bts[s]=b
+            return b
+        self.conexion=etiqueta(tr("●  Iniciando"),"menor")
+        items=[fila(marca,logo,1,espacio=12),linea(),etiqueta(tr("COLECCIÓN"),"ceja"),
+               seccion("Selección","▤"),seccion("Biblioteca","▦"),seccion("Repetidas","▣"),
+               seccion("Similares y ráfagas","◈"),seccion("Todas las rutas","≡"),
+               linea(),etiqueta(tr("REVISIÓN"),"ceja"),seccion("Revisión privada","▧"),
+               seccion("Por revisar","◷"),seccion("Sin clasificar","○"),seccion("No se pudo analizar","△"),
+               seccion("Conservadas","✓"),seccion("Apartadas","−"),1]
+        nav=panel(*items,estilo="",margen=0,espacio=4)
+        scroll=QScrollArea()
+        scroll.setWidget(nav)
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.configurar=boton(tr("⚙   Opciones"),self.opciones,"nav")
+        self.idioma=boton("Español" if en_ingles() else "English",self.cambiar_idioma,"preferencia")
+        self.tema=boton("",self.cambiar_tema,"preferencia")
+        self.rotular_tema()
+        lateral.setLayout(caja([(scroll,1),fila((self.idioma,1),(self.tema,1),espacio=6),linea(),
+            self.configurar,self.conexion,etiqueta(tr("1.0-dev   ·   Validación"),"menor")],margen=15,espacio=8))
+        self.ubicacion=etiqueta(tr("Archivo local"),"h3")
+        self.ubicacion.setMinimumWidth(75)
+        self.ubicacion.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+        self.priv=etiqueta(tr("●  Verificando"),"sello")
+        self.expo=boton(tr("Exportar copias"),self.exportar,"primario","exportar")
+        self.reportes=boton(tr("Informes"),self.informes)
+        self.ajustes=boton(tr("Etiquetas"),self.etiquetas)
+        self.personas=boton(tr("Personas"),self.personas_ui)
+        self.ayuda=boton(tr("Guía"),self.guia)
+        banda=panel(fila((self.ubicacion,1),self.priv,self.ayuda,self.personas,self.ajustes,self.reportes,self.expo),
+                  estilo="banda",margen=13)
+        self.stack=QStackedWidget()
+        self.portada=Portada(self)
+        self.alcance=Alcance(self)
+        self.galeria=Galeria(self)
+        self.proceso=Trabajo(self)
+        for w in (self.portada,self.alcance,self.galeria,self.proceso):
+            if w in (self.portada,self.alcance):
+                v=QScrollArea()
+                v.setWidgetResizable(True)
+                v.setWidget(w)
+                self.stack.addWidget(v)
+            else:
+                self.stack.addWidget(w)
+        derecha=QWidget()
+        espacio=QWidget()
+        espacio.setLayout(caja([(self.stack,1)],margen=21))
+        derecha.setLayout(columna(banda,(espacio,1),espacio=0))
+        w=QWidget()
+        w.setLayout(fila(lateral,(derecha,1),espacio=0))
+        self.setCentralWidget(w)
+        self.bts["Selección"].setChecked(True)
+        self.navegacion()
+
+    def rotular_tema(self):
+        self.tema.setText("◐  "+tr("Oscuro") if tema_claro() else "☀  "+tr("Claro"))
+        self.tema.setToolTip(tr("Usar el tema oscuro") if tema_claro() else tr("Usar el tema claro"))
+        self.tema.setAccessibleName(self.tema.toolTip())
+
+    def cambiar_tema(self):
+        aplicar_tema(not tema_claro())
+        self.rotular_tema()
+        self.galeria.lista.viewport().update()
+
+    def cambiar_idioma(self):
+        # Rebuild only the idle, pre-collection screen. The supervisor, IPC
+        # connection, privacy checks and model selection stay in place.
+        if self.origen or self.trabajando or self.cerrando:
+            return
+        if self.portada.clave.displayText():
+            mensaje(self,"English · Español",tr("Borra la contraseña antes de cambiar de idioma."))
+            return
+        anterior=self.portada
+        vieja=self.takeCentralWidget()
+        vieja.hide()
+        elegir_idioma("es" if en_ingles() else "en")
+        self.construir()
+        if self.info:
+            self.inicial(self.info)
+        for campo in ("origen","trabajo"):
+            getattr(self.portada,campo).setText(getattr(anterior,campo).text())
+        for opcion in ("asegurar","ram","solo"):
+            getattr(self.portada,opcion).setChecked(getattr(anterior,opcion).isChecked())
+        self.portada.validar()
+        vieja.deleteLater()
+        self.idioma.setFocus()
+
+    def inicial(self,a):
+        if a.get("error"):
+            self.fallo(a["error"])
+            return
+        self.info=a
+        if a.get("carpetas_fp"):
+            origen,catalogo,self.destino=a["carpetas_fp"]
+            self.portada.origen.setText(origen)
+            self.portada.trabajo.setText(catalogo)
+        self.portada.cargar(a)
+        self.priv.setText(tr("●  Red bloqueada"))
+        self.conexion.setText(tr("●   Solo local   ·   CPU"))
+        self.conexion.setObjectName("conexion")
+        self.conexion.style().polish(self.conexion)
+        self.configurar.setEnabled(True)
+
+    def fallo(self,c):
+        if c in ("CAMBIO","CERRADO","PROTECCION","EXCLUIDA","INTERCAMBIO"):
+            self.invalidar()
+        dialogo_error(self,c)
+
+    def peticion(self,op,**kw):
+        try:
+            return self.bus.ahora(op,**kw)
+        except Fallo as e:
+            self.fallo(e.codigo)
+            return None
+
+    def navegacion(self):
+        for k,b in self.bts.items():
+            b.setEnabled(not self.trabajando and (k=="Selección" or self.disponible))
+        for b in (self.expo,self.ajustes,self.personas,self.reportes):
+            b.setVisible(self.disponible and not self.trabajando and not (b is self.expo and self.memoria))
+        self.configurar.setEnabled(bool(self.info) and not self.trabajando)
+        self.idioma.setEnabled(not self.origen and not self.trabajando)
+        self.idioma.setToolTip(tr("Elige el idioma antes de abrir una colección.") if not self.origen else
+            tr("Para cambiar el idioma, vuelve a Selección y pulsa Cambiar origen."))
+    def elegir(self,campo,titulo):
+        p=campo.text() or self.info.get("inicio","/")
+        limite=""
+        if self.info.get("carpetas_fp"):
+            indice=0 if campo is self.portada.origen else 1 if campo is self.portada.trabajo else 2
+            limite=self.info["carpetas_fp"][indice]
+            if not self.info["montadas_fp"][indice]:
+                mensaje(self,titulo,tr("Crea esta carpeta local antes de abrir Flatpak y reinicia la aplicación.\n{0}",mostrar(limite)))
+                return
+        d=Selector(self,titulo,p,limite)
+        if d.exec_():
+            campo.setText(d.actual)
+    def nuevo(self):
+        if self.memoria and not confirmar(self,tr("Cerrar la prueba en memoria"),
+                tr("Perderás el perfil, las decisiones y el progreso de esta prueba."),tr("Cambiar origen")):
+            return
+        if self.peticion("nuevo") is None:
+            return
+        self.memoria=False
+        self.priv.setText(tr("●  Red bloqueada"))
+        self.origen=self.trabajo=""
+        self.invalidar()
+        self.portada.solo.setChecked(False)
+        self.portada.origen.clear()
+        self.portada.trabajo.clear()
+        self.portada.clave.clear()
+        if self.info.get("carpetas_fp"):
+            origen,catalogo,self.destino=self.info["carpetas_fp"]
+            self.portada.origen.setText(origen)
+            if not self.portada.ram.isChecked():
+                self.portada.trabajo.setText(catalogo)
+        self.alcance.arbol.clear()
+        self.alcance.filtro.clear()
+        self.alcance.excluidas.clear()
+        self.alcance.raices.clear()
+        self.alcance.base=""
+        self.alcance.etiqueta.clear()
+        self.stack.setCurrentIndex(0)
+        self.ubicacion.setText(tr("Archivo local"))
+    def invalidar(self):
+        self.galeria.descartar_perfil()
+        self.disponible=False
+        self.navegacion()
+    def abierto(self,r):
+        self.menu_activo=True
+        self.memoria=r["memoria"]
+        self.priv.setText(tr("●  Solo RAM · Sin red") if self.memoria else tr("●  Red bloqueada"))
+        self.origen=self.portada.origen.text().rstrip("/")
+        self.trabajo=self.portada.trabajo.text().rstrip("/")
+        self.ubicacion.setText("▸   "+mostrar(self.origen.rsplit("/",1)[-1]))
+        self.alcance.cargar(r)
+        self.stack.setCurrentIndex(1)
+        self.navegacion()
+    def ir(self,vista):
+        if self.trabajando:
+            return
+        self.bts[vista].setChecked(True)
+        if vista=="Selección":
+            self.galeria.vaciar()
+            self.stack.setCurrentIndex(1 if self.origen else 0)
+        elif self.disponible:
+            self.stack.setCurrentIndex(2)
+            self.galeria.cargar(vista)
+
+    def ejecutar(self,op,**kw):
+        self.trabajando=True
+        self.turno+=1
+        self.timer.stop()
+        self.proceso.reiniciar()
+        if op=="iniciar":
+            self.galeria.descartar_perfil()
+            self.disponible=False
+        else:
+            self.galeria.vaciar()
+        self.navegacion()
+        self.stack.setCurrentIndex(3)
+        self.bus.pedir(op,self.recibir,**kw)
+
+    def consultar(self):
+        if self.pidiendo or not self.trabajando:
+            return
+        self.pidiendo=True
+        self.bus.pedir("estado",self.recibir)
+
+    def recibir(self,a):
+        self.pidiendo=False
+        if self.cerrando:
+            return
+        if a.get("error"):
+            self.fin()
+            self.fallo(a["error"])
+            self.proceso.regresar()
+            return
+        self.proceso.cargar(a)
+        if a["trabajando"]:
+            self.timer.start()
+            return
+        self.fin()
+        p=a["progreso"]
+        if p["error_fase"]:
+            self.proceso.incidencia.setText(tr(ERRORES.get(p["error_fase"],"Operación incompleta.")))
+            self.fallo(p["error_fase"])
+            return
+        if p["fase"]=="Cancelado":
+            self.proceso.incidencia.setText(tr("Se conservó lo confirmado. Puedes retomar la tarea al volver al perfil."))
+            return
+        self.disponible=a["listo"]
+        self.alcance.modo.model().item(2).setEnabled(True)
+        self.navegacion()
+        if self.disponible:
+            self.resultados("Biblioteca")
+        if a["operacion"]=="simulacion" and a["simulacion"]:
+            Simulacion(self,a["simulacion"]).exec_()
+        elif a["operacion"]=="exportacion" and a["informe"]:
+            r=a["informe"]
+            titulo=tr("Contenido verificado") if r["estado"]=="COMPLETO" else tr("Exportación incompleta")
+            mensaje(self,titulo,tr("{0} medios y {1} auxiliares verificados byte a byte y por SHA-256.\n\n{2} pendientes · {3} sin campos interpretables · {4} con diferencias de atributos.\n\nProvisionales de intentos anteriores sin validar y sin borrar · {5}\nCarpeta {6}\nConsulta el informe privado para ver las rutas y las diferencias.",r['medios'], r['aux'], r['pendientes'], r['internos'], r['limitaciones'], r['provisionales'], r['carpeta']))
+    def fin(self):
+        self.timer.stop()
+        self.trabajando=False
+        self.navegacion()
+    def resultados(self,vista=None):
+        d=self.peticion("resumen")
+        if d is None:
+            return
+        self.galeria.actualizar_resumen(d)
+        self.stack.setCurrentIndex(2)
+        if vista:
+            self.bts[vista].setChecked(True)
+        self.galeria.cargar(vista)
+        if vista and d["pos"] and d["pos"]<self.galeria.total:
+            self.galeria.pos=d["pos"]//self.galeria.pag*self.galeria.pag
+            self.galeria.cargar()
+            self.galeria.lista.setCurrentRow(d["pos"]%self.galeria.pag)
+
+    def exportar(self):
+        if self.memoria:
+            mensaje(self,tr("Solo en memoria"),tr(ERRORES["SOLO_RAM"]))
+            return
+        if self.galeria.res.get("muestra"):
+            mensaje(self,tr("Muestra parcial"),tr("Selecciona toda la colección y termina el análisis para simular una exportación completa."))
+            return
+        Copias(self).exec_()
+    def etiquetas(self):
+        if Etiquetas(self).exec_():
+            self.resultados()
+    def personas_ui(self):
+        if not self.galeria.res.get("personas"):
+            mensaje(self,tr("Sin grupos de personas"),tr("Activa «Agrupar rostros» en Selección. Se omiten contenidos privados, documentos y caras que no se detecten con suficiente evidencia."))
+            return
+        if Personas(self).exec_():
+            self.resultados()
+    def informes(self):
+        r=self.galeria.res
+        d=QDialog(self)
+        d.setWindowTitle(tr("Informes del catálogo"))
+        d.setMinimumWidth(490)
+        def abrir(op):
+            if op=="medicion":
+                a=self.peticion("medicion")
+                if a:
+                    Medicion(self,a).exec_()
+                return
+            if confirmar(self,tr("Informe privado"),tr("Se mostrarán nombres, rutas y detalles de verificación. Comprueba que tu pantalla es privada."),tr("Ver informe")):
+                Informe(self,op).exec_()
+        detalle_destino=boton(tr("Destino y verificación de cada ruta"),lambda:abrir("informe"))
+        detalle_destino.setVisible(not self.memoria)
+        d.setLayout(caja([etiqueta(tr("Recuento del perfil"),"h2"),
+             etiqueta(tr("{0} entradas inventariadas · {1} medios\n{2} contenidos · {3} copias adicionales\n{4} conjuntos · {5} etiquetas aceptadas\n{6} rutas con enlaces físicos\n{7} análisis fallidos o pendientes\n\nSuma de las rutas {8}\nPor inodo compartido {9}",r['totales'], r['rutas'], r['principales'], r['adicionales'], r['conjuntos'], r['etiquetas'], r['enlaces'], r['pendientes'], bytes_humanos(r['bytes']), bytes_humanos(r['ocupacion'])),"texto",True),
+              fila(boton(tr("Calidad por categoría"),lambda:abrir("medicion")),
+                   boton(tr("Rendimiento"),lambda:Rendimiento(self,r).exec_() if r.get("rendimiento") else None)),
+              boton(tr("Incidencias y omisiones"),lambda:abrir("incidencias")),
+              detalle_destino,fila(1,boton(tr("Cerrar"),d.accept))],margen=21,espacio=15))
+        d.exec_()
+
+    def info_modelos(self):
+        a=self.info
+        if not a:
+            return
+        m=a["modelos"]
+        lineas=["  •  "+k+"    "+(tr("Verificado") if v else tr("Inactivo")) for k,v in m.items()]
+        mensaje(self,tr("Motores y formatos"),"\n".join(lineas)+
+            tr("\n\nLa CPU verifica CLIP al analizar. Si está disponible, activa «Probar GPU AMD» para comparar una inferencia con la CPU. El cálculo vuelve a CPU si Vulkan falla.")+
+            (tr("\n\nSe desactiva el OCR porque hay intercambio a disco o no se pudo comprobar su estado.") if a["swap"] else "")+
+            tr("\n\nPillow, libheif y libjxl para imágenes, LibRaw para RAW y FFmpeg para vídeo. Se muestrean secuencias compatibles. El resultado depende del códec y el archivo."
+            "\n\nPara recuperar modelos abre Opciones antes de elegir una colección. Puedes usar una carpeta «modelos» completa de otra copia verificada de esta versión. Los pesos se validan por SHA-256 sin descargas."))
+
+    def importar_modelos(self):
+        dlg=Selector(self,tr("Elegir carpeta local de modelos"),self.info.get("inicio","/"))
+        if dlg.exec_():
+            dato=self.peticion("modelos_locales",ruta=dlg.actual)
+            if dato:
+                self.info.update(dato)
+                self.portada.cargar(self.info)
+                mensaje(self,tr("Modelos verificados"),tr("Se usarán en esta sesión sin copiarlos. Conserva la carpeta conectada y separada de tus archivos."))
+
+    def opciones(self):
+        d=QDialog(self)
+        d.setMinimumWidth(500)
+        d.setWindowTitle(tr("Opciones de Penguin Frame Sorter"))
+        def menu(quitar):
+            if confirmar(self,tr("Integración voluntaria"),
+                (tr("Retira solamente el acceso creado por este lanzador. Conserva todos los datos.") if quitar else
+                 tr("Crea un acceso al lanzador en el menú de tu usuario. Conserva la carpeta portable en su ubicación."))+
+                 "\n\n"+mostrar(self.info["menu"]), tr("Quitar acceso") if quitar else tr("Añadir al menú")):
+                v=self.peticion("menu",quitar=quitar)
+                if v is not None:
+                    mensaje(d,tr("Menú de aplicaciones"),tr("Acceso retirado.") if quitar else tr("Acceso creado para tu usuario."))
+        instalar=boton(tr("Añadir al menú"),lambda:menu(False))
+        quitar=boton(tr("Quitar acceso"),lambda:menu(True))
+        importar=boton(tr("Usar modelos de otra carpeta"),self.importar_modelos)
+        for b in (instalar,quitar,importar):
+            b.setEnabled(not self.menu_activo and not self.info.get("carpetas_fp"))
+        integracion=[importar,linea(),etiqueta(tr("Acceso opcional del menú"),"h3"),
+            etiqueta(tr("Usa estas opciones antes de elegir una colección. Desinstalar el acceso no borra el catálogo ni las copias."),"menor",True),
+            fila(instalar,quitar)]
+        if self.info.get("carpetas_fp"):
+            integracion=[linea(),etiqueta(tr("Carpetas de Flatpak"),"h3"),etiqueta(tr(
+                "En ~/PenguinFrameSorter usa Originales para las pruebas de lectura, Catalogos para los datos privados y Copias para exportar. No muevas tus originales. El menú y los modelos se incluyen en el paquete."),"menor",True)]
+        d.setLayout(caja([etiqueta(tr("Datos y privacidad"),"h2"),
+            etiqueta(tr("Originales de solo lectura y sin red. Sin historial, miniaturas persistentes ni registros de diagnóstico."),"texto",True),
+            etiqueta(tr(ERRORES["SOLO_RAM"]) if self.memoria else
+                     (tr("Catálogo en ")+mostrar(self.trabajo)+"/Catalogo PenguinFrameSorter/") if self.trabajo else tr("Todavía no hay un catálogo abierto."),"menor",True),
+            boton(tr("Ver formatos y modelos"),self.info_modelos),*integracion,
+            linea(),etiqueta(tr("Proyecto de CyberDi3go · Código propio generado íntegramente por IA.\nGPL v3 o posterior · Sin garantía en la medida permitida por la ley."),"menor",True),
+            fila(1,boton(tr("Cerrar"),d.accept))],margen=22,espacio=14))
+        d.exec_()
+    def guia(self):
+        mensaje(self,tr("Guía rápida"),
+            tr("1. Usa una carpeta local de prueba sin sincronización. Elige otra para el catálogo o activa «Solo en memoria» para una prueba sin guardar ni exportar.\n\n"
+            "2. Despliega solo las ramas necesarias y marca las que quieras excluir. Revisa la lista y pulsa Iniciar.\n\n"
+            "3. En Biblioteca usa Ctrl, Mayús o Todo el filtro para decidir por lote. Las flechas del visor marcan Apartar, Después o Conservar. Ctrl+Z deshace.\n\n"
+            "4. Para reanudar, vuelve a elegir el mismo origen y catálogo. Una exclusión nueva requiere recalcular el perfil.\n\n"
+            "5. Simula las copias en otra carpeta. La autorización del grupo privado va por separado. Consulta después Informes."))
+    def closeEvent(self,ev):
+        texto=(tr("El perfil, las decisiones y el progreso de esta sesión se perderán al cerrar.") if self.memoria
+               else tr("Se detendrá el trabajo y se conservará lo verificado."))
+        if (self.memoria or self.trabajando) and not confirmar(self,tr("Cerrar Penguin Frame Sorter"),texto,tr("Cerrar")):
+            ev.ignore()
+            return
+        self.cerrando=True
+        self.timer.stop()
+        self.galeria.vaciar()
+        self.bus.fin()
+        ev.accept()
+
+def mostrar_interfaz(sock,fallo):
+    app=QApplication(["PenguinFrameSorter"])
+    app.setApplicationName("Penguin Frame Sorter")
+    app.setOrganizationName("Penguin Frame Sorter")
+    app.setQuitOnLastWindowClosed(True)
+    comprobar(not B.sin_conexiones())
+    vigencia()
+    app.setStyle("Fusion")
+    aplicar_tema(False)
+    app.setWindowIcon(icono_ventanas())
+    escudo=SinPortapapeles()
+    app.installEventFilter(escudo)
+    def excepcion(tipo,e,traza):
+        detalle_prueba(e)
+        QMessageBox.warning(None,"Penguin Frame Sorter",tr(ERRORES.get(codigo(e),ERRORES["INTERNO"])))
+    sys.excepthook=excepcion
+    if fallo:
+        # The language selector is deliberately unavailable in this state.
+        es=ERRORES[fallo]
+        elegir_idioma("en")
+        en=tr(es)
+        mensaje(None,"Acceso bloqueado  ·  Access blocked",
+                es+" No se ha abierto la colección. Consulta EMPEZAR.md.\n\n"+
+                en+" Your collection was not opened. See START.md.",
+                ("Cerrar  ·  Close",))
+        return
+    w=Ventana(sock)
+    w.show()
+    comprobar(app.exec_()==0,"INTERNO")

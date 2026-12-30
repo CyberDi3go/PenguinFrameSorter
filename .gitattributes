@@ -1,0 +1,10 @@
+# Identical source bytes across checkouts on Linux and Windows.
+* text=auto eol=lf
+*.sig binary
+*.asc -text
+*.zst binary
+*.xz binary
+*.bundle binary
+*.deb binary
+*.exe binary
+*.dll binary

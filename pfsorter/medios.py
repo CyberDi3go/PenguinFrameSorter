@@ -1,0 +1,413 @@
+"""Servidor de inferencia. Tras el sello solo ve código, modelos y canales anónimos."""
+import os
+import signal
+import time
+import math
+import resource
+import select
+import base64
+import hashlib
+import functools
+import gpu
+from PIL import Image,ImageOps
+from base import *
+from conceptos import ANCLAS,FAUNA,PERFILES
+from vision import Clip,Red,np,norma,describir,detectar,catalogo_modelos
+from privacidad import revisar
+import decodificar
+
+N_TEMAS=sum(map(len,ANCLAS.values()))
+N_ANCLAS=N_TEMAS+sum(len(frases) for _,frases in FAUNA)
+
+def cargar_anclas(f):
+    """Rechaza la tabla entera si se mezclan generaciones del clasificador."""
+    n=N_ANCLAS*512*4
+    datos=f.read(n+1)
+    comprobar(len(datos)==n,"MODELO")
+    a=np.frombuffer(datos,dtype="<f4").reshape(N_ANCLAS,512)
+    comprobar(np.all(np.isfinite(a)) and np.all(np.abs((a*a).sum(axis=1)-1)<1.e-3),"MODELO")
+    return a
+
+def animales(v,m,fondo,resultados):
+    """Contrasta las especies antes de confirmar. Nunca identifica mascotas."""
+    # Una sola frase llamativa no debe dominar todas sus alternativas.
+    # Agrupar primero evita favorecer a una especie por el número de frases.
+    mejores={0:-1.,12:-1.,13:-1.,14:-1.}
+    pos=0
+    for k,frases in FAUNA:
+        parte=v[pos:pos+len(frases)]
+        pos+=len(frases)
+        fuerza=float(parte.max()+parte.mean())*.5
+        mejores[k]=max(mejores[k],fuerza)
+    fondo_ajeno=max(mejores[0],max(s for k,s in m.items() if k not in (12,13,14)))
+    for k in (12,13,14):
+        rival=max(fondo_ajeno,max(s for j,s in mejores.items() if j!=k))
+        s=mejores[k]
+        # Con el umbral inicial, se exige margen de 0,012 para las clases
+        # específicas y de 0,008 para el conjunto heterogéneo de otras aves.
+        evidencia=min((s-.175)*8.5,.28+(s-fondo)*9,.56+(s-rival)*(15 if k==14 else 10))
+        # Conservar una pista general discrepante solo como posible candidata
+        # al umbral inicial. Las personas pueden regular el umbral por tema.
+        previa=min(resultados[k][0],.49)
+        if evidencia>previa:
+            resultados[k]=[round(min(.98,evidencia),3),10]
+        else:
+            resultados[k]=[previa,1]
+
+def calidad(im):
+    g=im.convert("L").resize((192,192),Image.Resampling.BILINEAR)
+    x=np.asarray(g,dtype="f")
+    lap=4*x[1:-1,1:-1]-x[1:-1,:-2]-x[1:-1,2:]-x[:-2,1:-1]-x[2:,1:-1]
+    a=np.asarray(g.resize((9,8),Image.Resampling.LANCZOS))
+    dh=np.packbits(a[:,1:]>a[:,:-1]).tobytes().hex()
+    return dict(luz=round(float(x.mean()),2),nitidez=round(float(lap.var()),2),dh=dh)
+
+def contextual(vector,anclas,meta):
+    """Evidencia relativa, sin interpretar cosenos como probabilidades."""
+    v=anclas@vector
+    i=0
+    m={}
+    conceptos={}
+    for k,ps in ANCLAS.items():
+        valores=v[i:i+len(ps)]
+        i+=len(ps)
+        m[k]=float(np.max(valores)*.8+np.mean(valores)*.2)
+        conceptos[k]=valores
+    # La palabra «screenshot» por sí sola tiene una afinidad visual alta
+    # también con dibujos sin interfaz. Se conserva como indicio débil.
+    m[4]-=.016
+    mayor=max(m.values())
+    fondo=float(np.median(list(m.values())))
+    resultados={}
+    for k,s in m.items():
+        if not k:
+            continue
+        evidencia=min((s-.175)*8.5, .88+(s-mayor)*19, .33+(s-fondo)*14)
+        if k==13 and m[14]>s+.004 or k==14 and m[13]>s+.004:
+            evidencia-=.25
+        if k==4:
+            if meta.get("dispositivo") or m[5]>=s+.012:
+                evidencia-=.18
+            elif m[6]>.267 and m[5]<.234 and s>.225 and not meta.get("codec"):
+                # Captura de juego probable. No se fuerza la procedencia.
+                evidencia=max(evidencia,.55)
+        if k==5:
+            if meta.get("dispositivo") and s>.22:
+                evidencia+=.08
+            if m[6]>.25 and s>.23:
+                evidencia=max(evidencia,min(.88,.4+12*(s-.23)))
+        if k==6 and m[5]>.244 and max(conceptos[6][0],conceptos[6][1],conceptos[6][4])<m[5]-.007:
+            # Una pantalla y los periféricos de juego no bastan para afirmar una partida.
+            evidencia=min(evidencia,.46)
+        if k==1 and s>.245 and m[12]>.24:
+            evidencia=max(evidencia,min(.61,.33+8*(s-.214)))
+        resultados[k]=[round(min(.98,max(0.,evidencia)),3),1]
+    animales(v[i:],m,fondo,resultados)
+    return resultados
+
+def codificar(v):
+    return base64.b64encode(np.asarray(v,dtype="<f2").tobytes()).decode("ascii")
+
+def trama_interfaz(im):
+    """Geometría de controles gráficos. Devuelve dos indicios, nunca píxeles ni texto."""
+    if min(im.size)<96:
+        return False,False
+    # Longitud máxima y memoria acotadas por el decodificador antes de esta etapa.
+    a=np.asarray(im.convert("L"),dtype=np.int16)
+    dx=np.abs(np.diff(a,axis=1))
+    dy=np.abs(np.diff(a,axis=0))
+    if ((dy[:,:-1]<=5)&(dx[:-1,:]<=5)).mean()<.42:
+        return False,False
+    # Reglas alineadas en gran parte de una fila o columna. Se agrupan bordes gruesos.
+    def inicios(m):
+        return np.flatnonzero(m & ~np.r_[False,m[:-1]])
+    x=dx>16
+    y=dy>16
+    columnas=len(inicios(x.mean(axis=0)>.46))
+    filas=len(inicios(y.mean(axis=1)>.46))
+    rejilla=(filas>=2 and columnas>=2) or max(columnas,filas)>=6
+    # Varias líneas de glifos con una sangría o espaciado común.
+    banda=x.mean(axis=1)>.045
+    banda[1:-1]|=banda[2:]&banda[:-2]
+    ini=inicios(banda)
+    fina=np.flatnonzero(banda & ~np.r_[banda[1:],False])
+    utiles=(fina-ini>=3)&(fina-ini<max(24,im.height//10))
+    if utiles.sum()<4:
+        return rejilla,False
+    marcas=ini[utiles]
+    espacios=np.diff(marcas)
+    centros=(marcas+fina[utiles])//2
+    margenes=np.argmax(x[centros],axis=1)
+    # Tolerancias relativas para la escala de la imagen de análisis.
+    def repetido(t,tolerancia):
+        return (np.abs(t-np.median(t))<=tolerancia).sum()>=max(3,len(t)*.65)
+    regulares=repetido(espacios,max(2.,float(np.median(espacios))*.08))
+    alineadas=repetido(margenes,max(3.,im.width*.015))
+    return rejilla,bool(regulares and alineadas)
+
+def corroborar_interfaz(im,meta,etiquetas):
+    # La geometría es una pista para revisión privada. Las cuadrículas
+    # también aparecen en papel, edificios y patrones textiles.
+    if meta.get("dispositivo") or meta.get("codec"):
+        return False
+    indicio=etiquetas.get(4,[0])[0]
+    if not .15<=indicio<.68 or etiquetas.get(5,[0])[0]>=.35 or etiquetas.get(7,[0])[0]>=.45:
+        return False
+    rejilla,alineacion=trama_interfaz(im)
+    if rejilla or alineacion:
+        # Se muestra desde 0,31. El umbral mínimo de aceptación es 0,32.
+        etiquetas[4]=[max(.31,indicio),9]
+        return True
+    return False
+
+def puntuar(modelos,im,meta,usar_ocr,completo=False):
+    r=modelos
+    privado=not usar_ocr or r["clip"] is None
+    sensible,legible,extenso=False,False,False
+    if usar_ocr:
+        try:
+            sensible,legible,extenso=revisar(im)
+            privado|=sensible or legible
+        except BaseException as e:
+            detalle_prueba(e)
+            privado=True
+            usar_ocr=False
+    vector=None
+    etiquetas={}
+    if r["clip"] is not None:
+        apaisada=max(im.size)>min(im.size)*1.23
+        marco=ImageOps.pad(im,(224,224),Image.Resampling.BICUBIC,color=(123,117,104)) if apaisada else im
+        vector=r["clip"].imagen(marco)
+        comprobar(np.all(np.isfinite(vector)),"ANALISIS")
+        etiquetas=contextual(vector,r["anclas"],meta)
+        if apaisada and completo:
+            centro=r["clip"].imagen(im)
+            comprobar(np.all(np.isfinite(centro)),"ANALISIS")
+            for k,p in contextual(centro,r["anclas"],meta).items():
+                etiquetas[k]=max(etiquetas[k],p)
+            vector=norma(vector+centro)
+    if extenso and etiquetas.get(7,[0])[0]>.2:
+        etiquetas[7]=max(etiquetas.get(7,[0,0]),[.61,3])
+    if extenso and etiquetas.get(4,[0])[0]>.45 and not meta.get("dispositivo") and etiquetas.get(5,[0])[0]<.35:
+        etiquetas[4]=max(etiquetas[4],[.72,4])
+    if r["clip"] is not None and corroborar_interfaz(im,meta,etiquetas):
+        privado=True
+    if sensible:
+        etiquetas[11]=[.95,3]
+    if (etiquetas.get(11,[0])[0]>=.28 or etiquetas.get(7,[0])[0]>=.42
+            or etiquetas.get(4,[0])[0]>=.55 or meta.get("movimiento")
+            or meta.get("solo_previa")):
+        privado=True
+    if privado and 11 not in etiquetas:
+        etiquetas[11]=[.2,7]
+    return etiquetas,vector,privado,usar_ocr
+
+def estrato(im,meta):
+    """Señales efímeras para escoger la muestra. Sin texto reconocido ni miniatura."""
+    a=np.asarray(im.resize((8,8),Image.Resampling.BOX),dtype="f")
+    color=a.mean(axis=(0,1))
+    brillo=a.mean(axis=2)
+    contraste=float(brillo[:4].mean()-brillo[4:].mean())
+    escena=[int(im.width>im.height*1.1)-int(im.height>im.width*1.1),
+            int(color.mean()//52),
+            3 if float(color.max()-color.min())<18 else int(color.argmax()),
+            int(contraste>20)-int(contraste< -20),
+            int(brillo.std()//32)]
+    camara=meta.get("dispositivo","")
+    return {"camara":hashlib.sha256(camara.encode("utf-8")).hexdigest()[:20] if camara else "",
+            "anio":meta.get("fecha","")[:4],"escena":escena}
+
+def combinar(modelos,src,q,control):
+    ini=time.monotonic()
+    caras=[]
+    meta={}
+    puntos={}
+    marcas=[]
+    imagen=None
+    dudas=False
+    privada=False
+    visto=0
+    vector=None
+    ocr=bool(q["ocr"] and modelos["ocr"])
+    while True:
+        # El catálogo solo recibe en este canal. Un cierre de su sentido de
+        # envío interrumpe el muestreo sin conceder permiso para enviar señales.
+        listos=select.select([src,control],[],[])[0]
+        comprobar(control not in listos,"CERRADO")
+        trama=recibir(src)
+        if trama.get("error"):
+            raise Fallo(trama["error"])
+        if trama.get("fin"):
+            break
+        if trama["meta"].get("fallo"):
+            dudas=True
+            continue
+        if not visto:
+            meta=trama["meta"]
+        if q["accion"]=="meta":
+            continue
+        w,h=trama["w"],trama["h"]
+        comprobar(0<w<=q["lado"] and 0<h<=q["lado"] and len(trama["_bin"])==w*h*3)
+        if q["accion"]=="vista":
+            comprobar(recibir(src).get("fin"),"ANALISIS")
+            return trama
+        img=Image.frombytes("RGB",(w,h),bytes(trama.pop("_bin")))
+        if q["accion"]=="estrato":
+            comprobar(recibir(src).get("fin"),"ANALISIS")
+            return estrato(img,meta)
+        if q["accion"]=="rostros":
+            comprobar(recibir(src).get("fin"),"ANALISIS")
+            if modelos["detector"] is None:
+                raise Fallo("MODELO")
+            lienzo,cajas=detectar(modelos["detector"],img)
+            if modelos["identidad"] is not None:
+                for p,rect,pts in cajas:
+                    if p>=.83 and min(rect[2:])>=28:
+                        v=describir(modelos["identidad"],lienzo,pts)
+                        caras.append([codificar(v),[round(float(a/640),5) for a in rect]])
+            return {"caras":caras,"persona":bool(cajas)}
+        resultado,vec,priv,ocr=puntuar(modelos,img,meta,ocr,q["lado"]>=1536)
+        privada|=priv
+        if not visto:
+            imagen=img
+            meta.update(calidad(img))
+        if vec is not None:
+            vector=vec if vector is None else vector+vec
+        momento=round(trama["meta"].get("instante",0),3)
+        marcas.append([momento,[k for k,z in resultado.items() if z[0]>=.6]])
+        for k,r in resultado.items():
+            puntos[k]=max(puntos.get(k,[0,0]),r)
+        visto+=1
+    if q["accion"]=="meta":
+        return {"meta":meta}
+    comprobar(visto>0,"ANALISIS")
+    # El muestreo temporal deja intervalos sin examinar. El conjunto queda protegido.
+    privada|=bool(dudas or q["tipo"]=="video" or meta.get("cuadros",1)>1 or meta.get("secuencia"))
+    if privada:
+        meta.pop("dh",None)
+        caras=[]
+    return dict(meta=meta,privado=bool(privada),ocr=ocr,caras=caras,parcial=dudas,
+                estado="FALLO_IA" if modelos["clip"] is None else "OK",
+                vector=codificar(norma(vector)) if vector is not None and not privada else "",
+                puntos={k:v for k,v in puntos.items() if v[0]>=.15},
+                momentos=marcas if visto>1 else [],seg=round(time.monotonic()-ini,4))
+
+def clasificar(sock,fd,q,modelos,tubo=None):
+    vigencia()
+    comprobar(fcntl.fcntl(fd,fcntl.F_GETFL)&os.O_ACCMODE==os.O_RDONLY)
+    limitar_mb(max(1664,q["mb"]),150 if q["accion"]=="analizar" else 45)
+    # Este hijo no conserva el descriptor durante OCR, comparación o inferencia.
+    signal.signal(signal.SIGCHLD,signal.SIG_DFL)
+    flujo,pid=hijo(decodificar.ejecutar,fd,q,conservar=(fd,))
+    os.close(fd)
+    signal.signal(signal.SIGALRM,signal.SIG_DFL)
+    signal.alarm(300 if q["accion"]=="analizar" else 60)
+    try:
+        # Ninguna petición puede reactivar un OCR deshabilitado al arrancar.
+        if modelos.get("swap"):
+            q["ocr"]=False
+        if tubo is not None:
+            modelos["clip"]=gpu.Inferencia(modelos["clip"],tubo)
+        res=combinar(modelos,flujo,q,sock)
+        if q["accion"]=="analizar":
+            res["acelerado"]=tubo is not None and not modelos["clip"].error
+        res["rss"]=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        responder(sock,res)
+    except BaseException as e:
+        detalle_prueba(e)
+        enviar(sock,{"error":codigo(e) if isinstance(e,Fallo) else "ANALISIS"})
+    finally:
+        terminar(flujo,pid)
+
+def biblioteca():
+    for m in list(sys.modules.values()):
+        ruta=getattr(m,"__path__",None)
+        if isinstance(ruta,list):
+            ruta[:]=[x.removeprefix(CORE) for x in ruta]
+    p="/lib/python3.13"
+    sys.path[:]=["/app",p,p+"/lib-dynload",p+"/site-packages"]
+    os.environ["LIBHEIF_PLUGIN_PATH"]="/lib/heif"
+    os.environ["PFSORTER_MODELOS"]="/modelos"
+    os.environ["PFSORTER_NATIVE"]="/lib"
+
+def probar_vision(sock,modelo):
+    """Control numérico acotado antes de procesar medios, sin acceso a la colección."""
+    vigencia()
+    limitar_mb(1664,30)
+    v=modelo.imagen(Image.new("RGB",(224,224),"red"))
+    comprobar(v.shape==(512,) and np.all(np.isfinite(v)) and abs(float(v@v)-1)<1.e-3,"MODELO")
+    enviar(sock,{"validado":True})
+
+def servidor(sock,fd_modelos,swap,tarjetas=()):
+    acelerador=gpu.Gestor(tarjetas,fd_modelos)
+    if recinto.FLATPAK:
+        recinto.modelos(fd_modelos)
+    else:
+        if fd_modelos is not None:
+            os.fchdir(fd_modelos)
+            os.unshare(os.CLONE_NEWNS)
+            with cerrar(os.open(".",RUTA|os.O_DIRECTORY)) as fd:
+                comprobar(identidad(os.fstat(fd))==identidad(os.fstat(fd_modelos)),"CAMBIO")
+                comprobar(B.enlazar_ro(fd,os.fsencode(CORE+"/modelos"),0)==0)
+            os.close(fd_modelos)
+        encerrar(CORE)
+        biblioteca()
+    proteger()
+    from PIL import PngImagePlugin,JpegImagePlugin,TiffImagePlugin,GifImagePlugin,BmpImagePlugin,WebPImagePlugin,MpoImagePlugin
+    signal.signal(signal.SIGCHLD,signal.SIG_IGN)
+    disponibles=catalogo_modelos()
+    preparados=dict(clip=None,detector=None,identidad=None,anclas=None,
+                    ocr=disponibles["spa.traineddata"] and disponibles["eng.traineddata"],swap=swap)
+    enviar(sock,{"modelos":disponibles,"ocr":preparados["ocr"] and not swap,"acelerador":acelerador.estado})
+    def responder_solicitud(q):
+        vigencia()
+        if q["op"]=="fin":
+            return {}
+        if q["op"]=="cargar":
+            if disponibles["clip.f16"] and preparados["clip"] is None:
+                try:
+                    preparados["clip"]=Clip()
+                    with open((CORE if recinto.FLATPAK else "")+"/app/anclas.f32","rb") as f:
+                        preparados["anclas"]=cargar_anclas(f)
+                    # El servidor no ejecuta la primera inferencia sin límite.
+                    # Si el hijo expira no se admiten resultados de ese motor.
+                    prueba,pid_prueba=hijo(probar_vision,preparados["clip"])
+                    try:
+                        comprobar(recibir(prueba)=={"validado":True},"MODELO")
+                    finally:
+                        terminar(prueba,pid_prueba)
+                except BaseException as e:
+                    detalle_prueba(e)
+                    preparados["clip"]=None
+                    preparados["anclas"]=None
+            if q.get("caras"):
+                for k,nom in (("detector","yunet.onnx"),("identidad","sface.onnx")):
+                    if preparados[k] is None and disponibles[nom]:
+                        try:
+                            preparados[k]=Red(nom)
+                        except BaseException as e:
+                            detalle_prueba(e)
+            preparados["gpu"]=q.get("gpu",False)
+            if preparados["gpu"]:
+                acelerador.activar(preparados["clip"])
+            return {"clip":preparados["clip"] is not None,"ocr":preparados["ocr"] and not swap,
+                    "caras":bool(q.get("caras")) and preparados["detector"] is not None and preparados["identidad"] is not None,
+                    "acelerador":acelerador.estado if preparados["gpu"] else "CPU",
+                    "vram":acelerador.memoria,
+                    "rss":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
+        comprobar(q["op"]=="medio")
+        fd=q["_fd"]
+        comprobar(q["accion"] in ("analizar","vista","meta","rostros","estrato"))
+        comprobar(q["mb"] in [v["mb"] for v in PERFILES.values()] and
+                  0<=q["muestras"]<=12 and 0<=q["refinar"]<=6)
+        tubo=acelerador.canal() if q["accion"]=="analizar" and preparados.get("gpu") else None
+        try:
+            trabajo,_=hijo(clasificar,fd,q,preparados,tubo,conservar=[fd,tubo])
+        finally:
+            if tubo:
+                tubo.close()
+        return {"_fd":trabajo.detach()}
+    try:
+        atender(sock,responder_solicitud)
+    finally:
+        acelerador.cerrar()

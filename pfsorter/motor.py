@@ -1,0 +1,296 @@
+"""Bucle transaccional del catálogo, sin acceso a las rutas de la colección."""
+import collections
+import select
+import sqlite3
+from base import *
+from almacen import Almacen,iniciar_privado
+from inventario import Inventario
+from revision import Revision
+from planes import Planes
+from conceptos import PERFILES
+
+def progreso():
+    return dict(fase="En espera",total=0,hechos=0,rutas=0,bytes=0,en_copia=0,incidencias=0,
+                ia=0.,video=0.,n_foto=0,n_video=0,fotogramas=0,lectura=0.,verificacion=0.,rss=0,
+                reusados=0,plan="",error_fase="")
+
+class Motor(Almacen,Inventario,Revision,Planes):
+    def __init__(self,clave,origen,memoria=False):
+        Almacen.__init__(self,clave,origen,memoria)
+        self.medios=self.lector=self.destino=self.trabajo=None
+        self.excluidas=set(self.cargar("exclusiones"))
+        self.simulacion=None
+        self.informe=self.cargar("informe",None)
+        self.avance=progreso()
+        self.motor={}
+        self.pausado=False
+        self.suspendido=None
+        self.pausas=0.
+        self.operacion=""
+        self.inicio=self.t0=time.monotonic()
+        self.opciones=self.cargar("opciones",{"perfil":"Equilibrado","procesos":1,"caras":False,"ocr":True})
+        self.recuento_fijo=self.resumen_actual=None
+        self.referencias={}
+        self.umbrales={k:u for k,_,u in self.categorias()}
+
+    def reloj(self):
+        return (self.suspendido if self.suspendido is not None else time.monotonic())-self.pausas
+
+    def ajustar_pausa(self,valor):
+        if valor and not self.pausado:
+            self.suspendido=time.monotonic()
+        elif not valor and self.pausado:
+            self.pausas+=time.monotonic()-self.suspendido
+            self.suspendido=None
+        self.pausado=valor
+
+    def fase(self,nombre,total=0):
+        self.t0=self.reloj()
+        self.avance.update(fase=nombre,hechos=0,total=total,error_fase="")
+        self.confirmar()
+
+    def estado(self):
+        n=self.reloj() if self.trabajo else getattr(self,"fin",self.inicio)
+        dur=n-self.inicio
+        dt=n-self.t0
+        a=self.avance.copy()
+        a["rss_catalogo"]=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        a["segundos"]=int(dur)
+        den=a["lectura"] or dur
+        a["tasa"]=int(a["bytes"]/den) if den>1 and self.operacion=="analisis" else 0
+        a["velocidad"]=a["hechos"]/max(.01,dt)
+        a["eta"]=int((a["total"]-a["hechos"])/max(.001,a["velocidad"])) if (
+            dt>6 and a["hechos"]>=8 and a["total"]>=a["hechos"] and self.trabajo and not self.pausado) else None
+        if self.memoria:
+            a["tam_catalogo"]=self.escalar("PRAGMA page_count")*4096
+            a["libres"]=(128<<20)-a["tam_catalogo"]
+        else:
+            a["tam_catalogo"]=os.stat(self.archivo).st_size
+            disco=os.statvfs(".")
+            a["libres"]=disco.f_bavail*disco.f_frsize
+        return dict(progreso=a,trabajando=self.trabajo is not None,pausa=self.pausado,
+                    listo=self.cargar("listo",False),motor=self.motor,operacion=self.operacion,
+                    simulacion=self.simulacion,informe=self.informe)
+
+    def recuento_inventario(self):
+        n=self.activas()
+        g=self.escalar("SELECT count(*) FROM grupos")
+        cnt=n.get("foto",0)+n.get("video",0)
+        return dict(rutas=cnt,principales=g,adicionales=cnt-g,
+                 totales=sum(n.values()),tipos=n,
+                 incidencias=self.escalar("SELECT count(*) FROM rutas WHERE activo=1 AND problema<>'' AND problema<>'DOCUMENTO'"),
+                 conjuntos=self.escalar("SELECT count(DISTINCT conjunto) FROM rutas WHERE activo=1 AND conjunto<>''"),
+                 bytes=self.escalar("SELECT sum(tam) FROM rutas WHERE activo AND tipo IN ('foto','video','aux')"),
+                 ocupacion=self.escalar("SELECT sum(tam) FROM (SELECT max(tam) tam FROM rutas WHERE activo AND tipo IN ('foto','video','aux') GROUP BY fisico)"),
+                 enlaces=self.escalar("SELECT count(*) FROM rutas WHERE activo AND tipo IN ('foto','video') AND json_extract(firma,'$[6]')>1"),
+                 pendientes=self.escalar("SELECT count(*) FROM grupos WHERE estado<>'OK'"),
+                 muestra=self.cargar("muestra",False))
+
+    def totales(self):
+        # Navegar, ampliar y marcar una foto no exige volver a sumar cientos
+        # de miles de tamaños. Nada se reutiliza antes del cierre del análisis.
+        listo=self.cargar("listo",False)
+        epoca=self.cargar("epoca")
+        if listo and self.resumen_actual and self.resumen_actual[0]==epoca:
+            res=dict(self.resumen_actual[1])
+        else:
+            res=dict(self.recuento_fijo) if listo and self.recuento_fijo else self.recuento_inventario()
+            if listo and not self.recuento_fijo:
+                self.recuento_fijo=dict(res)
+            res.update(etiquetas=self.escalar("SELECT count(*) FROM etiquetas WHERE aceptada=1"),
+                       privadas=self.escalar("SELECT count(*) FROM grupos WHERE privado=1"),
+                       similares=self.escalar("SELECT count(*) FROM grupos WHERE similar<>''"),
+                       categorias=self.categorias(),personas=self.personas())
+            res["por_categoria"]=dict(self.sql("SELECT k,count(*) FROM etiquetas WHERE aceptada>=0 GROUP BY k"))
+            if res["muestra"]:
+                res["procesados"]=self.escalar("SELECT count(*) FROM grupos WHERE estado<>'PENDIENTE'")
+                res["privadas_muestra"]=self.escalar("SELECT count(*) FROM grupos WHERE privado=1 AND estado<>'PENDIENTE'")
+            if listo:
+                self.resumen_actual=(epoca,dict(res))
+        res["pos"]=self.cargar("posicion",0)
+        if listo:
+            res["rendimiento"]=self.cargar("rendimiento",{})
+            res["copia_anterior"]=self.cargar("informe",{})
+        return res
+
+    def incidencias(self,q):
+        base=" FROM rutas WHERE activo=1 AND problema<>''"
+        args=[]
+        if q.get("u"):
+            base+=" AND u=?"
+            args.append(q["u"])
+        return dict(total=self.escalar("SELECT count(*)"+base,args),filas=[
+            dict(u=u,ruta=ruta_visible(self.leer(p),None if args else 1024) if q.get("revelar") is True else "",codigo=c)
+            for u,p,c in self.sql("SELECT u,ruta,problema"+base+" ORDER BY u LIMIT 100 OFFSET ?",(*args,max(0,int(q.get("pos",0)))))])
+
+    def sustituir(self,nombre,nuevo=None):
+        actual=getattr(self,nombre)
+        if actual:
+            actual.close()
+        setattr(self,nombre,nuevo)
+
+    def detener(self,err=None):
+        if self.trabajo is not None:
+            self.trabajo.close()
+            self.trabajo=None
+            self.ajustar_pausa(False)
+            self.fin=self.reloj()
+            self.avance["fase"]="Interrumpido" if err else "Cancelado"
+            self.avance["error_fase"]=err or ""
+            if self.operacion=="analisis":
+                self.guardar("listo",False)
+            self.confirmar()
+
+    def resolver(self,q):
+        vigencia()
+        op=q["op"]
+        if self.memoria:
+            comprobar(op not in ("destino","simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
+        if op=="estado":
+            return self.estado()
+        if op=="fin":
+            self.detener()
+            return {}
+        if op=="cancelar":
+            self.detener()
+            return self.estado()
+        if op=="pausa":
+            if self.trabajo:
+                self.ajustar_pausa(bool(q["valor"]))
+                self.confirmar()
+            return self.estado()
+        if op=="cerrar_perfil":
+            self.detener()
+            self.sustituir("lector")
+            self.sustituir("destino")
+            self.simulacion=None
+            self.informe=None
+            self.invalidar()
+            return {}
+        if op=="consulta":
+            return self.consulta(q["filtro"])
+        if op=="valores":
+            comprobar(not self.trabajo,"PENDIENTE")
+            return self.valores(q)
+        if op=="resumen":
+            return self.totales()
+        if op=="incidencias":
+            return self.incidencias(q)
+        if op=="posicion":
+            self.guardar("posicion",max(0,int(q["pos"])))
+            return {}
+        if op=="informe":
+            return self.mapa(q)
+        if op=="atributos":
+            return self.atributos(q)
+        if op=="vista":
+            return self.vista(q)
+        if op=="detalle":
+            return self.detalle(q)
+        if op=="componentes":
+            return self.componentes(q)
+        comprobar(not self.trabajo,"PENDIENTE")
+        if op=="medicion":
+            return self.medicion()
+        if op=="rostros":
+            return self.galeria_caras(q)
+        if op=="prevision":
+            return self.prevision(q)
+        if op in ("destino","lector","medios"):
+            self.sustituir(op,ipc(q))
+            if op=="destino":
+                self.simulacion=None
+            return {}
+        if op in ("simular","exportar","iniciar"):
+            self.avance=progreso()
+            self.suspendido=None
+            self.pausas=0.
+            self.t0=self.inicio=time.monotonic()
+            self.pausado=False
+            self.operacion={"simular":"simulacion","exportar":"exportacion","iniciar":"analisis"}[op]
+            if op=="simular":
+                self.simulacion=None
+                self.informe=None
+                self.trabajo=self.planificar(q)
+            elif op=="exportar":
+                self.informe=None
+                self.trabajo=self.exportar(q)
+            else:
+                comprobar(self.lector and self.medios)
+                self.excluidas=set(q["exclusiones"])
+                self.opciones=q["opciones"]
+                comprobar(self.opciones["perfil"] in PERFILES and 1<=self.opciones["procesos"]<=3,"SELECCION")
+                self.simulacion=self.informe=None
+                self.trabajo=self.ejecutar_analisis(q)
+            self.paso()
+            return self.estado()
+        if op in ("accion","cara","categoria"):
+            self.simulacion=None
+            try:
+                return {"accion":self.accion,"cara":self.gestionar_cara,"categoria":self.categoria}[op](q)
+            except BaseException:
+                self.db.rollback()
+                self.en_transaccion()
+                raise
+        raise Fallo("SELECCION")
+
+    def paso(self):
+        try:
+            next(self.trabajo)
+        except StopIteration:
+            self.trabajo=None
+            self.fin=self.reloj()
+            self.avance["fase"]="Finalizado"
+            self.confirmar()
+        except BaseException as e:
+            detalle_prueba(e)
+            lleno=self.memoria and (isinstance(e,MemoryError) or
+                  getattr(e,"sqlite_errorcode",None)==sqlite3.SQLITE_FULL)
+            self.detener("TOPE_RAM" if lleno else codigo(e))
+
+def servidor(sock,fd,origen,clave):
+    memoria=fd is None
+    if memoria:
+        if recinto.FLATPAK:
+            recinto.limitar([])
+        # Ahora no hay acceso a ficheros ni descriptor
+        # de carpeta, ni escrituras disponibles antes de abrir SQLite.
+        proteger()
+        candado=None
+    else:
+        candado=iniciar_privado(fd)
+    try:
+        m=Motor(clave,origen,memoria)
+    except sqlite3.DatabaseError as e:
+        if getattr(e,"sqlite_errorcode",None)==sqlite3.SQLITE_FULL:
+            raise Fallo("TOPE_RAM" if memoria else "ESPACIO") from None
+        raise Fallo("CATALOGO") from None
+    del clave
+    enviar(sock,{"exclusiones":m.cargar("exclusiones"),"opciones":m.opciones,
+                 "reanudar":bool(m.cargar("perfil",None)),"categorias":m.categorias(),
+                 "memoria":memoria,"cifrado":bool(m.cofre.k),"posicion":m.cargar("posicion",0)})
+    try:
+        while True:
+            if m.trabajo and not m.pausado:
+                limite_t=time.monotonic()+.045
+                while m.trabajo and time.monotonic()<limite_t:
+                    m.paso()
+                if not select.select([sock],[],[],0)[0]:
+                    continue
+            q=recibir(sock)
+            try:
+                salida=m.resolver(q)
+            except Exception as e:
+                detalle_prueba(e)
+                salida={"error":codigo(e)}
+            finally:
+                if "_fd" in q:
+                    os.close(q.pop("_fd"))
+            responder(sock,salida)
+            if q["op"]=="fin":
+                return
+    finally:
+        m.detener()
+        m.cerrar()
+        if candado is not None:
+            os.close(candado)

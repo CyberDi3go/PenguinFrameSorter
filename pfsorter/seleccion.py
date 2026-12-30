@@ -1,0 +1,361 @@
+"""Navegación local sin QFileDialog, portales, historial ni previsualizaciones."""
+from estilo import *
+from conceptos import PERFILES
+from base import ruta_visible
+
+class Selector(QDialog):
+    def __init__(self,principal,titulo,ruta,limite=""):
+        super().__init__(principal)
+        self.owner=principal
+        self.limite=limite
+        self.setWindowTitle("Penguin Frame Sorter  ·  "+titulo)
+        self.resize(690,545)
+        self.camino=campo(tr("Escribe una ruta local absoluta"))
+        self.camino.setText(ruta)
+        self.camino.returnPressed.connect(self.abrir)
+        self.lista=QListWidget()
+        self.lista.itemDoubleClicked.connect(self.entrar)
+        self.aviso=etiqueta(tr("No hay vistas previas ni historial de navegación."),"menor",True)
+        self.actual=""
+        self.elegir=boton(tr("Elegir esta carpeta"),self.usar,"primario")
+        self.elegir.setEnabled(False)
+        self.mas=boton(tr("Más carpetas"),lambda:self.abrir(True),"liga")
+        self.mas.hide()
+        self.arriba=boton("↑",self.subir)
+        self.setLayout(caja([etiqueta(titulo,"h2"),fila(self.arriba,self.camino,boton(tr("Abrir"),self.abrir)),
+             self.lista,fila(self.mas,(self.aviso,1)),fila(boton(tr("Cancelar"),self.reject),1,self.elegir)],margen=22))
+        self.abrir()
+
+    def abrir(self,mas=False):
+        p=self.camino.text().rstrip("/") or "/"
+        if self.limite:
+            if p!=self.limite and not p.startswith(self.limite+"/"):
+                p=self.limite
+                self.camino.setText(p)
+            self.arriba.setEnabled(p!=self.limite)
+        try:
+            d=self.owner.bus.ahora("carpetas",ruta=p,desde=self.desde if mas else "")
+        except Fallo as e:
+            self.aviso.setText(tr(ERRORES[e.codigo]))
+            self.lista.clear()
+            self.elegir.setEnabled(False)
+            self.mas.hide()
+            return
+        self.actual=p
+        if not mas:
+            self.lista.clear()
+        for k in d["rutas"]:
+            item=QListWidgetItem("▸    "+ruta_visible(k))
+            item.setData(Qt.UserRole,k)
+            self.lista.addItem(item)
+        self.desde=d["rutas"][-1] if d["rutas"] else ""
+        self.mas.setVisible(d["mas"])
+        self.elegir.setEnabled(bool(p!="/"))
+        self.aviso.setText(tr("Doble clic para entrar en una carpeta.") if self.lista.count() else tr("Sin subcarpetas visibles."))
+    def subir(self):
+        self.camino.setText(self.camino.text().rstrip("/").rpartition("/")[0] or "/")
+        self.abrir()
+    def entrar(self,item):
+        self.camino.setText(self.actual.rstrip("/")+"/"+item.data(Qt.UserRole))
+        self.abrir()
+    def usar(self):
+        if self.actual!=(self.camino.text().rstrip("/") or "/"):
+            self.abrir()
+        if self.elegir.isEnabled():
+            self.accept()
+
+class Portada(QWidget):
+    def __init__(self,owner):
+        super().__init__()
+        self.owner=owner
+        self.origen=campo(tr("Carpeta con fotos y vídeos"))
+        self.trabajo=campo(tr("Fuera del origen y del destino"))
+        self.clave=campo(tr("Contraseña del catálogo · mínimo 8 caracteres"),True)
+        self.asegurar=QCheckBox(tr("Cifrar los datos privados con contraseña"))
+        self.clave.setVisible(False)
+        self.asegurar.toggled.connect(self.clave.setVisible)
+        self.estado=etiqueta(tr("Comprobando motores locales…"),"menor",True)
+        self.seg=etiqueta(tr("Verificando entorno"),"verde",True)
+        self.modelo=etiqueta(tr("Comprobando integridad…"),"texto",True)
+        self.analisis=etiqueta(tr("Comprobando disponibilidad…"),"texto",True)
+        self.grafica=etiqueta(tr("Motor de CPU"),"texto",True)
+        self.avanzar=boton(tr("Revisar carpetas   →"),self.continuar,"primario","preparar")
+        self.avanzar.setEnabled(False)
+        self.solo=QCheckBox(tr("He elegido material desechable de prueba"))
+        self.solo.toggled.connect(self.validar)
+        self.ram=QCheckBox(tr("Solo en memoria"))
+        self.ram.setEnabled(False)
+        self.ram.toggled.connect(self.cambiar_catalogo)
+        self.elegir_cat=boton(tr("Elegir…"),lambda:owner.elegir(self.trabajo,tr("Elegir carpeta para el catálogo")),nombre="catalogo")
+        self.aviso_cat=etiqueta("","menor",True)
+        self.aviso_clave=etiqueta("","menor",True)
+        self.aviso_cat.setMinimumHeight(32)
+        self.aviso_clave.setMinimumHeight(32)
+        for entrada in (self.origen,self.trabajo,self.clave):
+            entrada.textChanged.connect(self.validar)
+        self.asegurar.toggled.connect(self.validar)
+        self.cambiar_catalogo(False)
+        rutas=panel(etiqueta(tr("Ubicaciones"),"h2"),
+            etiqueta(tr("Carpeta de origen"),"h3"),
+            fila((self.origen,1),boton(tr("Elegir…"),lambda:owner.elegir(self.origen,tr("Elegir carpeta de origen")),nombre="origen")),
+            etiqueta(tr("Solo lectura. Se respetarán tus exclusiones."),"menor",True),
+            fila(etiqueta(tr("Catálogo privado"),"h3"),1,self.ram),
+            fila((self.trabajo,1),self.elegir_cat),self.aviso_cat,
+            self.asegurar,self.clave,
+            self.aviso_clave,
+            1,espacio=10,margen=20)
+        motores=panel(etiqueta(tr("Estado del equipo"),"h2"),self.seg,linea(),
+            etiqueta(tr("RECONOCIMIENTO"),"ceja"),self.modelo,self.analisis,
+            etiqueta(tr("PROCESAMIENTO"),"ceja"),self.grafica,1,
+            fila(boton(tr("Formatos y motores"),owner.info_modelos,"liga"),1),espacio=11,margen=20)
+        self.advertencia=etiqueta(tr("Pendiente de validación en Arch Linux. Prueba solo con archivos desechables."),"cuidado",True)
+        centro=QWidget()
+        centro.setLayout(columna(VistaPortada(),
+            fila((rutas,11),(motores,8),espacio=16),
+            self.advertencia,
+            fila(self.solo,1,self.avanzar),espacio=15))
+        centro.setMinimumWidth(690)
+        self.setLayout(columna((centro,1),espacio=0))
+    def cambiar_catalogo(self,memoria):
+        if memoria:
+            self.asegurar.setChecked(False)
+            self.trabajo.clear()
+            self.clave.clear()
+        for w in (self.trabajo,self.elegir_cat,self.asegurar):
+            w.setEnabled(not memoria)
+        if not memoria and not self.trabajo.text() and self.owner.info.get("carpetas_fp"):
+            self.trabajo.setText(self.owner.info["carpetas_fp"][1])
+        self.trabajo.setPlaceholderText(tr("Sin carpeta de catálogo") if memoria else tr("Fuera del origen y del destino"))
+        self.aviso_cat.setText(tr("Hasta 5.000 entradas y 128 MiB de catálogo. Sin archivos ni copias.")
+            if memoria else tr("Usa una carpeta local sin sincronización. Se guardará en «Catalogo PenguinFrameSorter»."))
+        self.aviso_clave.setText(tr("Al cerrar o cambiar de origen se pierden las decisiones y el perfil.")
+            if memoria else tr("La contraseña no se puede recuperar. Las copias quedan sin cifrar."))
+        self.validar()
+    def validar(self):
+        ubicacion=self.trabajo.text() or (self.ram.isChecked() and self.ram.isEnabled())
+        if self.owner.info.get("carpetas_fp"):
+            origen,catalogo,_=self.owner.info["montadas_fp"]
+            ubicacion=ubicacion and origen and (catalogo or self.ram.isChecked())
+        self.avanzar.setEnabled(bool(self.owner.info and self.origen.text() and ubicacion and
+            self.solo.isChecked() and (not self.asegurar.isChecked() or len(self.clave.text())>=8)))
+    def cargar(self,a):
+        self.ram.setEnabled(not a["swap"])
+        self.ram.setToolTip(tr(ERRORES["RAM_NO_SEGURA"]) if a["swap"] else
+                    tr("Sesión de prueba sin escribir en disco. Se pierde al cerrar o cambiar de origen."))
+        self.seg.setText(tr("●  Red bloqueada · procesos aislados"))
+        if a.get("carpetas_fp"):
+            self.seg.setText(tr("●  Flatpak · Sin red · Landlock activo"))
+            faltan=[k for k,m in zip(("Originales","Catalogos","Copias"),a["montadas_fp"]) if not m]
+            self.advertencia.setText(tr("Crea en ~/PenguinFrameSorter las carpetas que faltan y vuelve a abrir la aplicación. Faltan {0}.",", ".join(faltan))
+                if faltan else tr("Versión de prueba · Usa solo copias desechables en ~/PenguinFrameSorter/Originales."))
+        modelos=a["modelos"]
+        self.modelo.setText(tr("CLIP · imagen y texto") if modelos["clip.f16"] else tr("CLIP no disponible"))
+        self.analisis.setText(("OCR · ES + EN" if a["ocr"] else tr("OCR desactivado"))+
+              (tr("   ·   Rostros opcionales") if modelos["yunet.onnx"] and modelos["sface.onnx"] else tr("   ·   Sin rostros")))
+        gpu=tr("Sin GPU AMD compatible detectada")
+        if a.get("carpetas_fp"):
+            gpu=tr("Flatpak · cálculo por CPU")
+        elif a["gpu"]:
+            gpu=a["gpu"][0][0]+" · "+bytes_humanos(a["gpu"][0][1])+" VRAM"
+            gpu+=tr(" · pendiente de prueba") if a["acelerador"]=="PENDIENTE" else tr(" · CPU activa")
+        self.grafica.setText("CPU  ·  "+str(a["cpu"])+tr(" hilos disponibles\n")+bytes_humanos(a["ram"])+tr(" de RAM\n")+gpu)
+        self.validar()
+    def continuar(self):
+        a=self.owner.peticion("abrir",origen=self.origen.text().rstrip("/"),trabajo=self.trabajo.text().rstrip("/"),
+                memoria=self.ram.isChecked(),clave=self.clave.text() if self.asegurar.isChecked() else "")
+        self.clave.clear()
+        if a is not None:
+            self.owner.abierto(a)
+
+class Alcance(QWidget):
+    def __init__(self,owner):
+        super().__init__()
+        self.owner=owner
+        self.raices=set()
+        self.bloqueo=False
+        self.cambio=False
+        self.etiqueta=etiqueta("","menor",True)
+        self.arbol=QTreeWidget()
+        self.arbol.setHeaderHidden(True)
+        self.arbol.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.arbol.itemExpanded.connect(self.expandir)
+        self.arbol.itemChanged.connect(self.marcada)
+        self.filtro=campo(tr("Buscar entre las carpetas visibles"))
+        self.filtro.textChanged.connect(self.filtrar)
+        self.excluidas=QListWidget()
+        self.excluidas.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.cuantas=etiqueta(tr("Ninguna carpeta excluida"),"h3")
+        izquierda=panel(etiqueta(tr("Marca las carpetas que quieras excluir"),"h3",True),
+              self.filtro,self.arbol,
+              fila(boton(tr("Excluir selección"),lambda:self.lote(True)),boton(tr("Volver a incluir"),lambda:self.lote(False)),1),
+              etiqueta(tr("Usa Ctrl o Mayús para seleccionar varias. Solo se abre la rama que despliegas."),"menor",True),
+              margen=14,espacio=9)
+        derecha=panel(self.cuantas,self.excluidas,
+              fila(boton(tr("Incluir seleccionadas"),self.restaurar,"liga"),1),
+              etiqueta(tr("Cada exclusión abarca todas sus subcarpetas. No se cuenta el contenido de esas ramas."),"menor",True),margen=14,espacio=9)
+        self.perfil=opciones(list(PERFILES))
+        self.perfil.setMinimumWidth(154)
+        self.perfil.currentIndexChanged.connect(self.perfil_nuevo)
+        self.modo=opciones([tr("Toda la selección"),tr("Muestra diversa"),tr("Reanudar")])
+        self.modo.setMinimumWidth(170)
+        self.procesos=QSpinBox()
+        self.procesos.setRange(1,3)
+        self.procesos.setMinimumWidth(58)
+        self.ocr=QCheckBox("OCR · ES + EN")
+        self.caras=QCheckBox(tr("Agrupar rostros"))
+        self.gpu=QCheckBox(tr("Probar GPU AMD"))
+        self.gpu.setToolTip(tr("Comprueba una inferencia de CLIP con Vulkan. Ante un fallo se usa la CPU."))
+        self.detalle=etiqueta("","menor",True)
+        self.arrancar=boton(tr("Iniciar   →"),self.confirmar,"primario","iniciar")
+        self.setLayout(columna(etiqueta(tr("Carpetas y análisis"),"h1"),self.etiqueta,
+             fila((izquierda,11),(derecha,8),espacio=13),
+             panel(fila(self.modo,self.perfil,etiqueta(tr("Procesos"),"menor"),self.procesos,1),
+                   fila(self.ocr,self.caras,self.gpu,1),self.detalle,margen=14,espacio=8),
+             fila(boton(tr("Cambiar origen"),owner.nuevo),1,self.arrancar),espacio=13))
+    def perfil_nuevo(self):
+        r=PERFILES[self.perfil.currentData()]
+        libre=self.owner.info.get("disponible",0)>>20
+        ram=max(1,(libre-1000)//r["mb"])
+        tope=min(self.owner.info.get("cpu",1),r["procesos"],ram)
+        self.procesos.setMaximum(tope)
+        self.procesos.setValue(tope)
+        self.detalle.setText(tr("Hasta {0} px · {1} momentos por vídeo más refinamiento · {2} MiB de espacio virtual por decodificador.",r['lado'], r['muestras'], r['mb']))
+    def cargar(self,r):
+        self.base=self.owner.origen
+        self.etiqueta.setText(ruta_visible(self.base))
+        self.raices=set(r["exclusiones"])
+        self.cambio=r["cambio"]
+        self.arbol.clear()
+        self.filtro.clear()
+        root=QTreeWidgetItem([ruta_visible(self.base.rsplit("/",1)[-1])])
+        root.setData(0,Qt.UserRole,"")
+        root.setChildIndicatorPolicy(QTreeWidgetItem.ShowIndicator)
+        self.arbol.addTopLevelItem(root)
+        self.actualizar()
+        root.setExpanded(True)
+        o=r["opciones"]
+        self.perfil.setCurrentIndex(max(0,self.perfil.findData(o["perfil"])))
+        self.perfil_nuevo()
+        if r["reanudar"]:
+            self.procesos.setValue(o["procesos"])
+        self.modo.model().item(2).setEnabled(r["reanudar"])
+        self.modo.setCurrentIndex(2 if r["reanudar"] else 0)
+        self.ocr.setEnabled(bool(self.owner.info["ocr"]))
+        self.ocr.setChecked(bool(o["ocr"] and self.owner.info["ocr"]))
+        self.caras.setEnabled(all(self.owner.info["modelos"][k] for k in ("sface.onnx","yunet.onnx")))
+        self.caras.setChecked(o["caras"] and self.caras.isEnabled())
+        self.gpu.setEnabled(self.owner.info["acelerador"]=="PENDIENTE" and
+                            self.owner.info["modelos"]["clip.f16"] and self.owner.info["disponible"]>=2600<<20)
+        self.gpu.setChecked(False)
+        if self.cambio:
+            mensaje(self,tr("Revisa las exclusiones"),tr("Una carpeta del perfil cambió de identidad o desapareció. Comprueba las raíces antes de continuar."))
+    def expandir(self,item):
+        r=item.data(0,Qt.UserRole)
+        if item.childCount() or r in self.raices:
+            return
+        ruta=self.base+("/"+r if r else "")
+        desde=""
+        while True:
+            d=self.owner.peticion("carpetas",ruta=ruta,desde=desde)
+            if d is None:
+                item.setExpanded(False)
+                return
+            self.bloqueo=True
+            for nombre in d["rutas"]:
+                ruta_hija=(r+"/" if r else "")+nombre
+                h=QTreeWidgetItem([ruta_visible(nombre)])
+                h.setData(0,Qt.UserRole,ruta_hija)
+                h.setFlags(h.flags()|Qt.ItemIsUserCheckable)
+                h.setCheckState(0,Qt.Checked if ruta_hija in self.raices else Qt.Unchecked)
+                h.setChildIndicatorPolicy(QTreeWidgetItem.ShowIndicator)
+                item.addChild(h)
+            self.bloqueo=False
+            if not d["mas"]:
+                break
+            desde=d["rutas"][-1]
+        if not item.childCount():
+            item.setChildIndicatorPolicy(QTreeWidgetItem.DontShowIndicator)
+        self.filtrar()
+    def aplicar(self,ramas):
+        d=self.owner.peticion("marcar",ramas=sorted(ramas))
+        if d is None:
+            self.actualizar()
+            return
+        self.raices=set(d["ramas"])
+        self.cambio=bool(d["cambio"])
+        self.owner.invalidar()
+        self.actualizar()
+    def marcada(self,item,col):
+        if self.bloqueo:
+            return
+        r=item.data(0,Qt.UserRole)
+        if r:
+            self.aplicar(self.raices|{r} if item.checkState(0)==Qt.Checked else self.raices-{r})
+    def lote(self,excluir):
+        lista={k.data(0,Qt.UserRole) for k in self.arbol.selectedItems()}-{""}
+        if lista:
+            self.aplicar(self.raices|lista if excluir else self.raices-lista)
+    def restaurar(self):
+        elegidas={k.data(Qt.UserRole) for k in self.excluidas.selectedItems()}
+        if elegidas:
+            self.aplicar(self.raices-elegidas)
+            self.arbol.collapseAll()
+            root=self.arbol.topLevelItem(0)
+            root.takeChildren()
+            root.setChildIndicatorPolicy(QTreeWidgetItem.ShowIndicator)
+            root.setExpanded(True)
+    def actualizar(self):
+        self.bloqueo=True
+        def rec(item):
+            r=item.data(0,Qt.UserRole)
+            if r:
+                item.setCheckState(0,Qt.Checked if r in self.raices else Qt.Unchecked)
+                if r in self.raices:
+                    item.setExpanded(False)
+                    item.takeChildren()
+                    item.setChildIndicatorPolicy(QTreeWidgetItem.DontShowIndicator)
+                else:
+                    item.setChildIndicatorPolicy(QTreeWidgetItem.ShowIndicator)
+            for i in range(item.childCount()):
+                rec(item.child(i))
+        if self.arbol.topLevelItemCount():
+            rec(self.arbol.topLevelItem(0))
+        self.excluidas.clear()
+        self.cuantas.setText(tr("Raíces excluidas   ·   ")+str(len(self.raices)))
+        for r in sorted(self.raices):
+            item=QListWidgetItem(ruta_visible(r,None))
+            item.setData(Qt.UserRole,r)
+            self.excluidas.addItem(item)
+        self.bloqueo=False
+    def filtrar(self):
+        s=self.filtro.text().strip().casefold()
+        def rec(a):
+            interesa=s in a.text(0).casefold()
+            for i in range(a.childCount()):
+                interesa=rec(a.child(i)) or interesa
+            a.setHidden(not interesa and bool(a.parent()))
+            return interesa
+        if self.arbol.topLevelItemCount():
+            rec(self.arbol.topLevelItem(0))
+    def confirmar(self):
+        modo=("todo","muestra","reanudar")[self.modo.currentIndex()]
+        o=dict(perfil=self.perfil.currentData(),procesos=self.procesos.value(),
+               caras=self.caras.isChecked(),ocr=self.ocr.isChecked(),gpu=self.gpu.isChecked())
+        texto=(tr("{0} · {1} · {2} raíces excluidas\n\nLos originales se abrirán en solo lectura. ",self.modo.currentText(), tr(o['perfil']), len(self.raices)))
+        if self.owner.memoria:
+            texto+=tr(ERRORES["SOLO_RAM"])
+        else:
+            texto+=tr("El catálogo guardará decisiones y progreso. Las copias se exportan después.")
+        if modo=="muestra":
+            texto+=tr("\n\nLa muestra inventaría las rutas. Compara en memoria hasta 192 candidatos por fecha, dispositivo y aspecto. Analiza hasta 96 contenidos distintos.")
+        if self.cambio:
+            texto+=tr("\n\nHe revisado los cambios del perfil y confirmo las exclusiones actuales.")
+        if not self.ocr.isChecked():
+            texto+=tr("\n\nSin OCR, todo se mantiene en revisión privada.")
+        if self.caras.isChecked():
+            texto+=tr("\n\nSe crearán vectores faciales locales de elementos públicos. Los grupos son sugerencias.")
+        if self.gpu.isChecked():
+            texto+=tr("\n\nSe probará Vulkan con CLIP y una imagen sintética antes de enviar imágenes reducidas al dispositivo local.")
+        if confirmar(self,tr("Confirmar análisis"),texto,tr("Iniciar")):
+            self.owner.ejecutar("iniciar",modo=modo,opciones=o,ramas=sorted(self.raices),
+                                  confirmado=True,revisado=self.cambio)
