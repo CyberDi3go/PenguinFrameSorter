@@ -79,7 +79,7 @@ El origen sigue siendo de solo lectura y cada vista vuelve a comprobar la identi
 
 El límite que ves al elegir el perfil corresponde al índice de descriptores. El consumo crece según llegan las muestras. **Ahorro** usa hasta 256 MiB. Si al abrir el programa se detectan al menos 8 GiB disponibles teniendo en cuenta el grupo de control de Linux, **Equilibrado** y **Máxima precisión** admiten 512 MiB. **Máxima precisión** permite 768 MiB si se detectan al menos 12 GiB. La estimación inicial puede cambiar con la carga del equipo. Sin una medida adecuada se conservan los 256 MiB. La representación de cada imagen tiene la misma precisión en los tres tamaños.
 
-Los [controles del lector](../pfsorter/control.py) y la [prueba de escala simulada](../pruebas/evidencia/buscar-ram.txt) miden aspectos distintos. En la prueba simulada se generaron fichas para 180.000 fotos y 20.000 vídeos. Con una muestra por vídeo se ordenaron 200.000 descriptores en 5,1 segundos. Con siete muestras por vídeo se ordenaron 320.000 en 7,9 segundos. Se midió el cambio de tema hasta obtener la primera página con los vectores en memoria. Los tiempos dependen del equipo y excluyen abrir los archivos, cargar CLIP, codificar la frase y analizar imágenes reales.
+Los [controles del lector](../pruebas/evidencia/buscador.txt) y la [prueba de escala simulada](../pruebas/evidencia/buscar-ram.txt) miden aspectos distintos. En la prueba simulada se generaron fichas para 180.000 fotos y 20.000 vídeos. Con una muestra por vídeo se ordenaron 200.000 descriptores en 5,1 segundos. Con siete muestras por vídeo se ordenaron 320.000 en 7,9 segundos. Se midió el cambio de tema hasta obtener la primera página con los vectores en memoria. Los tiempos dependen del equipo y excluyen abrir los archivos, cargar CLIP, codificar la frase y analizar imágenes reales.
 
 ### Comprobaciones de privacidad
 
@@ -89,13 +89,26 @@ También se usaron [un diario de Arch y un receptor syslog desechables](../prueb
 
 ## Qué encontró la búsqueda directa
 
+Son pruebas de búsqueda visual con ejemplos públicos o sintéticos, sin referencias personales ni OCR. Cada ensayo usó tres frases sobre los mismos descriptores. Las exclusiones vigiladas se mantuvieron sin actividad. No se creó un catálogo en disco ni se exportaron copias.
+
 | Material | Consulta | Aciertos / cercanos | FP | FN | Precisión | Exhaustividad | Primeros N | AP | Tramo |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Equipos | capturas de pantalla | 31/37 | 6 | 1 | 83,8% | 96,9% | 28/32 | 0,9711 | — |
-| Equipos | equipos informáticos | 27/28 | 1 | 10 | 96,4% | 73,0% | 34/37 | 0,9816 | — |
-| Equipos | videojuegos | 0/2 | 2 | 4 | 0,0% | 0,0% | 0/4 | 0,0994 | — |
+| Fotos | perro | 8/11 | 3 | 0 | 72,7% | 100,0% | 8/8 | 1,0000 | — |
+| Fotos | loros | 20/26 | 6 | 2 | 76,9% | 90,9% | 20/22 | 0,9735 | — |
+| Fotos | aves | 32/35 | 3 | 1 | 91,4% | 97,0% | 31/33 | 0,9680 | — |
+| Vídeos | perro | 8/11 | 3 | 0 | 72,7% | 100,0% | 8/8 | 1,0000 | 8/8 |
+| Vídeos | loros | 12/13 | 1 | 0 | 92,3% | 100,0% | 12/12 | 1,0000 | 12/12 |
+| Vídeos | aves | 12/14 | 2 | 0 | 85,7% | 100,0% | 12/12 | 1,0000 | 12/12 |
+| Juegos | capturas de pantalla | 29/35 | 6 | 1 | 82,9% | 96,7% | 27/30 | 0,9798 | — |
+| Juegos | equipos informáticos | 20/21 | 1 | 8 | 95,2% | 71,4% | 23/28 | 0,9403 | — |
+| Juegos | videojuegos | 16/17 | 1 | 4 | 94,1% | 80,0% | 16/20 | 0,9161 | — |
+| Equipos | capturas de pantalla | 31/37 | 6 | 1 | 83,8% | 96,9% | 29/32 | 0,9722 | — |
+| Equipos | equipos informáticos | 27/28 | 1 | 10 | 96,4% | 73,0% | 34/37 | 0,9822 | — |
+| Equipos | videojuegos | 3/5 | 2 | 1 | 60,0% | 75,0% | 3/4 | 0,8750 | — |
 
-El lote [Equipos](../pruebas/evidencia/buscar-equipos.txt) mezcla 28 fotos nuevas de aparatos, 41 ejemplos de paquetes de Debian y doce controles de fauna. Es la misma reserva que se utilizó para clasificar equipos. Entre los primeros 37 resultados de «equipos informáticos» acertó 34, pero con el corte inicial solo devolvió 27 correctos. En «videojuegos» no acertó con ninguno de los cuatro ejemplos y devolvió dos incorrectos. Una partida también puede ser una captura.
+- **Fotos y vídeos.** Se usaron [57 fotos CC0](../pruebas/evidencia/buscar-fauna.txt) y [16 vídeos de seis segundos](../pruebas/evidencia/buscar-tramos.txt) creados con 48 de las mismas fotos. Cada vídeo contiene tres imágenes fijas. Las 112 muestras de vídeo proceden del mismo material. Esta prueba no permite estimar el acierto con movimiento real o escenas breves.
+- **Juegos.** Un [ensayo de 70 imágenes](../pruebas/evidencia/buscar-juegos.txt) combina 20 juegos y diez aplicaciones nuevas de [paquetes de Debian](../terceros/juegos.tsv), 28 fotos de aparatos y doce controles de fauna. El grupo de ajuste utilizó paquetes fuente distintos. «Videojuegos» recuperó 16 de los 20 juegos y añadió un resultado incorrecto. Hay muchos juegos de tablero y de puzles. Estos resultados no predicen el acierto en grabaciones de partidas actuales.
+- **Equipos.** Las [81 imágenes](../pruebas/evidencia/buscar-equipos.txt) comparten los 40 controles anteriores y añaden 41 ejemplos distintos de Debian. En la [prueba inicial](../pruebas/evidencia/buscar-equipos-previo.txt), «videojuegos» omitió los cuatro juegos y devolvió dos falsos positivos. Ahora para esa consulta genérica se contrastan varias descripciones de escenas de juego con las de equipos físicos e interfaces comunes. Al repetir la prueba se recuperaron 3 de 4 con 2 resultados incorrectos. Este lote es una repetición. La fila Juegos comprueba los resultados con paquetes nuevos.
 
 **Cercanos** utiliza el corte inicial. FP y FN cuentan los falsos positivos y los positivos omitidos. La precisión es la fracción correcta de la lista cercana. La exhaustividad mide cuántos positivos entraron en ella. **Primeros N** cuenta aciertos entre las primeras N posiciones de la lista completa, con N igual al número de positivos conocidos. **AP** es la media de la precisión acumulada en cada posición con un positivo, sin aplicar el corte. **Tramo** cuenta cuántos vídeos que contenían el tema se abrieron en un segmento correcto.
 
@@ -182,7 +195,7 @@ The source is read-only. Each preview rechecks file identity. Direct search uses
 
 The profile screen shows a descriptor budget. The index grows as samples arrive. **Low resource use** allows 256 MiB. If startup detects at least 8 GiB available after accounting for the Linux control group, **Balanced** and **High accuracy** allow 512 MiB. **High accuracy** allows 768 MiB with at least 12 GiB available. System load can change after startup. If measurement is unavailable the cap stays at 256 MiB. All three budgets use the same numerical precision per descriptor.
 
-The [reader checks](../pfsorter/control.py) and the [simulated scale run](../pruebas/evidencia/buscar-ram.txt) measure different things. The simulation generated entries for 180,000 photos and 20,000 videos. Sorting 200,000 descriptors with one sample per video took 5.1 seconds. With seven samples per video, sorting 320,000 took 7.9 seconds. We timed a change of topic through the first page of results with vectors already in memory. Timings depend on the machine and exclude opening files, loading CLIP, encoding a phrase and processing real images.
+The [reader checks](../pruebas/evidencia/buscador.txt) and the [simulated scale run](../pruebas/evidencia/buscar-ram.txt) measure different things. The simulation generated entries for 180,000 photos and 20,000 videos. Sorting 200,000 descriptors with one sample per video took 5.1 seconds. With seven samples per video, sorting 320,000 took 7.9 seconds. We timed a change of topic through the first page of results with vectors already in memory. Timings depend on the machine and exclude opening files, loading CLIP, encoding a phrase and processing real images.
 
 ### Privacy checks
 
@@ -192,13 +205,26 @@ The [close and cancel test](../pruebas/evidencia/buscar-privacidad.txt) sent ran
 
 ### What direct search found
 
+These are visual retrieval tests with public or synthetic inputs, no personal examples and no OCR. Each run used three different phrases over one set of descriptors. The app revisited no excluded directory and created neither a saved catalog nor copies. In the table, `perro` means dog, `loros` parrots, `aves` birds, `capturas de pantalla` screenshots, `equipos informáticos` computer equipment and `videojuegos` video games.
+
 | Input | Query | Correct / close | FP | FN | Precision | Recall | Top N | AP | Segment |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Hardware | capturas de pantalla | 31/37 | 6 | 1 | 83.8% | 96.9% | 28/32 | 0.9711 | — |
-| Hardware | equipos informáticos | 27/28 | 1 | 10 | 96.4% | 73.0% | 34/37 | 0.9816 | — |
-| Hardware | videojuegos | 0/2 | 2 | 4 | 0.0% | 0.0% | 0/4 | 0.0994 | — |
+| Photos | perro | 8/11 | 3 | 0 | 72.7% | 100.0% | 8/8 | 1.0000 | — |
+| Photos | loros | 20/26 | 6 | 2 | 76.9% | 90.9% | 20/22 | 0.9735 | — |
+| Photos | aves | 32/35 | 3 | 1 | 91.4% | 97.0% | 31/33 | 0.9680 | — |
+| Clips | perro | 8/11 | 3 | 0 | 72.7% | 100.0% | 8/8 | 1.0000 | 8/8 |
+| Clips | loros | 12/13 | 1 | 0 | 92.3% | 100.0% | 12/12 | 1.0000 | 12/12 |
+| Clips | aves | 12/14 | 2 | 0 | 85.7% | 100.0% | 12/12 | 1.0000 | 12/12 |
+| Games | capturas de pantalla | 29/35 | 6 | 1 | 82.9% | 96.7% | 27/30 | 0.9798 | — |
+| Games | equipos informáticos | 20/21 | 1 | 8 | 95.2% | 71.4% | 23/28 | 0.9403 | — |
+| Games | videojuegos | 16/17 | 1 | 4 | 94.1% | 80.0% | 16/20 | 0.9161 | — |
+| Hardware | capturas de pantalla | 31/37 | 6 | 1 | 83.8% | 96.9% | 29/32 | 0.9722 | — |
+| Hardware | equipos informáticos | 27/28 | 1 | 10 | 96.4% | 73.0% | 34/37 | 0.9822 | — |
+| Hardware | videojuegos | 3/5 | 2 | 1 | 60.0% | 75.0% | 3/4 | 0.8750 | — |
 
-The [Hardware test](../pruebas/evidencia/buscar-equipos.txt) combines 28 new device photos, 41 examples from Debian packages and twelve wildlife controls. This is the same holdout used for hardware classification. The queries mean screenshots, computer equipment and video games. For computer equipment 34 of the first 37 entries were correct, but only 27 correct matches met the default cutoff. For video games both close matches were incorrect and the search missed all four relevant examples. A game can also be a screenshot.
+- **Photos and clips.** We used [57 CC0 photos](../pruebas/evidencia/buscar-fauna.txt) and [16 six-second clips](../pruebas/evidencia/buscar-tramos.txt) assembled from 48 of the same photos. Each clip contains three stills. All 112 sampled frames come from the same material. A result from one of these clips cannot establish how the software will handle real motion or brief scenes.
+- **Games.** A separate [70-image test](../pruebas/evidencia/buscar-juegos.txt) used 20 new games and ten other programs from [Debian packages](../terceros/juegos.tsv), plus 28 hardware photos and twelve wildlife controls. The development half used different source packages. The video game query retrieved 16 of 20 and one additional incorrect result. Many of the games are puzzles and board games. These results do not establish accuracy on modern gameplay recordings.
+- **Hardware.** The [81-image set](../pruebas/evidencia/buscar-equipos.txt) shares the 40 controls above and uses 41 different examples from Debian. Earlier, the [single-concept comparison](../pruebas/evidencia/buscar-equipos-previo.txt) retrieved zero of four video games and two false positives. For that generic query the engine now compares several gameplay descriptions against physical equipment and ordinary interfaces. On the repeated set, the updated search found 3 of 4 and returned 2 false positives. This is a repeat test. The additional Games row is the check with new source packages.
 
 **Close** uses the initial cutoff. FP counts false positives and FN counts missed positives. Precision is the fraction correct among close matches. Recall is the fraction of all known positives in that group. **Top N** counts correct results within the first N ranks in the full list, where N is the number of known positives. **AP** is average precision across all ranks with a positive, before applying a cutoff. **Segment** counts positive videos whose best sample belonged to a correct scene.
 

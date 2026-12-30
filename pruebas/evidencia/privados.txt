@@ -1,0 +1,5 @@
+Coincidencias persistentes con marcas de control 0
+Contenidos 24 rutas 48 protegidos 24 OCR activo 24
+Etiqueta aceptada o sugerida 24 aceptada 24 grupos de personas 0
+Marcadores en todos los duplicados. Cero entradas de caras, similitud o listas de filtros. Destino vacío.
+Control funcional con textos grandes y dibujos. Precisión en documentos reales · No ejecutada.

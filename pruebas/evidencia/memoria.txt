@@ -1,0 +1,10 @@
+swap_ram OK
+ram_sonda OK
+Filtro de solo lectura y denegación de red verificados en dos catálogos en memoria.
+ram_matar SIGKILL del supervisor
+ram_nuevo OK
+Sin cambios tras cierre normal, terminación forzada y reinicio. Dos rutas de un contenido. Perfil y marcas descartados.
+Intercambio a disco simulado, carpeta de trabajo, contraseña, copias, informe de destino y acceso de menú rechazados.
+Traza de todos los descendientes · 0 aperturas de escritura persistente y 0 cambios aceptados en archivos o directorios.
+ram_tope OK
+Más de 5.000 entradas · detenido durante el inventario antes de abrir medios. Cero entradas nuevas en el árbol.

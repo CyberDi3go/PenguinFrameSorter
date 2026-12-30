@@ -1,0 +1,79 @@
+Material sintético 1000 PNG distintos, 100 ficheros independientes por imagen.
+Archivos incluidos 100000 más uno excluido. Preparación y referencia s 89.551
+primera en curso 120 s
+primera en curso 240 s
+primera en curso 360 s
+primera en curso 480 s
+primera en curso 600 s
+primera en curso 720 s
+primera en curso 840 s
+primera en curso 960 s
+primera en curso 1080 s
+primera en curso 1200 s
+primera en curso 1320 s
+primera en curso 1440 s
+primera en curso 1560 s
+primera en curso 1680 s
+primera en curso 1800 s
+primera en curso 1920 s
+primera en curso 2040 s
+primera en curso 2160 s
+primera en curso 2280 s
+primera en curso 2400 s
+primera en curso 2520 s
+primera en curso 2640 s
+primera en curso 2760 s
+primera en curso 2880 s
+primera en curso 3000 s
+primera en curso 3120 s
+primera en curso 3240 s
+primera en curso 3360 s
+primera en curso 3480 s
+primera en curso 3600 s
+primera en curso 3720 s
+primera en curso 3840 s
+primera en curso 3960 s
+primera en curso 4080 s
+primera en curso 4200 s
+primera en curso 4320 s
+primera en curso 4440 s
+primera en curso 4560 s
+primera en curso 4680 s
+['fase', 'Inventario', 0.06]
+['fase', 'Firmas, SHA-256 y bytes', 57.02]
+['fase', 'Comprobando motores locales', 713.62]
+['fase', 'Privacidad y clasificación', 728.78]
+['fase', 'Componentes y privacidad', 4730.3]
+['fase', 'Finalizado', 4765.69]
+['rutas', 100000, 'principales', 1000, 'adicionales', 99000, 'enlaces', 0, 'bytes por inodo', 86815000, 'pendientes', 0]
+['analizadas', 1000, 'reutilizadas', 0, 'motor', 'CPU', 'seg lectura', 713.626, 'seg visual', 4000.817, 'seg total', 4765.51, 'bytes catalogo', 94048256]
+['Biblioteca', 'ultima pagina', 60, 'seg', 0.0634]
+['Repetidas', 'ultima pagina', 60, 'seg', 0.5846]
+['Todas las rutas', 'ultima pagina', 60, 'seg', 1.0016]
+primera s 4794.206 Suma máxima RSS KiB 2075604
+Árbol íntegro, exclusión sin sucesos y destino vacío.
+segunda en curso 120 s
+segunda en curso 240 s
+segunda en curso 360 s
+segunda en curso 480 s
+segunda en curso 600 s
+segunda en curso 720 s
+segunda en curso 840 s
+segunda en curso 960 s
+segunda en curso 1080 s
+segunda en curso 1200 s
+segunda en curso 1320 s
+['fase', 'Inventario', 0.67]
+['fase', 'Firmas, SHA-256 y bytes', 231.49]
+['fase', 'Comprobando motores locales', 1197.92]
+['fase', 'Privacidad y clasificación', 1216.54]
+['fase', 'Componentes y privacidad', 1221.01]
+['fase', 'Finalizado', 1232.77]
+['rutas', 100000, 'principales', 1000, 'adicionales', 99000, 'enlaces', 0, 'bytes por inodo', 86815000, 'pendientes', 0]
+['analizadas', 0, 'reutilizadas', 1000, 'motor', 'CPU', 'seg lectura', 1254.852, 'seg visual', 4.416, 'seg total', 1289.569, 'bytes catalogo', 102416384]
+['Biblioteca', 'ultima pagina', 60, 'seg', 0.0504]
+['Repetidas', 'ultima pagina', 60, 'seg', 0.2965]
+['Todas las rutas', 'ultima pagina', 60, 'seg', 0.3832]
+segunda s 1354.005 Suma máxima RSS KiB 950964
+Árbol íntegro, exclusión sin sucesos y destino vacío.
+ESCALA_FICHEROS_OK

@@ -1,0 +1,10 @@
+Sin modelos, arranque anterior.
+Máquina TCG sin NIC, monitor, portapapeles, carpetas ni discos del equipo
+[    0.017000][    T0] Kernel panic - not syncing: IO-APIC + timer doesn't work!  Boot with apic=debug and send a report.  Then try booting with the 'noapic' option.
+Recuperación tras el corte, arranque anterior.
+Máquina TCG sin NIC, monitor, portapapeles, carpetas ni discos del equipo
+Kernel invitado 7.3.11-arch1-2 x86_64
+Una salida verificada. Segunda escritura detenida con 1048576 bytes provisionales.
+CORTE_VM_BLOQUE_CONFIRMADO
+Interrupción forzada del invitado. ext4 requiere recuperación. Segundo arranque.
+[    0.017000][    T0] Kernel panic - not syncing: IO-APIC + timer doesn't work!  Boot with apic=debug and send a report.  Then try booting with the 'noapic' option.

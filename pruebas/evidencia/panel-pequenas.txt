@@ -1,0 +1,34 @@
+This plugin does not support propagateSizeHints()
+G · pequenas · controles, recortes y monitores de prueba 24
+superficies OK
+0 captura 1 [1, 0.778, 11] [-1, 0, 0]
+1 monitor 0 [-1, 0, 0] [1, 0.88, 1]
+2 recorte 1 [1, 0.68, 11] [-1, 0, 0]
+3 captura 1 [1, 0.97, 11] [-1, 0, 0]
+4 monitor 0 [-1, 0, 0] [1, 0.888, 11]
+5 recorte 1 [1, 0.778, 11] [-1, 0, 0]
+6 captura 1 [1, 0.722, 11] [-1, 0, 0]
+7 monitor 1 [-1, 0, 0] [1, 0.912, 11]
+8 recorte 1 [1, 0.693, 1] [-1, 0, 0]
+9 captura 1 [1, 0.72, 4] [-1, 0, 0]
+10 monitor 1 [0, 0.596, 11] [1, 0.88, 1]
+11 recorte 1 [0, 0.311, 9] [-1, 0, 0]
+12 captura 1 [1, 0.908, 11] [-1, 0, 0]
+13 monitor 0 [-1, 0, 0] [1, 0.88, 1]
+14 recorte 1 [0, 0.675, 11] [-1, 0, 0]
+15 captura 1 [1, 0.97, 11] [-1, 0, 0]
+16 monitor 1 [-1, 0, 0] [1, 0.88, 1]
+17 recorte 1 [1, 0.694, 11] [-1, 0, 0]
+18 otra 1 [1, 0.717, 1] [0, 0.452, 1]
+19 otra 1 [0, 0.568, 1] [-1, 0, 0]
+20 otra 1 [-1, 0, 0] [-1, 0, 0]
+21 otra 0 [-1, 0, 0] [-1, 0, 0]
+22 otra 0 [-1, 0, 0] [-1, 0, 0]
+23 otra 0 [-1, 0, 0] [-1, 0, 0]
+captura 6 protegidas 6 como captura 6 como equipo 0
+monitor 6 protegidas 3 como captura 0 como equipo 6
+otra 6 protegidas 3 como captura 1 como equipo 0
+recorte 6 protegidas 6 como captura 4 como equipo 0
+captura VP 10 FP 1 FN 2 precisión 90.91 exhaustividad 83.33 pendientes 4 de 24 16.67 %
+monitor VP 6 FP 0 FN 0 precisión 100.0 exhaustividad 100.0 pendientes 1 de 24 4.17 %
+SUPERFICIES_OK · 24/24 rutas y bytes de origen intactos. Sin medios personales.

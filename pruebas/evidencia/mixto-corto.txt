@@ -1,0 +1,35 @@
+Material sintético 20 contenidos, 100 archivos independientes por contenido.
+Medios distintos por tipo [('jpg', 10), ('mov', 1), ('png', 5), ('webp', 4)]
+Archivos incluidos 2000 más uno excluido. Preparación y referencia s 3.024
+['fase', 'Inventario', 0.07]
+['fase', 'Firmas, SHA-256 y bytes', 1.38]
+['fase', 'Comprobando motores locales', 6.8]
+['fase', 'Privacidad y clasificación', 12.72]
+['fase', 'Componentes y privacidad', 81.83]
+['fase', 'Finalizado', 82.16]
+['rutas', 2000, 'principales', 20, 'adicionales', 1980, 'enlaces', 0, 'bytes por inodo', 4613700, 'pendientes', 0]
+['analizadas', 19, 'reutilizadas', 0, 'motor', 'CPU', 'seg lectura', 6.792, 'seg visual', 69.45, 'seg total', 82.097, 'bytes catalogo', 1986560]
+['videos', 1, 'fotogramas', 7, 'seg foto', 114.636, 'seg video', 18.651]
+['Biblioteca', 'ultima pagina', 20, 'seg', 0.0399]
+['Repetidas', 'ultima pagina', 60, 'seg', 0.1564]
+['Todas las rutas', 'ultima pagina', 60, 'seg', 0.052]
+['Todas las rutas fotos', 'ultima pagina', 60, 'seg', 0.0196]
+['Todas las rutas vídeos', 'ultima pagina', 60, 'seg', 0.0157]
+primera s 103.767 Suma máxima RSS KiB 2092620
+Árbol íntegro, exclusión sin sucesos y destino vacío.
+['fase', 'Inventario', 0.09]
+['fase', 'Firmas, SHA-256 y bytes', 1.32]
+['fase', 'Comprobando motores locales', 16.46]
+['fase', 'Componentes y privacidad', 24.27]
+['fase', 'Finalizado', 24.57]
+['rutas', 2000, 'principales', 20, 'adicionales', 1980, 'enlaces', 0, 'bytes por inodo', 4613700, 'pendientes', 0]
+['analizadas', 0, 'reutilizadas', 20, 'motor', 'CPU', 'seg lectura', 16.554, 'seg visual', 0.109, 'seg total', 24.823, 'bytes catalogo', 2154496]
+['videos', 0, 'fotogramas', 0, 'seg foto', 0.0, 'seg video', 0.0]
+['Biblioteca', 'ultima pagina', 20, 'seg', 0.0214]
+['Repetidas', 'ultima pagina', 60, 'seg', 0.0187]
+['Todas las rutas', 'ultima pagina', 60, 'seg', 0.0167]
+['Todas las rutas fotos', 'ultima pagina', 60, 'seg', 0.0489]
+['Todas las rutas vídeos', 'ultima pagina', 60, 'seg', 0.0208]
+segunda s 41.806 Suma máxima RSS KiB 926204
+Árbol íntegro, exclusión sin sucesos y destino vacío.
+ESCALA_FICHEROS_OK

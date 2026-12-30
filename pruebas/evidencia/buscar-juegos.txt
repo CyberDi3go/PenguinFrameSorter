@@ -1,0 +1,10 @@
+buscar_juegos OK
+Juegos, aplicaciones y controles 70 · muestras 70
+capturas de pantalla · conocidos 30 · cercanos 35 · aciertos 29 · falsos positivos 6 · omitidos 1
+Aciertos en los primeros 30 · 27 · precisión media de recuperación 0.9798
+equipos informáticos · conocidos 28 · cercanos 21 · aciertos 20 · falsos positivos 1 · omitidos 8
+Aciertos en los primeros 28 · 23 · precisión media de recuperación 0.9403
+videojuegos · conocidos 20 · cercanos 17 · aciertos 16 · falsos positivos 1 · omitidos 4
+Aciertos en los primeros 20 · 16 · precisión media de recuperación 0.9161
+ORDEN_IA_OK · Una lectura de análisis, dos cambios de tema y una exclusión sin actividad.
+Sin catálogo en disco, sin exportación y originales sin cambios. 30 programas nuevos y 40 controles compartidos.

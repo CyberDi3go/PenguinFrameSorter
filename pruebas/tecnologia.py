@@ -73,8 +73,8 @@ def consulta(a):
     prev=a.copy()
     # Generic aliases alone may use the supplemental anchors. A description
     # or other topic must go through unchanged, in either language.
-    for termino in ("dog","cat","video game","dog next to computer","phone screen","red computer hardware",
-                    "screenshots of a website","electronic devices in a shop"):
+    for termino in ("dog","cat","video game menu","dog next to computer","phone screen","red computer hardware",
+                    "screenshots of a website","electronic devices in a shop","video game controller","a red gamepad"):
         v=a[0]
         assert m.orientar_consulta(termino,v,a) is v
     for termino in ("computer equipment","screenshots","computer hardware","electronic devices"):
@@ -82,6 +82,19 @@ def consulta(a):
         assert v.shape==(512,) and abs(float(v@v)-1)<1.e-4
         assert not m.np.array_equal(v,a[0])
         assert m.np.array_equal(v,m.orientar_consulta(termino,a[0],a))
+    # Verify the prompt slices independently through one label per row.
+    generales=m.np.array([k for k,g in ANCLAS.items() for _ in g])
+    pantallas=m.np.array([k for k,g in PANTALLAS for _ in g])
+    def centro(b,ids,k):
+        return m.norma(b[ids==k].mean(axis=0))
+    def completo(k):
+        return m.norma(centro(a[:m.N_TEMAS],generales,k)+centro(a[m.FIN_FAUNA:],pantallas,k))
+    resultado=centro(a[m.FIN_FAUNA:],pantallas,6)
+    resultado=m.norma(m.norma(resultado-.20*completo(5))-.10*completo(4))
+    for termino in ("video game","video games","videogame","videogames","gameplay",
+                    "computer game","computer games"):
+        v=m.orientar_consulta(termino,a[0],a)
+        assert v.shape==(512,) and abs(float(v@v)-1)<1.e-4 and m.np.allclose(v,resultado)
     assert m.np.array_equal(prev,a)
 
 
@@ -128,7 +141,7 @@ def probar():
             assert u.get(5,0)<=v.get(5,0)
             assert antiguo[7]==nuevo[7] and antiguo[11]==nuevo[11]
     print("TECNOLOGIA_OK · 13 escenarios, 5 controles de privacidad y",len(a),"vectores.")
-    print("8 controles de aparatos, 12 consultas y",len(a)*3,"cotejos de privacidad entre matrices.")
+    print("8 controles de aparatos, 21 consultas y",len(a)*3,"cotejos de privacidad entre matrices.")
 
 if __name__=="__main__":
     probar()

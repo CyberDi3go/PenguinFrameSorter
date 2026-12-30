@@ -1,0 +1,14 @@
+HEIC de ejemplo. Dos imágenes principales y dos miniaturas comprobadas externamente.
+Ejemplos de libheif, Pillow y ONNX Runtime. Tres paquetes fuente verificados.
+12 contenidos, 3 copias con tiempos propios, 15 rutas opacas.
+ejemplos OK
+['ejemplos', 15, 12, 3, 0]
+['lector', 'avif', 'OK', 1]
+['lector', 'heic', 'OK', 2]
+['lector', 'jpeg', 'OK', 5]
+['lector', 'png', 'OK', 5]
+['lector', 'webp', 'OK', 2]
+['heic privado', 2, 'vistas sin permiso rechazadas', 2]
+['integridad', 'COMPLETO', 15, 0, 0]
+EJEMPLOS_OK · 15/15 nombres, bytes, SHA-256, atime y mtime ns. Fuente íntegra.
+Ensayo de formatos sin evaluación semántica, sin afirmar compatibilidad con una cámara concreta.

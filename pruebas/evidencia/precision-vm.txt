@@ -1,0 +1,9 @@
+Máquina TCG sin NIC, monitor, portapapeles, carpetas ni discos del equipo
+Kernel invitado 7.3.11-arch1-2 x86_64
+I · Arch Linux · usuario 1000 · fuente tmpfs con nanosegundos · destino ext4 de segundos
+El lector operativo comprobó el montaje de solo lectura y el exportador informó ATIME y MTIME en ambas rutas.
+PRECISION_VM_OK · 2/2 nombres, bytes, SHA-256, EXIF de captura con zona y fracción intactos.
+2/2 accesos y modificaciones reducidos a segundos. Fuentes intactas y tiempos propios de cada copia.
+FIN_VM_PFSORTER=0 errno=0
+[  188.436068][    T1] reboot: Power down
+ARCH_VM_OK · imágenes externas intactas tras descartar las capas temporales 2

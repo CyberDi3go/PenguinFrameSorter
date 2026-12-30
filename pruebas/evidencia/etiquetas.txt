@@ -1,0 +1,12 @@
+Analizando la galería sintética para el ejercicio de corrección
+correccion
+calidad-compacta
+calidad
+LECTURA_OK · ayuda sin recortar, categorías legibles en 740 y 1060
+['Rótulos de prueba, sin medir precisión real', 'n vp fp fn pendientes fuera', [4, 3, 0, 0, 0, 0]]
+LOTES_OK · 2 positivas, 1 negativa, 1 reserva excluida, 3 deshacer, duplicado agrupado
+FILTRO_COMPLETO_OK · cancelación, 26 marcas, 1 deshacer, 2 reservas deshechas
+GUI_OK
+estado 0
+ETIQUETAS_OK ES · Origen sin cambios y destino vacío.
+GUI_INTEGRIDAD_OK

@@ -1,0 +1,337 @@
+#!/usr/bin/python3
+"""No real folders. Exercise both languages and the Qt signals off screen.
+Prueba con rutas ficticias. Cualquier consulta no pedida hace fallar el ensayo.
+"""
+import os
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+if not __debug__ or os.getuid()==0 or os.getpid()!=1 or len(Path("/proc/net/dev").read_text().splitlines())!=3:
+    raise SystemExit("Trabaja en un laboratorio aislado")
+sys.path.insert(0,"pfsorter")
+os.environ["PFSORTER_LIB"]=os.path.abspath("build/barrera.so")
+
+BASE="/Archivo/Originales"
+HIJA=BASE+"/Álbum de muestra"
+LIMITES=(BASE,"/Archivo/Catalogos","/Archivo/Copias")
+INVALIDAS=("","/Archivo//Originales","//maquina/recurso","file:///coleccion","../otra","x",
+           BASE+"/./mes",BASE+"/..",BASE+"/doble//",BASE+"/\n",BASE+"/\u202e",
+           BASE+"/"+"o"*256,BASE+"/"+"ü"*128,BASE+"/"+"a/"*256,BASE+"/"+"x"*5000)
+
+class Bus:
+    def __init__(self):
+        self.peticiones=[]
+    def ahora(self,operacion,*,ruta,desde):
+        self.peticiones.append((operacion,ruta,desde))
+        if ruta==BASE:
+            return dict(rutas=["Álbum de muestra"] if not desde else ["Época"],mas=not desde)
+        if ruta==HIJA or ruta=="/":
+            return dict(rutas=[],mas=False)
+        raise Fallo("LOCAL")
+
+def pegar():
+    assert rutas_escritas("\n\n",BASE)==set()
+    assert rutas_escritas("Uno\n"+BASE+"/Dos/\nAño/Niños\nUno\n\n.privado",BASE)=={
+            "Uno","Dos","Año/Niños",".privado"}
+    invalidas=("*","?","[abc]","A/./B","A/../B","/","//servidor","\\\\servidor","file:/tmp",
+               "Documentos\\Archivo","~","~/dato","smb:carpeta","NFS:externa","A\x00z",
+               BASE,BASE+"/",BASE+"-antiguo/datos","A//","Foo//dos","Final "," B","a/ b",
+               "a\tb","uno/\u202e","x"*256,"a/"*256+"b","a/"+"ü"*128)
+    for p in invalidas:
+        try:
+            rutas_escritas("Valida\n"+p+"\nOtra",BASE)
+        except ValueError as e:
+            assert e.args==(2,)
+        else:
+            raise AssertionError("Se aceptó una línea ambigua")
+    for p in ("a"*65537,"\n".join(map(str,range(4097)))):
+        try:
+            rutas_escritas(p,BASE)
+        except Fallo as e:
+            assert e.codigo=="TOPE_EXCLUSIONES"
+        else:
+            raise AssertionError("Faltó un límite")
+    print("Rutas literales ·",len(invalidas),"rechazos, dos límites y varias altas sin accesos")
+
+def comprobar(idioma):
+    elegir_idioma(idioma)
+    padre=QWidget()
+    padre.info_modelos=lambda:None
+    padre.bus=Bus()
+    padre.info=dict(carpetas_fp=LIMITES,montadas_fp=[True]*3)
+    padre.destino=LIMITES[2]
+    padre.galeria=SimpleNamespace(res=dict(principales=1,adicionales=0,tipos={},privadas=0))
+    d=Selector(padre,"Prueba",BASE,BASE)
+    llamadas=padre.bus.peticiones
+    assert not llamadas and not d.actual and not d.elegir.isEnabled()
+    d.usar()
+    d.subir()
+    for ruta in (*INVALIDAS,"/",BASE+"2",LIMITES[1],LIMITES[2]):
+        d.camino.setText(ruta)
+        d.camino.returnPressed.emit()
+        d.usar()
+        assert not llamadas and not d.actual and d.result()==0 and d.lista.count()==0
+    d.camino.setText(BASE+"/")
+    assert not llamadas
+    QTest.keyClick(d.camino,Qt.Key_Return)
+    assert llamadas==[("carpetas",BASE,"")] and d.lista.count()==1 and d.elegir.isEnabled()
+    assert not d.arriba.isEnabled() and not d.mas.isHidden() and d.result()==0
+    d.mas.click()
+    assert d.lista.count()==2 and d.mas.isHidden()
+    assert llamadas[-1]==("carpetas",BASE,"Álbum de muestra")
+    d.lista.itemDoubleClicked.emit(d.lista.item(0))
+    assert d.actual==HIJA and d.lista.count()==0 and d.arriba.isEnabled()
+    d.arriba.click()
+    assert llamadas[-2:]==[("carpetas",HIJA,""),("carpetas",BASE,"")]
+    d.camino.setText(BASE+"/cambio")
+    assert not d.actual and not d.desde and d.lista.count()==0 and not d.elegir.isEnabled()
+    d.abrir(True)
+    d.usar()
+    assert d.result()==0 and len(llamadas)==4
+    d.abrir()
+    assert not d.actual and not d.elegir.isEnabled() and len(llamadas)==5
+    d.camino.setText(HIJA)
+    d.abrir()
+    d.elegir.click()
+    assert d.result()==d.Accepted and d.actual==HIJA and len(llamadas)==6
+    libre=Selector(padre,"Prueba","/")
+    assert len(llamadas)==6
+    libre.abrir()
+    libre.usar()
+    assert llamadas.pop()==("carpetas","/","") and libre.result()==0
+    assert not libre.elegir.isEnabled() and not libre.arriba.isEnabled()
+    p=Portada(padre)
+    p.solo.setChecked(True)
+    c=Copias(padre)
+    for ruta in (*INVALIDAS,"/"):
+        p.origen.setText(ruta)
+        p.trabajo.setText(LIMITES[1])
+        assert not p.avanzar.isEnabled()
+        p.trabajo.setText(ruta)
+        p.origen.setText(HIJA)
+        assert not p.avanzar.isEnabled()
+        c.destino.setText(ruta)
+        c.simular()
+        assert not c.ok.isEnabled() and not c.result()
+    p.trabajo.setText(LIMITES[1])
+    c.destino.setText(LIMITES[2])
+    assert c.ok.isEnabled() and p.avanzar.isEnabled()
+    assert len(llamadas)==6 and not p.origen.acceptDrops()
+    print(idioma,"· consultas al abrir o editar 0 · selección, límites, paginación y cambios comprobados")
+
+def arbol(idioma):
+    import seleccion
+    from estilo import aplicar_tema,QLineEdit
+    from unittest.mock import patch
+    elegir_idioma(idioma)
+    aplicar_tema(idioma=="en")
+    peticiones=[]
+    errores=[]
+    ramas=["Original","Otra","Vigente"]
+    def respuesta(op,**kw):
+        peticiones.append((op,kw))
+        if op=="carpetas":
+            assert kw["ruta"]==BASE
+            i=int(kw["desde"]) if kw["desde"] else 0
+            return dict(rutas=[f"{n:04d}" for n in range(i+1,min(i+1000,2013)+1)],mas=i+1000<2013)
+        assert op=="marcar"
+        queda=kw["ramas"]
+        if kw.get("resolver"):
+            assert not kw["agregar"] and "Vigente" in queda
+        p=[i for i,r in enumerate(queda) if r in ("Original","Otra")]
+        return dict(ramas=queda,pendientes=p,cambio=True,ambito="" if p else "a"*64)
+    info=dict(ocr=True,modelos={"clip.f16":True,"yunet.onnx":True,"sface.onnx":True},
+              acelerador="NO_DISPONIBLE",disponible=4096<<20)
+    padre=SimpleNamespace(nuevo=lambda:None,info=info,origen=BASE,buscar=False,peticion=respuesta,
+                           entrada=SimpleNamespace(frase=QLineEdit()),invalidar=lambda:None,fallo=errores.append)
+    a=seleccion.Alcance(padre)
+    resultado=dict(exclusiones=ramas,pendientes=[0,1],cambio=True,ambito="",reanudar=False,
+                   opciones=dict(perfil="Ahorro",ocr=True,caras=False))
+    with patch.object(seleccion,"mensaje") as aviso:
+        a.cargar(resultado)
+        assert aviso.call_count==1 and not peticiones and not a.arbol.isEnabled()
+        assert not a.arrancar.isEnabled() and not a.anadir.isEnabled()
+        a.confirmar()
+        assert errores==["REVISAR_RAICES"] and not peticiones
+        a.incluir.click()
+        assert aviso.call_count==2 and not peticiones
+        a.excluidas.item(0).setSelected(True)
+        with patch.object(seleccion,"confirmar",return_value=False):
+            a.incluir.click()
+            assert a.raices==set(ramas) and not peticiones
+        with patch.object(seleccion,"confirmar",return_value=True):
+            a.incluir.click()
+            assert len(peticiones)==1 and a.pendientes=={"Otra"} and not a.arrancar.isEnabled()
+            a.excluidas.item(0).setSelected(True)
+            a.incluir.click()
+            assert len(peticiones)==3 and peticiones[-1]==("carpetas",dict(ruta=BASE,desde=""))
+        assert a.arrancar.isEnabled() and a.arbol.isEnabled() and a.anadir.isEnabled() and not a.pendientes
+        assert a.raices=={"Vigente"}
+    a.resize(1050,760)
+    a.show()
+    app.processEvents()
+    root=a.arbol.topLevelItem(0)
+    for n in (1000,2000):
+        assert root.childCount()==n+1
+        boton=a.arbol.itemWidget(root.child(n),0)
+        assert boton and not root.child(n).flags()&Qt.ItemIsSelectable
+        a.filtro.setText("0005")
+        assert root.child(0).isHidden() and not root.child(4).isHidden()
+        assert peticiones[-1][1]["desde"]==("1000" if n==2000 else "")
+        a.filtro.clear()
+        boton.click()
+        assert peticiones[-1]==("carpetas",dict(ruta=BASE,desde=str(n)))
+    assert root.childCount()==2013 and not root.child(2012).isHidden()
+    a.arbol.setCurrentItem(root.child(0))
+    QTest.keyClick(a.arbol,Qt.Key_Space)
+    assert a.raices=={"Vigente","0001"} and root.child(0).checkState(0)==Qt.Checked
+    app.processEvents()
+    assert not a.arbol.grab().isNull()
+    assert len(peticiones)==6
+    a.close()
+    print(idioma,"· dos conflictos, cancelación, 2.013 carpetas en tres consultas explícitas y selección por teclado")
+
+def fotogramas(g,idioma):
+    from visor import HojaPrivada,Visor,Comparar,Lienzo
+    from conceptos import muestra_tema
+    tiempos=[[0,[12]],[4,[1,11,13]],[3,[1,11,13]],[6,[13]],[-1,[13]]]
+    assert muestra_tema(tiempos,13,6)==2 and muestra_tema(tiempos,12,6)==0
+    assert muestra_tema(tiempos,5,6) is None and muestra_tema(tiempos,13,3) is None
+    assert muestra_tema(tiempos,0,6) is None and muestra_tema([],13,6) is None
+    owner=g.owner
+    peticiones=[]
+    def vista(op,recibir,**q):
+        assert op=="vista" and q["revelar"] is True
+        peticiones.append(q)
+        recibir({"_bin":bytes(3*12*8),"w":12,"h":8,"muestra_tema":3.0})
+    def detalle(op,**q):
+        assert op=="detalle" and q["revelar"] is True
+        return dict(ruta="ensayo",tam=34,formato="mp4",tipo="video",meta={"duracion":6.0},
+                    momentos=tiempos[:3],etiquetas=[],relaciones=[],firma=[1],
+                    grupo=dict(estado="OK",primero=q["u"],n=1),ocr=False)
+    anterior=owner.peticion
+    owner.bus=SimpleNamespace(pedir=vista)
+    owner.peticion=detalle
+    assert g.filas[0]["privado"] and g.ultimo_filtro["k"]==13
+    z=Visor(g,0)
+    assert not peticiones and z.dato is None and not z.im.pix
+    z.privada.click()
+    assert z.pos==3 and z.momentos.currentIndex()==2 and z.timeline.value()==500
+    assert g.nombres[13] in z.momentos.currentText() and peticiones[-1]["t"]==3
+    assert z.im.pix and z.dato is not None
+    z.cargar()
+    assert not z.im.pix and z.dato is None and not z.momentos.count() and not z.reloj.text()
+    z.reject()
+    q=HojaPrivada(g)
+    q.siguiente()
+    assert "3.0 s" in q.lista.item(0).text() and peticiones[-1]["tema"]==13
+    assert not q.lista.item(0).icon().isNull()
+    q.reject()
+    assert not g.pix and not q.vigente and not q.lista.count() and len(peticiones)==2
+    # A previous image or comparison must not reappear after access is lost.
+    # Deliver the older successful reply last, in both languages.
+    respuestas=[]
+    errores=[]
+    owner.fallo=errores.append
+    owner.bus=SimpleNamespace(pedir=lambda op,recibir,**q:respuestas.append(recibir))
+    bien={"_bin":bytes(3*12*8),"w":12,"h":8}
+    revocada={"error":"EXCLUSION_CAMBIADA"}
+    z=Visor(g,0)
+    z.privada.click()
+    respuestas.pop()(bien)
+    assert z.im.pix
+    z.cuadro()
+    pendiente=respuestas.pop()
+    pendiente(revocada)
+    pendiente(bien)
+    assert not z.im.pix and z.dato is None and not z.activo
+    q=HojaPrivada(g)
+    q.siguiente()
+    pendiente=respuestas.pop()
+    pendiente(revocada)
+    pendiente(bien)
+    assert not q.vigente and not q.lista.count()
+    for r in g.filas[:2]:
+        r["privado"]=False
+    c=Comparar(g,[0,1])
+    assert len(respuestas)==2
+    segunda=respuestas.pop()
+    respuestas.pop()(revocada)
+    segunda(bien)
+    cuadros=c.findChildren(Lienzo)
+    assert len(cuadros)==2 and not c.vigente and not any(w.pix for w in cuadros)
+    assert errores==["EXCLUSION_CAMBIADA"]*3
+    for r in g.filas[:2]:
+        r["privado"]=True
+    print(idioma,"· visor, página y comparación revocados. Respuestas antiguas sin efecto")
+    owner.peticion=anterior
+    print(idioma,"· visor y página privada. Salto a la primera muestra del tema y ocultación comprobados")
+
+
+def filtros(idioma):
+    elegir_idioma(idioma)
+    owner=QWidget()
+    owner.memoria=False
+    llamadas=[]
+    def peticion(op,**datos):
+        assert op=="consulta"
+        f=datos["filtro"]
+        llamadas.append(f)
+        n={"":20,"candidatas":15,"aceptadas":5}[f["estado_tema"]]
+        return dict(total=n,filas=[dict(privado=True,gid=i,u=i) for i in range(n)])
+    owner.peticion=peticion
+    g=Galeria(owner)
+    resumen=dict(rutas=20,principales=20,adicionales=0,privadas=20,
+                 categorias=[(1,"Personas y familia",.68),(13,"Loro",.68)],
+                 por_categoria={"1":1,"13":20},candidatas={"13":15})
+    g.actualizar_resumen(resumen)
+    g.cargar()
+    assert g.estado_tema.isHidden() and g.todos.isEnabled()
+    g.categorias.setCurrentIndex(g.categorias.findData(13))
+    g.categorias.activated.emit(g.categorias.currentIndex())
+    assert g.total==20 and not g.estado_tema.isHidden()
+    assert g.estado_tema.itemText(2)==("To confirm · 15" if idioma=="en" else "Por confirmar · 15")
+    for indice,n in ((1,5),(2,15)):
+        g.estado_tema.setCurrentIndex(indice)
+        g.estado_tema.activated.emit(indice)
+        assert g.total==n and g.filtro()==llamadas[-1] and g.filtro()["k"]==13
+        assert not g.pendientes and not g.pix
+    g.actualizar_resumen(resumen)
+    g.cargar()
+    assert g.total==15 and g.estado_tema.currentData()=="candidatas"
+    g.todos.click()
+    assert g.todos.isChecked()
+    g.buscar.setText("ejemplo")
+    assert not g.todos.isChecked() and not g.todos.isEnabled()
+    g.todos.setChecked(True)
+    assert not g.accion("etiqueta",1,13) and not g.todos.isChecked()
+    g.buscar.returnPressed.emit()
+    assert g.todos.isEnabled() and g.ultimo_filtro["buscar"]=="ejemplo"
+    g.limpiar()
+    assert g.estado_tema.isHidden() and not g.estado_tema.count() and not g.buscar.text()
+    g.filtros["confianza"]="Candidata"
+    g.categorias.setCurrentIndex(g.categorias.findData(13))
+    g.primera()
+    assert g.total==15 and "confianza" not in g.ultimo_filtro
+    fotogramas(g,idioma)
+    g.descartar_perfil()
+    assert not g.tema_actual and not g.estado_tema.count() and not g.total and not g.todos.isEnabled()
+    print(idioma,"· filtro de aceptadas y candidatas por tema, búsqueda sin aplicar y cambio de perfil comprobados")
+
+with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
+    os.environ.update(HOME=d,XDG_RUNTIME_DIR=d,XDG_CACHE_HOME=d,QT_QPA_PLATFORM="offscreen",
+                      QT_ACCESSIBILITY="0",QT_LINUX_ACCESSIBILITY_ALWAYS_ON="0")
+    from PyQt5.QtTest import QTest
+    from estilo import QApplication,QWidget,Qt,Fallo,elegir_idioma
+    from seleccion import Selector,Portada,rutas_escritas
+    from dialogos import Copias
+    from galeria import Galeria
+    app=QApplication([])
+    pegar()
+    for idioma in ("es","en"):
+        comprobar(idioma)
+        filtros(idioma)
+        arbol(idioma)
+    print("SELECTOR_OK")

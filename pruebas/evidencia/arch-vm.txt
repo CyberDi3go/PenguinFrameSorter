@@ -1,0 +1,57 @@
+Máquina TCG sin NIC, monitor, portapapeles, carpetas ni discos del equipo
+Kernel invitado 7.3.11-arch1-2 x86_64
+Arch Linux · glibc 2.44 · usuario 1000 · origen de solo lectura · catálogo y copias ext4
+Pantalla virtual X11 con credencial efímera
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Ventana Penguin Frame Sorter  ·  Elegir carpeta de origen 690 545
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Origen y catálogo seleccionados
+Ventana Penguin Frame Sorter 435 314
+Solicitud de análisis desde la interfaz, dos exclusiones
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Análisis en curso en CPU emulada 30 s
+Barra aproximada 49 % · procesos con memoria 9 · suma RSS MiB 658 · CPU acumulada s 550
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 67, 23), (79, 'S', 40, 24), (81, 'S', 166, 54), (82, 'R', 134, 88), (84, 'R', 116, 378), (93, 'R', 7, 32)]
+Análisis en curso en CPU emulada 90 s
+Barra aproximada 51 % · procesos con memoria 9 · suma RSS MiB 658 · CPU acumulada s 649
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 70, 23), (79, 'S', 46, 24), (81, 'R', 174, 54), (82, 'R', 171, 88), (84, 'R', 154, 378), (93, 'S', 14, 32)]
+Análisis en curso en CPU emulada 150 s
+Barra aproximada 51 % · procesos con memoria 9 · suma RSS MiB 960 · CPU acumulada s 749
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 73, 23), (79, 'S', 51, 24), (81, 'R', 182, 54), (82, 'R', 210, 88), (84, 'R', 193, 680), (93, 'R', 21, 32)]
+Análisis en curso en CPU emulada 210 s
+Barra aproximada 49 % · procesos con memoria 10 · suma RSS MiB 1029 · CPU acumulada s 849
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 76, 23), (79, 'S', 57, 24), (81, 'R', 190, 54), (82, 'R', 248, 88), (84, 'S', 198, 376), (93, 'S', 28, 32), (97, 'R', 33, 373)]
+Análisis en curso en CPU emulada 270 s
+Barra aproximada 0 % · procesos con memoria 10 · suma RSS MiB 374 · CPU acumulada s 903
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 80, 23), (79, 'S', 63, 24), (81, 'S', 198, 54), (82, 'R', 285, 88), (84, 'S', 199, 42), (93, 'S', 37, 32), (99, 'R', 22, 52)]
+Análisis en curso en CPU emulada 330 s
+Barra aproximada 24 % · procesos con memoria 11 · suma RSS MiB 412 · CPU acumulada s 955
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 84, 23), (79, 'S', 67, 24), (81, 'S', 207, 54), (82, 'S', 311, 88), (84, 'S', 199, 42), (93, 'R', 46, 32), (102, 'R', 16, 51), (103, 'S', 4, 38)]
+Análisis en curso en CPU emulada 391 s
+Barra aproximada 24 % · procesos con memoria 11 · suma RSS MiB 425 · CPU acumulada s 1033
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 87, 24), (79, 'S', 68, 24), (81, 'S', 218, 54), (82, 'S', 321, 88), (84, 'S', 199, 42), (93, 'S', 58, 32), (102, 'R', 57, 64), (103, 'S', 4, 38)]
+Análisis en curso en CPU emulada 450 s
+Barra aproximada 24 % · procesos con memoria 11 · suma RSS MiB 425 · CPU acumulada s 1120
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 93, 23), (79, 'S', 70, 24), (81, 'R', 232, 54), (82, 'S', 333, 88), (84, 'S', 199, 42), (93, 'R', 72, 32), (102, 'R', 96, 64), (103, 'S', 4, 38)]
+Análisis en curso en CPU emulada 510 s
+Barra aproximada 49 % · procesos con memoria 10 · suma RSS MiB 374 · CPU acumulada s 1080
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 97, 24), (79, 'S', 72, 24), (81, 'R', 246, 54), (82, 'S', 344, 88), (84, 'S', 200, 42), (93, 'S', 83, 32), (106, 'R', 18, 52)]
+Análisis en curso en CPU emulada 570 s
+Barra aproximada 75 % · procesos con memoria 10 · suma RSS MiB 363 · CPU acumulada s 1106
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 101, 23), (79, 'S', 74, 24), (81, 'S', 257, 54), (82, 'S', 355, 88), (84, 'S', 201, 42), (93, 'S', 95, 32), (108, 'R', 3, 40)]
+Análisis en curso en CPU emulada 630 s
+Barra aproximada 75 % · procesos con memoria 10 · suma RSS MiB 394 · CPU acumulada s 1182
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 15, 0), (78, 'R', 104, 23), (79, 'S', 75, 24), (81, 'S', 268, 54), (82, 'S', 366, 88), (84, 'S', 201, 42), (93, 'S', 106, 32), (108, 'R', 42, 72)]
+Análisis concluido
+Ventana Penguin Frame Sorter  ·  Exportar copias 580 479
+Ventana Confirmación de copias 730 670
+Simulación sin escritura en el destino
+Ventana Penguin Frame Sorter 435 324
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Rutas en carpetas de fallo de análisis 4
+B · 7 medios, 4 principales, 3 adicionales. 7/7 nombres, tamaño, SHA-256, atime y mtime.
+Origen intacto. Exclusiones y documento con cero eventos. HOME y memoria compartida vacíos.
+Sin restos en temporales. Cierre del ejecutable sin instrumentar.
+FIN_VM_PFSORTER=0 errno=0
+[ 1258.596289][    T1] reboot: Power down
+ARCH_VM_OK · imágenes externas intactas tras descartar las capas temporales 2

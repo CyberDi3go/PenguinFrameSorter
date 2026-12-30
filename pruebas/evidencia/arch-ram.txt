@@ -1,0 +1,20 @@
+Archivos de la pantalla en el tmpfs de pruebas antes del arranque 1
+NAME="Arch Linux"
+Ventana X11 nativa abierta
+Sin cambios de titular en PRIMARY ni CLIPBOARD al seleccionar por teclado, arrastrar o intentar copiar.
+Análisis por interfaz finalizado
+Vista de Repetidas activa en memoria
+Cierre limpio
+AF_INET 0
+AF_INET6 0
+AF_PACKET 0
+AF_NETLINK 0
+bind( 0
+listen( 0
+accept( 0
+accept4( 0
+Todas las conexiones son al socket UNIX del servidor gráfico local 2
+Archivos en HOME al terminar 0
+Solo en memoria. Sin accesos a catálogo ni copias. Árbol idéntico al inicial.
+Origen montado de solo lectura intacto. Exclusiones sin aperturas, lecturas ni cambios.
+Restos en HOME, temporales de la aplicación y memoria compartida del laboratorio · 0

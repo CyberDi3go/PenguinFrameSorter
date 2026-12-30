@@ -1,0 +1,5 @@
+Tres invocaciones directas rechazadas antes de cargar Python o leer el guion.
+Tubería donde se esperaba un módulo. Solo O_PATH. Sin apertura de contenido.
+Tubería en lugar de la lista de sumas. Solo O_PATH. Sin apertura de contenido.
+Submontaje sintético. Rechazo EXDEV antes de consultar su contenido o sus atributos.
+Tres cierres con código 105 antes del intérprete.

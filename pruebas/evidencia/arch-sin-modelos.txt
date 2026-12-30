@@ -1,0 +1,28 @@
+Máquina TCG sin NIC, monitor, portapapeles, carpetas ni discos del equipo
+Kernel invitado 7.3.11-arch1-2 x86_64
+Arch Linux · glibc 2.44 · usuario 1000 · origen de solo lectura · catálogo y copias ext4
+Pantalla virtual X11 con credencial efímera
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Ventana Penguin Frame Sorter  ·  Elegir carpeta de origen 690 545
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Origen y catálogo seleccionados
+Ventana Penguin Frame Sorter 435 374
+Solicitud de análisis desde la interfaz, dos exclusiones
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Análisis en curso en CPU emulada 30 s
+Barra aproximada 49 % · procesos con memoria 11 · suma RSS MiB 393 · CPU acumulada s 616
+Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB) [(1, 'S', 14, 0), (77, 'R', 82, 22), (79, 'S', 45, 24), (81, 'S', 270, 55), (82, 'S', 150, 86), (84, 'S', 26, 34), (91, 'S', 11, 33), (99, 'S', 2, 39), (100, 'R', 9, 38)]
+Análisis concluido
+Ventana Penguin Frame Sorter  ·  Exportar copias 580 479
+Ventana Confirmación de copias 730 670
+Simulación sin escritura en el destino
+Ventana Penguin Frame Sorter 435 419
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Rutas en carpetas de fallo de análisis 4
+Sin modelos. Los cuatro contenidos sin análisis se guardan bajo protección con sus tres copias adicionales.
+B · 7 medios, 4 principales, 3 adicionales. 7/7 nombres, tamaño, SHA-256, atime y mtime.
+Origen intacto. Exclusiones y documento con cero eventos. HOME y memoria compartida vacíos.
+Sin restos en temporales. Cierre del ejecutable sin instrumentar.
+FIN_VM_PFSORTER=0 errno=0
+[  764.039549][    T1] reboot: Power down
+ARCH_VM_OK · imágenes externas intactas tras descartar las capas temporales 2

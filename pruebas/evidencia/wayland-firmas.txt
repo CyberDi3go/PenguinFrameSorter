@@ -1,0 +1,6 @@
+libseat1 0.9.1-1 SHA-256 cotejado con el índice firmado
+libweston-14-0 14.0.2-1 SHA-256 cotejado con el índice firmado
+weston 14.0.2-1 SHA-256 cotejado con el índice firmado
+xwayland 2:24.1.6-1 SHA-256 cotejado con el índice firmado
+Preparada pantalla ficticia en 7 archivos sin instalación.
+Las dos extracciones independientes coinciden.

@@ -19,7 +19,7 @@ conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso
      "programas":["programas --ajuste","programas"],"clips":["cortes_fauna"],"git":["git_local"],
      "flatpak":["contexto_flatpak","paquetes_local"],"movimiento":["movimiento"],
      "busqueda":["vocabulario","busqueda_ram","exclusiones","buscador","privacidad_busqueda","gui --buscar","gui --buscar --ingles"],
-     "recuperacion":["busqueda_calidad","busqueda_calidad --videos","busqueda_calidad --equipos"],
+     "recuperacion":["busqueda_calidad","busqueda_calidad --videos","busqueda_calidad --equipos","busqueda_calidad --juegos"],
      "etiquetas":["gui --etiquetas","gui --etiquetas --ingles",
                   "gui --etiquetas --memoria","gui --etiquetas --memoria --ingles"],
      "estimacion":["medidas --estimacion"],"historico":["archivo_historico"],"vigencia":["vigencia"],"temas":["temas"],"agrupaciones":["agrupaciones"],

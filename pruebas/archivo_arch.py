@@ -10,6 +10,7 @@ def preparar_paquetes(base,so,raiz,carpeta):
     sys.path.insert(0,str(base/"util"))
     from procedencia import sha
     from auditar import verificar
+    from manuales import manuales
     carpeta=carpeta.resolve(strict=True)
     empaquetado=carpeta.parent/"PenguinFrameSorter-1.0-dev-arch-x86_64.tar.zst"
     muestra=base/"dist/Muestra-PenguinFrameSorter.tar.zst"
@@ -61,13 +62,19 @@ def preparar_paquetes(base,so,raiz,carpeta):
             for f in arbol.rglob("*"):
                 assert not f.is_symlink() and (f.is_file() or f.is_dir())
                 salida[f.relative_to(arbol)]=(sha(f),f.stat().st_mtime_ns) if f.is_file() else None
-            assert sum(v is not None for v in salida.values())==48
+            guias=dict(manuales(base))
+            assert len(guias)==16 and sum(v is not None for v in salida.values())==9+33+len(guias)+1
+            for nombre,contenido in guias.items():
+                assert (arbol/nombre).read_bytes()==contenido.encode("utf-8")
+            for carpeta in ("1 Recuento","2 Galería"):
+                for nombre in ("catalogo","copias"):
+                    assert not list((arbol/carpeta/nombre).iterdir())
             return salida
         mapa=muestra_extraida(p/"Prueba PenguinFrameSorter")
         assert mapa==muestra_extraida(p/"regional/Prueba PenguinFrameSorter")
         assert any("ü" in str(k) for k in mapa)
         assert mapa[Path("1 Recuento/origen/a.jpeg")][1]==1410000000123456789
-        print("Muestra en C y C.UTF-8 · 48 ficheros, UTF-8, carpetas vacías, SHA-256 y mtime ns correctos",flush=True)
+        print("Muestra en C y C.UTF-8 · 59 ficheros con 16 guías verificadas, UTF-8, carpetas vacías, SHA-256 y mtime ns correctos",flush=True)
         verificar(p/carpeta.name)
         for nombre in (carpeta.name,"Prueba PenguinFrameSorter"):
             (p/nombre).rename(raiz/nombre)

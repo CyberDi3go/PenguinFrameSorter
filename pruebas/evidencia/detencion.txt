@@ -1,0 +1,2 @@
+Dos vídeos distintos. Dos lectores activos al cancelar y dos terminados antes de confirmar.
+Tras excluir y reanudar, cero lecturas en la rama, cero medios visibles, origen intacto y ninguna copia.

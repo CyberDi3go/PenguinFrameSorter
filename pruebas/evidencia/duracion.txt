@@ -1,0 +1,5 @@
+H.264, 1920 × 1080, 25 fps, 270.000 cuadros, 10.800 s y 72911932 bytes.
+duracion OK
+['duracion', 10800.0, 'fotogramas muestreados', 4, 'controles', 6]
+Origen intacto. Copia privada tras autorización, mtime, suma y todos los bytes verificados.
+Tres colores sintéticos repetidos. Prueba de duración y acceso temporal, sin medir exactitud semántica.

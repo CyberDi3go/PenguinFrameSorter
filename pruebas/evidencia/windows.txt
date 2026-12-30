@@ -1,0 +1,11 @@
+Cotejadas firmas de Debian, tamaños, sumas y versiones de seis paquetes de MinGW-w64.
+Linux · seis verificaciones de recuento en RAM, cambio de byte, límites y fallo del proveedor.
+Linux · filtro previo en memoria. Rutas UTF-16 41, destinos de unidad 10, límites y pares sustitutos correctos.
+Ambos controles de datos compilados con -fanalyzer y UBSan en Linux.
+x86_64-w64-mingw32-gcc-14-posix (GCC) 14-posix
+Dos compilaciones PE x86-64 iguales 37760f11f6ce1ad64bf8d93dd9e343820bb10e8f375cf24008414b2b75c0cadf
+ASLR, alta entropía, NX y código de solo lectura indicados en el archivo.
+38 importaciones estáticas cotejadas. Solo KERNEL32 y ADVAPI32.
+La prueba solicita bcrypt.dll y userenv.dll de System32 por nombre fijo.
+No se entrega el PE. Se ejecutó únicamente el comprobador de datos sintéticos en Linux.
+AppContainer, restricciones, Windows y prueba de red en Windows · No ejecutada.

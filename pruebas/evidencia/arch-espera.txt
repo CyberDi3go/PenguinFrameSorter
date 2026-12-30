@@ -1,0 +1,8 @@
+Máquina TCG sin NIC, monitor, portapapeles, carpetas ni discos del equipo
+Kernel invitado 7.3.11-arch1-2 x86_64
+Arch Linux · glibc 2.44 · usuario 1000 · origen de solo lectura · catálogo y copias ext4
+Pantalla virtual X11 con credencial efímera
+Se esperó None · vistas []
+TimeoutError: Ventana
+FIN_VM_[identificador histórico omitido]=118 errno=0
+[ 1293.798559][    T1] reboot: Power down

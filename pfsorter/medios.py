@@ -229,26 +229,40 @@ def orientar_consulta(termino,v,anclas):
     Never simplify compound requests. A 'dog beside a monitor', for example,
     must keep the original text embedding and all of its qualifiers.
     """
+    def base(k):
+        i=0
+        for tema,grupo in ANCLAS.items():
+            if tema==k:
+                return norma(anclas[i:i+len(grupo)].mean(axis=0))
+            i+=len(grupo)
+        raise Fallo("MODELO")
+
+    def detalle(k,grupos):
+        i=FIN_FAUNA
+        partes=[]
+        for tema,grupo in grupos:
+            if tema==k:
+                partes.append(anclas[i:i+len(grupo)])
+            i+=len(grupo)
+        return norma(np.vstack(partes).mean(axis=0))
+
     if termino=="screenshots":
         k,peso=4,.25
     elif termino in ("computer equipment","electronic devices","computer hardware"):
         k,peso=5,1.
+    elif termino in ("video game","video games","videogame","videogames","gameplay",
+                     "computer game","computer games"):
+        # "Video game" by itself can describe a controller or console.
+        # Compare actual play scenes against physical devices and other
+        # interfaces. Only the exact generic query uses the ensemble.
+        juegos=detalle(6,PANTALLAS)
+        equipo=norma(base(5)+detalle(5,PANTALLAS))
+        interfaz=norma(base(4)+detalle(4,PANTALLAS))
+        return norma(norma(juegos-.20*equipo)-.10*interfaz)
     else:
         return v
-    i=0
-    for tema,grupo in ANCLAS.items():
-        if tema==k:
-            base=norma(anclas[i:i+len(grupo)].mean(axis=0))
-            break
-        i+=len(grupo)
-    i=FIN_FAUNA
-    partes=[]
-    for tema,grupo in INTERFACES:
-        if tema==k:
-            partes.append(anclas[i:i+len(grupo)])
-        i+=len(grupo)
-    detalle=norma(np.vstack(partes).mean(axis=0))
-    return norma(v+peso*norma(base+detalle))
+    return norma(v+peso*norma(base(k)+detalle(k,INTERFACES)))
+
 
 def codificar_consulta(sock,anclas):
     """One bounded child, no media fd. Send its result over this socket only."""

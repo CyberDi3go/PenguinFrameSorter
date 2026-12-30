@@ -9,9 +9,9 @@ import argparse,hashlib,os,re,stat
 from aves import medir
 
 base=Path(__file__).resolve().parents[1]
-manifiesto="8c1c85b2f3ea7e22d2e195a633ad4156b2fa00c06b8baa0dc232440b13c83871"
-esperadas={"ajuste":[13]*9+[14]*20+[12]*9+[0]*16,
-           "reserva":[13]*10+[14]*23+[12]*8+[0]*16}
+manifiesto="a958f15eafb41df3fa3447982d98963a9bd5f99cf025bc154100f669ecb7a212"
+esperadas={"ajuste":[13]*20+[14]*9+[12]*9+[0]*16,
+           "reserva":[13]*22+[14]*11+[12]*8+[0]*16}
 
 
 def casos(grupo):
@@ -20,7 +20,7 @@ def casos(grupo):
     datos=(base/"terceros/fauna.tsv").read_bytes()
     assert hashlib.sha256(datos).hexdigest()==manifiesto
     filas=datos.decode("ascii").splitlines()
-    assert filas[0]=="grupo\tclase\ttaxon\tfuente\tregistro\tfoto\tsha256\tbytes"
+    assert filas[0]=="grupo\tclase\torden\tfuente\tregistro\tfoto\tsha256\tbytes"
     # Also disallow overlap with the original bird benchmark.
     previa=[s.split("\t") for s in (base/"terceros/aves.tsv").read_text().splitlines()[1:]]
     registros={("gbif",s[1]) for s in previa}

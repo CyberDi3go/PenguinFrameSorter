@@ -179,7 +179,7 @@ def navegar(env,vid,raiz,lugar,memoria=False):
             portada=p.grabar("biblioteca-ram" if memoria else "biblioteca")
             with Image.open(portada) as im:
                 r,g,b=im.convert("RGB").getpixel((p.w-25,24))
-                if memoria and im.convert("RGB").getpixel((184,139))==(22,54,47):
+                if memoria and im.convert("RGB").getpixel((184,179))==(22,54,47):
                     break
                 if g>180 and r<160 and b>150:
                     assert not memoria
@@ -191,9 +191,16 @@ def navegar(env,vid,raiz,lugar,memoria=False):
         print("Análisis por interfaz finalizado",flush=True)
         if memoria:
             p.propiedad()
-            p.pulsar(115,179)
-            time.sleep(.6)
-            p.grabar("repetidas-ram")
+            p.pulsar(115,218)
+            limite=time.monotonic()+18
+            while True:
+                with Image.open(p.grabar("repetidas-ram")) as vista:
+                    rgb=vista.convert("RGB")
+                    if rgb.getpixel((184,218))==(22,54,47) and rgb.getpixel((184,179))!=(22,54,47):
+                        print("Vista de Repetidas activa en memoria",flush=True)
+                        break
+                assert time.monotonic()<limite,"No cambió el filtro de repetidas"
+                time.sleep(.25)
             p.propiedad()
             return
         p.pulsar(-87,27)
@@ -250,7 +257,7 @@ def menu_usuario(env,vid,raiz,lugar):
         opciones()
         p.grabar("opciones")
         for paso in ("cancelar","crear","quitar"):
-            p.pulsar(-115 if paso=="quitar" else 115,-95)
+            p.pulsar(-115 if paso=="quitar" else 115,-150)
             p.ventana("Penguin Frame Sorter")
             p.grabar("menu-"+paso)
             assert acceso.exists()==(paso=="quitar")

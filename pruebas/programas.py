@@ -16,17 +16,28 @@ orden={"ajuste":[4]*23+[6]*3+[5]*8,"reserva":[4]*28+[6]*4+[5]*9}
 
 
 def controles(grupo):
-    # Three birds of each type, three dogs and three distractors.
+    # Keep the original three groups of controls by index even if the
+    # taxonomy changes. These six birds, three dogs and three distractors
+    # were fixed in the first software benchmark.
     fotos=casos(grupo)
-    return [b for k in (13,14,12,0) for b in
-            [img for c,img in zip(esperadas[grupo],fotos,strict=True) if c==k][:3]]
+    indices={"ajuste":(0,1,2,9,10,11,29,30,31,38,39,40),
+             "reserva":(0,1,2,10,11,12,33,34,35,41,42,43)}[grupo]
+    assert [esperadas[grupo][i] for i in indices]==[13]*6+[12]*3+[0]*3
+    return [fotos[i] for i in indices]
 
 
-def imagenes(grupo):
+def imagenes(grupo,juegos=False):
+    if juegos:
+        tabla="juegos"
+        esperado="0f1b05954de55eaa82a0b225159401c013db2b50c9a2330e1265449ffff132ef"
+        grupos={g:[6]*20+[4]*10 for g in orden}
+        cantidad=60
+    else:
+        tabla,esperado,grupos,cantidad="pantallas",sello,orden,13
     sys.path.insert(0,str(base/"util"))
     from procedencia import indice,bloquear,comprobar,archivo
-    fichas=(base/"terceros/pantallas.tsv").read_bytes()
-    assert hashlib.sha256(fichas).hexdigest()==sello
+    fichas=(base/"terceros"/(tabla+".tsv")).read_bytes()
+    assert hashlib.sha256(fichas).hexdigest()==esperado
     filas=fichas.decode("ascii").splitlines()
     assert filas[0]=="grupo\tclase\tpaquete\tsha256\tbytes\truta"
     paquetes=set()
@@ -46,12 +57,14 @@ def imagenes(grupo):
             assert ruta not in ref
             ref[ruta]=(h,int(t))
             lista.append(h)
-    assert etiquetas==orden and len(paquetes)==13
+    assert etiquetas==grupos and len(paquetes)==cantidad
     origenes=indice(False,paquetes)
     with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
         ruta=Path(d)/"cotejo.tsv"
         bloquear([origenes[k] for k in sorted(paquetes)],ruta)
-        assert ruta.read_bytes()==(base/"terceros/pantallas-debian.tsv").read_bytes()
+        assert ruta.read_bytes()==(base/"terceros"/(tabla+"-debian.tsv")).read_bytes()
+    if juegos:
+        assert len({p.get("Source",k).split()[0] for k,p in origenes.items()})==60
     datos={}
     for k,busca in sorted(referencias.items()):
         p=origenes[k]

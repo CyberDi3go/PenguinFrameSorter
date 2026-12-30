@@ -1,0 +1,13 @@
+Reserva sin ajustes ni referencias, sin agrupar rostros y sin exportar.
+Subconjunto del registro. Dieciséis registros de loros y cuatro de otras aves.
+visibles OK
+['escenas', 20, 'privadas', 17, 'identidades', 0]
+Factores. Sin OCR, sensible o código, legible, extenso, marca privada, documento, pantalla, geometría, movimiento, previsualización, protección inicial.
+Totales 0 0 17 7 1 1 0 0 0 0 17
+Categoría, positivos de referencia, VP, FP, FN, pendientes
+['clase', 13, 16, 9, 0, 7, 6]
+['clase', 14, 4, 4, 2, 0, 10]
+Categoría, resultados del filtro, VP automáticos, positivos en duda, negativos en duda, positivos sin localizar
+['filtro', 13, 15, 9, 6, 0, 1]
+['filtro', 14, 16, 4, 0, 10, 0]
+VISIBLES_OK · Integridad de los orígenes comprobada.

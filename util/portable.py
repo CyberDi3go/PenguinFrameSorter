@@ -8,6 +8,7 @@ import subprocess as sp
 import json
 import argparse
 from icono import svg
+from manuales import manuales
 from debs import Archivos,dest as extraido
 
 BASE=Path(__file__).resolve().parents[1]
@@ -120,8 +121,8 @@ for p in (BASE/"licencias").glob("*.txt"):
     copiar(p,out/"licencias"/p.name)
 copiar(BASE/"COPYING",out/"licencias/PenguinFrameSorter.txt")
 copiar(BASE/"build/ffmpeg-8.1.4/COPYING.LGPLv2.1",out/"licencias/FFmpeg.txt")
-for p in (BASE/"manual").glob("*.md"):
-    copiar(p,out/p.name)
+for nombre,contenido in manuales(BASE):
+    escribir(out/nombre,contenido)
 entrada=core/"bin/pfsorter-core"
 sp.run(["gcc","-O2","-std=gnu17","-fPIE","-pie","-fstack-protector-strong",
         "-D_FORTIFY_SOURCE=3","-Wall","-Wextra","-Werror","-s",

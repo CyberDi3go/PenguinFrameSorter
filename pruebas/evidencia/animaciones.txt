@@ -1,0 +1,19 @@
+Seis imágenes animadas. Una sin extensión y con acTL después de los 8 KiB.
+animaciones OK
+['rutas', 6, 'privadas', 6, 'pendientes', 0]
+Fallo 0 servidor.327 resolver.225 vista.587 comprobar.93
+['webp', 'Pillow', 4, 1.6, 4]
+Fallo 0 servidor.327 resolver.225 vista.587 comprobar.93
+['png', 'Pillow', 4, 1.6, 4]
+Fallo 0 servidor.327 resolver.225 vista.587 comprobar.93
+['apng', 'Pillow', 4, 1.6, 4]
+Fallo 0 servidor.327 resolver.225 vista.587 comprobar.93
+['gif', 'Pillow', 4, 1.6, 4]
+Fallo 0 servidor.327 resolver.225 vista.587 comprobar.93
+['avif', 'FFmpeg', None, 1.5, 4]
+Fallo 0 servidor.327 resolver.225 vista.587 comprobar.93
+['jxl', 'libjxl', 4, 1.6, 4]
+ANIMACIONES_OK
+ENSAYO_OK
+Seis copias enteras, privadas y verificadas externamente por nombre, SHA-256 y bytes.
+23 instantes de vista cotejados con colores conocidos o diversidad del patrón AV1. Origen intacto.

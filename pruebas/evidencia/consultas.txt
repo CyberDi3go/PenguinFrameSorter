@@ -1,0 +1,5 @@
+Ocho pares de consultas en español e inglés generan el mismo filtro.
+Dos temas simultáneos. Estado y evidencia del tema correctos y cinco combinaciones inválidas rechazadas.
+1452 páginas cotejadas con la consulta completa. Cero discrepancias de orden, recuento o selección.
+Listas de carpetas, meses y cámaras cotejadas. Solo se contaron rutas activas y públicas.
+Cifrado, cambio de posición, umbral, protección sobrevenida e invalidación de perfil comprobados.

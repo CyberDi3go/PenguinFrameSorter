@@ -1,0 +1,10 @@
+buscar_fauna OK
+Fotos CC0 57 · muestras 57
+perro · conocidos 8 · cercanos 11 · aciertos 8 · falsos positivos 3 · omitidos 0
+Aciertos en los primeros 8 · 8 · precisión media de recuperación 1.0000
+loros · conocidos 22 · cercanos 26 · aciertos 20 · falsos positivos 6 · omitidos 2
+Aciertos en los primeros 22 · 20 · precisión media de recuperación 0.9735
+aves · conocidos 33 · cercanos 35 · aciertos 32 · falsos positivos 3 · omitidos 1
+Aciertos en los primeros 33 · 31 · precisión media de recuperación 0.9680
+ORDEN_IA_OK · Una lectura de análisis, dos cambios de tema y una exclusión sin actividad.
+Sin catálogo en disco, sin exportación y originales sin cambios. Misma reserva que la evaluación de fauna.

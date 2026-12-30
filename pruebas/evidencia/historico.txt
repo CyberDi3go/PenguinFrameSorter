@@ -1,0 +1,44 @@
+12 imágenes, 10 vídeos, 1 repetida y 1 exclusión. Años simulados de 2009 a 2026.
+historico OK
+Fallo 0 ejecutar.428 fotogramas.362 obtener.353 leer_bitmap.149 dimensiones.37 comprobar.85
+Fallo 0 clasificar.357 combinar.284
+['rutas', 23, 'principales', 22, 'adicionales', 1, 'sin analizar', 1]
+['muestra', 11, 0, 0, 'jpeg', '-', 'ANALISIS', 0]
+Fallo 0 servidor.292 resolver.196 vista.587 comprobar.85
+['muestra', 12, 176, 144, 'mp4', 'h263', 'OK', 4]
+Fallo 0 servidor.292 resolver.196 vista.587 comprobar.85
+['muestra', 21, 3840, 2160, 'mp4', 'h264', 'OK', 4]
+Fallo 0 servidor.292 resolver.196 vista.587 comprobar.85
+['muestra', 20, 2160, 3840, 'mov', 'hevc', 'OK', 4]
+Fallo 0 servidor.292 resolver.196 vista.587 comprobar.85
+['muestra', 19, 240, 320, 'webm', 'vp9', 'OK', 4]
+Fallo 0 servidor.292 resolver.196 vista.587 comprobar.85
+['muestra', 18, 1080, 1920, 'mp4', 'hevc', 'OK', 4]
+Fallo 0 servidor.292 resolver.196 vista.587 comprobar.85
+['muestra', 17, 720, 1280, 'mov', 'h264', 'OK', 4]
+Fallo 0 servidor.292 resolver.196 vista.587 comprobar.85
+['muestra', 16, 1280, 720, 'mp4', 'h264', 'OK', 4]
+Fallo 0 servidor.292 resolver.196 vista.587 comprobar.85
+['muestra', 15, 640, 480, 'mov', 'h264', 'OK', 4]
+Fallo 0 servidor.292 resolver.196 vista.587 comprobar.85
+['muestra', 14, 352, 288, 'mp4', 'mpeg4', 'OK', 4]
+Fallo 0 servidor.292 resolver.196 vista.587 comprobar.85
+['muestra', 13, 320, 240, 'avi', 'mjpeg', 'OK', 4]
+['muestra', 10, 6048, 8064, 'jpeg', '-', 'OK', 0]
+['muestra', 9, 12000, 9000, 'jpeg', '-', 'OK', 0]
+['muestra', 8, 1440, 3200, 'webp', '-', 'OK', 0]
+['muestra', 7, 3024, 4032, 'jpeg', '-', 'OK', 0]
+['muestra', 6, 12000, 768, 'jpeg', '-', 'OK', 0]
+['muestra', 5, 256, 5120, 'png', '-', 'OK', 0]
+['muestra', 4, 3264, 2448, 'jpeg', '-', 'OK', 0]
+['muestra', 3, 2048, 1536, 'jpeg', '-', 'OK', 0]
+['muestra', 2, 240, 400, 'png', '-', 'OK', 0]
+['muestra', 1, 640, 480, 'jpeg', '-', 'OK', 0]
+['muestra', 0, 128, 96, 'jpeg', '-', 'OK', 0]
+Fallo 0 servidor.292 resolver.207 prevision.192 comprobar.85
+HISTORICO_OK
+ENSAYO_OK
+
+23/23 copias independientes. Nombres, tamaños, atime, mtime y SHA-256 correctos.
+Temas privados por elección, adicionales aparte. Cero eventos en la rama excluida.
+ARCHIVO_HISTORICO_OK

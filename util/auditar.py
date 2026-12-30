@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse,hashlib,json,os,re,stat,subprocess
 from icono import svg
+from manuales import manuales
 from procedencia import sha,base
 
 def exige(v,nombre):
@@ -79,6 +80,11 @@ def verificar(p,flatpak=False):
     print("Inventario general fijado en el kit · 6 directorios vacíos, 2 permisos de ejecución del propietario")
     def modulos(d):
         return {f.name:sha(f) for f in d.glob("*.py")}
+    guias=dict(manuales(base))
+    exige(set(guias)=={f.name for f in p.glob("*.md")},"Lista de guías inesperada")
+    for nombre,texto in guias.items():
+        exige((p/nombre).read_bytes()==texto.encode("utf-8"),"Guía distinta "+nombre)
+    print("Guías locales cotejadas con el kit",len(guias))
     fuentes=modulos(base/"pfsorter")
     if flatpak:
         fuentes["recinto.py"]=sha(base/"plataformas/flatpak/recinto.py")

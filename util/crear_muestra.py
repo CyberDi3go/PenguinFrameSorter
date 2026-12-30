@@ -1,7 +1,8 @@
 #!/usr/bin/python3
 """Material de laboratorio local con catálogo y destino vacíos, separado del programa."""
 from pathlib import Path
-import os,shutil,sys
+import os,sys
+from manuales import manuales
 from procedencia import base,sha
 sys.path.insert(0,str(base/"pruebas"))
 from caso_b import preparar
@@ -17,8 +18,8 @@ def crear():
     d.mkdir(parents=True)
     preparar(d/"1 Recuento")
     galeria(d/"2 Galería")
-    for guia in ("EMPEZAR.md","START.md","SEGURIDAD.md","SAFETY.md","AVISOS.md"):
-        shutil.copyfile(base/"manual"/guia,d/guia)
+    for guia,contenido in manuales(base):
+        (d/guia).write_text(contenido,encoding="utf-8")
     for n,total in (("1 Recuento",9),("2 Galería",33)):
         archivos=[p for p in (d/n/"origen").rglob("*") if p.is_file()]
         assert len(archivos)==total

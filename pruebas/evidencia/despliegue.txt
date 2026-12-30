@@ -1,0 +1,3 @@
+local.pfsorter.Base 16 archivos y metadatos de instalación cotejados
+local.pfsorter.PenguinFrameSorter 964 archivos y metadatos de instalación cotejados
+DESPLIEGUE_OK
