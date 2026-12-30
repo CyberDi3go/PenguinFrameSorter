@@ -1,0 +1,17 @@
+82cbd831dd7b17906eb3df62450894c1264e9cdbd6a74e9d7cfb6a4393a72ea1  metadata
+12a085b7bfdb441074921aeecce93a419a097b7f7d7b484f7bdd81a125b17b47  files/etc/os-release
+c66a84daaeb6dc9e981282f22685037ba36914860f749c45dff6ab4273f4ffde  files/lib/x86_64-linux-gnu/libc.so.6
+295fa521a03cd2faa99974f378c9e23dd622021ec7d32bcad4f8ea61aec8a872  files/lib/x86_64-linux-gnu/libdl.so.2
+6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3  files/lib/x86_64-linux-gnu/libm.so.6
+cd2f99df70ed0fa44f79bd6322396180d19eaa1fb527b1b6e2aec9cdfc034d9d  files/lib/x86_64-linux-gnu/libmvec.so.1
+85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500  files/lib/x86_64-linux-gnu/libpthread.so.0
+4e4dacbfc4a346b8ec1ac2a5ebed3899a00352824a3b6a703ff695053c7c1078  files/lib/x86_64-linux-gnu/libresolv.so.2
+7b7b84d1aedda0e0b2bdfc68844362782132180b8f02be1300e21e77572e514b  files/lib/x86_64-linux-gnu/librt.so.1
+e3981d10efd152a53f083e38f5f9ddde7a049c85d0ab388a5eec91b52fc98a11  files/lib/x86_64-linux-gnu/libutil.so.1
+b2df024c2ba0a5885e975534a53531a4af5294a1427deb5518ceea2280e8fdd5  files/lib64/ld-linux-x86-64.so.2
+edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6  files/share/common-licenses/GPL-2
+3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  files/share/common-licenses/GPL-3
+20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95  files/share/common-licenses/LGPL-2.1
+e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118  files/share/common-licenses/LGPL-3
+f5788886720a2605a946e81d571e6c8162b09f58d2e2ceb8d36e5768fccd850d  files/share/doc/libc6/copyright
+9c1caa23c49e2de31c7361a9655d6231af4f71239b5f92b4c8e4a4e25716981d  files/share/doc/libc6/inventory.tsv

@@ -1,0 +1,16 @@
+32 módulos Python · 66 importaciones distintas
+Sin importación directa de los clientes de red, procesos externos o deserialización de objetos de la lista.
+Sin llamadas directas de la lista de exclusión ni URL HTTP en la aplicación.
+GCC 14.2.0 · -fanalyzer -Wall -Wextra -Wshadow
+barrera.c · sin diagnósticos
+calculo.c · sin diagnósticos
+entrada.c · sin diagnósticos
+jxl.c · sin diagnósticos
+lanzar.c · sin diagnósticos
+redes.c · sin diagnósticos
+video.c · sin diagnósticos
+vulkan.c · sin diagnósticos
+reglas.c · sin diagnósticos
+lanzar.c (Flatpak) · sin diagnósticos
+10 unidades en C inspeccionadas. Sin ejecución ni enlace de los objetos de prueba.
+Comprobación de regresión limitada. No certifica el programa ni las bibliotecas.

@@ -1,0 +1,127 @@
+#!/usr/bin/python3
+"""Read-only local preflight of main and its entire history, without any remote.
+
+ES · Complementa la revisión manual del contenido antes de publicar código.
+EN · This guard checks a narrow list of common mistakes. It cannot certify
+the absence of secrets. Use trusted Git and a trusted copy of this tool.
+"""
+from pathlib import Path
+import argparse
+import hashlib
+import os
+import re
+import subprocess
+from kit import base, permitidas, GRAFICOS
+
+# Only the eight detached Arch package signatures may be binary. Changing this
+# anchor requires first authenticating the new signatures and their signers.
+SELLO="4b33fd6f554c6c0c0bf1cec5029f061d756ca0de562acfab3ef08b3001669804"
+EJECUTABLES={"pruebas/arch_entorno.py","util/ffmpeg.sh","util/portable.py"}
+ENTORNO=dict(PATH="/usr/bin:/bin",LC_ALL="C",HOME="/inexistente",GIT_CONFIG_NOSYSTEM="1",
+             GIT_CONFIG_GLOBAL="/dev/null",GIT_NO_LAZY_FETCH="1",GIT_ALLOW_PROTOCOL="",
+             GIT_TERMINAL_PROMPT="0",GIT_OPTIONAL_LOCKS="0",GIT_NO_REPLACE_OBJECTS="1")
+MARCAS=re.compile(
+    rb"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY(?: BLOCK)?-----"
+    rb"|(?:gh[pousr]_|github_pat_)[a-zA-Z0-9_]{20,}|(?:AKIA|ASIA)[A-Z0-9]{16}"
+    rb"|https?://[^/\s@]{1,100}:[^/\s@]{2,100}@|authorization:\s*(?:Basic|Bearer)\s+\S{8,}"
+    rb"|/home/(?!prueba(?:[/\x22'\s:]|$))[A-Za-z0-9._-]+/|/(?:Users|workspace)/[A-Za-z0-9_.-]+"
+    rb"|/tmp/[a-z0-9._-]+-remote-attachments/|git-lfs\.github\.com/spec/v1",re.I)
+
+
+def git(repo,*args):
+    return subprocess.run(["/usr/bin/git","--no-pager","-c","core.fsmonitor=false",
+                           "-c","core.hooksPath=/dev/null","-c","protocol.allow=never",*args],
+                          cwd=repo,env=ENTORNO,check=True,timeout=60,stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL,stdin=subprocess.DEVNULL).stdout
+
+
+def revisar_texto(b):
+    if b"\x00" in b or MARCAS.search(b):
+        raise ValueError("Revisar contenido no autorizado. Se omite el valor.")
+    b.decode("utf-8",errors="strict")
+
+
+def firmas():
+    huellas={}
+    sello=hashlib.sha256()
+    for k in sorted(permitidas()):
+        if k.endswith(".sig"):
+            p=base/k
+            if p.resolve()!=p or not p.is_file() or p.stat().st_size>8192:
+                raise ValueError("Firma inesperada")
+            huellas[k]=hashlib.sha256(p.read_bytes()).digest()
+            sello.update(k.encode("ascii")+b"\0"+huellas[k])
+    if len(huellas)!=8 or sello.hexdigest()!=SELLO:
+        raise ValueError("Revisar las firmas de los paquetes")
+    return huellas
+
+
+def revisar(repo,estricto=False):
+    if (repo/".git/shallow").exists() or git(repo,"rev-parse","--is-shallow-repository")!=b"false\n":
+        raise ValueError("Se necesita el historial completo")
+    if git(repo,"rev-parse","--show-toplevel").rstrip(b"\n")!=os.fsencode(repo):
+        raise ValueError("Se necesita la raíz del proyecto")
+    if git(repo,"rev-parse","--git-path","info/grafts").strip()!=b".git/info/grafts" or (
+            repo/".git/info/grafts").exists():
+        raise ValueError("Trabaja con la historia original")
+    admisibles=set(permitidas())
+    sellos=firmas()
+    commits=git(repo,"rev-list","refs/heads/main").decode("ascii").splitlines()
+    if not commits:
+        raise ValueError("Falta main")
+    visitados=set()
+    for pos,rev in enumerate(commits):
+        if not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}",rev):
+            raise ValueError("Referencia inesperada")
+        cabecera=git(repo,"cat-file","commit",rev)
+        revisar_texto(cabecera)
+        if estricto:
+            autores=re.findall(rb"^(?:author|committer) (.*) \d+ [+-]\d{4}$",
+                               cabecera.partition(b"\n\n")[0],re.M)
+            identidad=b"PenguinFrameSorter contributors <project@pfsorter.invalid>"
+            if autores!=[identidad]*2:
+                raise ValueError("Revisar identidad de autor o responsable antes de compartir")
+        lista=git(repo,"ls-tree","-rzl","--full-tree",rev).split(b"\0")
+        vistos=set()
+        for entrada in lista:
+            if not entrada:
+                continue
+            detalle,sep,ruta=entrada.partition(b"\t")
+            modo,tipo,obj,peso=detalle.split()
+            k=ruta.decode("ascii")
+            if (not sep or k in vistos or k not in admisibles or tipo!=b"blob"
+                    or modo not in (b"100644",b"100755") or modo==b"100755" and k not in EJECUTABLES
+                    or not peso.isdigit() or int(peso)>512*1024):
+                raise ValueError("Revisar rutas, modos y tamaños en "+rev[:12])
+            vistos.add(k)
+            if (k,obj) not in visitados:
+                datos=git(repo,"cat-file","blob",obj.decode("ascii"))
+                if k in sellos:
+                    if hashlib.sha256(datos).digest()!=sellos[k]:
+                        raise ValueError("Firma histórica no reconocida")
+                else:
+                    revisar_texto(datos)
+                    if k.endswith(".svg") and hashlib.sha256(datos).hexdigest()!=GRAFICOS.get(k):
+                        raise ValueError("Gráfico histórico no reconocido")
+                visitados.add((k,obj))
+        if not pos and vistos!=admisibles:
+            raise ValueError("El contenido de main difiere de las listas revisadas")
+    if git(repo,"rev-parse","refs/heads/main").strip()!=commits[0].encode("ascii"):
+        raise ValueError("main cambió durante el examen")
+    return commits[0],len(commits),len(admisibles),len(visitados)
+
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--repositorio",type=Path,default=base)
+    cli.add_argument("--entrega-inicial",action="store_true")
+    args=cli.parse_args()
+    try:
+        version,n,r,v=revisar(args.repositorio.resolve(strict=True),args.entrega_inicial)
+    except (ValueError,OSError,subprocess.SubprocessError) as e:
+        if type(e) is ValueError:
+            raise SystemExit(str(e))
+        raise SystemExit("Revisión local incompleta. No se muestran valores privados.")
+    print("main",version)
+    print("Commits",n,"· rutas",r,"· versiones de archivos revisadas",v)
+    print("Sin acceso remoto. Revisa también el contenido y verifica el destino autorizado.")

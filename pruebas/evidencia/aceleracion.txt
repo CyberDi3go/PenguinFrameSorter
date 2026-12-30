@@ -1,0 +1,13 @@
+Vulkan con Mesa lavapipe sobre CPU en aislamiento. Sin tarjeta física.
+vulkan OK
+['motor', {'clip': True, 'ocr': True, 'caras': False, 'acelerador': 'VULKAN', 'vram': 359841792, 'rss': 722712}]
+Conexiones, sockets con nombre y escuchas 0
+vulkan_error OK
+['motor', {'clip': True, 'ocr': True, 'caras': False, 'acelerador': 'CPU_RESPALDO', 'vram': 0, 'rss': 723228}]
+Conexiones, sockets con nombre y escuchas 0
+vulkan_perdida OK
+['motor', {'clip': True, 'ocr': True, 'caras': False, 'acelerador': 'CPU_RESPALDO', 'vram': 0, 'rss': 722564}]
+Conexiones, sockets con nombre y escuchas 0
+vulkan_sonda OK
+GPU. Sockets denegados y escritura en el original denegada.
+ACELERACION_DE_LABORATORIO_OK

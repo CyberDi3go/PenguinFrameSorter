@@ -1,0 +1,9 @@
+Flatpak 1.16.6 · tres generaciones locales del entorno mínimo con fecha de exportación fija.
+Identificador de contenido OSTree
+b04bb039b94c6b6e928c6954a970c426f777659a18b7fbb565f80cc7c6895dea
+2026-12-30 17:36:26 UTC · 581dd28865a0a2dfda9f72d322ccba853cd8881269d943179d2ffadc6ac205f4
+2026-12-30 20:56:40 UTC · c3150fa83d73e7e73653578dfdbcf6d4bd25355a18a1b494dafd4b547a94d763
+2026-12-30 20:58:39 UTC · 6accc4e3ae8d5c3c0909eee740ff84d3863e63edf92a341f7a15a65e8d208a71
+Tres archivos de 1460784 bytes. Diferencias limitadas al campo de ocho bytes anterior al identificador.
+Sus valores corresponden al instante de empaquetado. Sin modificar los archivos.
+BASE_REPETIDA_OK · Mismo identificador de contenido, sumas distintas para los contenedores.
