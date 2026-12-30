@@ -11,13 +11,14 @@ import functools
 import gpu
 from PIL import Image,ImageOps
 from base import *
-from conceptos import ANCLAS,FAUNA,PERFILES
+from conceptos import ANCLAS,FAUNA,PANTALLAS,PERFILES
 from vision import Clip,Red,np,norma,describir,detectar,catalogo_modelos
 from privacidad import revisar
 import decodificar
 
 N_TEMAS=sum(map(len,ANCLAS.values()))
-N_ANCLAS=N_TEMAS+sum(len(frases) for _,frases in FAUNA)
+FIN_FAUNA=N_TEMAS+sum(len(frases) for _,frases in FAUNA)
+N_ANCLAS=FIN_FAUNA+sum(len(frases) for _,frases in PANTALLAS)
 
 def cargar_anclas(f):
     """Rechaza la tabla entera si se mezclan generaciones del clasificador."""
@@ -62,7 +63,39 @@ def calidad(im):
     dh=np.packbits(a[:,1:]>a[:,:-1]).tobytes().hex()
     return dict(luz=round(float(x.mean()),2),nitidez=round(float(lap.var()),2),dh=dh)
 
-def contextual(vector,anclas,meta):
+def tecnologia(v,m,fondo,meta,adicional):
+    """Collect extra evidence separately. A device score must never cancel
+    privacy triggered by OCR, geometry or one of the original topic scores.
+    """
+    mejores={0:-1.,4:-1.,5:-1.,6:-1.}
+    pos=0
+    for k,frases in PANTALLAS:
+        parte=v[pos:pos+len(frases)]
+        pos+=len(frases)
+        s=float(parte.max()+parte.mean())*.5
+        mejores[k]=max(s,mejores[k])
+    otro=max(mejores[0],max(s for k,s in m.items() if k not in (4,5,6)))
+    captura,equipo,juego=(mejores[k] for k in (4,5,6))
+    def aportar(k,s,rival):
+        # Absolute strength, contrast with the whole frame and margin over a
+        # plausible alternative must all agree. Do not inflate weak candidates.
+        valor=min(.97,(s-.180)*8.5,.28+(s-fondo)*9,.58+(s-rival)*10)
+        if valor>=.56:
+            adicional[k]=max(adicional.get(k,0.),round(valor,3))
+    aportar(5,equipo,max(otro,captura,juego))
+    # A digital game may also be a screenshot. Physical displays are a
+    # competing explanation, even when the frame includes the game UI.
+    if not meta.get("dispositivo") and not meta.get("codec"):
+        aportar(4,captura,max(otro,equipo))
+    aportar(6,juego,max(otro,equipo,captura-.016))
+    # Una placa de circuito o la ventana de una aplicación pueden parecer
+    # un tablero de juego. Ante una explicación alternativa clara, conservar
+    # la sugerencia para revisión. No descartar una partida en una pantalla.
+    alternativo=max(equipo,captura)
+    return (alternativo>=.28 and alternativo>=otro+.012 and
+            alternativo>=juego+.035 and juego<.26 and m[6]<.28)
+
+def contextual(vector,anclas,meta,adicional=None):
     """Evidencia relativa, sin interpretar cosenos como probabilidades."""
     v=anclas@vector
     i=0
@@ -102,7 +135,10 @@ def contextual(vector,anclas,meta):
         if k==1 and s>.245 and m[12]>.24:
             evidencia=max(evidencia,min(.61,.33+8*(s-.214)))
         resultados[k]=[round(min(.98,max(0.,evidencia)),3),1]
-    animales(v[i:],m,fondo,resultados)
+    animales(v[i:FIN_FAUNA],m,fondo,resultados)
+    if tecnologia(v[FIN_FAUNA:],m,fondo,meta,adicional if adicional is not None else {}):
+        if resultados[6][0]>.55:
+            resultados[6]=[.55,11]
     return resultados
 
 def codificar(v):
@@ -174,16 +210,17 @@ def puntuar(modelos,im,meta,usar_ocr,completo=False):
             usar_ocr=False
     vector=None
     etiquetas={}
+    adicional={}
     if r["clip"] is not None:
         apaisada=max(im.size)>min(im.size)*1.23
         marco=ImageOps.pad(im,(224,224),Image.Resampling.BICUBIC,color=(123,117,104)) if apaisada else im
         vector=r["clip"].imagen(marco)
         comprobar(np.all(np.isfinite(vector)),"ANALISIS")
-        etiquetas=contextual(vector,r["anclas"],meta)
+        etiquetas=contextual(vector,r["anclas"],meta,adicional)
         if apaisada and completo:
             centro=r["clip"].imagen(im)
             comprobar(np.all(np.isfinite(centro)),"ANALISIS")
-            for k,p in contextual(centro,r["anclas"],meta).items():
+            for k,p in contextual(centro,r["anclas"],meta,adicional).items():
                 etiquetas[k]=max(etiquetas[k],p)
             vector=norma(vector+centro)
     if extenso and etiquetas.get(7,[0])[0]>.2:
@@ -192,6 +229,9 @@ def puntuar(modelos,im,meta,usar_ocr,completo=False):
         etiquetas[4]=max(etiquetas[4],[.72,4])
     if r["clip"] is not None and corroborar_interfaz(im,meta,etiquetas):
         privado=True
+    for k,valor in adicional.items():
+        if valor>etiquetas[k][0]:
+            etiquetas[k]=[valor,11]
     if sensible:
         etiquetas[11]=[.95,3]
     if (etiquetas.get(11,[0])[0]>=.28 or etiquetas.get(7,[0])[0]>=.42

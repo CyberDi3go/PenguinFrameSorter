@@ -1,0 +1,14 @@
+Paquete	Versión	Arquitectura	Fuente	Versión fuente	Rama	SHA-256 del paquete	URL oficial
+displaycal	3.9.16-1	all	displaycal-py3	3.9.16-1	trixie	b0febbc8c387b7dd6fceecfa60e79e4b20c076a335dce6cad1f7a8c3b2783b12	https://deb.debian.org/debian/pool/main/d/displaycal-py3/displaycal_3.9.16-1_all.deb
+freedombox-doc-en	25.9.3+deb13u2	all	freedombox	25.9.3+deb13u2	trixie-security	0cb1ec441573bcf8473a2ad9815b482c8094560d2a1deff90344b384ae196432	https://deb.debian.org/debian-security/pool/updates/main/f/freedombox/freedombox-doc-en_25.9.3+deb13u2_all.deb
+gnome-user-docs	48.2-1	all	gnome-user-docs	48.2-1	trixie	94202c324aa65e87820ed0cec8872c1bbe81cfd6f238b8d62ce55a79d8cb6b82	https://deb.debian.org/debian/pool/main/g/gnome-user-docs/gnome-user-docs_48.2-1_all.deb
+jmeter-help	2.13-5	all	jakarta-jmeter	2.13-5	trixie	9110c5570c2093bf7269088c54246f899974aa81fa86b91a9067c01832361383	https://deb.debian.org/debian/pool/main/j/jakarta-jmeter/jmeter-help_2.13-5_all.deb
+kalzium-data	4:25.04.0-1	all	kalzium	4:25.04.0-1	trixie	986b5549a8ba2b1f73d000deecb6f3a99c109e2cb16ee65d0ce58a6fefe0f2bf	https://deb.debian.org/debian/pool/main/k/kalzium/kalzium-data_25.04.0-1_all.deb
+konquest	4:25.04.0-1	amd64	konquest	4:25.04.0-1	trixie	e0036a35fa50465b565dc6ff5d628f0b2eeba09211a79db68e5a764774874b96	https://deb.debian.org/debian/pool/main/k/konquest/konquest_25.04.0-1_amd64.deb
+ksirk	4:25.04.0-1	amd64	ksirk	4:25.04.0-1	trixie	7f6b203dc8a6d60460a0c1cd82d326c97e6418199344b0ae2cf93f136f68d162	https://deb.debian.org/debian/pool/main/k/ksirk/ksirk_25.04.0-1_amd64.deb
+kst-doc	2.0.8-6	all	kst	2.0.8-6	trixie	83576bc628c2cb25fe649b44417d0a5255681fcb6336c9697f68ef262dfd07e4	https://deb.debian.org/debian/pool/main/k/kst/kst-doc_2.0.8-6_all.deb
+luanti-data	5.10.0+dfsg-5+deb13u1	all	luanti	5.10.0+dfsg-5+deb13u1	trixie	9230b62117ee4f07afec7b628fd4c39b67cdef863bba063e18c536c344f7945d	https://deb.debian.org/debian/pool/main/l/luanti/luanti-data_5.10.0+dfsg-5+deb13u1_all.deb
+minetest-mod-ltool	1.6.1-2	all	minetest-mod-ltool	1.6.1-2	trixie	3671eda4081608f038ab192f498d6a8a2532e3e272e30752c318852cbbda8cef	https://deb.debian.org/debian/pool/main/m/minetest-mod-ltool/minetest-mod-ltool_1.6.1-2_all.deb
+pax-britannica-data	1.0.0-5	all	pax-britannica	1.0.0-5	trixie	c6749ebc6bb86548576f4082b97049d761f93fd1ae9d44c7728a59c6fb63fbdd	https://deb.debian.org/debian/pool/main/p/pax-britannica/pax-britannica-data_1.0.0-5_all.deb
+python-flask-debugtoolbar-doc	0.16.0+dfsg-1	all	flask-debugtoolbar	0.16.0+dfsg-1	trixie	3ad902226aca240582d1107e09dbfb3aff605c8d5beee22413aa16864eeff67b	https://deb.debian.org/debian/pool/main/f/flask-debugtoolbar/python-flask-debugtoolbar-doc_0.16.0+dfsg-1_all.deb
+qt6-tools-doc-html	6.8.2-5	all	qt6-tools	6.8.2-5	trixie	d29fb1904f270b17159cb7645634c08709eab48c430fadddf8565863ba03b5eb	https://deb.debian.org/debian/pool/main/q/qt6-tools/qt6-tools-doc-html_6.8.2-5_all.deb

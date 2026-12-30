@@ -81,7 +81,7 @@ class Tarjeta(QStyledItemDelegate):
         else:
             tags=d["etiquetas"]
             if tags:
-                k,valor,motivo,ok=tags[0]
+                k,valor,motivo,ok=next((x for x in tags if x[0]==self.g.tema_actual),tags[0])
                 detalle=("" if ok else tr("¿"))+self.g.nombres.get(k,tr("Etiqueta"))+("" if ok else "?")
                 if len(tags)>1:
                     detalle+="  +"+str(len(tags)-1)
@@ -149,7 +149,8 @@ class Filtros(QDialog):
         for k,n,lista in [
             ("tipo",tr("Tipo"),[(tr("Fotos"),"foto"),(tr("Vídeos"),"video")]),
             ("reserva",tr("Evaluación"),[(tr("Con ejemplos reservados"),1)]),
-            ("confianza",tr("Evidencia"),["Alta","Media","Baja","Candidata"]),
+            ("confianza",tr("Evidencia del tema") if g.categorias.currentData() else tr("Evidencia"),
+             ["Alta","Media","Baja"]+([] if g.categorias.currentData() else ["Candidata"])),
             ("calidad",tr("Calidad"),["Oscuras","Borrosa","Resolución baja"]),
             ("persona",tr("Persona"),[(n+"  ·  "+str(c),p) for p,n,c in g.res.get("personas",[])]),
             ("fecha",tr("Fecha"),tr("AAAA, AAAA-MM o AAAA-MM-DD")),
@@ -192,6 +193,7 @@ class Galeria(QWidget):
         self.filtros={}
         self.res={}
         self.filas=[]
+        self.ultimo_filtro={}
         self.vista_actual="Biblioteca"
         self.pix={}
         self.pos=0
@@ -207,6 +209,12 @@ class Galeria(QWidget):
         self.categorias.setMinimumWidth(190)
         self.categorias.setMaximumWidth(260)
         self.categorias.activated.connect(self.primera)
+        self.estado_tema=opciones([])
+        self.estado_tema.setMinimumWidth(207)
+        self.estado_tema.setToolTip(tr("Totales del tema antes de aplicar la vista y los demás filtros. Las aceptadas incluyen tus confirmaciones."))
+        self.estado_tema.hide()
+        self.estado_tema.activated.connect(self.primera)
+        self.tema_actual=0
         self.bfiltros=boton(tr("Filtros"),self.filtrar)
         self.privada=boton(tr("Revisar página"),self.revisar_privadas,"alerta")
         self.privada.hide()
@@ -249,12 +257,14 @@ class Galeria(QWidget):
         self.mensaje.hide()
         self.aviso=etiqueta("","menor")
         self.setLayout(columna(fila(self.titulo,1,self.privada,self.serie,etiqueta(tr("Mosaico"),"menor"),self.tam),
-            self.sub,fila((self.buscar,1),boton(tr("Buscar"),self.primera),self.categorias,self.bfiltros,boton("×",self.limpiar)),
+            fila((self.sub,1),self.estado_tema),
+            fila((self.buscar,1),boton(tr("Buscar"),self.primera),self.categorias,self.bfiltros,boton("×",self.limpiar)),
             self.mensaje,(self.lista,1),(self.vacio,1),
             fila(self.todos,self.seleccionadas,1,self.ver,self.comparar,self.etiquetar,self.marcar,self.deshacer),
             linea(),fila(self.aviso,1,self.anterior,self.counter,self.siguiente),espacio=9))
         QShortcut(QKeySequence("Ctrl+Z"),self,activated=self.deshacer.click)
         QShortcut(QKeySequence("Space"),self.lista,activated=self.abrir)
+        self.buscar.textChanged.connect(self.consulta_editada)
         self.seleccion()
 
     def resizeEvent(self,ev):
@@ -268,12 +278,14 @@ class Galeria(QWidget):
         QTimer.singleShot(60,self.siguiente_mini)
     def vaciar(self):
         self.revision+=1
+        self.total=0
         self.lista.clear()
         self.pix={}
         self.filas=[]
         self.pendientes=[]
         self.cargando=False
         self.todos.setChecked(False)
+        self.seleccion()
     def descartar_perfil(self):
         self.vaciar()
         self.res={}
@@ -281,6 +293,7 @@ class Galeria(QWidget):
         self.filtros={}
         self.ultimo_filtro={}
         self.categorias.clear()
+        self.actualizar_estado_tema()
         self.buscar.clear()
         self.pos=self.total=0
         self.privada.hide()
@@ -304,9 +317,33 @@ class Galeria(QWidget):
         if r.get("muestra"):
             self.sub.setText(tr("Muestra de ")+formato(r["procesados"])+tr(" entre ")+formato(r["principales"])+
                 tr(" contenidos   ·   ")+formato(r["privadas_muestra"])+tr(" protegidos en la muestra"))
+    def actualizar_estado_tema(self):
+        k=self.categorias.currentData() or 0
+        estado=self.estado_tema.currentData() if self.tema_actual==k else ""
+        self.tema_actual=k
+        self.estado_tema.clear()
+        self.estado_tema.setVisible(bool(k))
+        if not k:
+            return
+        if self.filtros.get("confianza")=="Candidata":
+            del self.filtros["confianza"]
+            estado="candidatas"
+        total=self.res["por_categoria"].get(str(k),0)
+        dudas=self.res["candidatas"].get(str(k),0)
+        self.estado_tema.addItem(tr("Todo el tema · {0}",formato(total)),"")
+        self.estado_tema.addItem(tr("Aceptadas · {0}",formato(total-dudas)),"aceptadas")
+        self.estado_tema.addItem(tr("Por confirmar · {0}",formato(dudas)),"candidatas")
+        self.estado_tema.setCurrentIndex(max(0,self.estado_tema.findData(estado)))
+    def consulta_editada(self):
+        self.todos.setChecked(False)
+        self.seleccion()
+        if self.total:
+            self.aviso.setText(tr("Pulsa Buscar o Intro para aplicar la consulta.") if
+                               self.buscar.text()!=self.ultimo_filtro.get("buscar","") else
+                               tr("Doble clic para revisar  ·  Ctrl o Mayús para seleccionar"))
     def filtro(self):
         return dict(self.filtros,vista=self.vista_actual,k=self.categorias.currentData() or 0,
-            buscar=self.buscar.text(),pos=self.pos,limite=self.pag)
+            estado_tema=self.estado_tema.currentData() or "",buscar=self.buscar.text(),pos=self.pos,limite=self.pag)
     def cargar(self,vista=None):
         if vista:
             self.pos=0
@@ -316,6 +353,7 @@ class Galeria(QWidget):
             self.buscar.clear()
             self.categorias.setCurrentIndex(0)
         self.vaciar()
+        self.actualizar_estado_tema()
         self.bfiltros.setText(tr("Filtros •") if any(self.filtros.values()) else tr("Filtros"))
         self.aviso.setText(tr("Doble clic para revisar  ·  Ctrl o Mayús para seleccionar"))
         alcance=any(self.filtros.get(k) for k in ("unica","grupo","conjunto","similares"))
@@ -402,7 +440,7 @@ class Galeria(QWidget):
     def seleccion(self):
         n=len(self.indices())
         todos=self.todos.isChecked()
-        self.todos.setEnabled(bool(self.total))
+        self.todos.setEnabled(bool(self.total) and self.buscar.text()==self.ultimo_filtro.get("buscar",""))
         self.seleccionadas.setText(formato(self.total if todos else n)+tr(" seleccionadas"))
         self.comparar.setEnabled(not todos and n==2)
         self.ver.setEnabled(bool(self.filas) and not todos)
@@ -429,6 +467,10 @@ class Galeria(QWidget):
         self.primera()
     def accion(self,accion,valor=0,k=0,grupos=None):
         todos=self.todos.isChecked() and grupos is None
+        if todos and (not self.total or self.filtro()!=self.ultimo_filtro):
+            self.todos.setChecked(False)
+            self.aviso.setText(tr("Pulsa Buscar o Intro para aplicar la consulta."))
+            return False
         grupos=grupos if grupos is not None else [self.filas[i]["gid"] for i in self.indices()]
         if todos and not confirmar(self,tr("Aplicar al filtro completo"),tr("Se modificará la decisión de catálogo de {0} resultados, también los de otras páginas. Los originales se conservan.",formato(self.total)),tr("Aplicar al lote")):
             return False
@@ -442,6 +484,7 @@ class Galeria(QWidget):
         d=QDialog(self)
         d.setWindowTitle(tr("Corrección por lote"))
         lista=opciones([(v,k) for k,v in self.nombres.items()])
+        lista.setCurrentIndex(max(0,lista.findData(self.categorias.currentData())))
         lista.setMinimumWidth(300)
         destino=opciones([tr("Corregir las sugerencias"),tr("Reservar para evaluar la IA")])
         textos=[tr("La corrección se aplicará ahora. Puedes usar varias fotos públicas distintas de tu mascota como referencias al volver a analizar."),

@@ -101,7 +101,16 @@ class Motor(Almacen,Inventario,Revision,Planes):
                        privadas=self.escalar("SELECT count(*) FROM grupos WHERE privado=1"),
                        similares=self.escalar("SELECT count(*) FROM grupos WHERE similar<>''"),
                        categorias=self.categorias(),personas=self.personas())
-            res["por_categoria"]=dict(self.sql("SELECT k,count(*) FROM etiquetas WHERE aceptada>=0 GROUP BY k"))
+            # One scan of the covering index. Retain the split so the user
+            # can focus on the uncertain suggestions of a single topic.
+            por_categoria={}
+            candidatas={}
+            for k,aceptada,n in self.sql("""SELECT k,aceptada,count(*) FROM etiquetas
+                                            WHERE aceptada>=0 GROUP BY k,aceptada"""):
+                por_categoria[k]=por_categoria.get(k,0)+n
+                if not aceptada:
+                    candidatas[k]=n
+            res.update(por_categoria=por_categoria,candidatas=candidatas)
             if res["muestra"]:
                 res["procesados"]=self.escalar("SELECT count(*) FROM grupos WHERE estado<>'PENDIENTE'")
                 res["privadas_muestra"]=self.escalar("SELECT count(*) FROM grupos WHERE privado=1 AND estado<>'PENDIENTE'")
