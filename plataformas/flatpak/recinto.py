@@ -7,6 +7,7 @@ to it as a fallback. No code talks to the host bus or requests portal access.
 """
 import ctypes as C
 import os
+import re
 import stat
 
 FLATPAK=True
@@ -14,7 +15,7 @@ ID="local.pfsorter.PenguinFrameSorter"
 BASE=os.environ.get("PFSORTER_USUARIO","")+"/PenguinFrameSorter"
 NOMBRES=("Originales","Catalogos","Copias")
 CARPETAS=tuple(BASE+"/"+s for s in NOMBRES)
-ARCHIVO,LECTURA,CATALOGO,COPIAS=range(4)
+ARCHIVO,LECTURA,CATALOGO,COPIAS,NAVEGAR=range(5)
 ACTIVAS={}
 _VIRTUAL=None
 
@@ -136,10 +137,53 @@ def asignador():
     limitar([(r,i+1) for i,r in enumerate(CARPETAS) if i and r in ACTIVAS])
 
 
-def selector():
-    rutas=[(r,LECTURA) for r in ACTIVAS]
+def selector(vigiladas=()):
+    from base import comprobar
+    rutas=[(r,NAVEGAR) for r in ACTIVAS]
     rutas.extend((p,ARCHIVO) for p in ("/proc/self/mountinfo","/proc/swaps"))
+    for p in vigiladas:
+        comprobar(re.fullmatch(r"/sys/block/zram[0-9]{1,10}/backing_dev",p))
+        rutas.append((p,ARCHIVO))
     limitar(rutas)
+
+
+def solo_origen():
+    raiz=CARPETAS[0]
+    limitar([(raiz,LECTURA)] if raiz in ACTIVAS else [])
+
+
+def asignar_lectura(sock):
+    """Only the source side can spawn readers. No path, model or output access via IPC."""
+    from base import B,atender,comprobar,enviar,hijo,terminar,vigencia
+    from rutas import lector
+    # Forked after the no-network and read-only filters. Landlock is inherited
+    # by each child, which intersects it with the selected directory descriptor.
+    solo_origen()
+    vigencia()
+    pid=None
+    def cerrar():
+        nonlocal pid
+        if pid is not None:
+            terminar(None,pid)
+            pid=None
+    def atender_lector(q):
+        nonlocal pid
+        vigencia()
+        if q["op"] in ("fin","liberar"):
+            cerrar()
+            return {}
+        comprobar(pid is None and set(q)=={"op","_fd","perfil"} and q["op"]=="lector")
+        comprobar(type(q["perfil"]) is dict and CARPETAS[0] in ACTIVAS)
+        fd=q["_fd"]
+        comprobar(stat.S_ISDIR(os.fstat(fd).st_mode) and B.montaje(fd)==ACTIVAS[CARPETAS[0]][0])
+        comprobar(os.fstatvfs(fd).f_flag&os.ST_RDONLY,"PERMISO")
+        canal,pid=hijo(lector,fd,None,q["perfil"],conservar=(fd,))
+        return {"_fd":canal.detach()}
+    enviar(sock,{"aislado":True})
+    try:
+        atender(sock,atender_lector)
+    finally:
+        cerrar()
 
 
 def datos(fd,modo):
@@ -166,14 +210,19 @@ def modelos(fd):
 
 
 def interfaz(autoridad,fallo):
-    from base import CORE,comprobar
+    from base import CORE,Fallo,comprobar
     reglas=[(CORE,LECTURA),("/usr",LECTURA)]
     if autoridad:
         comprobar(autoridad=="/run/flatpak/Xauthority")
         reglas.append((autoridad,ARCHIVO))
     os.chdir(CORE)
-    if not fallo:
+    try:
         limitar(reglas)
+    except Fallo:
+        # Older kernels may not implement the required Landlock ABI. The
+        # blocked-start dialog is the only UI with no channel to any service.
+        if not fallo:
+            raise
     os.environ["XAUTHORITY"]=autoridad or "/dev/null"
     os.environ["FONTCONFIG_FILE"]=CORE+"/etc/fonts/aviso.conf"
     os.environ["QT_PLUGIN_PATH"]=CORE+"/plugins"

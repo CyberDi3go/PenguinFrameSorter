@@ -56,6 +56,8 @@ class Copias(QDialog):
         self.temas.setEnabled(False)
         self.priv.toggled.connect(self.autorizacion)
         self.ok=boton(tr("Simular"),self.simular,"primario")
+        self.destino.textChanged.connect(self.validar_destino)
+        self.validar_destino()
         r=owner.galeria.res
         datos=(formato(r["principales"])+tr(" principales   ·   ")+formato(r["adicionales"])+tr(" adicionales   ·   ")+
                 formato(r["tipos"].get("aux",0))+tr(" auxiliares"))
@@ -69,8 +71,12 @@ class Copias(QDialog):
         if not incluir:
             self.temas.setChecked(False)
         self.temas.setEnabled(incluir)
+    def validar_destino(self):
+        valida=ruta_valida(self.destino.text())
+        self.ok.setEnabled(valida)
+        self.destino.setToolTip("" if valida else ayuda_ruta())
     def simular(self):
-        if not self.destino.text():
+        if not ruta_valida(self.destino.text()):
             return
         self.owner.destino=self.destino.text().rstrip("/")
         self.accept()

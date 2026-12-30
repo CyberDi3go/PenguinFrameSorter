@@ -15,6 +15,7 @@ from PyQt5.QtWidgets import (QApplication,QWidget,QLabel,QLineEdit,QPushButton,Q
     QListView,QStyledItemDelegate,QStyle,QSizePolicy,QButtonGroup,QProgressBar,
     QShortcut,QAbstractButton,QPlainTextEdit,QLayout,QDialogButtonBox)
 from base import ERRORES,Fallo,codigo,mostrar,detalle_prueba,pedir
+from rutas import partes
 from idioma import tr,nombre_categoria,en_ingles,elegir_idioma,decimal
 from paleta import color as tinta,tema_claro,hoja
 from emblema import TRAZOS
@@ -241,10 +242,29 @@ def campo(guia="",secreto=False):
     q.setPlaceholderText(guia)
     q.setContextMenuPolicy(Qt.NoContextMenu)
     q.setDragEnabled(False)
+    q.setAcceptDrops(False)
     if secreto:
         q.setEchoMode(QLineEdit.Password)
         q.setMaxLength(512)
     return q
+
+def ruta_valida(texto,raiz=False):
+    """Validate a displayed root without reading it. Never accept Qt's 4096-unit
+    truncation as a shorter path. Only the picker can explicitly list /.
+    No se aplica a los nombres dentro de la colección, que se tratan como bytes.
+    """
+    if not texto or not texto.isprintable() or "//" in texto or len(os.fsencode(texto))>=4096:
+        return False
+    if texto=="/":
+        return raiz
+    try:
+        partes(texto.removesuffix("/"),True)
+        return True
+    except Fallo:
+        return False
+
+def ayuda_ruta():
+    return tr("Usa una ruta local absoluta de menos de 4096 bytes, sin saltos de línea, controles, //, . ni .. como componentes.")
 
 def opciones(textos):
     w=QComboBox()

@@ -50,6 +50,7 @@ int pf_preparar(void) {
 }
 
 /* 0: read-only file. 1: read-only tree. 2: catalog. 3: copy writer.
+ * 4: directory listing only. Never grant file reads to the UI selector.
  * Directories must not stand in for single files. No device or socket
  * creation, cross-directory reparenting, or execution, even for the writer.
  */
@@ -75,9 +76,11 @@ int pf_restringir(int n,const int *fds,const int *modo) {
         case 1: permisos=LEER; break;
         case 2: permisos=LIBRETA; break;
         case 3: permisos=CREAR|LANDLOCK_ACCESS_FS_REMOVE_FILE; break;
+        case 4: permisos=LANDLOCK_ACCESS_FS_READ_DIR; break;
         default: goto salir;
         }
-        if(modo[j]>1 && (fs.f_flag&ST_RDONLY || st.st_uid!=getuid() || (st.st_mode&0022))) goto salir;
+        if((modo[j]==2 || modo[j]==3) &&
+           (fs.f_flag&ST_RDONLY || st.st_uid!=getuid() || (st.st_mode&0022))) goto salir;
         struct landlock_path_beneath_attr regla={.allowed_access=permisos,.parent_fd=fds[j]};
         if(syscall(SYS_landlock_add_rule,reglas,LANDLOCK_RULE_PATH_BENEATH,&regla,0)) goto salir;
     }

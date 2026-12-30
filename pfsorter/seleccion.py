@@ -22,26 +22,44 @@ class Selector(QDialog):
         self.mas=boton(tr("Más carpetas"),lambda:self.abrir(True),"liga")
         self.mas.hide()
         self.arriba=boton("↑",self.subir)
-        self.setLayout(caja([etiqueta(titulo,"h2"),fila(self.arriba,self.camino,boton(tr("Abrir"),self.abrir)),
+        abrir=boton(tr("Abrir"),self.abrir)
+        self.setLayout(caja([etiqueta(titulo,"h2"),fila(self.arriba,self.camino,abrir),
              self.lista,fila(self.mas,(self.aviso,1)),fila(boton(tr("Cancelar"),self.reject),1,self.elegir)],margen=22))
-        self.abrir()
+        # Opening the picker must not list HOME or any previously chosen path.
+        self.camino.textChanged.connect(self.pendiente)
+        self.pendiente()
+
+    def pendiente(self):
+        self.actual=""
+        self.desde=""
+        self.lista.clear()
+        self.mas.hide()
+        self.elegir.setEnabled(False)
+        self.arriba.setEnabled(False)
+        self.aviso.setText(tr("Comprueba la ruta y pulsa Abrir para ver las subcarpetas de ese nivel."))
 
     def abrir(self,mas=False):
-        p=self.camino.text().rstrip("/") or "/"
+        escrito=self.camino.text()
+        if not ruta_valida(escrito,True):
+            self.pendiente()
+            self.aviso.setText(ayuda_ruta())
+            return
+        p=escrito.rstrip("/") or "/"
         if self.limite:
             if p!=self.limite and not p.startswith(self.limite+"/"):
-                p=self.limite
-                self.camino.setText(p)
-            self.arriba.setEnabled(p!=self.limite)
+                self.pendiente()
+                self.aviso.setText(tr("Elige una carpeta dentro de {0}.",ruta_visible(self.limite)))
+                return
+        if mas and (not self.desde or self.actual!=p):
+            return
         try:
             d=self.owner.bus.ahora("carpetas",ruta=p,desde=self.desde if mas else "")
         except Fallo as e:
+            self.pendiente()
             self.aviso.setText(tr(ERRORES[e.codigo]))
-            self.lista.clear()
-            self.elegir.setEnabled(False)
-            self.mas.hide()
             return
         self.actual=p
+        self.arriba.setEnabled(p not in (self.limite,"/"))
         if not mas:
             self.lista.clear()
         for k in d["rutas"]:
@@ -53,15 +71,21 @@ class Selector(QDialog):
         self.elegir.setEnabled(bool(p!="/"))
         self.aviso.setText(tr("Doble clic para entrar en una carpeta.") if self.lista.count() else tr("Sin subcarpetas visibles."))
     def subir(self):
+        if not self.arriba.isEnabled() or not self.actual:
+            return
         self.camino.setText(self.camino.text().rstrip("/").rpartition("/")[0] or "/")
         self.abrir()
     def entrar(self,item):
-        self.camino.setText(self.actual.rstrip("/")+"/"+item.data(Qt.UserRole))
+        if not self.actual:
+            return
+        ruta=self.actual.rstrip("/")+"/"+item.data(Qt.UserRole)
+        if not ruta_valida(ruta):
+            self.aviso.setText(ayuda_ruta())
+            return
+        self.camino.setText(ruta)
         self.abrir()
     def usar(self):
-        if self.actual!=(self.camino.text().rstrip("/") or "/"):
-            self.abrir()
-        if self.elegir.isEnabled():
+        if self.actual and self.actual==self.camino.text().rstrip("/") and self.elegir.isEnabled():
             self.accept()
 
 class Portada(QWidget):
@@ -132,11 +156,14 @@ class Portada(QWidget):
             if memoria else tr("La contraseña no se puede recuperar. Las copias quedan sin cifrar."))
         self.validar()
     def validar(self):
-        ubicacion=self.trabajo.text() or (self.ram.isChecked() and self.ram.isEnabled())
+        ubicacion=ruta_valida(self.trabajo.text()) or (self.ram.isChecked() and self.ram.isEnabled())
+        for campo_ruta in (self.origen,self.trabajo):
+            invalida=campo_ruta.text() and not ruta_valida(campo_ruta.text())
+            campo_ruta.setToolTip(ayuda_ruta() if invalida else "")
         if self.owner.info.get("carpetas_fp"):
             origen,catalogo,_=self.owner.info["montadas_fp"]
             ubicacion=ubicacion and origen and (catalogo or self.ram.isChecked())
-        self.avanzar.setEnabled(bool(self.owner.info and self.origen.text() and ubicacion and
+        self.avanzar.setEnabled(bool(self.owner.info and ruta_valida(self.origen.text()) and ubicacion and
             self.solo.isChecked() and (not self.asegurar.isChecked() or len(self.clave.text())>=8)))
     def cargar(self,a):
         self.ram.setEnabled(not a["swap"])
@@ -161,6 +188,8 @@ class Portada(QWidget):
         self.grafica.setText("CPU  ·  "+str(a["cpu"])+tr(" hilos disponibles\n")+bytes_humanos(a["ram"])+tr(" de RAM\n")+gpu)
         self.validar()
     def continuar(self):
+        if not self.avanzar.isEnabled():
+            return
         a=self.owner.peticion("abrir",origen=self.origen.text().rstrip("/"),trabajo=self.trabajo.text().rstrip("/"),
                 memoria=self.ram.isChecked(),clave=self.clave.text() if self.asegurar.isChecked() else "")
         self.clave.clear()

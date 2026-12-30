@@ -16,8 +16,9 @@ ACEPTADOS={"estado","pausa","cancelar","resumen","consulta","valores","vista","d
 NOMBRE_LANZADOR="org.pfsorter.Organizador.desktop"
 ESCRITURA_SEGURA=frozenset(("ext2","ext3","ext4","xfs","btrfs","f2fs","tmpfs"))
 
-def intercambio():
+def intercambio(vigiladas=None):
     """Solo acepta ausencia comprobada de swap o zram sin escritura diferida."""
+    revisadas=set()
     try:
         with open("/proc/swaps",encoding="ascii") as f:
             if next(f,"").split() != ["Filename","Type","Size","Used","Priority"]:
@@ -26,12 +27,18 @@ def intercambio():
                 columnas=linea.split()
                 if len(columnas)!=5 or columnas[1]!="partition":
                     return True
-                m=re.fullmatch(r"/dev/(zram[0-9]+)",columnas[0])
+                m=re.fullmatch(r"/dev/(zram[0-9]{1,10})",columnas[0])
                 if not m:
                     return True
-                with open("/sys/block/"+m[1]+"/backing_dev",encoding="ascii") as s:
+                estado="/sys/block/"+m[1]+"/backing_dev"
+                if estado in revisadas or len(revisadas)>=32:
+                    return True
+                with open(estado,encoding="ascii") as s:
                     if s.read(32).strip()!="none":
                         return True
+                revisadas.add(estado)
+        if vigiladas is not None:
+            vigiladas.update(revisadas)
         return False
     except (OSError,UnicodeError):
         return True
@@ -138,13 +145,15 @@ def crear_analista(modelos,swap,tarjetas=()):
         raise
 
 class Control:
-    def __init__(self,escritor,analista,pid_analista,info,autoridad):
+    def __init__(self,escritor,analista,pid_analista,info,autoridad,lectores=None):
         self.escritor=escritor
         self.analista=analista
         self.pid_analista=pid_analista
         self.info=info
         self.cliente=None
         self.lector_pid=None
+        self.lectores=lectores
+        self.lector_delegado=False
         self.origen=self.trabajo=self.salida=""
         self.bloqueadas=[]
         self.vetadas=set()
@@ -186,9 +195,7 @@ class Control:
                 pass
             self.cliente.close()
             self.cliente=None
-        if self.lector_pid:
-            terminar(None,self.lector_pid)
-            self.lector_pid=None
+        self.abandonar_lector()
         self.ids={}
         self.origen=self.trabajo=self.salida=""
         self.activo=False
@@ -257,6 +264,9 @@ class Control:
         return {r:identidad_actual(self.origen+"/"+r,tabla) for r in limpiar_exclusiones(ramas)}
 
     def abandonar_lector(self):
+        if self.lector_delegado:
+            pedir(self.lectores,"liberar")
+            self.lector_delegado=False
         if self.lector_pid:
             terminar(None,self.lector_pid)
             self.lector_pid=None
@@ -281,11 +291,18 @@ class Control:
         tabla=montajes()
         with cerrar(anclar(self.origen,tabla)) as fd:
             comprobar_destino(self.origen,fd,self.ids,self.reservadas)
-            s,pid=hijo(lector,fd,CORE+"/ranura",perfil,conservar=[fd])
-        with s:
-            comprobar(inicio_hijo(s).get("ro"))
-            pedir(self.cliente,"lector",fd=s.fileno())
-        self.lector_pid=pid
+            if recinto.FLATPAK:
+                s=ipc(pedir(self.lectores,"lector",fd=fd,perfil=perfil))
+                self.lector_delegado=True
+            else:
+                s,self.lector_pid=hijo(lector,fd,CORE+"/ranura",perfil,conservar=[fd])
+        try:
+            with s:
+                comprobar(inicio_hijo(s).get("ro"))
+                pedir(self.cliente,"lector",fd=s.fileno())
+        except BaseException:
+            self.abandonar_lector()
+            raise
         self.activo=True
         self.validar(True)
         perfil_id=hashlib.sha256(serializar([self.ids[self.origen],perfil])).hexdigest()
@@ -457,10 +474,18 @@ def ejecutar():
     with cerrar(modelo) as fd:
         analista,p_ia,estado=crear_analista(fd if fd>=0 else None,datos["swap"],datos["gpu"])
     comprobar(not B.sin_conexiones() and not B.solo_lectura())
+    lectores=p_lectores=None
     if recinto.FLATPAK:
-        recinto.selector()
+        # Preserve *only* the kernel files needed to re-check already active
+        # RAM-backed swap. A new device, lost grant or stale check fails closed.
+        vigiladas=set()
+        if not datos["swap"]:
+            comprobar(not intercambio(vigiladas),"INTERCAMBIO")
+        lectores,p_lectores=hijo(recinto.asignar_lectura)
+        comprobar(inicio_hijo(lectores).get("aislado"))
+        recinto.selector(vigiladas)
     datos.update(estado)
-    control=Control(escritor,analista,p_ia,datos,auth)
+    control=Control(escritor,analista,p_ia,datos,auth,lectores)
     retorno_interrumpido=False
     try:
         atender(s_gui,control.resolver)
@@ -470,6 +495,7 @@ def ejecutar():
         retorno_interrumpido=True
     finally:
         control.cerrar()
+        terminar(lectores,p_lectores)
         terminar(control.analista,control.pid_analista)
         terminar(escritor,p_esc)
         estado_gui=terminar(s_gui,p_gui)
