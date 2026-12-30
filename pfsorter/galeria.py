@@ -551,7 +551,7 @@ class Galeria(QWidget):
             return
         from visor import HojaPrivada
         if not confirmar(self,tr("Mostrar esta página protegida"),
-              tr("Se verán temporalmente {0} imágenes o primeros fotogramas privados en esta pantalla. Pueden incluir datos sensibles. Comprueba que nadie más la ve.",len(self.filas)),tr("Abrir página")):
+              tr("Se verán temporalmente {0} imágenes o fotogramas privados. Si has elegido un tema, se usará la primera muestra del vídeo que lo sugiera, cuando exista. Pueden aparecer datos sensibles. Comprueba que nadie más ve la pantalla.",len(self.filas)),tr("Abrir página")):
             return
         hoja=HojaPrivada(self)
         if hoja.exec_() and self.filas:

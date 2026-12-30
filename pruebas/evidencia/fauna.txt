@@ -1,0 +1,14 @@
+Escenas CC0 de reserva · 57 fotos, sin ejemplos personales ni identificación.
+fauna_reserva OK
+['escenas', 57, 'privadas', 44, 'identidades', 0]
+Factores. Sin OCR, sensible o código, legible, extenso, marca privada, documento, pantalla, geometría, movimiento, previsualización, protección inicial.
+Totales 0 1 44 13 3 0 0 0 0 0 44
+Categoría, positivos de referencia, VP, FP, FN, pendientes
+['clase', 12, 8, 6, 0, 2, 10]
+['clase', 13, 10, 5, 0, 5, 15]
+['clase', 14, 23, 19, 4, 4, 14]
+Categoría, resultados del filtro, VP automáticos, positivos en duda, negativos en duda, positivos sin localizar
+['filtro', 13, 20, 5, 5, 10, 0]
+['filtro', 14, 37, 19, 4, 10, 0]
+['filtro', 12, 16, 6, 2, 8, 0]
+FAUNA_RESERVA_OK · Integridad de los orígenes comprobada.

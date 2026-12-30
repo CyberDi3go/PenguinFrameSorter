@@ -1,6 +1,6 @@
 """Visor de detalle, comparación y decisiones de catálogo. Los píxeles solo residen en RAM."""
 from estilo import *
-from conceptos import RAZONES
+from conceptos import RAZONES,muestra_tema
 
 class Lienzo(QScrollArea):
     def __init__(self):
@@ -111,6 +111,7 @@ class Visor(QDialog):
         self.timeline.sliderReleased.connect(self.saltar)
         self.peli=boton(tr("▶ Reproducir"),self.alternar)
         self.momentos=opciones([])
+        self.momentos.setMaximumWidth(360)
         self.momentos.activated.connect(self.momento)
         self.reloj=etiqueta("","menor")
         self.mini=panel(fila(self.peli,(self.timeline,1),self.reloj,self.momentos),margen=8,estilo="borde")
@@ -170,6 +171,8 @@ class Visor(QDialog):
         self.categorias.clear()
         self.vinculos.clear()
         self.mini.hide()
+        self.momentos.clear()
+        self.reloj.clear()
         self.privada.setVisible(r["privado"])
         self.preferir.hide()
         self.copias.hide()
@@ -222,10 +225,19 @@ class Visor(QDialog):
         if self.duracion>0:
             self.mini.show()
             self.momentos.clear()
+            tema=self.g.ultimo_filtro.get("k",0) if d["tipo"]=="video" else 0
+            elegido=muestra_tema(d["momentos"],tema,self.duracion)
             for segundo,clases in d["momentos"]:
-                self.momentos.addItem(f"{segundo:.1f} s  "+" · ".join(self.g.nombres.get(k,"") for k in clases[:2]),segundo)
+                orden=sorted(clases,key=lambda k:k!=tema)
+                self.momentos.addItem(f"{segundo:.1f} s  "+" · ".join(self.g.nombres.get(k,"") for k in orden[:2]),segundo)
             self.momentos.setVisible(bool(d["momentos"]))
-            self.alerta.setText(tr("Reproducción visual sin sonido. Los momentos son una muestra."))
+            if elegido is not None:
+                self.momentos.setCurrentIndex(elegido)
+                self.pos=float(self.momentos.currentData())
+                self.timeline.setValue(int(1000*self.pos/self.duracion))
+                self.alerta.setText(tr("Muestra del tema elegido. Vídeo sin sonido. La detección puede fallar."))
+            else:
+                self.alerta.setText(tr("Reproducción visual sin sonido. Los momentos son una muestra."))
         self.cuadro()
     def cuadro(self):
         if self.esperando or not self.dato:
@@ -372,6 +384,7 @@ class HojaPrivada(QDialog):
         self.g=g
         self.n=0
         self.elegidos=[]
+        self.tema=g.ultimo_filtro.get("k",0)
         self.vigente=True
         self.resize(1060,730)
         self.lista=QListWidget()
@@ -408,6 +421,8 @@ class HojaPrivada(QDialog):
                 return
             if "_bin" in z:
                 self.lista.item(i).setIcon(QIcon(imagen_rgb(z)))
+                if "muestra_tema" in z:
+                    self.lista.item(i).setText(tr("N.º {0} · muestra a {1} s",self.g.pos+i+1,f'{z["muestra_tema"]:.1f}'))
             elif z.get("error") in ("CAMBIO","PROTECCION","EXCLUIDA","CERRADO"):
                 self.reject()
                 self.g.owner.fallo(z["error"])
@@ -416,7 +431,7 @@ class HojaPrivada(QDialog):
                 self.lista.item(i).setText(tr("Sin vista previa"))
             self.contador.setText(tr("{0} de {1} solicitudes",self.n, len(self.g.filas)))
             QTimer.singleShot(12,self.siguiente)
-        self.g.owner.bus.pedir("vista",aplicar,u=self.g.filas[i]["u"],revelar=True,lado=320)
+        self.g.owner.bus.pedir("vista",aplicar,u=self.g.filas[i]["u"],revelar=True,lado=320,tema=self.tema)
 
     def done(self,n):
         self.vigente=False

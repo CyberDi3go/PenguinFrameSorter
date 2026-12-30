@@ -1,0 +1,2 @@
+CONTEXTO_FLATPAK_OK · 2 perfiles previstos y 31 rechazos previos al acceso.
+Red, IPC, buses, dispositivos, rutas, persistencia, entorno y secciones no reconocidas.

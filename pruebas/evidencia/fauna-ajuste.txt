@@ -1,0 +1,14 @@
+Escenas CC0 de ajuste · 54 fotos, sin ejemplos personales ni identificación.
+fauna_ajuste OK
+['escenas', 54, 'privadas', 45, 'identidades', 0]
+Factores. Sin OCR, sensible o código, legible, extenso, marca privada, documento, pantalla, geometría, movimiento, previsualización, protección inicial.
+Totales 0 0 45 14 2 0 0 0 0 0 45
+Categoría, positivos de referencia, VP, FP, FN, pendientes
+['clase', 12, 9, 9, 1, 0, 5]
+['clase', 13, 9, 8, 0, 1, 12]
+['clase', 14, 20, 15, 0, 5, 17]
+Categoría, resultados del filtro, VP automáticos, positivos en duda, negativos en duda, positivos sin localizar
+['filtro', 13, 20, 8, 1, 11, 0]
+['filtro', 14, 32, 15, 5, 12, 0]
+['filtro', 12, 15, 9, 0, 5, 0]
+FAUNA_AJUSTE_OK · Integridad de los orígenes comprobada.

@@ -1,0 +1,14 @@
+Ejercicio de ajuste · 34 imágenes de Debian y doce controles de fauna.
+programas_ajuste OK
+['escenas', 46, 'privadas', 42, 'identidades', 0]
+Factores. Sin OCR, sensible o código, legible, extenso, marca privada, documento, pantalla, geometría, movimiento, previsualización, protección inicial.
+Totales 0 13 40 30 32 2 26 0 0 0 42
+Categoría, positivos de referencia, VP, FP, FN, pendientes
+['clase', 4, 26, 24, 0, 2, 3]
+['clase', 5, 8, 8, 0, 0, 5]
+['clase', 6, 3, 2, 0, 1, 20]
+Categoría, resultados del filtro, VP automáticos, positivos en duda, negativos en duda, positivos sin localizar
+['filtro', 4, 27, 24, 2, 1, 0]
+['filtro', 6, 22, 2, 1, 19, 0]
+['filtro', 5, 13, 8, 0, 5, 0]
+PROGRAMAS_AJUSTE_OK · Integridad de los orígenes comprobada.

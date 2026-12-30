@@ -1,0 +1,14 @@
+Ejercicio de reserva · 41 imágenes de Debian y doce controles de fauna.
+programas_reserva OK
+['escenas', 53, 'privadas', 49, 'identidades', 0]
+Factores. Sin OCR, sensible o código, legible, extenso, marca privada, documento, pantalla, geometría, movimiento, previsualización, protección inicial.
+Totales 0 18 48 37 37 0 30 0 0 0 49
+Categoría, positivos de referencia, VP, FP, FN, pendientes
+['clase', 4, 32, 27, 0, 5, 3]
+['clase', 5, 9, 8, 0, 1, 2]
+['clase', 6, 4, 3, 0, 1, 15]
+Categoría, resultados del filtro, VP automáticos, positivos en duda, negativos en duda, positivos sin localizar
+['filtro', 4, 30, 27, 3, 0, 2]
+['filtro', 6, 18, 3, 1, 14, 0]
+['filtro', 5, 10, 8, 1, 1, 0]
+PROGRAMAS_RESERVA_OK · Integridad de los orígenes comprobada.

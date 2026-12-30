@@ -1,0 +1,2 @@
+ANCLAS_OK · 244 vectores de 512 valores, dos preparaciones coincidentes byte a byte.
+SHA-256 52dbc695075b184596d9ad76178b1462a4f7fa3e15020ba1880afd8e408955ff

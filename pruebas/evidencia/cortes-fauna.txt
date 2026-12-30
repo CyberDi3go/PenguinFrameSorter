@@ -1,0 +1,14 @@
+cortes_fauna OK
+16 vídeos de seis segundos a partir de 48 fotos CC0 ya reservadas.
+H.264 sin audio · 176×144, 320×240, 640×360 y 360×640 · cuatro de cada tamaño.
+16 protegidos. Sin identidades ni exportación.
+Fotogramas evaluados 112 · 48/48 tramos muestreados
+16/16 vistas idénticas a la consulta por tiempo. Con muestra del tema 15 · desde la segunda escena 12
+16 solicitudes sin revelar y 64 selecciones inválidas rechazadas.
+['clase', 12, 8, 7, 0, 1, 5]
+['clase', 13, 8, 3, 1, 5, 8]
+['clase', 14, 8, 6, 4, 2, 5]
+['filtro', 12, 12, 7, 1, 4, 0]
+['filtro', 13, 12, 3, 4, 4, 1]
+['filtro', 14, 15, 6, 2, 3, 0]
+CORTES_FAUNA_OK · 16/16 orígenes intactos. Variantes sintéticas, sin extrapolar a vídeos reales.

@@ -20,31 +20,53 @@ ACTIVAS={}
 _VIRTUAL=None
 
 
+def comprobar_contexto(texto):
+    """Only accept the known installed app and its exact access profile.
+
+    Policies outside Context, including D-Bus rules, are separate GKeyFile
+    sections. A request to persist a path is a separate Context key. Reject
+    both before looking at any collection, catalog or export mount.
+    """
+    from base import comprobar
+    comprobar(0<len(texto)<=65536 and "\0" not in texto)
+    seccion=""
+    esperadas={"[Application]":{"name","runtime"},"[Instance]":set(),
+               "[Context]":{"shared","sockets","features","devices","filesystems"}}
+    vistas=set()
+    claves={}
+    for linea in texto.splitlines():
+        if not linea or linea.startswith("#"):
+            continue
+        if linea.startswith("["):
+            comprobar(linea in esperadas and linea not in vistas)
+            seccion=linea
+            vistas.add(linea)
+            continue
+        comprobar(seccion and "=" in linea)
+        if seccion=="[Instance]":
+            continue
+        k,_,v=linea.partition("=")
+        comprobar(k in esperadas[seccion] and k not in claves)
+        claves[k]=v
+    comprobar(vistas==esperadas.keys())
+    comprobar(claves.get("name")==ID and claves.get("runtime")=="runtime/local.pfsorter.Base/x86_64/1.0-dev")
+    def habilitado(k):
+        return {s for s in claves.get(k,"").split(";") if s and not s.startswith("!")}
+    comprobar(not any(habilitado(k) for k in ("shared","devices","features")))
+    comprobar(habilitado("sockets")=={"x11"})
+    carpetas={"~/PenguinFrameSorter/"+k+(":ro" if i==0 else "") for i,k in enumerate(NOMBRES)}
+    comprobar(habilitado("filesystems")==carpetas)
+
+
 def preparacion():
     """Only trust a read-only installation with the declared offline context."""
     from base import ROOT,CORE,B,comprobar
     from rutas import montajes,anclar,cruza,partes,LOCALES
     comprobar(ROOT=="/app/bin" and len(partes(BASE,True))>=2)
     comprobar(B.pf_preparar()==0,"NOMBRES")
+    comprobar(not ACTIVAS)
     with open("/.flatpak-info",encoding="utf-8") as f:
-        texto=f.read(65537)
-    comprobar(len(texto)<65537 and not ACTIVAS)
-    seccion=""
-    claves={}
-    for linea in texto.splitlines():
-        if linea.startswith("["):
-            seccion=linea
-        elif "=" in linea and seccion in ("[Application]","[Context]"):
-            k,_,v=linea.partition("=")
-            comprobar(k not in claves)
-            claves[k]=v
-    comprobar(claves.get("name")==ID and claves.get("runtime")=="runtime/local.pfsorter.Base/x86_64/1.0-dev")
-    def habilitado(k):
-        return {s for s in claves.get(k,"").split(";") if s and not s.startswith("!")}
-    comprobar(not any(habilitado(k) for k in ("shared","devices","features")))
-    comprobar(habilitado("sockets")=={"x11"})
-    vistas={"~/PenguinFrameSorter/"+k+(":ro" if i==0 else "") for i,k in enumerate(NOMBRES)}
-    comprobar(habilitado("filesystems")==vistas)
+        comprobar_contexto(f.read(65537))
     with open("/proc/net/dev",encoding="ascii") as f:
         interfaces=[s.split(":",1)[0].strip() for s in list(f)[2:] if s.strip()]
     comprobar(interfaces==["lo"])
