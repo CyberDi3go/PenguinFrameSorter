@@ -15,6 +15,7 @@ conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso
      "debian":["arch_grafico --debian"],"ubuntu":["arch_grafico --ubuntu"],
      "ejemplos":["ejemplos"],"camaras":["camaras"],"escenas":["escenas"],"aves":["aves","aves --visibles","aves --equipos"],
      "fauna":["animales","fauna --ajuste","fauna"],
+     "monitores":["cotidianas --ajuste","cotidianas"],
      "programas":["programas --ajuste","programas"],"clips":["cortes_fauna"],"git":["git_local"],
      "flatpak":["contexto_flatpak","paquetes_local"],"movimiento":["movimiento"],
      "busqueda":["busqueda_ram","exclusiones","buscador","privacidad_busqueda","gui --buscar","gui --buscar --ingles"],

@@ -18,3 +18,5 @@ sinmodelos OK
 importar OK
 Núcleo con bytecode extra, permisos inseguros, enlaces simbólico o físico y código alterado. 5 rechazos con salida 105 antes de Python.
 swap_cambio OK
+swap_dispositivo OK
+Intercambio simulado. 12 comprobaciones, bloqueo al cambiar antes de la primera foto y OCR desactivado con zram respaldada por disco.

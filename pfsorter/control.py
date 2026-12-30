@@ -135,10 +135,6 @@ def asignador(s):
         return {"_fd":sub.detach()}
     atender(s,asignar)
 
-def identidad_actual(p,tabla):
-    with cerrar(anclar(p,tabla)) as fd:
-        return disco(fd,tabla)
-
 def inicio_hijo(sock):
     mensaje=recibir(sock)
     comprobar("error" not in mensaje,mensaje.get("error","PROTECCION"))
@@ -276,7 +272,7 @@ class Control:
         self.marcadas=self.exclusiones.copy()
         for r in ramas:
             try:
-                actual=identidad_actual(origen+"/"+r,tabla)
+                actual=self.identidad_exclusion(r,tabla,self.vetadas)
             except (Fallo,OSError) as e:
                 if codigo(e) in ("PROTECCION","INTERCAMBIO","DISCO"):
                     raise
@@ -292,9 +288,38 @@ class Control:
                    ambito="" if self.pendientes else self.firma_alcance(self.marcadas))
         return res
 
-    def validar_exclusiones(self,ramas):
+    def identidad_exclusion(self,r,tabla,vetadas):
+        anterior=tuple(self.marcadas.get(r,())[:2])
+        with cerrar(anclar(self.origen+"/"+r,tabla,vetadas=vetadas,
+                           origen=(self.origen,self.ids[self.origen]),raiz_previa=anterior)) as fd:
+            return disco(fd,tabla)
+
+    def validar_exclusiones(self,ramas,editar=False):
         tabla=montajes()
-        return {r:identidad_actual(self.origen+"/"+r,tabla) for r in limpiar_exclusiones(ramas)}
+        vetadas=set(self.vetadas)
+        perfil={}
+        # Check shallower names first. On a case-insensitive volume a spelling
+        # variant can otherwise route a second path through an excluded root.
+        for r in sorted(ramas,key=lambda p:(p.count("/"),p)):
+            nueva=r not in self.marcadas
+            if nueva and editar:
+                comprobar(not excluida(r,self.marcadas),"EXCLUIDA")
+            try:
+                actual=self.identidad_exclusion(r,tabla,vetadas)
+            except (Fallo,OSError) as e:
+                if (codigo(e) in ("PROTECCION","INTERCAMBIO","DISCO") or
+                        codigo(e)=="CAMBIO" and not isinstance(e,(FileNotFoundError,NotADirectoryError))):
+                    raise
+                raise Fallo("RUTA_EXCLUSION" if nueva and editar else "EXCLUSION_CAMBIADA") from None
+            perfil[r]=actual
+            vetadas.add(tuple(actual[:2]))
+        comprobar(len(serializar(perfil))<=4<<20,"TOPE_EXCLUSIONES")
+        return perfil
+
+    def comprobar_perfil(self):
+        if self.exclusiones:
+            vigente=self.validar_exclusiones(self.exclusiones)
+            comprobar(vigente==self.exclusiones,"EXCLUSION_CAMBIADA")
 
     def firma_alcance(self,perfil):
         # Keep the origin and exclusions bound together across an in-session
@@ -346,21 +371,7 @@ class Control:
             comprobar(set(ramas)!=anteriores,"YA_EXCLUIDA")
         comprobar(len(serializar(ramas))<=2<<20,"TOPE_EXCLUSIONES")
         self.validar(True)
-        tabla=montajes()
-        perfil={}
-        for r in ramas:
-            nueva=r not in anteriores
-            if nueva:
-                # A child cannot be probed through a still excluded parent.
-                comprobar(not excluida(r,anteriores),"EXCLUIDA")
-            try:
-                with cerrar(anclar(self.origen+"/"+r,tabla,vetadas=self.vetadas if nueva else ())) as fd:
-                    perfil[r]=disco(fd,tabla)
-            except (Fallo,OSError) as e:
-                if codigo(e) in ("PROTECCION","INTERCAMBIO","DISCO"):
-                    raise
-                raise Fallo("RUTA_EXCLUSION" if nueva else "EXCLUSION_CAMBIADA") from None
-        comprobar(len(serializar(perfil))<=4<<20,"TOPE_EXCLUSIONES")
+        perfil=self.validar_exclusiones(ramas,editar=True)
         self.verificar_marcadas(perfil,q)
         return self.fijar_marcadas(ramas,perfil)
 
@@ -401,10 +412,8 @@ class Control:
         comprobar(not self.pendientes,"REVISAR_RAICES")
         ramas=limpiar_exclusiones(q.get("ramas"))
         # Removing a root requires an explicit selection change before launch.
-        seleccion=set(ramas)
-        comprobar(all(excluida(r,seleccion) for r in self.marcadas),"PERFIL")
+        comprobar(self.marcadas.keys()<=set(ramas),"PERFIL")
         perfil=self.validar_exclusiones(ramas)
-        comprobar(len(serializar(perfil))<=4<<20,"TOPE_EXCLUSIONES")
         self.verificar_marcadas(perfil,q)
         if self.cambio or any(self.exclusiones.get(k,v)!=v for k,v in perfil.items()):
             comprobar(q.get("revisado") is True,"PERFIL")
@@ -466,7 +475,8 @@ class Control:
 
     def resolver(self,q):
         vigencia()
-        op=q["op"]
+        op=q.get("op")
+        comprobar(type(op) is str and 0<len(op)<=32,"SELECCION")
         comprobar("_fd" not in q and "_bin" not in q)
         if op=="inicio":
             if recinto.FLATPAK:
@@ -475,13 +485,24 @@ class Control:
             return dict(self.info,inicio=self.hogar or "/",menu=self.menu)
         if op=="fin":
             return {}
+        if self.buscar:
+            # Crossing to another source requires dropping this RAM session
+            # first. The search picker cannot browse a sibling, parent or the
+            # other two Flatpak grants, even through a direct IPC request.
+            comprobar(op not in ("abrir","menu","modelos_locales"),"SOLO_RAM")
+            if op=="carpetas":
+                comprobar(type(q.get("ruta")) is str and debajo(q["ruta"],self.origen),"EXCLUIDA")
         if op=="carpetas":
             comprobar(not self.pendientes,"REVISAR_RAICES")
             if recinto.FLATPAK:
                 vista=recinto.navegar(q["ruta"])
                 if vista is not None:
                     return vista
-            return carpetas(q["ruta"],self.bloqueadas,desde=q.get("desde",""),vetadas=self.vetadas)
+            origen=None
+            if self.origen and debajo(q["ruta"],self.origen):
+                origen=(self.origen,self.ids[self.origen])
+            return carpetas(q["ruta"],self.bloqueadas,desde=q.get("desde",""),
+                            vetadas=self.vetadas,origen=origen)
         if op=="abrir":
             return self.abrir(q)
         if op=="nuevo":
@@ -507,6 +528,14 @@ class Control:
             comprobar(op in BUSQUEDAS,"SOLO_RAM")
         if self.memoria:
             comprobar(op not in ("simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
+        if op in ("nueva_frase","simular","exportar"):
+            # No directory listing and no media reads here. Check the roots
+            # again before reusing the RAM index or opening a copy destination.
+            try:
+                self.comprobar_perfil()
+            except BaseException:
+                self.interrumpir_perfil()
+                raise
         if op=="simular":
             return self.simular(q)
         comprobar(op in (BUSQUEDAS if self.buscar else ACEPTADOS),"SELECCION")

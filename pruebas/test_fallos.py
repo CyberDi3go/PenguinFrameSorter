@@ -166,6 +166,14 @@ def ejecutar(base,tipo):
             vetadas={tuple(perfil["Privada"][:2])}
             assert not carpetas(str(o),[str(x)],vetadas=vetadas)["rutas"]
             negativo("EXCLUIDA",carpetas,str(y),[str(x)],1000,"",vetadas)
+            # O_PATH lookups do not emit inotify events. Use a missing child
+            # as a tripwire. Following the root would produce ENOENT instead.
+            propia=tuple(perfil["Privada"][:2])
+            with cerrar(anclar(str(y),vetadas=vetadas,raiz_previa=propia)) as fd:
+                assert disco(fd,montajes())==perfil["Privada"]
+            negativo("EXCLUIDA",anclar,str(y/"no existe"),vetadas=vetadas,raiz_previa=propia)
+            negativo("CAMBIO",anclar,str(o/"no existe"),origen=(str(o),perfil["Privada"]))
+            negativo("CAMBIO",anclar,str(o),origen=(str(d),perfil["Privada"]))
             pedir(s,"inicio")
             negativo("PERFIL",pedir,s,"lote")
             negativo("PERFIL",pedir,s,"abrir",ruta="Nombre cambiado/no.jpg",huella=[])

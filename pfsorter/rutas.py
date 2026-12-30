@@ -86,9 +86,16 @@ def locales(p,tabla,objetivo=True):
     comprobar(candidatos,"LOCAL")
     return max(candidatos)[1]
 
-def anclar(p,tabla=None,objetivo=True,archivo=False,vetadas=frozenset()):
+def anclar(p,tabla=None,objetivo=True,archivo=False,vetadas=frozenset(),*,origen=None,raiz_previa=None):
+    """Check the selected origin on the same descriptor chain used for access.
+
+    A previously excluded inode may only be inspected as the *last* O_PATH
+    component when checking its own identity. Never follow it as a parent.
+    """
     tabla=tabla if tabla is not None else montajes()
     mid=locales(p,tabla,objetivo)
+    if origen is not None:
+        comprobar(debajo(p,origen[0]) and origen[0]!="/","CAMBIO")
     fd=os.open("/",RUTA|os.O_DIRECTORY)
     try:
         prefijo=""
@@ -100,12 +107,16 @@ def anclar(p,tabla=None,objetivo=True,archivo=False,vetadas=frozenset()):
             fd=n
             t=os.fstat(n)
             comprobar(not stat.S_ISLNK(t.st_mode),"ENLACE")
-            comprobar(tuple(identidad(t)) not in vetadas,"EXCLUIDA")
+            ident=tuple(identidad(t))
+            if ident in vetadas:
+                comprobar(i==len(a)-1 and raiz_previa==ident,"EXCLUIDA")
             comprobar((archivo and i==len(a)-1 and stat.S_ISREG(t.st_mode)) or
                       stat.S_ISDIR(t.st_mode),"ENLACE")
             m=B.montaje(n)
             comprobar(m in tabla and debajo(prefijo,tabla[m][0]),"LOCAL")
             comprobar(tabla[m][1] in LOCALES or (debajo(p,"/dev/shm") and prefijo=="/dev"),"LOCAL")
+            if origen is not None and prefijo==origen[0]:
+                comprobar(disco(n,tabla)==origen[1],"CAMBIO")
             # Una sustitución del punto de montaje no se resuelve en su directorio subyacente.
             if any(prefijo==v[0] for v in tabla.values()):
                 comprobar(tabla[m][0]==prefijo,"CAMBIO")
@@ -190,10 +201,10 @@ def directorio_na(fd):
         comprobar(os.fstatvfs(fd).f_flag & (os.ST_RDONLY | os.ST_NOATIME),"PERMISO")
         return os.open(".",DIR,dir_fd=fd)
 
-def carpetas(p,bloqueadas,limite=1000,desde="",vetadas=frozenset()):
+def carpetas(p,bloqueadas,limite=1000,desde="",vetadas=frozenset(),*,origen=None):
     tabla=montajes()
     comprobar(not any(debajo(p,x) for x in bloqueadas),"EXCLUIDA")
-    with cerrar(anclar(p,tabla,False,vetadas=vetadas)) as raiz:
+    with cerrar(anclar(p,tabla,False,vetadas=vetadas,origen=origen)) as raiz:
         try:
             d=directorio_na(raiz)
         except Fallo as error:

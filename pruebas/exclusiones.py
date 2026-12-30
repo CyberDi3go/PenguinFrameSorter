@@ -44,6 +44,50 @@ def ensayo(lanzador,op):
             assert not any(l.trabajo.iterdir())
         print(op,"· sustitución detectada, sin recorrido ni apertura de las ramas vigiladas")
 
+def cambio_activo(lanzador,op):
+    with Laboratorio(lanzador) as l:
+        o=l.fotos
+        reserva=l.base/"siguiente"
+        for k in ("A/Interior","B/C"):
+            (o/k).mkdir(parents=True)
+            (o/k/"control.jpg").write_bytes(foto("JPEG"))
+        (o/"visible.jpg").write_bytes(foto("PNG"))
+        (reserva/"B/C").mkdir(parents=True)
+        (reserva/"A").mkdir()
+        (reserva/"otro.jpg").write_bytes(foto("JPEG"))
+        vigilar=[o/x for x in ("A/Interior","A/Interior/control.jpg","B/C","B/C/control.jpg")]
+        with no_acceso(vigilar):
+            p=l.lanzar(op)
+            try:
+                lineas=b""
+                fin=time.monotonic()+120
+                while b"PERFIL_LISTO_PARA_CAMBIO" not in lineas:
+                    assert time.monotonic()<fin and select.select([p.stderr],[],[],80)[0]
+                    s=os.read(p.stderr.fileno(),4096)
+                    assert s and len(lineas)<4096
+                    lineas+=s
+                if op=="cambia_raiz":
+                    o.rename(l.base/"anterior")
+                    reserva.rename(o)
+                    ramas=[o,o/"B",o/"A",o/"otro.jpg"]
+                else:
+                    (o/"A").rename(o/"Renombrada")
+                    (reserva/"A").rename(o/"A")
+                    ramas=[o/"Renombrada",o/"A",o/"visible.jpg"]
+                with no_acceso(ramas):
+                    if op!="cambia_raiz":
+                        (o/"Listo").mkdir()
+                    datos=l.terminar(p)
+            finally:
+                if p.poll() is None:
+                    p.kill()
+                    p.wait()
+            assert b"CAMBIO_EN_USO_OK" in datos
+        assert not any(l.salida.iterdir())
+        if op in ("cambia_raiz","cambia_frase"):
+            assert not any(l.trabajo.iterdir())
+        print(op,"· operación detenida, sin actividad en las ramas vigiladas ni copias nuevas",flush=True)
+
 if __name__=="__main__":
     if not __debug__ or os.getuid()==0 or os.getpid()!=1 or len(Path("/proc/net/dev").read_text().splitlines())!=3:
         raise SystemExit("Requiere el laboratorio aislado")
@@ -52,4 +96,6 @@ if __name__=="__main__":
     ruta=parser.parse_args().lanzador.resolve()
     for nombre in ("cambia_buscar","cambia_herencia","cambia_catalogo"):
         ensayo(ruta,nombre)
-    print("EXCLUSIONES_OK · Rutas por lotes, nombres próximos, altas parciales denegadas y tres cambios de identidad.")
+    for nombre in ("cambia_raiz","cambia_frase","cambia_salida","cambia_plan"):
+        cambio_activo(ruta,nombre)
+    print("EXCLUSIONES_OK · Rutas por lotes, nombres próximos, altas parciales denegadas y siete cambios de identidad.")
