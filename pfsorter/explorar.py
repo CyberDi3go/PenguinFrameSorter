@@ -110,37 +110,133 @@ class EntradaIA(QWidget):
         self.owner.abierto(a,True)
 
 class ImagenIA(QDialog):
-    def __init__(self,owner,dato):
+    """Only keep the visible sample. Never start a second request in flight."""
+    def __init__(self,owner,dato,indice):
         super().__init__(owner)
         self.setWindowTitle(tr("Vista privada"))
         self.resize(960,710)
+        self.grupo=owner
+        self.ronda=owner.ronda
+        self.indice=indice
+        self.pase=owner.pagina["pase"]
+        self.pidiendo=False
+        self.cerrada=False
+        self.titulo=etiqueta("","h2",True)
         self.imagen=etiqueta()
         self.imagen.setAlignment(Qt.AlignCenter)
         self.imagen.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
+        self.ruta=QPlainTextEdit()
+        self.ruta.setPlainText(dato["ruta"])
+        self.ruta.setReadOnly(True)
+        self.ruta.setTextInteractionFlags(Qt.NoTextInteraction)
+        self.ruta.setFocusPolicy(Qt.NoFocus)
+        self.ruta.setContextMenuPolicy(Qt.NoContextMenu)
+        self.ruta.setAcceptDrops(False)
+        self.ruta.setFixedHeight(58)
+        self.ruta.setAccessibleName(tr("Ruta dentro del origen"))
+        self.mejor=dato["mejor"]
+        self.total=dato["muestras"]
+        navegacion=None
+        if self.total>1:
+            self.posicion=etiqueta("","h3")
+            self.posicion.setAlignment(Qt.AlignCenter)
+            self.anterior=boton(tr("Anterior"),lambda:self.ir(self.actual-1))
+            self.siguiente=boton(tr("Siguiente"),lambda:self.ir(self.actual+1))
+            self.coincidencia=boton(tr("Mejor parecido  ·  {0}",self.mejor+1),lambda:self.ir(self.mejor),"instante")
+            self.anterior.setToolTip(tr("Muestra anterior (flecha izquierda)"))
+            self.siguiente.setToolTip(tr("Muestra siguiente (flecha derecha)"))
+            for tecla,b in ((Qt.Key_Left,self.anterior),(Qt.Key_Right,self.siguiente)):
+                atajo=QShortcut(QKeySequence(tecla),self)
+                atajo.setAutoRepeat(False)
+                atajo.activated.connect(b.click)
+            navegacion=fila(self.anterior,self.posicion,self.siguiente,1,self.coincidencia)
+        self.setLayout(caja([fila((self.titulo,1),boton(tr("Ocultar"),self.accept)),
+            (self.imagen,1),navegacion,etiqueta(tr("Ruta dentro del origen"),"menor"),self.ruta],margen=16))
+        self.privada=QTimer(self)
+        self.privada.setSingleShot(True)
+        self.privada.timeout.connect(self.ocultar)
+        self.mostrar(dato)
+        ajustar_ventana(self)
+        self.privada.start(120000)
+
+    def mostrar(self,dato):
+        self.pidiendo=False
+        self.actual=dato["muestra"]
+        self.segundos=dato["t"]
         self.pix=imagen_rgb(dato)
         texto=tr("Vídeo") if dato["tipo"]=="video" else tr("Foto")
-        if dato["t"] is not None:
-            texto+=tr("   ·   Muestra a los {0} s",f'{dato["t"]:.2f}')
+        if self.segundos is not None:
+            texto+=tr("   ·   Muestra a los {0} s",decimal(f"{self.segundos:.2f}"))
         if dato["parcial"]:
             texto+=tr("   ·   Vista parcial")
-        ruta=QPlainTextEdit()
-        ruta.setPlainText(dato["ruta"])
-        ruta.setReadOnly(True)
-        ruta.setContextMenuPolicy(Qt.NoContextMenu)
-        ruta.setAcceptDrops(False)
-        ruta.setFixedHeight(58)
-        self.setLayout(caja([fila(etiqueta(texto,"h2"),1,boton(tr("Ocultar"),self.accept)),
-                  (self.imagen,1),etiqueta(tr("Ruta dentro del origen"),"menor"),ruta],margen=16))
-        ajustar_ventana(self)
+        self.titulo.setText(texto)
+        if self.total>1:
+            self.posicion.setText(tr("{0} de {1}",self.actual+1,self.total))
+            self.anterior.setEnabled(self.actual>0)
+            self.siguiente.setEnabled(self.actual+1<self.total)
+            self.coincidencia.setEnabled(self.actual!=self.mejor)
+        self.ajustar()
+
+    def keyPressEvent(self,ev):
+        # A newly active modal window can receive the first keystroke
+        # directly before its QShortcuts become active.
+        if self.total>1 and ev.modifiers()==Qt.NoModifier and ev.key() in (Qt.Key_Left,Qt.Key_Right):
+            ev.accept()
+            if not ev.isAutoRepeat():
+                self.ir(self.actual+(-1 if ev.key()==Qt.Key_Left else 1))
+            return
+        super().keyPressEvent(ev)
+
+    def ir(self,numero):
+        if self.cerrada or self.pidiendo or numero==self.actual or not 0<=numero<self.total:
+            return
+        pagina=self.grupo
+        app=pagina.owner
+        def vigente():
+            return (not self.cerrada and pagina.visor is self and self.isVisible()
+                    and not app.cerrando and pagina.ronda==self.ronda
+                    and pagina.pagina.get("pase")==self.pase)
+        if not vigente():
+            return
+        self.pidiendo=True
+        for b in (self.anterior,self.siguiente,self.coincidencia):
+            b.setEnabled(False)
+        self.titulo.setText(tr("Abriendo la muestra…"))
+        self.imagen.clear()
+        self.pix=QPixmap()
+        def recibida(d):
+            if not vigente():
+                return
+            if (d.get("error") or d.get("muestra")!=numero or d.get("muestras")!=self.total
+                    or d.get("mejor")!=self.mejor):
+                pagina.ocultar()
+                app.fallo(d.get("error") or "PROTECCION")
+                return
+            self.mostrar(d)
+        app.bus.pedir("vista_ia",recibida,pase=self.pase,i=self.indice,
+                      revelar=True,lado=1536,muestra=numero)
+
+    def ajustar(self):
+        if not self.pix.isNull():
+            self.imagen.setPixmap(self.pix.scaled(self.imagen.size(),Qt.KeepAspectRatio,Qt.SmoothTransformation))
 
     def resizeEvent(self,ev):
         super().resizeEvent(ev)
-        self.imagen.setPixmap(self.pix.scaled(self.imagen.size(),Qt.KeepAspectRatio,Qt.SmoothTransformation))
+        self.ajustar()
 
     def ocultar(self):
+        if not self.cerrada:
+            self.reject()
+
+    def done(self,resultado):
+        self.cerrada=True
+        self.privada.stop()
         self.imagen.clear()
         self.pix=QPixmap()
-        self.reject()
+        self.ruta.clear()
+        self.titulo.clear()
+        self.pase=None
+        super().done(resultado)
 
 class ResultadoPrivado(QToolButton):
     """Keep placeholders independent of the picture, its size and its name."""
@@ -427,7 +523,7 @@ class ResultadosIA(QWidget):
                 return
             b=self.tarjetas[i]
             if d.get("error"):
-                if d["error"] in ("CAMBIO","CERRADO","PROTECCION","INTERCAMBIO","EXCLUIDA"):
+                if d["error"] in REVOCAR_VISTA:
                     self.ocultar()
                     self.owner.fallo(d["error"])
                     return
@@ -437,7 +533,7 @@ class ResultadosIA(QWidget):
                 b.setIcon(QIcon(pm))
                 s=tr("Foto") if d["tipo"]=="foto" else tr("Vídeo")
                 if d["t"] is not None:
-                    s+=tr("   ·   {0} s",f'{d["t"]:.1f}')
+                    s+=tr("   ·   {0} s",decimal(f'{d["t"]:.1f}'))
                 b.rotular(formato(self.pos+i+1)+"   ·   "+s)
             self.miniatura(i+1,ronda)
         self.owner.bus.pedir("vista_ia",lista,pase=self.pagina["pase"],i=self.pagina["filas"][i]["i"],revelar=True,lado=384)
@@ -451,7 +547,8 @@ class ResultadosIA(QWidget):
         try:
             d=self.owner.peticion("vista_ia",pase=self.pagina["pase"],i=self.pagina["filas"][i]["i"],revelar=True,lado=1536)
             if d and ronda==self.ronda and not self.owner.cerrando:
-                self.visor=ImagenIA(self,d)
+                self.visor=ImagenIA(self,d,self.pagina["filas"][i]["i"])
+                del d
                 self.visor.exec_()
                 self.visor.setParent(None)
         finally:

@@ -48,6 +48,43 @@ def proteger():
             assert privado and ocr and r[4]==[.49,9] and r[5]==[.96,11]
         assert m.puntuar(modelo,im,{},False)[2]
 
+def contraste_dispositivo():
+    def procesar(extra=.32,*,camara=True,juego=.22,valor=.44,codec=False,captura=.268):
+        datos={4:captura,5:.22,6:juego,0:.21}
+        v=[datos[k] for k,ps in m.INTERFACES for _ in ps]
+        v.extend(extra for k,ps in m.DISPOSITIVOS for _ in ps)
+        original={k:.22 for k in ANCLAS}
+        señales={4:[.73,1],6:[valor,1]}
+        adicional={}
+        m.tecnologia(m.np.array(v,dtype="f"),original,.21,
+                     dict(dispositivo=camara,codec=codec),adicional,señales)
+        return señales,adicional
+    z,d=procesar()
+    assert z[4]==[.55,11] and z[6]==[.30,11] and d[5]>=.68
+    assert procesar(extra=.23)[0][4]==[.73,1]
+    assert procesar(camara=False)[0][4]==[.73,1]
+    assert procesar(codec=True)[0]=={4:[.73,1],6:[.44,1]}
+    assert procesar(valor=.68)[0][6]==[.68,1]
+    assert procesar(juego=.255)[0][6]==[.44,1]
+    assert procesar(extra=.251,captura=.251)[0][6]==[.44,1]
+    assert procesar(extra=.28,captura=.27)[0][4]==[.73,1]
+
+def consulta(a):
+    prev=a.copy()
+    # Generic aliases alone may use the supplemental anchors. A description
+    # or other topic must go through unchanged, in either language.
+    for termino in ("dog","cat","video game","dog next to computer","phone screen","red computer hardware",
+                    "screenshots of a website","electronic devices in a shop"):
+        v=a[0]
+        assert m.orientar_consulta(termino,v,a) is v
+    for termino in ("computer equipment","screenshots","computer hardware","electronic devices"):
+        v=m.orientar_consulta(termino,a[0],a)
+        assert v.shape==(512,) and abs(float(v@v)-1)<1.e-4
+        assert not m.np.array_equal(v,a[0])
+        assert m.np.array_equal(v,m.orientar_consulta(termino,a[0],a))
+    assert m.np.array_equal(prev,a)
+
+
 def probar():
     assert 11 in RAZONES and {k for k,_ in PANTALLAS}=={0,4,5,6}
     assert contrastar(.29,.26,.23,.21,duda=True)=={4}
@@ -64,19 +101,34 @@ def probar():
     assert contrastar(.24,.32,.25,.22,anterior=.29)=={5}
     assert not contrastar(.25,.32,.25,.325)
     proteger()
+    contraste_dispositivo()
     with Path("build/anclas.f32").open("rb") as f:
         a=m.cargar_anclas(f)
+    consulta(a)
     c=a.copy()
     c[m.FIN_FAUNA:]=c[m.FIN_FAUNA:][::-1].copy()
+    previo=a.copy()
+    previo[m.FIN_FAUNA+sum(len(ss) for k,ss in m.INTERFACES):]=0
     for vector in a:
         x,y={},{}
         p,q=m.contextual(vector,a,{},x),m.contextual(vector,c,{},y)
         assert p==m.contextual(vector,a,{}) and set(p)==set(q)
         assert all(p[k]==q[k] for k in p if k!=6)
         if p[6]!=q[6]:
-            assert min(p[6],q[6])==[.55,11] and max(p[6],q[6])[0]>.55
+            assert min(p[6],q[6]) in ([.30,11],[.55,11])
         assert set(x)|set(y)<={4,5,6}
-    print("TECNOLOGIA_OK · 13 escenarios, 5 controles de privacidad y",len(a),"vectores. Solo juego admite moderación.")
+        for meta in ({},{"dispositivo":"prueba"},{"codec":"prueba"}):
+            u,v={},{}
+            antiguo=m.contextual(vector,previo,meta,u)
+            nuevo=m.contextual(vector,a,meta,v)
+            # New hardware prompts never reduce the set flagged private by
+            # the previous screenshot evidence at .55 or change documents.
+            if max(antiguo[4][0],u.get(4,0))>=.55:
+                assert max(nuevo[4][0],v.get(4,0))>=.55
+            assert u.get(5,0)<=v.get(5,0)
+            assert antiguo[7]==nuevo[7] and antiguo[11]==nuevo[11]
+    print("TECNOLOGIA_OK · 13 escenarios, 5 controles de privacidad y",len(a),"vectores.")
+    print("8 controles de aparatos, 12 consultas y",len(a)*3,"cotejos de privacidad entre matrices.")
 
 if __name__=="__main__":
     probar()

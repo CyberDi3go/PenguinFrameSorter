@@ -3,7 +3,7 @@
 import argparse,os,select,time
 from pathlib import Path
 from ensayo import Laboratorio,no_acceso
-from caso_b import foto
+from caso_b import foto,video_prueba
 
 def ensayo(lanzador,op):
     with Laboratorio(lanzador) as l:
@@ -51,7 +51,7 @@ def cambio_activo(lanzador,op):
         for k in ("A/Interior","B/C"):
             (o/k).mkdir(parents=True)
             (o/k/"control.jpg").write_bytes(foto("JPEG"))
-        (o/"visible.jpg").write_bytes(foto("PNG"))
+        (o/"visible.jpg").write_bytes(video_prueba() if op=="cambia_muestra" else foto("PNG"))
         (reserva/"B/C").mkdir(parents=True)
         (reserva/"A").mkdir()
         (reserva/"otro.jpg").write_bytes(foto("JPEG"))
@@ -66,6 +66,8 @@ def cambio_activo(lanzador,op):
                     s=os.read(p.stderr.fileno(),4096)
                     assert s and len(lineas)<4096
                     lineas+=s
+                if op in ("cambia_vista","cambia_muestra"):
+                    assert b"DECODIFICACION_EN_CIERRE" in lineas
                 if op=="cambia_raiz":
                     o.rename(l.base/"anterior")
                     reserva.rename(o)
@@ -84,7 +86,7 @@ def cambio_activo(lanzador,op):
                     p.wait()
             assert b"CAMBIO_EN_USO_OK" in datos
         assert not any(l.salida.iterdir())
-        if op in ("cambia_raiz","cambia_frase"):
+        if op in ("cambia_raiz","cambia_frase","cambia_muestra"):
             assert not any(l.trabajo.iterdir())
         print(op,"· operación detenida, sin actividad en las ramas vigiladas ni copias nuevas",flush=True)
 
@@ -96,6 +98,7 @@ if __name__=="__main__":
     ruta=parser.parse_args().lanzador.resolve()
     for nombre in ("cambia_buscar","cambia_herencia","cambia_catalogo"):
         ensayo(ruta,nombre)
-    for nombre in ("cambia_raiz","cambia_frase","cambia_salida","cambia_plan"):
+    for nombre in ("cambia_raiz","cambia_frase","cambia_muestra","cambia_vista","cambia_detalle",
+                   "cambia_salida","cambia_plan"):
         cambio_activo(ruta,nombre)
-    print("EXCLUSIONES_OK · Rutas por lotes, nombres próximos, altas parciales denegadas y siete cambios de identidad.")
+    print("EXCLUSIONES_OK · Rutas por lotes, nombres próximos, altas parciales denegadas y diez cambios de identidad.")

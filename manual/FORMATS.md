@@ -11,6 +11,7 @@ The lab used generated files and verified public test cases, without personal li
 | Input | Detection | Metadata | Preview | Decoding for analysis | Local AI | Copy |
 |---|---|---|---|---|---|---|
 | JPEG, JPG, JFIF | Yes | Partial, includes test EXIF | Yes | Image, using JPEG downscaling where applicable | Yes | Yes |
+| JPEG with an MPF index in two MPO fixtures | Yes | Partial | Yes | Both images when complete, only the first if the second is absent. Partial analysis flagged and protected | Yes | Yes, each file kept whole |
 | PNG, BMP, TIFF | Yes | Partial | Yes | Image, multiple frames if recognized | Yes | Yes |
 | APNG, GIF and animated WebP | Yes | Partial | Yes | Sampled frames | Yes | Yes |
 | Static WebP with the wrong extension | Yes | Partial | Yes | Image | Yes | Yes |

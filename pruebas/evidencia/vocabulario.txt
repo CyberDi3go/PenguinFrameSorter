@@ -1,0 +1,2 @@
+VOCABULARIO_OK · 664 formas y 103 expresiones cotejadas. Casos bilingües y de tipo 17
+Se comprueba el texto que recibe el modelo, sin medir la calidad de sus predicciones.

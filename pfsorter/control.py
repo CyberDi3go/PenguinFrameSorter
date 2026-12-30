@@ -528,9 +528,9 @@ class Control:
             comprobar(op in BUSQUEDAS,"SOLO_RAM")
         if self.memoria:
             comprobar(op not in ("simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
-        if op in ("nueva_frase","simular","exportar"):
-            # No directory listing and no media reads here. Check the roots
-            # again before reusing the RAM index or opening a copy destination.
+        if op in ("nueva_frase","vista_ia","vista","detalle","simular","exportar"):
+            # O_PATH checks only. Also verify the exclusions before a preview,
+            # even if a different image from the same page was just shown.
             try:
                 self.comprobar_perfil()
             except BaseException:
@@ -541,7 +541,7 @@ class Control:
         comprobar(op in (BUSQUEDAS if self.buscar else ACEPTADOS),"SELECCION")
         if op not in ("cancelar","fin","pausa"):
             try:
-                self.validar(op in ("exportar","detalle","vista_ia","nueva_frase"))
+                self.validar(op in ("exportar","detalle","vista","vista_ia","nueva_frase"))
             except BaseException:
                 self.cerrar()
                 raise

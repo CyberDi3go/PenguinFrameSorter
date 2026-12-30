@@ -414,7 +414,7 @@ class Galeria(QWidget):
             if "_bin" in z:
                 self.pix[r["u"]]=imagen_rgb(z)
                 self.lista.viewport().update(self.lista.visualItemRect(self.lista.item(i)))
-            elif z.get("error") in ("CAMBIO","PROTECCION","EXCLUIDA"):
+            elif z.get("error") in REVOCAR_VISTA:
                 self.vaciar()
                 self.owner.fallo(z["error"])
                 return
@@ -538,6 +538,8 @@ class Galeria(QWidget):
         i=i if i is not None else max(0,self.lista.currentRow())
         x=Visor(self,i)
         x.exec_()
+        if not self.owner.disponible:
+            return
         if x.destino:
             self.owner.ir("Todas las rutas")
             self.filtros=x.destino

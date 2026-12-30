@@ -105,3 +105,37 @@ if __name__=="__main__":
             tabla,*datos=tabla_archivos(texto,2000 if mixto else 1000,mixto)
         print(nombre,*datos,sep=" · ")
         print(tabla+"\n")
+
+def en_ingles(tabla):
+    """Render the same measured rows and units in the English manual."""
+    terminos={
+        "Operación":"Operation","Tiempo del proceso":"Process time","Máx. suma RSS":"Peak summed RSS",
+        "Página":"Page","Búsqueda":"Search","Búsqueda y página":"Search and page",
+        "Primera apertura y análisis":"First scan","Revalidación y reanudación":"Revalidate and resume",
+        "Resultado":"Measurement","Primer proceso":"First run","Reapertura":"Reopen",
+        "Tiempo de pared del proceso":"Process wall time","Fase de lectura":"Read phase",
+        "Fase de análisis visual":"Visual analysis","Suma máxima de RSS observada":"Peak summed RSS",
+        "Contenidos analizados en CPU":"Contents analyzed on CPU",
+        "Fotos analizadas en CPU":"Photos analyzed on CPU","Vídeos analizados en CPU":"Videos analyzed on CPU",
+        "Fotogramas analizados":"Frames analyzed","Tiempo acumulado de fotos":"Cumulative photo time",
+        "Tiempo acumulado de vídeos":"Cumulative video time","Resultados reutilizados":"Reused results",
+        "Rutas adicionales":"Additional paths","Rutas sin justificar":"Unaccounted paths",
+        "Tamaño del catálogo":"Catalogue size","Última página de Biblioteca":"Last page of Library",
+        "Última página de Repetidas":"Last page of Duplicates",
+        "Última página de Todas las rutas":"Last page of All paths",
+        "Última página de Todas las rutas fotos":"Last page of All paths, photos",
+        "Última página de Todas las rutas vídeos":"Last page of All paths, videos",
+    }
+    def celda(v):
+        if v in terminos:
+            return terminos[v]
+        assert re.fullmatch(r"[0-9.,]+(?: s| KiB| B)?",v),v
+        return v.translate(str.maketrans(",.",".,"))
+    filas=[]
+    for linea in tabla.splitlines():
+        if linea.startswith("|---"):
+            filas.append(linea)
+        else:
+            assert linea.startswith("| ") and linea.endswith(" |")
+            filas.append("| "+" | ".join(celda(v) for v in linea[2:-2].split(" | "))+" |")
+    return "\n".join(filas)

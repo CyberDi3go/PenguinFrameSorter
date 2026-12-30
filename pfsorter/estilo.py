@@ -20,6 +20,11 @@ from idioma import tr,nombre_categoria,en_ingles,elegir_idioma,decimal
 from paleta import color as tinta,tema_claro,hoja
 from emblema import TRAZOS
 
+# These errors invalidate a page even when it came from an asynchronous
+# thumbnail, comparison, or video request. Never retain the previous image.
+REVOCAR_VISTA=frozenset(("CAMBIO","EXCLUSION_CAMBIADA","CERRADO","PROTECCION",
+                        "EXCLUIDA","INTERCAMBIO","PERFIL","MONTAJE"))
+
 VERDE="#7ce3c2"
 FONDO="#101519"
 PAL="""
@@ -47,6 +52,7 @@ QPushButton, QToolButton { background:#25313a; border: 1px solid #354550; border
 QPushButton:hover, QToolButton:hover { background:#30404a; border-color:#52706f; }
 QPushButton:pressed { background:#182528; }
 QPushButton:disabled { background:#1b2228; border-color:#252e34; color:#657781; }
+QPushButton#instante:disabled { background:#19372f; border-color:#285046; color:#8ee8cd; }
 QPushButton#primario { background:#79dfbd; color:#082b23; border:1px solid #83e2c6; font-weight:bold; padding:10px 18px; }
 QPushButton#primario:hover { background:#9defd2; }
 QPushButton#primario:disabled { background:#283d3a; color:#73948b; border-color:#324841; }

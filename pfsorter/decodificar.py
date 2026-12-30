@@ -151,6 +151,10 @@ def leer_bitmap(fd,formato,lado,t,solo_meta=False,cache=None):
             # No depender de la extensión o de que acTL esté en los primeros 8 KiB.
             n=int(getattr(im,"n_frames",1))
             comprobar(1<=n<=20000,"LIMITE")
+            if n==1 and formato=="jpeg" and "mp" in im.info:
+                # The JPEG plugin may expose just the primary picture of an
+                # MPF file, e.g. an HDR photo with a separate gain map.
+                m["solo_previa"]=True
             if n>1:
                 if cache is None:
                     cache={}
@@ -161,7 +165,15 @@ def leer_bitmap(fd,formato,lado,t,solo_meta=False,cache=None):
                 ind=next((i for i,hasta in enumerate(tiempos) if t<hasta),n-1)
                 m.update(cuadros=n,duracion=round(tiempos[-1],6),tiempo_estimado=aprox,
                          instante=round(tiempos[ind-1] if ind else 0.,6))
-                im.seek(ind)
+                try:
+                    im.seek(ind)
+                except (ValueError,EOFError,SyntaxError) as fallo:
+                    # An edited MPO can retain an MP index pointing beyond
+                    # the file. Only a *later* missing picture can be skipped.
+                    # Never synthesize one, follow a reference or edit the file.
+                    if ind==0 or im.format!="MPO":
+                        raise
+                    raise Fallo("ANALISIS") from fallo
             if solo_meta:
                 return None,m
             if formato=="jpeg" and n==1:

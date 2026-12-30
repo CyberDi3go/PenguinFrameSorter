@@ -50,6 +50,14 @@ def fotos(archivo,grupo):
             yield datos
 
 
+def equipos(grupo):
+    lote=list(fotos("equipos-fotos",grupo))
+    n=len(lote)
+    lote+=imagenes(grupo)+controles(grupo)
+    assert len(set(lote))==len(lote)==(76 if grupo=="ajuste" else 81)
+    return lote,n
+
+
 def ensayo():
     if (not __debug__ or os.getuid()==0 or os.getpid()!=1
             or len(Path("/proc/net/dev").read_text().splitlines())!=3):
@@ -59,10 +67,7 @@ def ensayo():
     parser.add_argument("--ajuste",action="store_true")
     args=parser.parse_args()
     grupo="ajuste" if args.ajuste else "reserva"
-    lote=list(fotos("equipos-fotos",grupo))
-    n=len(lote)
-    lote+=imagenes(grupo)+controles(grupo)
-    assert len(set(lote))==len(lote)==(76 if args.ajuste else 81)
+    lote,n=equipos(grupo)
     print("Escenas de",grupo,"·",n,"fotos de aparatos físicos y",len(lote)-n,
           "controles compartidos con programas. No se suman los lotes.",flush=True)
     medir(args.lanzador,lote,"monitores_"+grupo,(4,5,6))

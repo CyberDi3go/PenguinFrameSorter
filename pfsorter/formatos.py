@@ -2,7 +2,7 @@
 import os
 import re
 
-IMAGENES=set("jpg jpeg jpe jfif png apng heic heif hif avif webp gif bmp tif tiff jxl".split())
+IMAGENES=set("jpg jpeg jpe jfif mpo png apng heic heif hif avif webp gif bmp tif tiff jxl".split())
 RAW=set("raw dng cr2 cr3 nef nrw arw raf orf rw2 pef srw x3f sr2 srf mef mrw rwl".split())
 VIDEOS=set("mov mp4 m4v mkv avi webm 3gp 3g2 mpeg mpg mpe mts m2ts ts hevc h264 h265 flv ogv asf wmv".split())
 AUX={"aae","xmp","json"}

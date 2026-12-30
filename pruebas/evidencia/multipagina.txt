@@ -1,0 +1,7 @@
+cierre_medio OK
+Fallo posterior a la última imagen y al mensaje final rechazado. Sin exportación.
+multipagina OK
+Dos imágenes en el MPO completo. Solo la primera al faltar la segunda.
+Reapertura con dos resultados reutilizados. Acceso privado y lectura parcial señalada.
+Búsqueda en RAM, tres muestras válidas, sin inventar el fotograma ausente.
+MULTIPAGINA_OK · 2/2 copias privadas, bytes, SHA-256 y nombres. Exclusión sin actividad.

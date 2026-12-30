@@ -258,6 +258,7 @@ class Inventario:
             return z
 
     def aplicar_resultado(self,gid,res):
+        self.avance["parciales"]+=int(res.get("parcial") is True)
         m=res.get("meta",{})
         estado=res.get("estado","ANALISIS")
         privada=int(res.get("privado",True))
@@ -423,7 +424,7 @@ class Inventario:
         a=self.avance
         resto=dict(self.sql("""SELECT r.tipo,count(*) FROM grupos g JOIN rutas r ON r.u=g.primero
             WHERE g.estado='PENDIENTE' GROUP BY r.tipo"""))
-        t={k:a[k] for k in ("lectura","bytes","ia","video","n_foto","n_video","fotogramas","reusados","rss")}
+        t={k:a[k] for k in ("lectura","bytes","ia","video","n_foto","n_video","fotogramas","reusados","parciales","rss")}
         t.update(segundos=self.reloj()-self.inicio,visual=self.tiempo_visual,muestra=muestra,
                  procesos=self.opciones["procesos"],motor=self.motor["acelerador"],
                  perfil=self.opciones["perfil"],resto=resto,estimacion={},diversidad=self.diversidad)

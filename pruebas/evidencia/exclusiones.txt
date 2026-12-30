@@ -3,6 +3,9 @@ cambia_herencia · sustitución detectada, sin recorrido ni apertura de las rama
 cambia_catalogo · sustitución detectada, sin recorrido ni apertura de las ramas vigiladas
 cambia_raiz · operación detenida, sin actividad en las ramas vigiladas ni copias nuevas
 cambia_frase · operación detenida, sin actividad en las ramas vigiladas ni copias nuevas
+cambia_muestra · operación detenida, sin actividad en las ramas vigiladas ni copias nuevas
+cambia_vista · operación detenida, sin actividad en las ramas vigiladas ni copias nuevas
+cambia_detalle · operación detenida, sin actividad en las ramas vigiladas ni copias nuevas
 cambia_salida · operación detenida, sin actividad en las ramas vigiladas ni copias nuevas
 cambia_plan · operación detenida, sin actividad en las ramas vigiladas ni copias nuevas
-EXCLUSIONES_OK · Rutas por lotes, nombres próximos, altas parciales denegadas y siete cambios de identidad.
+EXCLUSIONES_OK · Rutas por lotes, nombres próximos, altas parciales denegadas y diez cambios de identidad.

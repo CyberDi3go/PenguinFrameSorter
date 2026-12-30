@@ -41,7 +41,12 @@ def no_acceso(directorios):
             assert p.exists()
             assert lib.inotify_add_watch(fd,os.fsencode(p),0x00000fff|0x02000000)>=0
         yield
-        assert not select.select([fd],[],[],0)[0],"Hubo actividad en una exclusión"
+        if select.select([fd],[],[],0)[0]:
+            # Diagnose the first event by watch index and kernel mask only.
+            # Do not log paths or names. A close event also fails the test.
+            import struct
+            indice,mascara=struct.unpack_from("iI",os.read(fd,65536))
+            raise AssertionError(f"Actividad en zona vigilada {indice}, máscara 0x{mascara:08x}")
     finally:
         os.close(fd)
 

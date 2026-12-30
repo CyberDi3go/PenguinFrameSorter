@@ -55,6 +55,18 @@ from control import ejecutar''')
         os.write(3,b"LECTOR_ACTIVO\\n")
         time.sleep(2.4)
     im,meta=obtener(fd,q,t,op=="meta")''')
+    # Exercise delayed and failed process exit *after* the final IPC frame.
+    # Neither a decoder that is still running nor one that died abnormally
+    # should be reported as a successful completed preview.
+    cambiar("decodificar",'        enviar(sock,{"fin":True})','''        enviar(sock,{"fin":True})
+        if q["accion"]=="vista":
+            prueba=os.environ.get("PFSORTER_QA","")
+            if prueba.startswith(("cambia_vista__","cambia_muestra__")):
+                time.sleep(.65)
+                os.write(3,b"DECODIFICACION_EN_CIERRE\\n")
+            elif prueba.startswith("cierre_medio__"):
+                os.write(3,b"FALLO_DESPUES_DE_FIN\\n")
+                os._exit(47)''')
     # Solo indicadores binarios para los ensayos de imágenes fijadas.
     # No extraer cadenas, recuentos de caracteres, píxeles, nombres ni vectores.
     cambiar("medios","    return etiquetas,vector,privado,usar_ocr",'''    if os.environ.get("PFSORTER_QA","").startswith(("escenas__","aves__","equipos__","visibles__","fauna_ajuste__","fauna_reserva__","programas_ajuste__","programas_reserva__","monitores_ajuste__","monitores_reserva__","cotidianas_ajuste__","cotidianas_reserva__")):
@@ -63,7 +75,7 @@ from control import ejecutar''')
                   etiquetas.get(4,[0,0])[1]==9,meta.get("movimiento"),meta.get("solo_previa"),privado)
         os.write(3,b"FACTORES "+bytes(48+int(bool(z)) for z in factores)+b"\\n")
     return etiquetas,vector,privado,usar_ocr''')
-    cambiar("medios","        terminar(flujo,pid)",'''        terminar(flujo,pid)
+    cambiar("medios","        estado=terminar(flujo,pid)",'''        estado=terminar(flujo,pid)
         if q["tipo"]=="video" and os.environ.get("PFSORTER_QA","").startswith("detencion__"):
             os.write(3,b"LECTOR_FINALIZADO\\n")''')
     cambiar("medios","    limitar_mb(1664,30)",'''    limitar_mb(1664,30)

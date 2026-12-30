@@ -286,13 +286,27 @@ class Buscador:
         i=q.get("i")
         comprobar(self.pase and q.get("pase")==self.pase and type(i) is int and
                   i in self.pagina_actual,"NUEVA_BUSQUEDA")
+        # A caller cannot provide a path or a timestamp, even with a valid
+        # page token. Only select one of this result's analysed moments.
+        comprobar(q.keys()<={"op","revelar","pase","i","lado","muestra"},"SELECCION")
         lado=q.get("lado",384)
         comprobar(type(lado) is int and 96<=lado<=2048,"SELECCION")
         p,h,tipo,fmt,tiempos,parcial=json.loads(self.fichas[i])
-        instante=tiempos[self.instante[i]]
+        # Sampling revisits cuts after the regular pass. Animation decoders
+        # can also return the same presentation time twice. Keep the ranking
+        # untouched but navigate chronologically and show each moment once.
+        marcas=sorted(set(tiempos))
+        mejor=marcas.index(tiempos[self.instante[i]])
+        muestra=q.get("muestra",mejor)
+        if "muestra" in q:
+            comprobar(lado>512 and len(marcas)>1 and type(muestra) is int and
+                      0<=muestra<len(marcas),"SELECCION")
+        instante=marcas[muestra]
         with cerrar(self.abrir(p,h)) as fd:
             dato=self.m.leer_medio(fd,{"tipo":tipo,"formato":fmt},"vista",lado,instante)
             estable(fd,h)
-        return dict(w=dato["w"],h=dato["h"],_bin=dato["_bin"],tipo=tipo,parcial=parcial,
-                    t=instante if tipo=="video" or len(tiempos)>1 else None,
-                    ruta=ruta_visible(p,None) if lado>512 else "")
+        res=dict(w=dato["w"],h=dato["h"],_bin=dato["_bin"],tipo=tipo,parcial=parcial,
+                 t=instante if tipo=="video" or len(tiempos)>1 else None,ruta="")
+        if lado>512:
+            res.update(ruta=ruta_visible(p,None),muestra=muestra,mejor=mejor,muestras=len(marcas))
+        return res

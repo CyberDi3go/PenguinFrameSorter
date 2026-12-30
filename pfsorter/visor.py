@@ -54,22 +54,42 @@ class Comparar(QDialog):
         self.resize(1240,780)
         h=fila()
         zoom=deslizador(0,225,0)
+        revision=g.revision
+        identificadores=[g.filas[i]["u"] for i in indices]
         if any(g.filas[i]["privado"] for i in indices) and not confirmar(g,tr("Comparación privada"),
               tr("La selección incluye elementos protegidos. Abre ambos solo en un lugar privado."),tr("Mostrar ambos")):
             QTimer.singleShot(0,self.reject)
             return
-        for i in indices:
-            r=g.filas[i]
+        # A failed detail request can clear the entire gallery. Do not start
+        # either preview until all details have been authorized and checked.
+        if g.revision!=revision:
+            QTimer.singleShot(0,self.reject)
+            return
+        vistas=[]
+        for u in identificadores:
             im=Lienzo()
             zoom.valueChanged.connect(im.cambiar)
-            m=g.owner.peticion("detalle",u=r["u"],revelar=True)
-            if not m:
-                continue
+            m=g.owner.peticion("detalle",u=u,revelar=True)
+            if not m or g.revision!=revision:
+                QTimer.singleShot(0,self.reject)
+                return
             t=etiqueta(m["ruta"],"h3",True)
             h.addWidget(panel(t,(im,1),etiqueta(descripcion(m),"texto",True),margen=14),1)
-            g.owner.bus.pedir("vista",lambda z,img=im:self.vigente and (img.mostrar(z) if "_bin" in z else img.limpiar(tr("Sin previsualización"))),
-                              u=r["u"],revelar=True,lado=2048)
+            vistas.append((im,u))
         self.setLayout(caja([fila(etiqueta(tr("Comparar"),"h2"),1,etiqueta(tr("Ampliación")),zoom,boton(tr("Cerrar"),self.accept)),h],margen=17))
+        def aplicar(z,img):
+            if not self.vigente:
+                return
+            if z.get("error") in REVOCAR_VISTA:
+                self.reject()
+                g.owner.fallo(z["error"])
+            elif "_bin" in z:
+                img.mostrar(z)
+            else:
+                img.limpiar(tr("Sin previsualización"))
+        for im,u in vistas:
+            if self.vigente:
+                g.owner.bus.pedir("vista",lambda z,img=im:aplicar(z,img),u=u,revelar=True,lado=2048)
 
     def done(self,n):
         self.vigente=False
@@ -190,6 +210,9 @@ class Visor(QDialog):
     def abrir_privada(self):
         d=self.g.owner.peticion("detalle",u=self.u,revelar=True)
         if not d:
+            if not self.g.filas:
+                self.detener()
+                QTimer.singleShot(0,self.reject)
             return
         self.dato=d
         self.privada.hide()
@@ -215,6 +238,8 @@ class Visor(QDialog):
         elif m.get("secuencia") or m.get("cuadros",1)>1:
             notas.append((str(m["cuadros"])+tr(" cuadros") if m.get("cuadros") else tr("Secuencia"))+
                     (tr(" · tiempos aproximados") if m.get("tiempo_estimado") else tr(" · muestreo")))
+        if m.get("muestras_omitidas"):
+            notas.append(tr("No se pudieron leer todos los fotogramas solicitados."))
         if d["grupo"]["estado"]!="OK":
             notas.append(tr("Análisis incompleto"))
         if d["firma"][-1]>1:
@@ -256,6 +281,10 @@ class Visor(QDialog):
             if rev!=self.num:
                 return
             self.esperando=False
+            if z.get("error") in REVOCAR_VISTA:
+                self.reject()
+                self.g.owner.fallo(z["error"])
+                return
             if "_bin" in z:
                 self.im.mostrar(z)
             else:
@@ -291,6 +320,9 @@ class Visor(QDialog):
             if not 0<=self.g.pos+nuevo<self.g.total:
                 return
             self.g.pagina(delta)
+            if not self.g.filas:
+                self.reject()
+                return
             nuevo=0 if delta>0 else len(self.g.filas)-1
         self.indice=nuevo
         self.g.owner.bus.pedir("posicion",lambda _:None,pos=self.g.pos+self.indice)
@@ -428,7 +460,7 @@ class HojaPrivada(QDialog):
                 self.lista.item(i).setIcon(QIcon(imagen_rgb(z)))
                 if "muestra_tema" in z:
                     self.lista.item(i).setText(tr("N.º {0} · muestra a {1} s",self.g.pos+i+1,f'{z["muestra_tema"]:.1f}'))
-            elif z.get("error") in ("CAMBIO","PROTECCION","EXCLUIDA","CERRADO"):
+            elif z.get("error") in REVOCAR_VISTA:
                 self.reject()
                 self.g.owner.fallo(z["error"])
                 return

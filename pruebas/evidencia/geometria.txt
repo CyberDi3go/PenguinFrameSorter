@@ -1,0 +1,3 @@
+GEOMETRIA_OK · 8 dimensiones, 2 controles sin estructura, 101 valores y 65 umbrales.
+6.565 decisiones de aceptación idénticas. Pista débil protegida sin texto legible.
+Se conserva la prioridad de dispositivo, vídeo, equipo y documento. Datos sintéticos sin inferencia.

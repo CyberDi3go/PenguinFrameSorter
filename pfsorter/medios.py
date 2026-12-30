@@ -11,7 +11,7 @@ import functools
 import gpu
 from PIL import Image,ImageOps
 from base import *
-from conceptos import ANCLAS,FAUNA,PANTALLAS,PERFILES
+from conceptos import ANCLAS,FAUNA,PANTALLAS,INTERFACES,DISPOSITIVOS,PERFILES
 from vision import Clip,Red,np,norma,describir,detectar,catalogo_modelos
 from privacidad import revisar
 from frases import interpretar
@@ -64,13 +64,13 @@ def calidad(im):
     dh=np.packbits(a[:,1:]>a[:,:-1]).tobytes().hex()
     return dict(luz=round(float(x.mean()),2),nitidez=round(float(lap.var()),2),dh=dh)
 
-def tecnologia(v,m,fondo,meta,adicional):
+def tecnologia(v,m,fondo,meta,adicional,resultados=None):
     """Collect extra evidence separately. A device score must never cancel
     privacy triggered by OCR, geometry or one of the original topic scores.
     """
     mejores={0:-1.,4:-1.,5:-1.,6:-1.}
     pos=0
-    for k,frases in PANTALLAS:
+    for k,frases in INTERFACES:
         parte=v[pos:pos+len(frases)]
         pos+=len(frases)
         s=float(parte.max()+parte.mean())*.5
@@ -83,7 +83,16 @@ def tecnologia(v,m,fondo,meta,adicional):
         valor=min(.97,(s-.180)*8.5,.28+(s-fondo)*9,.58+(s-rival)*10)
         if valor>=.56:
             adicional[k]=max(adicional.get(k,0.),round(valor,3))
-    aportar(5,equipo,max(otro,captura,juego))
+        return round(valor,3)
+    # Supplemental device prompts are not opponents of the original
+    # screenshot or game cues. In particular a new device score must not
+    # remove a privacy trigger that a screenshot would previously have set.
+    fisico=equipo
+    for _,frases in DISPOSITIVOS:
+        parte=v[pos:pos+len(frases)]
+        pos+=len(frases)
+        fisico=max(fisico,float(parte.max()+parte.mean())*.5)
+    respaldo=aportar(5,fisico,max(otro,captura,juego))
     # A digital game may also be a screenshot. Physical displays are a
     # competing explanation, even when the frame includes the game UI.
     if not meta.get("dispositivo") and not meta.get("codec"):
@@ -92,6 +101,18 @@ def tecnologia(v,m,fondo,meta,adicional):
     # Una placa de circuito o la ventana de una aplicación pueden parecer
     # un tablero de juego. Ante una explicación alternativa clara, conservar
     # la sugerencia para revisión. No descartar una partida en una pantalla.
+    if resultados is not None and not meta.get("codec"):
+        # A photographed keypad is not necessarily a screenshot. Retain
+        # review and the .55 privacy guard even with strong device evidence.
+        if (meta.get("dispositivo") and respaldo>=.68 and
+                fisico>=captura+.018 and resultados[4][0]>.55):
+            resultados[4]=[.55,11]
+        dominante=max(fisico,captura)
+        # Clear competing explanation, little evidence of a game. Leave
+        # videos and strong or close calls out of this weak-candidate rule.
+        if (.31<=resultados[6][0]<.62 and dominante>=.26 and dominante>=otro+.010
+                and dominante>=juego+.045 and juego<.24 and m[6]<.275):
+            resultados[6]=[.30,11]
     alternativo=max(equipo,captura)
     return (alternativo>=.28 and alternativo>=otro+.012 and
             alternativo>=juego+.035 and juego<.26 and m[6]<.28)
@@ -137,7 +158,7 @@ def contextual(vector,anclas,meta,adicional=None):
             evidencia=max(evidencia,min(.61,.33+8*(s-.214)))
         resultados[k]=[round(min(.98,max(0.,evidencia)),3),1]
     animales(v[i:FIN_FAUNA],m,fondo,resultados)
-    if tecnologia(v[FIN_FAUNA:],m,fondo,meta,adicional if adicional is not None else {}):
+    if tecnologia(v[FIN_FAUNA:],m,fondo,meta,adicional if adicional is not None else {},resultados):
         if resultados[6][0]>.55:
             resultados[6]=[.55,11]
     return resultados
@@ -202,6 +223,33 @@ def encuadre(im):
         return im
     return ImageOps.pad(im,(224,224),Image.Resampling.BICUBIC,color=(123,117,104))
 
+def orientar_consulta(termino,v,anclas):
+    """Use a visual prototype only for exact, generic subject queries.
+
+    Never simplify compound requests. A 'dog beside a monitor', for example,
+    must keep the original text embedding and all of its qualifiers.
+    """
+    if termino=="screenshots":
+        k,peso=4,.25
+    elif termino in ("computer equipment","electronic devices","computer hardware"):
+        k,peso=5,1.
+    else:
+        return v
+    i=0
+    for tema,grupo in ANCLAS.items():
+        if tema==k:
+            base=norma(anclas[i:i+len(grupo)].mean(axis=0))
+            break
+        i+=len(grupo)
+    i=FIN_FAUNA
+    partes=[]
+    for tema,grupo in INTERFACES:
+        if tema==k:
+            partes.append(anclas[i:i+len(grupo)])
+        i+=len(grupo)
+    detalle=norma(np.vstack(partes).mean(axis=0))
+    return norma(v+peso*norma(base+detalle))
+
 def codificar_consulta(sock,anclas):
     """One bounded child, no media fd. Send its result over this socket only."""
     vigencia()
@@ -209,10 +257,13 @@ def codificar_consulta(sock,anclas):
     q=recibir(sock)
     comprobar(set(q)=={"frase"},"FRASE")
     termino,tipo=interpretar(q.pop("frase"))
+    if termino=="screenshot":
+        termino="screenshots"
     red=Clip(False,True)
     # Keep both the plain concept and a photographic context. Do not silently
     # discard the tail of a long phrase. Scores are similarities, not odds.
     v=norma(red.texto(termino,True)+red.texto("a photo of "+termino,True))
+    v=orientar_consulta(termino,v,anclas)
     comprobar(v.shape==(512,) and np.all(np.isfinite(v)) and abs(float(v@v)-1)<1.e-3,"MODELO")
     # Subtract a fraction of each image's usual agreement with the 69
     # general prompts. By linearity this needs only one dot product per
@@ -365,11 +416,16 @@ def combinar(modelos,src,q,control):
     if q["accion"]=="buscar":
         return {"tiempos":marcas,"parcial":dudas,"_bin":b"".join(muestras)}
     # El muestreo temporal deja intervalos sin examinar. El conjunto queda protegido.
-    privada|=bool(dudas or q["tipo"]=="video" or meta.get("cuadros",1)>1 or meta.get("secuencia"))
+    if dudas:
+        meta["muestras_omitidas"]=True
+        if visto==1:
+            meta["solo_previa"]=True
+    parcial=bool(dudas or meta.get("solo_previa") or meta.get("movimiento_pendiente"))
+    privada|=bool(parcial or q["tipo"]=="video" or meta.get("cuadros",1)>1 or meta.get("secuencia"))
     if privada:
         meta.pop("dh",None)
         caras=[]
-    return dict(meta=meta,privado=bool(privada),ocr=ocr,caras=caras,parcial=dudas,
+    return dict(meta=meta,privado=bool(privada),ocr=ocr,caras=caras,parcial=parcial,
                 estado="FALLO_IA" if modelos["clip"] is None else "OK",
                 vector=codificar(norma(vector)) if vector is not None and not privada else "",
                 puntos={k:v for k,v in puntos.items() if v[0]>=.15},
@@ -396,12 +452,16 @@ def clasificar(sock,fd,q,modelos,tubo=None):
         if largo:
             res["acelerado"]=tubo is not None and not modelos["clip"].error
         res["rss"]=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        responder(sock,res)
     except BaseException as e:
         detalle_prueba(e)
-        enviar(sock,{"error":codigo(e) if isinstance(e,Fallo) else "ANALISIS"})
+        res={"error":codigo(e) if isinstance(e,Fallo) else "ANALISIS"}
     finally:
-        terminar(flujo,pid)
+        # The final frame is not proof that the decoder exited or released
+        # the source fd. Reap it before any caller can treat this as complete.
+        estado=terminar(flujo,pid)
+    if estado!=0 and not res.get("error"):
+        res={"error":"ANALISIS"}
+    responder(sock,res)
 
 def biblioteca():
     for m in list(sys.modules.values()):

@@ -4,7 +4,7 @@ from pathlib import Path
 import argparse,os,sys,subprocess,tempfile
 base=Path(__file__).resolve().parents[1]
 conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso_b","metadatos","color","multiplicacion","ensayo","detencion","cortes"],
-     "contenidos":["matriz","animaciones","codigos","calidad","rostros","reserva","medidas","perfiles","rafagas"],
+     "contenidos":["matriz","animaciones","multipagina","codigos","calidad","rostros","reserva","medidas","perfiles","rafagas"],
      "interfaz":["selector","gui --sonda","gui --muestra","gui --memoria","gui --fallo","gui --interrumpir"],
      "ingles":["idiomas","gui --sonda --ingles","gui --muestra --ingles","gui --memoria --ingles","privados --ingles"],
      "privacidad":["canal","aislamiento","precarga","catalogo","texto","demora","memoria","privados"],
@@ -18,8 +18,8 @@ conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso
      "monitores":["cotidianas --ajuste","cotidianas"],
      "programas":["programas --ajuste","programas"],"clips":["cortes_fauna"],"git":["git_local"],
      "flatpak":["contexto_flatpak","paquetes_local"],"movimiento":["movimiento"],
-     "busqueda":["busqueda_ram","exclusiones","buscador","privacidad_busqueda","gui --buscar","gui --buscar --ingles"],
-     "recuperacion":["busqueda_calidad","busqueda_calidad --videos"],
+     "busqueda":["vocabulario","busqueda_ram","exclusiones","buscador","privacidad_busqueda","gui --buscar","gui --buscar --ingles"],
+     "recuperacion":["busqueda_calidad","busqueda_calidad --videos","busqueda_calidad --equipos"],
      "etiquetas":["gui --etiquetas","gui --etiquetas --ingles",
                   "gui --etiquetas --memoria","gui --etiquetas --memoria --ingles"],
      "estimacion":["medidas --estimacion"],"historico":["archivo_historico"],"vigencia":["vigencia"],"temas":["temas"],"agrupaciones":["agrupaciones"],
@@ -32,7 +32,7 @@ def prueba(entrada):
     aislado=["/usr/bin/unshare","-cmfinp","--mount-proc","--keep-caps","--propagation","private"]
     programa=["/usr/bin/python3","-B","pruebas/"+modulo+".py"]
     if modulo in ("primer_muro","test_muros","test_fallos","color","volumen","consultas","idiomas","canal","geometria",
-                  "agrupaciones","animales","tecnologia","selector","git_local","contexto_flatpak","busqueda_ram","multiplicacion","paquetes_local"):
+                  "agrupaciones","animales","tecnologia","selector","vocabulario","git_local","contexto_flatpak","busqueda_ram","multiplicacion","paquetes_local"):
         return aislado+programa
     if modulo=="arch_entorno":
         return aislado+["/usr/bin/python3","-B","pruebas/caso_b.py","./pruebas/arch_entorno.py"]

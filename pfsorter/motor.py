@@ -23,7 +23,7 @@ def validar_opciones(o,buscar):
 def progreso():
     return dict(fase="En espera",total=0,hechos=0,rutas=0,bytes=0,en_copia=0,incidencias=0,
                 ia=0.,video=0.,n_foto=0,n_video=0,fotogramas=0,lectura=0.,verificacion=0.,rss=0,
-                reusados=0,plan="",error_fase="")
+                reusados=0,parciales=0,plan="",error_fase="")
 
 class Motor(Almacen,Inventario,Revision,Planes):
     def __init__(self,clave,origen,memoria=False):

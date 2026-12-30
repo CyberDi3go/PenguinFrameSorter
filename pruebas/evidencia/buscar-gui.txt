@@ -7,6 +7,7 @@ buscar-muestras
 buscar-compacta
 buscar-clara
 buscar-instante
+NAVEGAR_MUESTRAS_OK · Teclado, botones, cierre, respuesta tardía y temporizador
 GUI_BUSCAR_OK · 7 vistas privadas, 2 vídeos, 1 tras ampliar exclusiones, sin catálogo
 GUI_OK
 estado 0

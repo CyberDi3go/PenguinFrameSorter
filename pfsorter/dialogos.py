@@ -39,6 +39,7 @@ class Rendimiento(QDialog):
             renglon(tr("Vídeos procesados · ")+formato(t["n_video"]),tiempo(t["video"])),
             renglon(tr("Fotogramas de secuencias"),formato(t["fotogramas"])),
             renglon(tr("Resultados reutilizados"),formato(t["reusados"])),
+            renglon(tr("Contenidos con lectura parcial"),formato(t["parciales"])) if t.get("parciales") else None,
             renglon(tr("Máximo de un proceso de análisis"),bytes_humanos(t["rss"]*1024) if t["rss"] else tr("Sin medición")),
             linea(),*aux,fila(1,boton(tr("Volver"),self.accept,"primario"))],margen=20,espacio=10))
 

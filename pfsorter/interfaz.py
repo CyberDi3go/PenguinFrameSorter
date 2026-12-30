@@ -256,13 +256,16 @@ class Ventana(QMainWindow):
         self.configurar.setEnabled(True)
 
     def fallo(self,c):
-        if c in ("CAMBIO","EXCLUSION_CAMBIADA","CERRADO","PROTECCION","EXCLUIDA","INTERCAMBIO"):
+        if c in REVOCAR_VISTA:
             if self.buscar:
                 self.visual.vaciar()
                 self.timer.stop()
                 self.turno+=1
                 self.pidiendo=self.trabajando=False
                 self.stack.setCurrentIndex(1)
+            elif self.disponible and self.stack.currentIndex()==2:
+                self.stack.setCurrentIndex(1)
+                self.bts["Selección"].setChecked(True)
             self.invalidar()
         dialogo_error(self,c)
 

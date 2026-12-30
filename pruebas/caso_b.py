@@ -14,10 +14,13 @@ def foto(formato,mod=False):
     im.save(out,formato,quality=95)
     return out.getvalue()
 
+def video_prueba():
+    return subprocess.check_output(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=size=480x320:rate=15","-t","2","-c:v","libx264","-threads","1","-metadata","creation_time=2016-05-04T07:08:09Z","-f","mov","-movflags","frag_keyframe+empty_moov","pipe:1"])
+
 def preparar(base):
     for k in ["origen","origen/Familia/Fondo/A","origen/Privado","origen/Familia antigua","catalogo","copias"]:
         (base/k).mkdir(parents=True,exist_ok=True)
-    mov=subprocess.check_output(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=size=480x320:rate=15","-t","2","-c:v","libx264","-threads","1","-metadata","creation_time=2016-05-04T07:08:09Z","-f","mov","-movflags","frag_keyframe+empty_moov","pipe:1"])
+    mov=video_prueba()
     a=foto("JPEG")
     for j,(k,d) in enumerate([("a.jpeg",a),("z.JpG",a),("Familia antigua/ü 3",a),
       ("edicion.png",foto("JPEG",True)),("a.mov",mov),("Familia antigua/b.mov",mov),

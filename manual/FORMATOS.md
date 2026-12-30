@@ -11,6 +11,7 @@ Se usaron archivos sintéticos y muestras públicas verificadas sin recurrir a c
 | Material | Detección | Metadatos | Vista | Decodificación para análisis | IA local | Copia |
 |---|---|---|---|---|---|---|
 | JPEG, JPG, JFIF | Sí | Parcial, incluye EXIF de prueba | Sí | Imagen, con reducción JPEG cuando procede | Sí | Sí |
+| JPEG con índice MPF en dos muestras MPO | Sí | Parcial | Sí | 2 imágenes en el archivo completo, solo la primera si falta la segunda. Lectura parcial protegida y señalada | Sí | Sí, se conserva cada archivo entero |
 | PNG, BMP, TIFF | Sí | Parcial | Sí | Imagen, varios cuadros si el lector los reconoce | Sí | Sí |
 | APNG, GIF y WebP animado | Sí | Parcial | Sí | Cuadros muestreados | Sí | Sí |
 | WebP estático con extensión falsa | Sí | Parcial | Sí | Imagen | Sí | Sí |
