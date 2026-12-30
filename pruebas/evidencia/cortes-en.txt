@@ -1,0 +1,9 @@
+f_verificada_en SIGKILL del supervisor
+Verificadas externamente 1 sin alterar salidas anteriores. Provisionales 0
+f_parcial_en SIGKILL del supervisor
+Verificadas externamente 1 sin alterar salidas anteriores. Provisionales 1
+f_publicada_en SIGKILL del supervisor
+Verificadas externamente 2 sin alterar salidas anteriores. Provisionales 1
+f_final_en OK
+Verificadas externamente 4 sin alterar salidas anteriores. Provisionales 1
+PLAN_OK EN · Sin heredar autorizaciones ni reanudar en otro idioma.

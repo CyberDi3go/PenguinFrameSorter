@@ -1,0 +1,27 @@
+Referencias EXIF con modelo o fabricante 3 sin autenticar la cámara ni publicar identificadores.
+Paquetes y muestras verificados 2 21 referencias EXIF independientes 4
+21 contenidos y tres repeticiones. 24 nombres opacos. Sin conservar imágenes de ensayo.
+camaras OK
+['camaras', 24, 21, 3, 24, 8, 24]
+['lector', 'medios', 'avif', 'OK', 0, 3]
+['lector', 'medios', 'heic', 'OK', 0, 4]
+['lector', 'medios', 'heic', 'OK', 1, 1]
+['lector', 'medios', 'mov', 'OK', 0, 2]
+['lector', 'medios', 'mp4', 'OK', 0, 1]
+['lector', 'muestras', 'heic', 'ANALISIS', 0, 1]
+['lector', 'muestras', 'raw', 'ANALISIS', 0, 6]
+['lector', 'muestras', 'raw', 'OK', 0, 4]
+['lector', 'muestras', 'ts', 'ANALISIS', 0, 1]
+['lector', 'muestras', 'video', 'ANALISIS', 0, 1]
+['raw', 'cr2', 'ANALISIS', 2]
+['raw', 'cr3', 'ANALISIS', 1]
+['raw', 'dng', 'OK', 2]
+['raw', 'mrw', 'ANALISIS', 1]
+['raw', 'nef', 'OK', 1]
+['raw', 'raf', 'ANALISIS', 1]
+['raw', 'raw', 'ANALISIS', 1]
+['raw', 'rw2', 'OK', 1]
+['campos', 5, 0]
+['copia', 'COMPLETO', 24, 9, 0]
+CAMARAS_OK · 24/24 rutas, nombres, bytes, SHA-256, atime y mtime ns. Fuente íntegra.
+Incluye pequeñas muestras de metadatos. No acredita revelado de RAW completos ni compatibilidad general.

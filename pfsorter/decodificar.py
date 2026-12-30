@@ -27,10 +27,11 @@ def firma(lib,nombre,out,*args):
 class Ficha(C.Structure):
     _fields_=[(s,I) for s in ("w","h","sw","sh","rotacion","hdr")]+[
         ("duracion",D),("instante",D),("fps",D),("fecha",C.c_char*80),
-        ("modelo",C.c_char*128),("codigo",C.c_char*80),("vinculo",C.c_char*96)]
+        ("modelo",C.c_char*128),("codigo",C.c_char*80),("vinculo",C.c_char*96),
+        ("decodificador",C.c_char*80)]
 
 vlib=C.CDLL(os.environ.get("PFSORTER_NATIVE","/lib")+"/video.so")
-_v=firma(vlib,"fotograma",I,I,D,I,P,P,C.c_int64,C.c_int64)
+_v=firma(vlib,"pf_fotograma_v2",I,I,D,I,P,Z,P,Z,C.c_int64,C.c_int64)
 
 def dimensiones(w,h):
     comprobar(0<w<=64000 and 0<h<=64000 and w*h<=Image.MAX_IMAGE_PIXELS,"LIMITE")
@@ -60,13 +61,16 @@ def fecha(v):
     return r+(m[5] or "")+(m[6] or "")
 
 def video(fd,t,lado,rango=(0,0)):
+    comprobar(type(lado) is int and 32<=lado<=3072 and math.isfinite(t),"LIMITE")
     f=Ficha()
     buf=C.create_string_buffer(3*lado*lado+128) if t>=0 else None
-    comprobar(_v(fd,float(t),lado,buf,C.byref(f),*rango)==0,"ANALISIS")
+    capacidad=C.sizeof(buf) if buf is not None else 0
+    comprobar(_v(fd,float(t),lado,buf,capacidad,C.byref(f),C.sizeof(f),*rango)==0,"ANALISIS")
     dimensiones(f.w,f.h)
     vinculo=f.vinculo.decode("ascii","ignore").lower() if UUID.fullmatch(f.vinculo) else None
     meta=dict(w=f.w,h=f.h,duracion=round(f.duracion,4),instante=round(f.instante,4),
               fps=round(f.fps,3),orientacion=f.rotacion,hdr=bool(f.hdr),codec=limpio(f.codigo),
+              decodificador=limpio(f.decodificador),
               fecha=fecha(f.fecha),dispositivo=limpio(f.modelo),vinculo=vinculo,lector="FFmpeg")
     if t<0:
         return None,meta

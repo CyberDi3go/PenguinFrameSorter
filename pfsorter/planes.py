@@ -5,7 +5,7 @@ import collections
 import select
 import unicodedata
 from base import *
-from conceptos import CATEGORIAS
+from conceptos import CATEGORIAS,CATEGORIAS_EN,ramas_copias
 from rutas import excluida
 
 def comparable(ruta):
@@ -17,7 +17,7 @@ def campos(meta):
          "secuencia","tiempo_estimado","perfil_salida","bits") if k in meta}
 
 class Planes:
-    def ubicacion(self,r,fecha,temas_privados=False):
+    def ubicacion(self,r,fecha,temas_privados=False,en=False):
         padre=r
         aux=r["tipo"]=="aux"
         if aux:
@@ -30,10 +30,11 @@ class Planes:
         privada=ficha is None or bool(ficha["privado"])
         etiquetas=self.tags(g) if ficha else []
         aceptadas=[k for k,_,_,ok in etiquetas if ok==1]
-        prefijo="Privadas/" if privada else ""
+        oculta,normal,repetida=ramas_copias(en)
+        prefijo=oculta+"/" if privada else ""
         adicional=ficha is not None and padre["u"]!=ficha["primero"]
         if adicional:
-            base=prefijo+"Repetidas/"+g
+            base=prefijo+repetida+"/"+g
         else:
             # Todos los componentes principales de un conjunto tienen el mismo
             # destino, aunque un MOV y su foto sugieran fechas o temas diferentes.
@@ -46,31 +47,32 @@ class Planes:
                 comprobar(cabeza and bool(cabeza["privado"])==privada,"PRIVADO")
                 categorias=[k for k,_,_,ok in self.tags(cabeza["gid"]) if ok==1]
             if cabeza is None:
-                cat="Auxiliares por revisar"
+                cat="Sidecars to review" if en else "Auxiliares por revisar"
             elif cabeza["estado"] not in ("OK","PENDIENTE"):
-                cat="No se pudo analizar"
+                cat="Analysis failed" if en else "No se pudo analizar"
             elif cabeza["estado"]=="PENDIENTE":
-                cat="Sin analizar"
+                cat="Not analyzed" if en else "Sin analizar"
             elif privada and not (temas_privados and categorias):
-                cat="Revisión privada"
+                cat="Private review" if en else "Revisión privada"
             elif categorias:
                 k=categorias[0]
                 # A privacy flag controls the branch. In the opt-in topic
                 # layout, prefer a more specific accepted label if available.
                 if privada and k==11 and len(categorias)>1 and self.tema_copias(cabeza["gid"])!=11:
                     k=categorias[1]
-                cat=CATEGORIAS[k-1] if 1<=k<=len(CATEGORIAS) else f"Categoría {k}"
+                nombres=CATEGORIAS_EN if en else CATEGORIAS
+                cat=nombres[k-1] if 1<=k<=len(nombres) else (f"Category {k}" if en else f"Categoría {k}")
             else:
-                cat="Sin clasificar"
-            base=prefijo+"Organizadas/"+cat
+                cat="Unclassified" if en else "Sin clasificar"
+            base=prefijo+normal+"/"+cat
             if fecha and cabeza is not None:
                 dia=self.resultado(cabeza["gid"]).get("meta",{}).get("fecha","")
                 if len(dia)>=10 and dia[:4].isdecimal() and dia[5:7].isdecimal():
                     base+="/"+dia[:4]+"/"+dia[5:7]
                 else:
-                    base+="/Fecha desconocida"
+                    base+="/Unknown date" if en else "/Fecha desconocida"
         if r["conjunto"]:
-            base+="/Conjunto-"+r["conjunto"]
+            base+=("/Set-" if en else "/Conjunto-")+r["conjunto"]
         nombre=self.leer(r["ruta"]).rsplit("/",1)[-1]
         return dict(carpeta=base,nombre=nombre,privada=privada,aux=aux,
                     adicional=bool(adicional),etiquetas=aceptadas)
@@ -84,6 +86,9 @@ class Planes:
         admitir=q["privados"] is True
         temas=q.get("temas_privados",False)
         comprobar(type(temas) is bool and (not temas or admitir),"PRIVADO")
+        en=q.get("carpetas_en",False)
+        comprobar(type(en) is bool,"SELECCION")
+        oculta,normal,repetida=ramas_copias(en)
         anio=bool(q["fecha"])
         self.descartar_simulaciones()
         self.sql("CREATE TEMP TABLE IF NOT EXISTS directorios(u TEXT PRIMARY KEY, d TEXT) WITHOUT ROWID")
@@ -94,6 +99,8 @@ class Planes:
         # setting, even with no labeled private media in that particular plan.
         if temas:
             firma.update(b"temas-privados-v1")
+        if en:
+            firma.update(b"folders-en-v1")
         tree=collections.Counter()
         contador=collections.Counter(asignacion=0,bytes=0,sin_autorizar=0,aux=0,privadas=0,
                                      incompatibles=0,colisiones=0,adicionales=0,principales=0)
@@ -102,12 +109,12 @@ class Planes:
         b=info["bloque"]
         for r in self.sql("""SELECT * FROM rutas WHERE activo=1 AND tipo IN ('foto','video','aux')
                               ORDER BY u"""):
-            d=self.ubicacion(r,anio,temas)
+            d=self.ubicacion(r,anio,temas,en)
             base,nombre=d["carpeta"],d.pop("nombre")
             objetivo=base+"/"+nombre
             clave=self.id(comparable(objetivo))
             if self.escalar("SELECT 1 FROM salidas WHERE plan=? AND indice=?",(ident,clave)):
-                objetivo=base+"/Ruta-"+r["u"]+"/"+nombre
+                objetivo=base+("/Path-" if en else "/Ruta-")+r["u"]+"/"+nombre
                 clave=self.id(comparable(objetivo))
                 contador["colisiones"]+=1
             d["ruta"]=objetivo
@@ -127,8 +134,11 @@ class Planes:
                 contador["bytes"]+=r["tam"]
                 contador["asignacion"]+=((r["tam"]+b-1)//b+1)*b
                 contador["aux" if d["aux"] else "adicionales" if d["adicional"] else "principales"]+=1
-                tree["/".join(base.split("/")[:3 if d["privada"] else 2]) if "Repetidas/" not in base else
-                     ("Privadas/" if d["privada"] else "")+"Repetidas/‹grupo›"]+=1
+                if d["adicional"]:
+                    rama=(oculta+"/" if d["privada"] else "")+repetida+("/‹group›" if en else "/‹grupo›")
+                else:
+                    rama="/".join(base.split("/")[:3 if d["privada"] else 2])
+                tree[rama]+=1
             if r["conjunto"]:
                 self.sql("INSERT INTO directorios VALUES(?,?)",(r["u"],self.id(objetivo.rpartition("/")[0])))
             self.sql("INSERT INTO salidas(plan,u,destino,indice,estado) VALUES(?,?,?,?,?)",
@@ -158,7 +168,7 @@ class Planes:
             contador["ya_verificados"]=self.escalar("SELECT count(*) FROM salidas WHERE plan=? AND estado='VERIFICADA'",(reanudar,))
             contador["necesarios"]-=existente
         self.simulacion=dict(id=ident,arbol=dict(tree),cuentas=dict(contador),privados=admitir,temas_privados=temas,
-                    anio=anio,reanudar=reanudar,epoca=self.cargar("epoca"),destino=q["destino"]["ruta"],
+                    anio=anio,carpetas_en=en,reanudar=reanudar,epoca=self.cargar("epoca"),destino=q["destino"]["ruta"],
                     fs=q["destino"]["fs"],huella=hu)
         self.confirmar()
 
@@ -318,7 +328,8 @@ class Planes:
                   q.get("confirmar") is True,"SIN_PLAN")
         plan=s["reanudar"] if q.get("reanudar") else s["id"]
         comprobar(plan and s["arbol"],"SIN_PLAN")
-        comprobar(not s["privados"] or q.get("confirmar_privado")==s["destino"]+"/PenguinFrameSorter-"+plan+"/Privadas","PRIVADO")
+        rama=ramas_copias(s["carpetas_en"])[0]
+        comprobar(not s["privados"] or q.get("confirmar_privado")==s["destino"]+"/PenguinFrameSorter-"+plan+"/"+rama,"PRIVADO")
         cuentas=s["cuentas"]
         espacio=pedir(self.destino,"estado")["libres"]
         requerido=cuentas["necesarios"] if q.get("reanudar") else cuentas["asignacion"]+cuentas["margen"]
@@ -331,7 +342,7 @@ class Planes:
         asignadas=self.escalar("SELECT count(*) FROM salidas WHERE plan=? AND estado<>'RESERVADA'",(plan,))
         comprobar(autorizadas==asignadas and autorizadas>0,"INTEGRIDAD")
         sello=self.leer(p["sello"]) if p["sello"] else None
-        r=pedir(self.destino,"iniciar",id=plan,continuar=sello)
+        r=pedir(self.destino,"iniciar",id=plan,continuar=sello,carpetas_en=s["carpetas_en"],privados=s["privados"])
         self.sql("UPDATE planes SET sello=?,estado='EN_CURSO' WHERE id=?",(self.cod(r["sello"]),plan))
         self.guardar("ultimo",plan)
         self.confirmar()

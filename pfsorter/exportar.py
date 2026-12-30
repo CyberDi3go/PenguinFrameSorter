@@ -6,6 +6,7 @@ import select
 import secrets
 from base import *
 from rutas import partes
+from conceptos import ramas_copias
 
 def escribir(fd,d):
     v=memoryview(d)
@@ -144,6 +145,10 @@ class Exportador:
 
     def iniciar(self,q):
         comprobar(self.d is None and bool(re.fullmatch("[0-9a-f]{24}",q["id"])),"SIN_PLAN")
+        en=q.get("carpetas_en",False)
+        self.privados=q.get("privados",False)
+        comprobar(type(en) is bool and type(self.privados) is bool,"SIN_PLAN")
+        self.ramas=ramas_copias(en)
         self.nombre="PenguinFrameSorter-"+q["id"]
         if not q.get("continuar"):
             os.mkdir(self.nombre,0o700,dir_fd=self.raiz)
@@ -163,11 +168,23 @@ class Exportador:
                 with cerrar(caminar(raiz,self.partes,False)) as r:
                     comprobar(clave_dir(r)==clave_dir(self.actual[0]),"CAMBIO")
 
+    def ruta_autorizada(self,relativa):
+        # A writer accepts exactly one planned language. The private root
+        # requires separate permission, even for an otherwise valid path.
+        a=partes(relativa)
+        privada,principal,repetida=self.ramas
+        comprobar(3<=len(a)<=10,"SIN_PLAN")
+        i=0
+        if a[0]==privada:
+            comprobar(self.privados,"PRIVADO")
+            i=1
+        comprobar(len(a)>=3+i and a[i] in (principal,repetida),"SIN_PLAN")
+        return a
+
     def preparar(self,q):
         self.reconfirmar()
         comprobar(self.actual is None,"PENDIENTE")
-        a=partes(q["rel"])
-        comprobar(2<=len(a)<=10 and a[0] in ("Organizadas","Repetidas","Privadas"),"SIN_PLAN")
+        a=self.ruta_autorizada(q["rel"])
         self.partes=a[:-1]
         d=caminar(self.d,self.partes,True)
         nombre=a[-1]
@@ -212,8 +229,7 @@ class Exportador:
     def verificar_salida(self,q):
         """Cierra el lote comprobando también las primeras salidas publicadas."""
         self.reconfirmar()
-        a=partes(q["rel"])
-        comprobar(2<=len(a)<=10 and a[0] in ("Organizadas","Repetidas","Privadas"),"SIN_PLAN")
+        a=self.ruta_autorizada(q["rel"])
         try:
             with cerrar(caminar(self.d,a[:-1],False)) as d, cerrar(os.open(a[-1],RUTA,dir_fd=d)) as f:
                 t=os.fstat(f)

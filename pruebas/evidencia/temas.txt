@@ -1,0 +1,5 @@
+temas_elegir OK
+temas_volver OK
+Dos temas simultáneos, una salida física por medio. Elección de carpeta, deshacer y reinicio verificados.
+2/2 copias con bytes idénticos y ambas etiquetas en el manifiesto. Vídeo en la rama privada.
+TEMAS_OK

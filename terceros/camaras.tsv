@@ -1,0 +1,3 @@
+Paquete fuente	Versión	Rama	Archivo	Bytes	SHA-256	URL oficial
+exiv2	0.28.5+dfsg-1	trixie	exiv2_0.28.5+dfsg.orig.tar.xz	35622548	ea66f50bb57d3ee9a38ccf65c8cd8af52b69e8bb0ee8448f314dce8a7c27f0db	https://deb.debian.org/debian/pool/main/e/exiv2/exiv2_0.28.5+dfsg.orig.tar.xz
+libimage-exiftool-perl	13.25+dfsg-1	trixie	libimage-exiftool-perl_13.25+dfsg.orig.tar.xz	5299832	78061843d488036841728d9cb9854454cf51d60d2ab510f1fd15d4921009910f	https://deb.debian.org/debian/pool/main/libi/libimage-exiftool-perl/libimage-exiftool-perl_13.25+dfsg.orig.tar.xz

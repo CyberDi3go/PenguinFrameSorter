@@ -310,6 +310,8 @@ class Control:
                    modo=q["modo"],opciones=q["opciones"])
 
     def simular(self,q):
+        comprobar(all(type(q.get(k,False)) is bool for k in ("privados","fecha","temas_privados","carpetas_en")),"SELECCION")
+        comprobar(not q.get("temas_privados") or q.get("privados") is True,"PRIVADO")
         p=q["destino"]
         if recinto.FLATPAK:
             recinto.comprobar_ruta(p,2)
@@ -332,7 +334,7 @@ class Control:
         self.salida=p
         d=dict(ruta=p,sello=r["disco"],fs=ident[2],id=ident)
         return pedir(self.cliente,"simular",destino=d,privados=q["privados"],fecha=q["fecha"],
-                     temas_privados=q.get("temas_privados",False))
+                     temas_privados=q.get("temas_privados",False),carpetas_en=q.get("carpetas_en",False))
 
     def resolver(self,q):
         vigencia()

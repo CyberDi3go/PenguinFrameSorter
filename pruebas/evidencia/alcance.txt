@@ -1,0 +1,11 @@
+Entradas de origen con atributos y xattr 1234
+c_cancelar OK
+c_bloqueo OK
+c_matar SIGKILL del supervisor
+c_iniciar OK
+c_error_clave OK
+c_reanudar OK
+c_excluir OK
+c_ultima OK
+c_cambio OK
+A/C · 7 cotejos íntegros, 0 sucesos en raíces y descendientes vigilados, 3 exportaciones de medios

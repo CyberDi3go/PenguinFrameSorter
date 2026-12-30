@@ -1,0 +1,5 @@
+paquete	sha256	bytes	ruta
+mrpt-common	c4d1031c076d942364809b6c7ec942b8097d2f7bb5fd800ac273745c61fb28cd	8822	usr/share/mrpt/datasets/dummy_video.avi
+opencv-doc	4666099d0f704e310047b2f0a5ec9f936cb76a7271de9a2e70a0c57f82ac82dc	1250680	usr/share/doc/opencv-doc/examples/data/tree.avi
+opencv-doc	45cddc9490be69345cbdab64ca583be65987e864ca408038e648db99e10516cf	8131690	usr/share/doc/opencv-doc/examples/data/vtest.avi
+rawtran-doc	9f4958fb43824fdc1defb6b262f8bacedb1879041b2d5f60dc5225ee1049d554	7523286	usr/share/doc/rawtran/IMG_5952.CR2

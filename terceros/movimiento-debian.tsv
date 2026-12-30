@@ -1,0 +1,4 @@
+Paquete	Versión	Arquitectura	Fuente	Versión fuente	Rama	SHA-256 del paquete	URL oficial
+mrpt-common	1:2.14.7+ds-1	all	mrpt	1:2.14.7+ds-1	trixie	07199a701b0b670a247148a8adc225c20629f879af7caff7a0acca6c9d3635ac	https://deb.debian.org/debian/pool/main/m/mrpt/mrpt-common_2.14.7+ds-1_all.deb
+opencv-doc	4.10.0+dfsg-5	all	opencv	4.10.0+dfsg-5	trixie	91cd76e170536065f547010e6794a9b567dc1a08ea7e1459b70f500235d98da8	https://deb.debian.org/debian/pool/main/o/opencv/opencv-doc_4.10.0+dfsg-5_all.deb
+rawtran-doc	1.1-1	all	rawtran	1.1-1	trixie	1d9bac19a077ff9e7bae15ff381b36689d6458b0607fccbd2d9b910cb9fdf1ab	https://deb.debian.org/debian/pool/main/r/rawtran/rawtran-doc_1.1-1_all.deb

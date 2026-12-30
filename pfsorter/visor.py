@@ -201,6 +201,11 @@ class Visor(QDialog):
             "\n"+tr(RAZONES.get(motivo,""))+"  ·  "+(tr("alta") if v>=.75 else tr("media") if v>=.48 else tr("baja"))
             for k,v,motivo,ok in d["etiquetas"][:8]) or tr("Sin clasificar"))
         notas=[]
+        if m.get("codec"):
+            equipo=m.get("decodificador","")
+            notas.append(tr("Códec · {0}",m["codec"].upper()))
+            if equipo and equipo!=m["codec"]:
+                notas.append(tr("Decodificador · {0}",equipo))
         if d["relaciones"]:
             notas.append(" · ".join(sorted(set(tr(z[2])+(tr(" por revisar") if not z[3] else "") for z in d["relaciones"]))))
         if m.get("movimiento"):

@@ -15,7 +15,7 @@
 typedef struct {
     int w,h,sw,sh,rotacion,hdr;
     double duracion,instante,fps;
-    char fecha[80],modelo[128],codigo[80],vinculo[96];
+    char fecha[80],modelo[128],codigo[80],vinculo[96],decodificador[80];
 } Detalles;
 typedef struct { int fd; int64_t actual,tam,inicio; } Fuente;
 
@@ -89,12 +89,19 @@ static void a_sdr(uint8_t *rgb,size_t n,int pq,int bt2020) {
     }
 }
 
-int fotograma(int fd, double segundo, int lado, uint8_t *rgb, Detalles *out, int64_t desplazamiento, int64_t tam) {
+/* Keep the Python and C boundary explicit. Reject an incompatible structure
+ * or short output buffer before modifying either, even on metadata errors.
+ * The RGB tail accounts for vectorised writes in the scaler. */
+int pf_fotograma_v2(int fd, double segundo, int lado, uint8_t *rgb, size_t capacidad,
+                    Detalles *out, size_t ficha, int64_t desplazamiento, int64_t tam) {
+    if(!out || ficha!=sizeof(*out) || lado<32 || lado>3072 || !isfinite(segundo)) return -1;
+    if(segundo<0 ? (rgb!=NULL || capacidad!=0) :
+       (!rgb || capacidad<(size_t)lado*lado*3+128)) return -1;
     av_log_set_level(AV_LOG_QUIET);
     struct stat t;
     memset(out,0,sizeof(*out));
     if(fstat(fd,&t) || !S_ISREG(t.st_mode) || (fcntl(fd,F_GETFL)&O_ACCMODE)!=O_RDONLY ||
-        t.st_size<1 || lado<32 || lado>3072 || !isfinite(segundo)) return -1;
+        t.st_size<1) return -1;
     if(desplazamiento<0 || desplazamiento>=t.st_size || tam<0 || tam>t.st_size-desplazamiento) return -1;
     Fuente origen={fd,0,tam?tam:t.st_size-desplazamiento,desplazamiento};
     AVFormatContext *s=avformat_alloc_context();
@@ -132,7 +139,10 @@ int fotograma(int fd, double segundo, int lado, uint8_t *rgb, Detalles *out, int
         double angulo=av_display_rotation_get((const int32_t*)rot->data);
         if(isfinite(angulo)) out->rotacion=(int)round(angulo/90.)*90;
     }
-    snprintf(out->codigo,sizeof(out->codigo),"%s",dec->name);
+    /* A decoder name can differ from the format, for example AV1 and
+     * libdav1d or Microsoft MPEG-4 v3 and msmpeg4. Keep both. */
+    snprintf(out->codigo,sizeof(out->codigo),"%s",avcodec_get_name(par->codec_id));
+    snprintf(out->decodificador,sizeof(out->decodificador),"%s",dec->name);
     valor(s->metadata,"creation_time",out->fecha,sizeof(out->fecha));
     valor(s->metadata,"com.apple.quicktime.creationdate",out->fecha,sizeof(out->fecha));
     valor(s->metadata,"model",out->modelo,sizeof(out->modelo));

@@ -1,0 +1,7 @@
+metadatos OK
+['rutas', 6, 'principales', 5, 'adicionales', 1, 'auxiliares', 1, 'conjuntos', 1, 'errores', 0]
+['diferencias', {'CTIME': 7, 'NACIMIENTO': 7, 'MODO': 1}]
+ENSAYO_OK
+I · 7/7 bytes, SHA-256, metadatos, mtime y atime ns y xattr comprobados externamente.
+JPEG con los mismos píxeles y EXIF diferente separado. DNG, JPEG y XMP juntos.
+Solo se recortan permisos no seguros. Creación y ctime verificados como diferencias.

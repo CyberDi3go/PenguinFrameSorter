@@ -1,6 +1,6 @@
 """Diálogos de simulación, informes privados, personas y categorías."""
 from estilo import *
-from conceptos import CATEGORIAS
+from conceptos import CATEGORIAS,ramas_copias
 
 class Rendimiento(QDialog):
     def __init__(self,owner,res):
@@ -51,7 +51,9 @@ class Copias(QDialog):
         self.destino=campo(tr("Carpeta local independiente"))
         self.destino.setText(owner.destino)
         self.anio=QCheckBox(tr("Crear subcarpetas por año y mes de captura"))
-        self.priv=QCheckBox(tr("Incluir «Privadas» por separado"))
+        self.carpetas_en=QCheckBox(tr("Carpetas en inglés"))
+        self.carpetas_en.setToolTip(tr("Solo para las carpetas nuevas. Conserva los nombres de los archivos. Al reanudar, usa la misma opción."))
+        self.priv=QCheckBox(tr("Incluir privadas por separado"))
         self.temas=QCheckBox(tr("Mostrar temas en sus carpetas"))
         self.temas.setEnabled(False)
         self.priv.toggled.connect(self.autorizacion)
@@ -63,7 +65,7 @@ class Copias(QDialog):
                 formato(r["tipos"].get("aux",0))+tr(" auxiliares"))
         self.setLayout(caja([etiqueta(tr("Simular la exportación"),"h2"),etiqueta(datos,"texto",True),
             etiqueta(tr("Destino de las copias"),"h3"),fila(self.destino,boton(tr("Elegir…"),lambda:owner.elegir(self.destino,tr("Destino local")))),
-            self.anio,linea(),etiqueta(formato(r["privadas"])+tr(" contenidos protegidos"),"h3"),
+            fila(self.anio,1,self.carpetas_en),linea(),etiqueta(formato(r["privadas"])+tr(" contenidos protegidos"),"h3"),
             fila(self.priv,1,self.temas),etiqueta(tr("Sin autorización quedarán pendientes. Las copias conservan la ubicación si existe. Ni las copias ni los nombres de las carpetas están cifrados."),"menor",True),
             etiqueta(tr("La colección completa puede necesitar tanto espacio como todas sus rutas juntas. La simulación no escribe en el destino."),"cuidado",True),
             fila(boton(tr("Cancelar"),self.reject),1,self.ok)],margen=23,espacio=15))
@@ -81,7 +83,8 @@ class Copias(QDialog):
         self.owner.destino=self.destino.text().rstrip("/")
         self.accept()
         QTimer.singleShot(0,lambda:self.owner.ejecutar("simular",destino=self.owner.destino,
-             fecha=self.anio.isChecked(),privados=self.priv.isChecked(),temas_privados=self.temas.isChecked()))
+             fecha=self.anio.isChecked(),privados=self.priv.isChecked(),temas_privados=self.temas.isChecked(),
+             carpetas_en=self.carpetas_en.isChecked()))
 
 class Simulacion(QDialog):
     def __init__(self,owner,d):
@@ -167,7 +170,7 @@ class Simulacion(QDialog):
         self.ruta.setText(mostrar(path))
         req=c["necesarios"] if re else c["asignacion"]+c["margen"]
         self.bytes.setText(tr("Necesarios ")+bytes_humanos(req)+tr("   ·   Disponibles ")+bytes_humanos(c["libres"]))
-        self.privado.setText((tr("Destino privado\n")+mostrar(path)+"/Privadas/") if d["privados"] else
+        self.privado.setText((tr("Destino privado\n")+mostrar(path)+"/"+ramas_copias(d["carpetas_en"])[0]+"/") if d["privados"] else
             tr("{0} rutas privadas sin autorización. Si quedan pendientes, el informe indicará una exportación incompleta.",c.get('sin_autorizar', 0)))
         self.crear.setText(tr("Reanudar copias") if re else tr("Crear copias"))
         self.crear.setEnabled((not d["privados"] or self.permiso.isChecked()) and c["libres"]>=req and
@@ -175,7 +178,7 @@ class Simulacion(QDialog):
     def iniciar(self):
         d=self.d
         continuar=self.continuar.isChecked()
-        ruta=d["destino"]+"/PenguinFrameSorter-"+(d["reanudar"] if continuar else d["id"])+"/Privadas"
+        ruta=d["destino"]+"/PenguinFrameSorter-"+(d["reanudar"] if continuar else d["id"])+"/"+ramas_copias(d["carpetas_en"])[0]
         permiso=ruta if self.permiso.isChecked() else ""
         self.accept()
         QTimer.singleShot(0,lambda:self.owner.ejecutar("exportar",id=d["id"],confirmar=True,
