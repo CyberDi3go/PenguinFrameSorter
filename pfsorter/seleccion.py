@@ -1,6 +1,7 @@
 """Navegación local sin QFileDialog, portales, historial ni previsualizaciones."""
 from estilo import *
 from conceptos import PERFILES
+from explorar import entrada_tema,tema_valido
 from base import ruta_visible
 
 class Selector(QDialog):
@@ -176,7 +177,8 @@ class Portada(QWidget):
             self.advertencia.setText(tr("Crea en ~/PenguinFrameSorter las carpetas que faltan y vuelve a abrir la aplicación. Faltan {0}.",", ".join(faltan))
                 if faltan else tr("Versión de prueba · Usa solo copias desechables en ~/PenguinFrameSorter/Originales."))
         modelos=a["modelos"]
-        self.modelo.setText(tr("CLIP · imagen y texto") if modelos["clip.f16"] else tr("CLIP no disponible"))
+        clip=tr("CLIP · imagen y texto") if modelos["bpe.gz"] else tr("CLIP · solo imagen")
+        self.modelo.setText(clip if modelos["clip.f16"] else tr("CLIP no disponible"))
         self.analisis.setText(("OCR · ES + EN" if a["ocr"] else tr("OCR desactivado"))+
               (tr("   ·   Rostros opcionales") if modelos["yunet.onnx"] and modelos["sface.onnx"] else tr("   ·   Sin rostros")))
         gpu=tr("Sin GPU AMD compatible detectada")
@@ -236,9 +238,12 @@ class Alcance(QWidget):
         self.gpu.setToolTip(tr("Comprueba una inferencia de CLIP con Vulkan. Ante un fallo se usa la CPU."))
         self.detalle=etiqueta("","menor",True)
         self.arrancar=boton(tr("Iniciar   →"),self.confirmar,"primario","iniciar")
-        self.setLayout(columna(etiqueta(tr("Carpetas y análisis"),"h1"),self.etiqueta,
+        self.titulo=etiqueta(tr("Carpetas y análisis"),"h1")
+        self.frase=entrada_tema()
+        self.frase.hide()
+        self.setLayout(columna(self.titulo,self.etiqueta,
              fila((izquierda,11),(derecha,8),espacio=13),
-             panel(fila(self.modo,self.perfil,etiqueta(tr("Procesos"),"menor"),self.procesos,1),
+             panel(self.frase,fila(self.modo,self.perfil,etiqueta(tr("Procesos"),"menor"),self.procesos,1),
                    fila(self.ocr,self.caras,self.gpu,1),self.detalle,margen=14,espacio=8),
              fila(boton(tr("Cambiar origen"),owner.nuevo),1,self.arrancar),espacio=13))
     def perfil_nuevo(self):
@@ -251,6 +256,14 @@ class Alcance(QWidget):
         self.detalle.setText(tr("Hasta {0} px · {1} momentos por vídeo más refinamiento · {2} MiB de espacio virtual por decodificador.",r['lado'], r['muestras'], r['mb']))
     def cargar(self,r):
         self.base=self.owner.origen
+        buscar=self.owner.buscar
+        self.titulo.setText(tr("Exclusiones de búsqueda") if buscar else tr("Carpetas y análisis"))
+        self.arrancar.setText(tr("Buscar   →") if buscar else tr("Iniciar   →"))
+        self.frase.setVisible(buscar)
+        self.frase.setText(self.owner.entrada.frase.text() if buscar else "")
+        self.owner.entrada.frase.setText("")
+        for campo in (self.modo,self.ocr,self.caras):
+            campo.setVisible(not buscar)
         self.etiqueta.setText(ruta_visible(self.base))
         self.raices=set(r["exclusiones"])
         self.cambio=r["cambio"]
@@ -370,6 +383,19 @@ class Alcance(QWidget):
         modo=("todo","muestra","reanudar")[self.modo.currentIndex()]
         o=dict(perfil=self.perfil.currentData(),procesos=self.procesos.value(),
                caras=self.caras.isChecked(),ocr=self.ocr.isChecked(),gpu=self.gpu.isChecked())
+        if self.owner.buscar:
+            if not tema_valido(self.frase):
+                self.owner.fallo("FRASE")
+                return
+            texto=tr("{0} carpetas excluidas con todos sus descendientes.\n\nSe buscará en fotos y vídeos de la carpeta elegida. Solo lectura, sin OCR ni identificación facial. Los resultados estarán ocultos hasta que decidas verlos.",len(self.raices))
+            if self.cambio:
+                texto+=tr("\n\nHe revisado los cambios del perfil y confirmo las exclusiones actuales.")
+            if self.gpu.isChecked():
+                texto+=tr("\n\nSe probará Vulkan con CLIP y una imagen sintética antes de enviar imágenes reducidas al dispositivo local.")
+            if confirmar(self,tr("Confirmar búsqueda local"),texto,tr("Buscar")):
+                self.owner.ejecutar("iniciar",modo="busqueda",opciones=dict(o,caras=False,ocr=False),
+                    frase=self.frase.text(),ramas=sorted(self.raices),confirmado=True,revisado=self.cambio)
+            return
         texto=(tr("{0} · {1} · {2} raíces excluidas\n\nLos originales se abrirán en solo lectura. ",self.modo.currentText(), tr(o['perfil']), len(self.raices)))
         if self.owner.memoria:
             texto+=tr(ERRORES["SOLO_RAM"])

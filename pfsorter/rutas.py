@@ -26,7 +26,8 @@ def partes(p, absoluto=False):
     return a
 
 def limpiar_exclusiones(ramas):
-    comprobar(isinstance(ramas,list) and len(ramas)<=4096,"SELECCION")
+    comprobar(isinstance(ramas,list) and len(ramas)<=4096 and
+              all(type(p) is str for p in ramas),"SELECCION")
     elegidas=set()
     for p in sorted(set(ramas),key=lambda p:(p.count("/"),p)):
         a=partes(p)

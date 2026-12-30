@@ -8,6 +8,17 @@ from inventario import Inventario
 from revision import Revision
 from planes import Planes
 from conceptos import PERFILES
+from busqueda import Buscador
+
+def validar_opciones(o,buscar):
+    # Reject unexpected capabilities before opening the reader and in the catalog.
+    comprobar(type(o) is dict and {"perfil","procesos","ocr","caras"}<=o.keys()<=
+              {"perfil","procesos","ocr","caras","gpu"},"SELECCION")
+    comprobar(type(o["perfil"]) is str and o["perfil"] in PERFILES and
+              type(o["procesos"]) is int and 1<=o["procesos"]<=3 and
+              all(type(o.get(k,False)) is bool for k in ("ocr","caras","gpu")),"SELECCION")
+    if buscar:
+        comprobar(not o["ocr"] and not o["caras"],"SELECCION")
 
 def progreso():
     return dict(fase="En espera",total=0,hechos=0,rutas=0,bytes=0,en_copia=0,incidencias=0,
@@ -18,6 +29,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
     def __init__(self,clave,origen,memoria=False):
         Almacen.__init__(self,clave,origen,memoria)
         self.medios=self.lector=self.destino=self.trabajo=None
+        self.buscador=None
         self.excluidas=set(self.cargar("exclusiones"))
         self.simulacion=None
         self.informe=self.cargar("informe",None)
@@ -69,6 +81,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
             disco=os.statvfs(".")
             a["libres"]=disco.f_bavail*disco.f_frsize
         return dict(progreso=a,trabajando=self.trabajo is not None,pausa=self.pausado,
+                    busqueda=self.buscador.estado() if self.buscador else None,
                     listo=self.cargar("listo",False),motor=self.motor,operacion=self.operacion,
                     simulacion=self.simulacion,informe=self.informe)
 
@@ -139,6 +152,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
         setattr(self,nombre,nuevo)
 
     def detener(self,err=None):
+        self.buscador=None
         if self.trabajo is not None:
             self.trabajo.close()
             self.trabajo=None
@@ -164,8 +178,9 @@ class Motor(Almacen,Inventario,Revision,Planes):
             self.detener()
             return self.estado()
         if op=="pausa":
+            comprobar(type(q.get("valor")) is bool,"SELECCION")
             if self.trabajo:
-                self.ajustar_pausa(bool(q["valor"]))
+                self.ajustar_pausa(q["valor"])
                 self.confirmar()
             return self.estado()
         if op=="cerrar_perfil":
@@ -176,6 +191,20 @@ class Motor(Almacen,Inventario,Revision,Planes):
             self.informe=None
             self.invalidar()
             return {}
+        if self.buscador is not None:
+            if op=="pagina_ia":
+                return self.buscador.pagina(q)
+            if op=="vista_ia":
+                return self.buscador.vista(q)
+            if op=="nueva_frase":
+                comprobar(not self.pausado,"PENDIENTE")
+                self.buscador.cambiar(q.get("frase"))
+                q.pop("frase",None)
+                if self.trabajo is None:
+                    self.trabajo=self.buscador.ejecutar()
+                return self.estado()
+            raise Fallo("SOLO_RAM")
+        comprobar(op not in ("nueva_frase","pagina_ia","vista_ia"),"NUEVA_BUSQUEDA")
         if op=="consulta":
             return self.consulta(q["filtro"])
         if op=="valores":
@@ -228,9 +257,15 @@ class Motor(Almacen,Inventario,Revision,Planes):
                 comprobar(self.lector and self.medios)
                 self.excluidas=set(q["exclusiones"])
                 self.opciones=q["opciones"]
-                comprobar(self.opciones["perfil"] in PERFILES and 1<=self.opciones["procesos"]<=3,"SELECCION")
+                validar_opciones(self.opciones,q.get("modo")=="busqueda")
                 self.simulacion=self.informe=None
-                self.trabajo=self.ejecutar_analisis(q)
+                if q.get("modo")=="busqueda":
+                    comprobar(self.memoria,"SOLO_RAM")
+                    self.operacion="busqueda"
+                    self.buscador=Buscador(self,q.pop("frase",None))
+                    self.trabajo=self.buscador.ejecutar()
+                else:
+                    self.trabajo=self.ejecutar_analisis(q)
             self.paso()
             return self.estado()
         if op in ("accion","cara","categoria"):

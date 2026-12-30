@@ -73,6 +73,9 @@ ERRORES = {
     "SOLO_RAM": "Esta prueba usa un catálogo en memoria. Al cerrarla se pierden las decisiones y el perfil. No se pueden crear copias.",
     "RAM_NO_SEGURA": "No se puede descartar el intercambio de memoria a disco. La sesión sin guardar no está disponible.",
     "TOPE_RAM": "La prueba en memoria admite hasta 5.000 entradas y 128 MiB de catálogo. Prueba con una carpeta más pequeña.",
+    "FRASE": "Escribe un tema breve, por ejemplo «costa al atardecer». Prueba con menos palabras si no cabe.",
+    "BUSQUEDA_LLENA": "La búsqueda alcanzó su límite de memoria. Elige una carpeta más pequeña o excluye más ramas.",
+    "NUEVA_BUSQUEDA": "Ha cambiado la búsqueda. Vuelve a abrir la página actual de resultados.",
 }
 
 class Fallo(Exception):

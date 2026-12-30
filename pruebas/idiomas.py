@@ -44,6 +44,7 @@ def comprobar():
         dinamicos.update(v.values() if isinstance(v,dict) else v)
     dinamicos.update(ast.literal_eval(k) for k in asignacion("conceptos","PERFILES").keys)
     dinamicos.update(["En espera","Interrumpido","Cancelado","Finalizado","PENDIENTE","EN_CURSO",
+                      "Interpretando la búsqueda","Ordenando por parecido","Buscando por tema",
                       "VERIFICADA","INCIDENCIA","RESERVADA","CAMBIO","COINCIDEN","NO_INTERPRETABLE",
                       "AUXILIAR","Principal","Adicional","Auxiliar","Alta","Media","Baja","Candidata",
                       "Oscuras","Borrosa","Resolución baja","MODO","NACIMIENTO","FECHAS","PERMISOS"])

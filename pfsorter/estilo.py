@@ -342,8 +342,9 @@ def icono_ventanas():
 
 class VistaPortada(QWidget):
     """Ilustración vectorial de bienvenida. No usa fotografías de ejemplo."""
-    def __init__(self):
+    def __init__(self,buscar=False):
         super().__init__()
+        self.buscar=buscar
         self.setMinimumHeight(129)
         self.setMaximumHeight(177)
         self.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
@@ -389,13 +390,13 @@ class VistaPortada(QWidget):
         p.fillRect(self.rect(),g)
         p.setFont(tipografia(11,True))
         p.setPen(QColor("#91e6c6"))
-        p.drawText(26,int(h*.5)-30,tr("01    /    PREPARACIÓN"))
+        p.drawText(26,int(h*.5)-30,tr("BÚSQUEDA LOCAL") if self.buscar else tr("01    /    PREPARACIÓN"))
         p.setFont(tipografia(26 if w>=735 else 22,True))
         p.setPen(QColor("#f1f7f6"))
-        p.drawText(25,int(h*.5)+5,tr("Prepara tu colección"))
+        p.drawText(25,int(h*.5)+5,tr("Busca por tema") if self.buscar else tr("Prepara tu colección"))
         p.setFont(tipografia(13))
         p.setPen(QColor("#c1d5d3"))
-        p.drawText(26,int(h*.5)+32,tr("Elige qué analizar y qué carpetas dejar fuera."))
+        p.drawText(26,int(h*.5)+32,tr("Encuentra fotos y momentos de vídeo.") if self.buscar else tr("Elige qué analizar y qué carpetas dejar fuera."))
         p.end()
 
 class Canal(QObject):

@@ -14,6 +14,7 @@ from base import *
 from conceptos import ANCLAS,FAUNA,PANTALLAS,PERFILES
 from vision import Clip,Red,np,norma,describir,detectar,catalogo_modelos
 from privacidad import revisar
+from frases import interpretar
 import decodificar
 
 N_TEMAS=sum(map(len,ANCLAS.values()))
@@ -196,6 +197,29 @@ def corroborar_interfaz(im,meta,etiquetas):
         return True
     return False
 
+def encuadre(im):
+    if max(im.size)<=min(im.size)*1.23:
+        return im
+    return ImageOps.pad(im,(224,224),Image.Resampling.BICUBIC,color=(123,117,104))
+
+def codificar_consulta(sock,anclas):
+    """One bounded child, no media fd. Send its result over this socket only."""
+    vigencia()
+    limitar_mb(2048,45)
+    q=recibir(sock)
+    comprobar(set(q)=={"frase"},"FRASE")
+    termino,tipo=interpretar(q.pop("frase"))
+    red=Clip(False,True)
+    # Keep both the plain concept and a photographic context. Do not silently
+    # discard the tail of a long phrase. Scores are similarities, not odds.
+    v=norma(red.texto(termino,True)+red.texto("a photo of "+termino,True))
+    comprobar(v.shape==(512,) and np.all(np.isfinite(v)) and abs(float(v@v)-1)<1.e-3,"MODELO")
+    # Subtract a fraction of each image's usual agreement with the 69
+    # general prompts. By linearity this needs only one dot product per
+    # sample, including when a second query reuses RAM-only descriptors.
+    fondo=anclas[:N_TEMAS].mean(axis=0)
+    enviar(sock,{"tipo":tipo},bloque=(v-.60*fondo).astype("<f4").tobytes())
+
 def puntuar(modelos,im,meta,usar_ocr,completo=False):
     r=modelos
     privado=not usar_ocr or r["clip"] is None
@@ -212,8 +236,8 @@ def puntuar(modelos,im,meta,usar_ocr,completo=False):
     etiquetas={}
     adicional={}
     if r["clip"] is not None:
-        apaisada=max(im.size)>min(im.size)*1.23
-        marco=ImageOps.pad(im,(224,224),Image.Resampling.BICUBIC,color=(123,117,104)) if apaisada else im
+        marco=encuadre(im)
+        apaisada=marco is not im
         vector=r["clip"].imagen(marco)
         comprobar(np.all(np.isfinite(vector)),"ANALISIS")
         etiquetas=contextual(vector,r["anclas"],meta,adicional)
@@ -263,6 +287,7 @@ def combinar(modelos,src,q,control):
     meta={}
     puntos={}
     marcas=[]
+    muestras=[]
     imagen=None
     dudas=False
     privada=False
@@ -292,6 +317,22 @@ def combinar(modelos,src,q,control):
             comprobar(recibir(src).get("fin"),"ANALISIS")
             return trama
         img=Image.frombytes("RGB",(w,h),bytes(trama.pop("_bin")))
+        if q["accion"]=="buscar":
+            # A private, visual-only RAM session. No OCR, face descriptors,
+            # content labels, paths, EXIF or user query go through this path.
+            comprobar(modelos["clip"] is not None and not modelos.get("swap"),"MODELO")
+            marco=encuadre(img)
+            v=modelos["clip"].imagen(marco)
+            if marco is not img and q["lado"]>=1536:
+                v=norma(v+modelos["clip"].imagen(img))
+            comprobar(v.shape==(512,) and np.all(np.isfinite(v)) and abs(float(v@v)-1)<.01,"ANALISIS")
+            instante=float(trama["meta"].get("instante",0))
+            comprobar(0<=instante<=8640000 and visto<18,"ANALISIS")
+            marcas.append(instante)
+            muestras.append(v.astype("<f2").tobytes())
+            dudas|=bool(trama["meta"].get("solo_previa") or trama["meta"].get("movimiento_pendiente"))
+            visto+=1
+            continue
         if q["accion"]=="estrato":
             comprobar(recibir(src).get("fin"),"ANALISIS")
             return estrato(img,meta)
@@ -321,6 +362,8 @@ def combinar(modelos,src,q,control):
     if q["accion"]=="meta":
         return {"meta":meta}
     comprobar(visto>0,"ANALISIS")
+    if q["accion"]=="buscar":
+        return {"tiempos":marcas,"parcial":dudas,"_bin":b"".join(muestras)}
     # El muestreo temporal deja intervalos sin examinar. El conjunto queda protegido.
     privada|=bool(dudas or q["tipo"]=="video" or meta.get("cuadros",1)>1 or meta.get("secuencia"))
     if privada:
@@ -335,13 +378,14 @@ def combinar(modelos,src,q,control):
 def clasificar(sock,fd,q,modelos,tubo=None):
     vigencia()
     comprobar(fcntl.fcntl(fd,fcntl.F_GETFL)&os.O_ACCMODE==os.O_RDONLY)
-    limitar_mb(max(1664,q["mb"]),150 if q["accion"]=="analizar" else 45)
+    largo=q["accion"] in ("analizar","buscar")
+    limitar_mb(max(1664,q["mb"]),150 if largo else 45)
     # Este hijo no conserva el descriptor durante OCR, comparación o inferencia.
     signal.signal(signal.SIGCHLD,signal.SIG_DFL)
     flujo,pid=hijo(decodificar.ejecutar,fd,q,conservar=(fd,))
     os.close(fd)
     signal.signal(signal.SIGALRM,signal.SIG_DFL)
-    signal.alarm(300 if q["accion"]=="analizar" else 60)
+    signal.alarm(300 if largo else 60)
     try:
         # Ninguna petición puede reactivar un OCR deshabilitado al arrancar.
         if modelos.get("swap"):
@@ -349,7 +393,7 @@ def clasificar(sock,fd,q,modelos,tubo=None):
         if tubo is not None:
             modelos["clip"]=gpu.Inferencia(modelos["clip"],tubo)
         res=combinar(modelos,flujo,q,sock)
-        if q["accion"]=="analizar":
+        if largo:
             res["acelerado"]=tubo is not None and not modelos["clip"].error
         res["rss"]=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         responder(sock,res)
@@ -435,12 +479,19 @@ def servidor(sock,fd_modelos,swap,tarjetas=()):
                     "acelerador":acelerador.estado if preparados["gpu"] else "CPU",
                     "vram":acelerador.memoria,
                     "rss":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
+        if q["op"]=="consulta_visual":
+            comprobar(set(q)=={"op"} and not swap,"RAM_NO_SEGURA")
+            comprobar(disponibles["clip.f16"] and disponibles["bpe.gz"] and preparados["clip"] is not None,"MODELO")
+            canal_texto,_=hijo(codificar_consulta,preparados["anclas"])
+            return {"_fd":canal_texto.detach()}
         comprobar(q["op"]=="medio")
         fd=q["_fd"]
-        comprobar(q["accion"] in ("analizar","vista","meta","rostros","estrato"))
+        comprobar(q["accion"] in ("analizar","vista","meta","rostros","estrato","buscar"))
+        if q["accion"]=="buscar":
+            comprobar(not swap and q["ocr"] is False and q["caras"] is False,"RAM_NO_SEGURA")
         comprobar(q["mb"] in [v["mb"] for v in PERFILES.values()] and
                   0<=q["muestras"]<=12 and 0<=q["refinar"]<=6)
-        tubo=acelerador.canal() if q["accion"]=="analizar" and preparados.get("gpu") else None
+        tubo=acelerador.canal() if q["accion"] in ("analizar","buscar") and preparados.get("gpu") else None
         try:
             trabajo,_=hijo(clasificar,fd,q,preparados,tubo,conservar=[fd,tubo])
         finally:

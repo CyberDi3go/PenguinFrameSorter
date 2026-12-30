@@ -6,10 +6,14 @@ demo="--muestra" in sys.argv
 etiquetas="--etiquetas" in sys.argv
 ram="--memoria" in sys.argv
 ingles="--ingles" in sys.argv
+buscar="--buscar" in sys.argv
 # Caso de regresión determinista para sufijos con doble guion bajo.
 prefijo=("gui_sonda__" if sonda else "gui_demo_" if demo else "gui_ram_" if ram else "gui_")
 if etiquetas:
     prefijo="gui_etiquetas_ram_" if ram else "gui_etiquetas_"
+if buscar:
+    assert not (sonda or demo or etiquetas)
+    prefijo="gui_busqueda_"
 if ingles:
     prefijo+="bilingual_"
 rotura="--interrumpir" in sys.argv
@@ -26,11 +30,11 @@ with tempfile.TemporaryDirectory(prefix="pfsorter-qa-"+prefijo,dir="/dev/shm") a
     if sonda:
         (base/"origen"/"sonda.txt").write_bytes(b"test")
     antes=mapa(base/"origen")
-    previo=mapa(base) if ram else None
+    previo=mapa(base) if ram or buscar else None
     env={"PFSORTER_QA":base.name.split("pfsorter-qa-")[1]}
     import threading
     c=subprocess.Popen([sys.argv[1]],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
-    seguridad=threading.Timer(1050 if etiquetas else 620 if demo else 240,c.kill)
+    seguridad=threading.Timer(1050 if etiquetas else 760 if demo or buscar else 240,c.kill)
     seguridad.daemon=True
     seguridad.start()
     sondas=set()
@@ -68,6 +72,10 @@ with tempfile.TemporaryDirectory(prefix="pfsorter-qa-"+prefijo,dir="/dev/shm") a
         print("Cierre anómalo de la interfaz detectado sin catálogo, exportación ni cambios en el origen.")
         sys.exit(0)
     assert c.returncode==0 and ok
+    if buscar:
+        assert not exportada and mapa(base)==previo
+        assert {b"buscar-inicio",b"buscar-exclusiones",b"buscar-muestras",b"buscar-resultados",b"buscar-instante"}<=pantallas
+        print("BUSCAR_GUI_OK", "EN" if ingles else "ES", "· Sin cambios en los tres directorios.")
     if demo:
         assert exportada and {b"previa-copias",b"arbol",b"resultado-copias",b"informe",b"atributos"}<=pantallas
     assert antes==mapa(base/"origen")

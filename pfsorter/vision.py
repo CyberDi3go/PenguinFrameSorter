@@ -104,7 +104,7 @@ class Vocabulario:
         self.indice={s:i for i,s in enumerate(v)}
         comprobar(len(v)==49406,"MODELO")
 
-    def tokens(self,s):
+    def tokens(self,s,estricto=False):
         r=[49406]
         for palabra in re.findall(r"[^\W\d_]+|\d|[^\s\w]+",s.lower()[:200]):
             a=[self.bytes[c] for c in palabra.encode()]
@@ -125,6 +125,7 @@ class Vocabulario:
                         i+=1
                 a=nueva
             r.extend(self.indice[p] for p in a)
+        comprobar(not estricto or len(r)<=76 and len(s)<=200,"FRASE")
         return r[:76]+[49407]
 
 class Clip:
@@ -201,9 +202,9 @@ class Clip:
         z=self.transformar(capa(x,w[10],w[11]),12)
         return norma(capa(z[:1],w[156],w[157])@w[8])[0]
 
-    def texto(self,palabras):
+    def texto(self,palabras,estricto=False):
         w=self.w
-        tokens=self.bpe.tokens(palabras)
+        tokens=self.bpe.tokens(palabras,estricto)
         x=w[302][tokens]+w[0][:len(tokens)]
         z=self.transformar(x,158)
         return norma(capa(z[-1:],w[303],w[304])@w[1])[0]

@@ -4,6 +4,7 @@ import os
 from base import B,vigencia,comprobar
 from estilo import *
 from seleccion import Portada,Alcance,Selector
+from explorar import EntradaIA,ResultadosIA
 from galeria import Galeria,VISTAS
 from dialogos import Copias,Simulacion,Informe,Etiquetas,Personas,Medicion,Rendimiento
 
@@ -109,6 +110,7 @@ class Ventana(QMainWindow):
         self.disponible=self.trabajando=False
         self.menu_activo=False
         self.memoria=False
+        self.buscar=False
         self.turno=0
         self.cerrando=False
         self.timer=QTimer(self)
@@ -134,13 +136,16 @@ class Ventana(QMainWindow):
         self.nav.setExclusive(True)
         def seccion(s,icono):
             b=boton(icono+"    "+tr(s),lambda:self.ir(s),"nav")
+            if s in ("No se pudo analizar","Similares y ráfagas"):
+                b.setStyleSheet("font-size:12px;padding-left:8px;padding-right:2px;")
             b.setCheckable(True)
             self.nav.addButton(b)
             self.bts[s]=b
             return b
         self.conexion=etiqueta(tr("●  Iniciando"),"menor")
         items=[fila(marca,logo,1,espacio=12),linea(),etiqueta(tr("COLECCIÓN"),"ceja"),
-               seccion("Selección","▤"),seccion("Biblioteca","▦"),seccion("Repetidas","▣"),
+               seccion("Selección","▤"),seccion("Buscar con IA","◉"),
+               seccion("Biblioteca","▦"),seccion("Repetidas","▣"),
                seccion("Similares y ráfagas","◈"),seccion("Todas las rutas","≡"),
                linea(),etiqueta(tr("REVISIÓN"),"ceja"),seccion("Revisión privada","▧"),
                seccion("Por revisar","◷"),seccion("Sin clasificar","○"),seccion("No se pudo analizar","△"),
@@ -172,8 +177,10 @@ class Ventana(QMainWindow):
         self.alcance=Alcance(self)
         self.galeria=Galeria(self)
         self.proceso=Trabajo(self)
-        for w in (self.portada,self.alcance,self.galeria,self.proceso):
-            if w in (self.portada,self.alcance):
+        self.entrada=EntradaIA(self)
+        self.visual=ResultadosIA(self)
+        for w in (self.portada,self.alcance,self.galeria,self.proceso,self.entrada,self.visual):
+            if w in (self.portada,self.alcance,self.entrada):
                 v=QScrollArea()
                 v.setWidgetResizable(True)
                 v.setWidget(w)
@@ -209,6 +216,8 @@ class Ventana(QMainWindow):
             mensaje(self,"English · Español",tr("Borra la contraseña antes de cambiar de idioma."))
             return
         anterior=self.portada
+        entrada=self.entrada
+        buscando=self.stack.currentIndex()==4
         vieja=self.takeCentralWidget()
         vieja.hide()
         elegir_idioma("es" if en_ingles() else "en")
@@ -220,6 +229,12 @@ class Ventana(QMainWindow):
         for opcion in ("asegurar","ram","solo"):
             getattr(self.portada,opcion).setChecked(getattr(anterior,opcion).isChecked())
         self.portada.validar()
+        if buscando:
+            self.entrada.origen.setText(entrada.origen.text())
+            self.entrada.frase.setText(entrada.frase.text())
+            self.entrada.solo.setChecked(entrada.solo.isChecked())
+            self.entrada.fijar(entrada.heredar)
+            self.ir("Buscar con IA")
         vieja.deleteLater()
         self.idioma.setFocus()
 
@@ -233,6 +248,7 @@ class Ventana(QMainWindow):
             self.portada.origen.setText(origen)
             self.portada.trabajo.setText(catalogo)
         self.portada.cargar(a)
+        self.entrada.cargar(a)
         self.priv.setText(tr("●  Red bloqueada"))
         self.conexion.setText(tr("●   Solo local   ·   CPU"))
         self.conexion.setObjectName("conexion")
@@ -241,6 +257,12 @@ class Ventana(QMainWindow):
 
     def fallo(self,c):
         if c in ("CAMBIO","CERRADO","PROTECCION","EXCLUIDA","INTERCAMBIO"):
+            if self.buscar:
+                self.visual.vaciar()
+                self.timer.stop()
+                self.turno+=1
+                self.pidiendo=self.trabajando=False
+                self.stack.setCurrentIndex(1)
             self.invalidar()
         dialogo_error(self,c)
 
@@ -253,7 +275,8 @@ class Ventana(QMainWindow):
 
     def navegacion(self):
         for k,b in self.bts.items():
-            b.setEnabled(not self.trabajando and (k=="Selección" or self.disponible))
+            b.setEnabled(not self.trabajando and (k=="Buscar con IA" or not self.buscar and
+                         (k=="Selección" or self.disponible)))
         for b in (self.expo,self.ajustes,self.personas,self.reportes):
             b.setVisible(self.disponible and not self.trabajando and not (b is self.expo and self.memoria))
         self.configurar.setEnabled(bool(self.info) and not self.trabajando)
@@ -264,7 +287,7 @@ class Ventana(QMainWindow):
         p=campo.text() or self.info.get("inicio","/")
         limite=""
         if self.info.get("carpetas_fp"):
-            indice=0 if campo is self.portada.origen else 1 if campo is self.portada.trabajo else 2
+            indice=0 if campo in (self.portada.origen,self.entrada.origen) else 1 if campo is self.portada.trabajo else 2
             limite=self.info["carpetas_fp"][indice]
             if not self.info["montadas_fp"][indice]:
                 mensaje(self,titulo,tr("Crea esta carpeta local antes de abrir Flatpak y reinicia la aplicación.\n{0}",mostrar(limite)))
@@ -272,12 +295,24 @@ class Ventana(QMainWindow):
         d=Selector(self,titulo,p,limite)
         if d.exec_():
             campo.setText(d.actual)
-    def nuevo(self):
-        if self.memoria and not confirmar(self,tr("Cerrar la prueba en memoria"),
+    def nuevo(self,para_buscar=False):
+        buscaba=self.buscar
+        if buscaba and self.trabajando and not confirmar(self,tr("Cerrar búsqueda"),
+                tr("Se detendrá la búsqueda y se descartarán los resultados en memoria."),tr("Cerrar")):
+            return False
+        if not buscaba and not para_buscar and self.memoria and not confirmar(self,tr("Cerrar la prueba en memoria"),
                 tr("Perderás el perfil, las decisiones y el progreso de esta prueba."),tr("Cambiar origen")):
-            return
+            return False
+        self.turno+=1
+        self.pidiendo=False
+        self.timer.stop()
         if self.peticion("nuevo") is None:
-            return
+            return False
+        self.trabajando=False
+        self.visual.vaciar()
+        self.entrada.vaciar()
+        self.alcance.frase.setText("")
+        self.buscar=False
         self.memoria=False
         self.priv.setText(tr("●  Red bloqueada"))
         self.origen=self.trabajo=""
@@ -299,16 +334,21 @@ class Ventana(QMainWindow):
         self.alcance.etiqueta.clear()
         self.stack.setCurrentIndex(0)
         self.ubicacion.setText(tr("Archivo local"))
+        self.bts["Selección"].setChecked(True)
+        if buscaba:
+            self.ir("Buscar con IA")
+        return True
     def invalidar(self):
         self.galeria.descartar_perfil()
         self.disponible=False
         self.navegacion()
-    def abierto(self,r):
+    def abierto(self,r,buscar=False):
+        self.buscar=buscar
         self.menu_activo=True
         self.memoria=r["memoria"]
         self.priv.setText(tr("●  Solo RAM · Sin red") if self.memoria else tr("●  Red bloqueada"))
-        self.origen=self.portada.origen.text().rstrip("/")
-        self.trabajo=self.portada.trabajo.text().rstrip("/")
+        self.origen=(self.entrada if buscar else self.portada).origen.text().rstrip("/")
+        self.trabajo="" if buscar else self.portada.trabajo.text().rstrip("/")
         self.ubicacion.setText("▸   "+mostrar(self.origen.rsplit("/",1)[-1]))
         self.alcance.cargar(r)
         self.stack.setCurrentIndex(1)
@@ -316,8 +356,32 @@ class Ventana(QMainWindow):
     def ir(self,vista):
         if self.trabajando:
             return
+        if vista=="Buscar con IA":
+            if self.buscar:
+                return
+            if self.origen:
+                origen,ramas=self.origen,sorted(self.alcance.raices)
+                if not confirmar(self,tr("Buscar con IA"),
+                    tr("Se cerrará la colección actual. Se conservarán el origen y las exclusiones para revisarlos. Las decisiones de una prueba solo en memoria se perderán."),
+                    tr("Continuar")) or not self.nuevo(True):
+                    if self.stack.currentIndex()==2:
+                        self.bts[self.galeria.vista_actual].setChecked(True)
+                    else:
+                        self.bts["Selección"].setChecked(True)
+                    return
+                self.entrada.origen.setText(origen)
+                self.entrada.fijar((origen,ramas))
+            if not self.entrada.origen.text():
+                self.entrada.origen.setText(self.portada.origen.text())
+            self.portada.clave.setText("")
+            self.bts[vista].setChecked(True)
+            self.stack.setCurrentIndex(4)
+            self.entrada.validar()
+            self.entrada.frase.setFocus()
+            return
         self.bts[vista].setChecked(True)
         if vista=="Selección":
+            self.entrada.vaciar()
             self.galeria.vaciar()
             self.stack.setCurrentIndex(1 if self.origen else 0)
         elif self.disponible:
@@ -335,18 +399,49 @@ class Ventana(QMainWindow):
         else:
             self.galeria.vaciar()
         self.navegacion()
-        self.stack.setCurrentIndex(3)
-        self.bus.pedir(op,self.recibir,**kw)
+        if self.buscar:
+            self.visual.preparar(kw["frase"])
+            self.alcance.frase.setText("")
+            self.stack.setCurrentIndex(5)
+        else:
+            self.stack.setCurrentIndex(3)
+        self.enviar_estado(op,**kw)
+
+    def editar_busqueda(self):
+        self.timer.stop()
+        self.turno+=1
+        self.pidiendo=False
+        texto=self.visual.frase.text()
+        self.visual.vaciar()
+        self.fin()
+        self.stack.setCurrentIndex(1)
+        self.alcance.frase.setText(texto)
+        self.alcance.aplicar(self.alcance.raices)
+
+    def enviar_estado(self,op,**kw):
+        turno=self.turno
+        self.bus.pedir(op,lambda a:self.recibir(a) if turno==self.turno else None,**kw)
 
     def consultar(self):
         if self.pidiendo or not self.trabajando:
             return
         self.pidiendo=True
-        self.bus.pedir("estado",self.recibir)
+        self.enviar_estado("estado")
 
     def recibir(self,a):
         self.pidiendo=False
         if self.cerrando:
+            return
+        if self.buscar:
+            error=a.get("error") or a.get("progreso",{}).get("error_fase")
+            if error or not a.get("busqueda"):
+                self.fin()
+                self.visual.vaciar()
+                self.stack.setCurrentIndex(1)
+                if error:
+                    self.fallo(error)
+                return
+            self.visual.cargar(a)
             return
         if a.get("error"):
             self.fin()
@@ -481,13 +576,16 @@ class Ventana(QMainWindow):
                 "En ~/PenguinFrameSorter usa Originales para las pruebas de lectura, Catalogos para los datos privados y Copias para exportar. No muevas tus originales. El menú y los modelos se incluyen en el paquete."),"menor",True)]
         d.setLayout(caja([etiqueta(tr("Datos y privacidad"),"h2"),
             etiqueta(tr("Originales de solo lectura y sin red. Sin historial, miniaturas persistentes ni registros de diagnóstico."),"texto",True),
-            etiqueta(tr(ERRORES["SOLO_RAM"]) if self.memoria else
+            etiqueta(tr("No se guardan búsquedas, miniaturas ni un catálogo. Sin OCR, identificación de personas ni exportación.") if self.buscar else tr(ERRORES["SOLO_RAM"]) if self.memoria else
                      (tr("Catálogo en ")+mostrar(self.trabajo)+"/Catalogo PenguinFrameSorter/") if self.trabajo else tr("Todavía no hay un catálogo abierto."),"menor",True),
             boton(tr("Ver formatos y modelos"),self.info_modelos),*integracion,
             linea(),etiqueta(tr("Proyecto de CyberDi3go · Código propio generado íntegramente por IA.\nGPL v3 o posterior · Sin garantía en la medida permitida por la ley."),"menor",True),
             fila(1,boton(tr("Cerrar"),d.accept))],margen=22,espacio=14))
         d.exec_()
     def guia(self):
+        if self.buscar or self.stack.currentIndex()==4:
+            mensaje(self,tr("Buscar con IA"),tr("1. Describe lo que buscas y elige una carpeta local de prueba. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra privada. Editar las exclusiones descarta los resultados. No se guarda el historial."))
+            return
         mensaje(self,tr("Guía rápida"),
             tr("1. Usa una carpeta local de prueba sin sincronización. Elige otra para el catálogo o activa «Solo en memoria» para una prueba sin guardar ni exportar.\n\n"
             "2. Despliega solo las ramas necesarias y marca las que quieras excluir. Revisa la lista y pulsa Iniciar.\n\n"
@@ -495,13 +593,15 @@ class Ventana(QMainWindow):
             "4. Para reanudar, vuelve a elegir el mismo origen y catálogo. Una exclusión nueva requiere recalcular el perfil.\n\n"
             "5. Simula las copias en otra carpeta. La autorización del grupo privado va por separado. Consulta después Informes."))
     def closeEvent(self,ev):
-        texto=(tr("El perfil, las decisiones y el progreso de esta sesión se perderán al cerrar.") if self.memoria
+        texto=(tr("Se detendrá la búsqueda y se descartarán los resultados en memoria.") if self.buscar
+               else tr("El perfil, las decisiones y el progreso de esta sesión se perderán al cerrar.") if self.memoria
                else tr("Se detendrá el trabajo y se conservará lo verificado."))
         if (self.memoria or self.trabajando) and not confirmar(self,tr("Cerrar Penguin Frame Sorter"),texto,tr("Cerrar")):
             ev.ignore()
             return
         self.cerrando=True
         self.timer.stop()
+        self.visual.vaciar()
         self.galeria.vaciar()
         self.bus.fin()
         ev.accept()

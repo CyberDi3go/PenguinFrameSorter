@@ -1,0 +1,22 @@
+VENTANA
+claro-es
+oscuro-en
+claro-en
+IDIOMA_TEMA_OK · sin cambios de rutas, umbrales, identidad ni consentimiento
+portada
+compacta
+seleccion
+proceso
+galeria
+repetidas
+GRUPO_COMPLETO_OK
+FILTRO_BILINGUE_OK
+filtros
+LISTA_PRIVADA_VACIA_OK
+LISTA_FILTROS_OK
+HERENCIA_OK · cancelación, cambio de idioma y exclusiones heredadas
+CAMBIO_PERFIL_OK
+GUI_OK
+estado 0
+SONDAS_OK 12 ['asignador', 'catalogo', 'catalogo-fd', 'catalogo-ram', 'clasificador', 'decodificador', 'interfaz-qt', 'lector', 'modelos', 'ocr', 'selector', 'validacion']
+GUI_INTEGRIDAD_OK

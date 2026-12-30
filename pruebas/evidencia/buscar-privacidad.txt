@@ -1,0 +1,3 @@
+privacidad_buscar · dos centinelas efímeras · coincidencias 0 · sockets de red 0 · exclusiones sin accesos
+cancelar_buscar · dos centinelas efímeras · coincidencias 0 · sockets de red 0 · exclusiones sin accesos
+BUSQUEDA_PRIVADA_OK · Cierre y cancelación. Sin cambios en los árboles vigilados.

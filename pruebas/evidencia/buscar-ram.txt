@@ -1,0 +1,5 @@
+Búsqueda RAM · filtros ES/EN, longitudes, datos no finitos, privacidad y dos límites comprobados.
+Descriptores simulados 200000 · fotos 180000 vídeos 20000
+Carga sintética 22.985 s · cuatro páginas 0.109 s · segunda consulta numérica 1.667 s
+Presupuesto aplicado 265888890 bytes · RSS máximo 273476 KiB
+BUSQUEDA_RAM_OK · Sin imágenes, lectura, decodificación ni tiempos de inferencia.

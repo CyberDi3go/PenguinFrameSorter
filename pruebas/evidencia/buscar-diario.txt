@@ -1,0 +1,7 @@
+Journald privado de Arch y receptor syslog iniciados. Controles positivos correctos (3, 1)
+privacidad_buscar · dos centinelas efímeras · coincidencias 0 · sockets de red 0 · exclusiones sin accesos
+K privacidad_buscar diario y syslog sintéticos · controles positivos 2 · coincidencias 0
+cancelar_buscar · dos centinelas efímeras · coincidencias 0 · sockets de red 0 · exclusiones sin accesos
+K cancelar_buscar diario y syslog sintéticos · controles positivos 2 · coincidencias 0
+BUSQUEDA_PRIVADA_OK · Cierre y cancelación. Sin cambios en los árboles vigilados.
+K · Archivos de diario sin compresión 1 · coincidencias 0

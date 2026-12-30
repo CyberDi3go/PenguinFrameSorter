@@ -13,6 +13,7 @@ import exportar
 
 ACEPTADOS={"estado","pausa","cancelar","resumen","consulta","valores","vista","detalle","componentes","accion",
            "incidencias","medicion","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
+BUSQUEDAS={"estado","pausa","cancelar","nueva_frase","pagina_ia","vista_ia"}
 NOMBRE_LANZADOR="org.pfsorter.Organizador.desktop"
 ESCRITURA_SEGURA=frozenset(("ext2","ext3","ext4","xfs","btrfs","f2fs","tmpfs"))
 
@@ -160,6 +161,7 @@ class Control:
         self.ids={}
         self.activo=False
         self.memoria=False
+        self.buscar=False
         self.elegido=False
         self.hogar=os.environ.get("PFSORTER_USUARIO","")
         self.menu=self.hogar+"/.local/share/applications"
@@ -200,6 +202,7 @@ class Control:
         self.origen=self.trabajo=self.salida=""
         self.activo=False
         self.memoria=False
+        self.buscar=False
         self.bloqueadas=[]
         self.vetadas=set()
         self.ultima=0
@@ -219,6 +222,8 @@ class Control:
         origen=q["origen"]
         trabajo=q["trabajo"]
         memoria=q.get("memoria") is True
+        buscar=q.get("buscar",False)
+        comprobar(type(buscar) is bool and (not buscar or memoria),"SOLO_RAM")
         if recinto.FLATPAK:
             recinto.comprobar_ruta(origen,0)
             if not memoria:
@@ -245,6 +250,7 @@ class Control:
             raise
         self.cliente=sub
         self.memoria=memoria
+        self.buscar=buscar
         self.origen,self.trabajo=origen,trabajo
         self.elegido=True
         self.exclusiones=res["exclusiones"]
@@ -272,6 +278,14 @@ class Control:
             self.lector_pid=None
 
     def iniciar(self,q):
+        comprobar(q.get("modo") in ("todo","muestra","reanudar","busqueda") and
+                  self.buscar==(q["modo"]=="busqueda"),"SELECCION")
+        motor.validar_opciones(q.get("opciones"),self.buscar)
+        if self.buscar:
+            comprobar(self.memoria and type(q.get("frase")) is str and
+                      0<len(q["frase"])<=120,"FRASE")
+        else:
+            comprobar("frase" not in q,"SELECCION")
         if not self.activo:
             self.liberar_salida()
         self.validar(True)
@@ -307,7 +321,7 @@ class Control:
         self.validar(True)
         perfil_id=hashlib.sha256(serializar([self.ids[self.origen],perfil])).hexdigest()
         return pedir(self.cliente,"iniciar",exclusiones=perfil,perfil_id=perfil_id,
-                   modo=q["modo"],opciones=q["opciones"])
+                   modo=q["modo"],opciones=q["opciones"],**({"frase":q.pop("frase")} if self.buscar else {}))
 
     def simular(self,q):
         comprobar(all(type(q.get(k,False)) is bool for k in ("privados","fecha","temas_privados","carpetas_en")),"SELECCION")
@@ -391,18 +405,22 @@ class Control:
         if op=="iniciar":
             return self.iniciar(q)
         comprobar(self.activo,"REVISION")
+        if self.buscar:
+            comprobar(op in BUSQUEDAS,"SOLO_RAM")
         if self.memoria:
             comprobar(op not in ("simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
         if op=="simular":
             return self.simular(q)
-        comprobar(op in ACEPTADOS,"SELECCION")
+        comprobar(op in (BUSQUEDAS if self.buscar else ACEPTADOS),"SELECCION")
         if op not in ("cancelar","fin","pausa"):
             try:
-                self.validar(op in ("exportar","detalle"))
+                self.validar(op in ("exportar","detalle","vista_ia","nueva_frase"))
             except BaseException:
                 self.cerrar()
                 raise
         enviar(self.cliente,q)
+        if op=="nueva_frase":
+            q.pop("frase",None)
         d=recibir(self.cliente)
         comprobar("_fd" not in d)
         return d

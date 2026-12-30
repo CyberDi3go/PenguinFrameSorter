@@ -375,7 +375,7 @@ def fotogramas(fd,q):
                 meta["movimiento_pendiente"]=True
     estable(fd,verificar)
     yield im,meta
-    if op!="analizar":
+    if op not in ("analizar","buscar"):
         return
     duracion=meta.get("duracion",0)
     if not duracion or (duracion<=.12 and not (meta.get("cuadros",1)>1 or meta.get("secuencia"))):
@@ -418,7 +418,7 @@ def fotogramas(fd,q):
 
 def ejecutar(sock,fd,q):
     vigencia()
-    limitar_mb(q["mb"],75 if q["accion"]=="analizar" else 28)
+    limitar_mb(q["mb"],75 if q["accion"] in ("analizar","buscar") else 28)
     comprobar(64<=q["lado"]<=2400 and 0<=q.get("t",0)<=8640000,"LIMITE")
     try:
         for im,m in fotogramas(fd,q):

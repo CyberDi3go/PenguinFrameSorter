@@ -7,12 +7,6 @@ prueba-seleccion
 ['trabajo', 'Privacidad y clasificación']
 ['trabajo', 'Privacidad y clasificación']
 ['trabajo', 'Privacidad y clasificación']
-['trabajo', 'Privacidad y clasificación']
-['trabajo', 'Privacidad y clasificación']
-['trabajo', 'Privacidad y clasificación']
-['trabajo', 'Privacidad y clasificación']
-['trabajo', 'Privacidad y clasificación']
-['trabajo', 'Privacidad y clasificación']
 ['trabajo', 'Similares y personas']
 ['galeria', 28, 26, 2, 12, 3]
 biblioteca

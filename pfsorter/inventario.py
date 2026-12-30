@@ -316,9 +316,7 @@ class Inventario:
         self.diversidad=dict(cuentas,candidatos=n,segundos=self.reloj()-ini)
         return seleccion
 
-    def analizar(self,muestra):
-        cant=self.escalar("SELECT count(*) FROM grupos")
-        muestra=min(cant,96) if muestra else 0
+    def preparar_motor(self):
         self.fase("Comprobando motores locales")
         enviar(self.medios,dict(op="cargar",caras=self.opciones["caras"],gpu=self.opciones.get("gpu",False)))
         # La primera inferencia usa un patrón sintético. Se puede consultar el
@@ -329,6 +327,11 @@ class Inventario:
         finally:
             self.motor=recibir(self.medios)
         comprobar("error" not in self.motor,self.motor.get("error","PROTECCION"))
+
+    def analizar(self,muestra):
+        cant=self.escalar("SELECT count(*) FROM grupos")
+        muestra=min(cant,96) if muestra else 0
+        yield from self.preparar_motor()
         # La detección se invalida si cambian los modelos utilizables, la
         # privacidad o el muestreo. El número de procesos no altera el modelo.
         self.version=VERSION+"/"+self.id(serializar([self.opciones["perfil"],self.opciones["ocr"],

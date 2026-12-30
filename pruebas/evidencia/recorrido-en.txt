@@ -12,11 +12,6 @@ prueba-seleccion
 ['trabajo', 'Privacy and classification']
 ['trabajo', 'Privacy and classification']
 ['trabajo', 'Privacy and classification']
-['trabajo', 'Privacy and classification']
-['trabajo', 'Privacy and classification']
-['trabajo', 'Privacy and classification']
-['trabajo', 'Privacy and classification']
-['trabajo', 'Similar items and people']
 ['trabajo', 'Similar items and people']
 ['galeria', 28, 26, 2, 12, 3]
 biblioteca

@@ -1,0 +1,464 @@
+"""Búsqueda visual local. Sólo se revelan resultados por petición expresa.
+
+The UI never receives embeddings. Each page has a short-lived identifier,
+so late previews cannot unmask a different page or a new search.
+"""
+from estilo import *
+from frases import interpretar
+
+def entrada_tema():
+    q=campo(tr("Ej. perro junto al ordenador"))
+    q.setInputMethodHints(Qt.ImhSensitiveData|Qt.ImhNoPredictiveText|Qt.ImhNoAutoUppercase)
+    q.setAccessibleName(tr("Tema visual"))
+    q.setMaxLength(121)
+    return q
+
+def tema_valido(campo):
+    try:
+        interpretar(campo.text())
+        return True
+    except Fallo:
+        return False
+
+class EntradaIA(QWidget):
+    def __init__(self,owner):
+        super().__init__()
+        self.owner=owner
+        self.heredar=None
+        self.origen=campo(tr("Carpeta con fotos y vídeos"))
+        self.origen.setAccessibleName(tr("Carpeta de origen"))
+        self.frase=entrada_tema()
+        self.aviso=etiqueta("","menor",True)
+        self.solo=QCheckBox(tr("He elegido material desechable de prueba"))
+        self.avanzar=boton(tr("Revisar exclusiones   →"),self.continuar,"primario","prepararBusqueda")
+        self.avanzar.setEnabled(False)
+        self.elegir=boton(tr("Elegir…"),lambda:owner.elegir(self.origen,tr("Elegir carpeta de origen")),nombre="rutaBusqueda")
+        for w in (self.origen,self.frase):
+            w.textChanged.connect(self.validar)
+            w.returnPressed.connect(self.continuar)
+        self.solo.toggled.connect(self.validar)
+        inicio=panel(etiqueta(tr("Tema visual"),"h2"),self.frase,
+            etiqueta(tr("Describe lo que se ve. Por ejemplo, «playa al atardecer» o «vídeos de un perro». Algunas palabras se interpretan mejor en inglés."),"menor",True),
+            linea(),etiqueta(tr("Buscar dentro de"),"h3"),
+            fila((self.origen,1),self.elegir),self.aviso,1,espacio=12)
+        seguro=panel(etiqueta(tr("Búsqueda en memoria"),"h2"),
+            etiqueta(tr("●  CLIP local   ·   Sin red"),"verde",True),
+            etiqueta(tr("Revisa las excepciones antes de empezar. Se analizarán las fotos y los vídeos permitidos. Puedes filtrar los resultados por tipo."),"texto",True),
+            linea(),etiqueta(tr("No se guardan búsquedas, miniaturas ni un catálogo. Sin OCR, identificación de personas ni exportación."),"menor",True),
+            etiqueta(tr("Las imágenes se ocultan hasta que tú decidas verlas."),"menor",True),1,espacio=12)
+        self.setLayout(columna(VistaPortada(True),fila((inicio,11),(seguro,8),espacio=16),
+             etiqueta(tr("Versión de prueba · Usa una carpeta local de material desechable sin sincronización."),"cuidado",True),
+             fila(self.solo,1,self.avanzar),espacio=15))
+        self.setMinimumWidth(690)
+
+    def cargar(self,a):
+        self.origen.setText(a.get("carpetas_fp",[""])[0])
+        self.validar()
+
+    def vaciar(self):
+        self.fijar(None)
+        self.origen.setText("")
+        self.frase.setText("")
+        self.solo.setChecked(False)
+
+    def fijar(self,anterior):
+        self.heredar=anterior
+        self.origen.setReadOnly(anterior is not None)
+        self.elegir.setEnabled(anterior is None)
+        self.validar()
+
+    def validar(self):
+        info=self.owner.info
+        if not info:
+            return
+        valida=ruta_valida(self.origen.text())
+        if self.heredar and self.origen.text().rstrip("/")!=self.heredar[0]:
+            aviso=tr(ERRORES["CAMBIO"])
+            valida=False
+        elif info["swap"]:
+            aviso=tr(ERRORES["RAM_NO_SEGURA"])
+            valida=False
+        elif not all(info["modelos"].get(k) for k in ("clip.f16","bpe.gz")):
+            aviso=tr("La búsqueda requiere el modelo CLIP y su vocabulario verificados.")
+            valida=False
+        elif info.get("carpetas_fp") and not info["montadas_fp"][0]:
+            aviso=tr("Crea esta carpeta local antes de abrir Flatpak y reinicia la aplicación.\n{0}",info["carpetas_fp"][0])
+            valida=False
+        elif not valida and self.origen.text():
+            aviso=ayuda_ruta()
+        elif self.heredar:
+            aviso=tr("Revisa las {0} exclusiones de esta sesión antes de buscar.",len(self.heredar[1]))
+        else:
+            aviso=tr("Podrás excluir varias carpetas y todas sus subcarpetas en el siguiente paso.")
+        self.aviso.setText(aviso)
+        self.avanzar.setEnabled(valida and self.solo.isChecked() and tema_valido(self.frase))
+
+    def continuar(self):
+        if not self.avanzar.isEnabled():
+            return
+        p=self.origen.text().rstrip("/")
+        a=self.owner.peticion("abrir",origen=p,trabajo="",memoria=True,buscar=True)
+        if a is None:
+            return
+        if self.heredar:
+            d=self.owner.peticion("marcar",ramas=self.heredar[1])
+            if d is None:
+                self.owner.peticion("nuevo")
+                return
+            a.update(exclusiones=d["ramas"],cambio=d["cambio"])
+        self.fijar(None)
+        self.owner.abierto(a,True)
+
+class ImagenIA(QDialog):
+    def __init__(self,owner,dato):
+        super().__init__(owner)
+        self.setWindowTitle(tr("Vista privada"))
+        self.resize(960,710)
+        self.imagen=etiqueta()
+        self.imagen.setAlignment(Qt.AlignCenter)
+        self.imagen.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
+        self.pix=imagen_rgb(dato)
+        texto=tr("Vídeo") if dato["tipo"]=="video" else tr("Foto")
+        if dato["t"] is not None:
+            texto+=tr("   ·   Muestra a los {0} s",f'{dato["t"]:.2f}')
+        if dato["parcial"]:
+            texto+=tr("   ·   Vista parcial")
+        ruta=QPlainTextEdit()
+        ruta.setPlainText(dato["ruta"])
+        ruta.setReadOnly(True)
+        ruta.setContextMenuPolicy(Qt.NoContextMenu)
+        ruta.setAcceptDrops(False)
+        ruta.setFixedHeight(58)
+        self.setLayout(caja([fila(etiqueta(texto,"h2"),1,boton(tr("Ocultar"),self.accept)),
+                  (self.imagen,1),etiqueta(tr("Ruta dentro del origen"),"menor"),ruta],margen=16))
+        ajustar_ventana(self)
+
+    def resizeEvent(self,ev):
+        super().resizeEvent(ev)
+        self.imagen.setPixmap(self.pix.scaled(self.imagen.size(),Qt.KeepAspectRatio,Qt.SmoothTransformation))
+
+    def ocultar(self):
+        self.imagen.clear()
+        self.pix=QPixmap()
+        self.reject()
+
+class ResultadoPrivado(QToolButton):
+    """Keep placeholders independent of the picture, its size and its name."""
+    def paintEvent(self,ev):
+        super().paintEvent(ev)
+        if self.icon().isNull() and self.height()>=96:
+            p=QPainter(self)
+            p.setRenderHint(QPainter.Antialiasing)
+            p.setPen(QPen(QColor(tinta("#90a9ac")),1.8))
+            c=self.width()/2
+            y=self.height()/2-29
+            p.drawRoundedRect(QRectF(c-9,y-4,18,14),3,3)
+            p.drawArc(QRectF(c-5.5,y-12,11,16),0,180*16)
+            p.drawLine(QPointF(c,y+1),QPointF(c,y+5))
+            p.end()
+
+    def rotular(self,texto):
+        # Keep the full label accessible even when the narrow layout needs a
+        # shorter caption. Never carry the previous preview's time into a lock.
+        self.completo=texto
+        self.setAccessibleName(texto)
+        self.ajustar_texto()
+
+    def ajustar_texto(self):
+        texto=getattr(self,"completo","")
+        ancho=self.width()-46
+        if self.fontMetrics().horizontalAdvance(texto)>ancho:
+            texto=texto.replace("   ·   "," · ")
+        if self.fontMetrics().horizontalAdvance(texto)>ancho and not self.icon().isNull():
+            texto=texto.partition(" · ")[2] or texto
+        self.setText(texto)
+
+    def resizeEvent(self,ev):
+        super().resizeEvent(ev)
+        self.ajustar_texto()
+        self.setIconSize(QSize(max(80,self.width()-24),max(38,self.height()-43)))
+
+class ResultadosIA(QWidget):
+    def __init__(self,owner):
+        super().__init__()
+        self.owner=owner
+        self.visor=None
+        self.frase=entrada_tema()
+        self.buscar=boton(tr("Buscar"),self.cambiar,"primario","nuevaFrase")
+        self.tipo=opciones([(tr("Fotos y vídeos"),""),(tr("Solo fotos"),"foto"),(tr("Solo vídeos"),"video")])
+        self.tipo.setMinimumWidth(max(178,58+max(self.tipo.fontMetrics().horizontalAdvance(
+            self.tipo.itemText(i)) for i in range(self.tipo.count()))))
+        self.aviso=etiqueta("","menor",True)
+        self.contador=etiqueta("","h3",True)
+        self.progreso=etiqueta("","verde",True)
+        self.titulo=etiqueta(tr("Búsqueda visual"),"h1")
+        self.pausa=boton(tr("Pausa"),self.pausar)
+        self.volver=boton(tr("Editar exclusiones"),self.editar)
+        self.salir=boton(tr("Cerrar búsqueda"),owner.nuevo)
+        self.revelar=boton(tr("Mostrar página"),self.mostrar,"alerta","revelarIA")
+        self.actualizar=boton(tr("Actualizar"),self.refrescar)
+        self.ampliar=QCheckBox(tr("Incluir parecidos débiles"))
+        self.ampliar.setToolTip(tr("Incluye también los archivos con menor parecido, ordenados por similitud."))
+        self.anterior=boton("‹",lambda:self.avanzar(-12))
+        self.siguiente=boton("›",lambda:self.avanzar(12))
+        self.anterior.setAccessibleName(tr("Página anterior"))
+        self.siguiente.setAccessibleName(tr("Página siguiente"))
+        for b in (self.anterior,self.siguiente):
+            b.setFixedWidth(40)
+        self.grupo=QWidget()
+        self.tarjetas=[]
+        mosaico=QGridLayout(self.grupo)
+        mosaico.setContentsMargins(0,0,0,0)
+        mosaico.setSpacing(8)
+        for i in range(12):
+            b=ResultadoPrivado()
+            b.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+            b.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
+            b.setMinimumSize(124,76)
+            b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda _,j=i:self.ver(j))
+            self.tarjetas.append(b)
+            mosaico.addWidget(b,i//4,i%4)
+        self.vacio=etiqueta("","menor",True)
+        self.vacio.setAlignment(Qt.AlignCenter)
+        self.centro=QStackedWidget()
+        self.centro.addWidget(self.vacio)
+        self.centro.addWidget(self.grupo)
+        self.privada=QTimer(self)
+        self.privada.setSingleShot(True)
+        self.privada.timeout.connect(self.ocultar)
+        QApplication.instance().applicationStateChanged.connect(self.activacion)
+        self.setLayout(columna(fila(self.titulo,1,self.pausa,self.volver,self.salir),
+               fila((self.frase,1),self.tipo,self.buscar),
+               fila((self.progreso,1),self.ampliar,self.actualizar),self.aviso,(self.centro,1),
+               fila((self.contador,1),self.revelar,self.anterior,self.siguiente),
+               etiqueta(tr("Orden por parecido visual. Puede haber resultados aunque el tema no aparezca. Los vídeos se revisan por muestras."),"menor",True)))
+        self.ronda=0
+        self.vaciar()
+        self.frase.textChanged.connect(self.escribir)
+        self.frase.returnPressed.connect(self.cambiar)
+        self.tipo.currentIndexChanged.connect(self.filtrar)
+        self.ampliar.toggled.connect(self.refrescar)
+
+    def activacion(self,estado):
+        if estado!=Qt.ApplicationActive:
+            self.ocultar()
+
+    def ocultar(self):
+        self.ronda+=1
+        self.privada.stop()
+        self.visible=False
+        self.revelar.setText(tr("Mostrar página"))
+        if isinstance(self.visor,ImagenIA):
+            self.visor.ocultar()
+        for b in self.tarjetas:
+            b.setIcon(QIcon())
+            b.rotular(b.property("rotulo") or "")
+
+    def descartar(self):
+        self.ocultar()
+        self.pagina={}
+        self.centro.setCurrentIndex(0)
+        self.revelar.setEnabled(False)
+        self.anterior.setEnabled(False)
+        self.siguiente.setEnabled(False)
+        self.actualizar.setEnabled(False)
+        self.contador.setText("")
+
+    def vaciar(self):
+        self.datos=None
+        self.ordenando=True
+        self.pendiente=True
+        self.pos=0
+        self.ultimo=-1
+        self.descartar()
+        self.frase.setText("")
+        self.progreso.clear()
+        self.aviso.clear()
+
+    def preparar(self,texto):
+        self.vaciar()
+        self.frase.setPlaceholderText(tr("Ej. perro junto al ordenador"))
+        self.frase.setText(texto)
+        self.frase.setEnabled(False)
+        self.tipo.setEnabled(False)
+        self.ampliar.setChecked(False)
+        self.ampliar.setEnabled(False)
+        self.buscar.setEnabled(False)
+        self.pausa.setEnabled(False)
+        self.vacio.setText(tr("Preparando CLIP y el lector de solo lectura…"))
+
+    def escribir(self):
+        self.pendiente=True
+        self.pos=0
+        self.descartar()
+        self.vacio.setText(tr("Escribe un tema breve y pulsa Buscar."))
+        self.validar()
+
+    def validar(self):
+        lista=self.datos and not self.ordenando
+        self.frase.setEnabled(bool(lista and self.datos["busqueda"]["repetir"]))
+        self.tipo.setEnabled(bool(lista and not self.pendiente))
+        self.ampliar.setEnabled(self.tipo.isEnabled())
+        self.buscar.setEnabled(bool(lista and not self.datos["pausa"] and self.pendiente and tema_valido(self.frase)))
+
+    def cambiar(self):
+        if not self.buscar.isEnabled():
+            return
+        d=self.owner.peticion("nueva_frase",frase=self.frase.text())
+        if d is not None:
+            self.frase.setText(self.frase.text())
+            self.descartar()
+            self.owner.trabajando=True
+            self.owner.navegacion()
+            self.cargar(d)
+
+    def pausar(self):
+        if self.datos and self.datos["trabajando"]:
+            a=self.owner.peticion("pausa",valor=not self.datos["pausa"])
+            if a:
+                self.cargar(a)
+
+    def cargar(self,a):
+        self.datos=a
+        p=a["progreso"]
+        d=a["busqueda"]
+        self.pausa.setText(tr("Continuar") if a["pausa"] else tr("Pausa"))
+        self.pausa.setEnabled(a["trabajando"] and not d["preparando"])
+        fase=tr("En pausa") if a["pausa"] else tr(p["fase"])
+        self.progreso.setText(tr("{0}   ·   {1} fotos   ·   {2} vídeos",fase,formato(p["n_foto"]),formato(p["n_video"])))
+        self.aviso.setText(tr("{0} rutas vistas   ·   {1} omitidas   ·   {2} incidencias   ·   {3} vistas parciales   ·   {4} en RAM",
+                     formato(p["rutas"]),formato(d["omitidas"]),formato(p["incidencias"]),formato(d["parciales"]),bytes_humanos(d["bytes"])))
+        if not d["repetir"]:
+            self.aviso.setText(self.aviso.text()+tr("   ·   Para otro tema, vuelve a las exclusiones e inicia un nuevo recorrido."))
+        if d["preparando"]:
+            self.ordenando=True
+            self.descartar()
+            self.vacio.setText(fase+"…")
+        elif self.ordenando:
+            self.ordenando=self.pendiente=False
+            self.tipo.blockSignals(True)
+            self.tipo.setCurrentIndex(max(0,self.tipo.findData(d["tipo"])))
+            self.tipo.blockSignals(False)
+        elif self.pendiente and not d["repetir"]:
+            # A user may be typing as the visual descriptor budget runs out.
+            # Keep completed results available without retaining a history.
+            self.frase.setText("")
+            self.frase.setPlaceholderText(tr("Resultados de la búsqueda en curso"))
+            self.pendiente=False
+        self.validar()
+        if not self.ordenando and not self.pendiente:
+            # Only the masked first page may refresh automatically. Keep
+            # disclosed content and later pages stable until explicitly changed.
+            if self.ultimo!=d["disponibles"] or not self.pagina:
+                if not self.pagina or not (self.visible or self.pos or self.visor or
+                                           any(b.isDown() for b in self.tarjetas)):
+                    self.cargar_pagina()
+                else:
+                    self.actualizar.setEnabled(True)
+        if a["trabajando"]:
+            self.owner.timer.start()
+        else:
+            self.owner.fin()
+
+    def refrescar(self):
+        if not self.ordenando and not self.pendiente:
+            self.pos=0
+            self.cargar_pagina()
+
+    def filtrar(self):
+        self.refrescar()
+
+    def cargar_pagina(self):
+        self.descartar()
+        p=self.owner.peticion("pagina_ia",tipo=self.tipo.currentData(),pos=self.pos,ampliar=self.ampliar.isChecked())
+        if p is None:
+            return
+        self.pagina=p
+        self.ultimo=self.datos["busqueda"]["disponibles"]
+        total=p["total"]
+        for i,b in enumerate(self.tarjetas):
+            b.setVisible(i<len(p["filas"]))
+            if i>=len(p["filas"]):
+                continue
+            foto=p["filas"][i]["tipo"]=="foto"
+            s=tr("{0}   ·   Ver foto",formato(i+1+self.pos)) if foto else tr("{0}   ·   Ver vídeo",formato(i+1+self.pos))
+            b.setProperty("rotulo",s)
+            b.rotular(s)
+        if total:
+            self.centro.setCurrentIndex(1)
+            self.contador.setText(tr("{0}–{1} de {2}   ·   Privados",formato(self.pos+1),formato(self.pos+len(p["filas"])),formato(total))+
+                   tr("   ·   {0} cercanos",formato(p["cercanos"])))
+            self.revelar.setEnabled(True)
+        elif p["disponibles"]:
+            self.vacio.setText(tr("Sin coincidencias claras. Prueba otro tema o activa «Incluir parecidos débiles»."))
+        else:
+            self.vacio.setText(tr("Todavía no hay resultados para este filtro.") if self.datos["trabajando"] else
+                              tr("No hay resultados para este filtro. Comprueba el tipo de archivo y las exclusiones."))
+        self.anterior.setEnabled(self.pos>0)
+        self.siguiente.setEnabled(self.pos+12<total)
+
+    def avanzar(self,salto):
+        self.pos=max(0,self.pos+salto)
+        self.cargar_pagina()
+
+    def mostrar(self):
+        if self.visible:
+            self.ocultar()
+            return
+        pase=self.pagina.get("pase")
+        self.visible=True
+        if not confirmar(self,tr("Mostrar resultados privados"),
+             tr("Se mostrarán hasta doce imágenes de esta página durante dos minutos. Comprueba que solo tú ves la pantalla."),tr("Mostrar")):
+            self.ocultar()
+            return
+        if pase!=self.pagina.get("pase") or not self.visible:
+            self.ocultar()
+            return
+        self.revelar.setText(tr("Ocultar"))
+        self.privada.start(120000)
+        self.miniatura(0,self.ronda)
+
+    def miniatura(self,i,ronda):
+        if not self.visible or ronda!=self.ronda or i>=len(self.pagina.get("filas",[])):
+            return
+        def lista(d):
+            if ronda!=self.ronda or not self.visible or self.owner.cerrando:
+                return
+            b=self.tarjetas[i]
+            if d.get("error"):
+                if d["error"] in ("CAMBIO","CERRADO","PROTECCION","INTERCAMBIO","EXCLUIDA"):
+                    self.ocultar()
+                    self.owner.fallo(d["error"])
+                    return
+                b.rotular(tr("Sin vista"))
+            else:
+                pm=imagen_rgb(d)
+                b.setIcon(QIcon(pm))
+                s=tr("Foto") if d["tipo"]=="foto" else tr("Vídeo")
+                if d["t"] is not None:
+                    s+=tr("   ·   {0} s",f'{d["t"]:.1f}')
+                b.rotular(formato(self.pos+i+1)+"   ·   "+s)
+            self.miniatura(i+1,ronda)
+        self.owner.bus.pedir("vista_ia",lista,pase=self.pagina["pase"],i=self.pagina["filas"][i]["i"],revelar=True,lado=384)
+
+    def ver(self,i):
+        if self.visor or i>=len(self.pagina.get("filas",[])):
+            return
+        # Freeze the visible ranking while waiting for one explicit preview.
+        self.visor=True
+        ronda=self.ronda
+        try:
+            d=self.owner.peticion("vista_ia",pase=self.pagina["pase"],i=self.pagina["filas"][i]["i"],revelar=True,lado=1536)
+            if d and ronda==self.ronda and not self.owner.cerrando:
+                self.visor=ImagenIA(self,d)
+                self.visor.exec_()
+                self.visor.setParent(None)
+        finally:
+            self.visor=None
+
+    def editar(self):
+        if self.owner.trabajando and not confirmar(self,tr("Editar exclusiones"),
+              tr("Se detendrá la búsqueda y se descartarán los resultados en memoria."),tr("Detener")):
+            return
+        self.owner.editar_busqueda()
