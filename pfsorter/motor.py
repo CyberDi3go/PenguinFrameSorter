@@ -42,7 +42,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
         self.operacion=""
         self.inicio=self.t0=time.monotonic()
         self.opciones=self.cargar("opciones",{"perfil":"Equilibrado","procesos":1,"caras":False,"ocr":True})
-        self.recuento_fijo=self.resumen_actual=None
+        self.recuento_fijo=self.resumen_actual=self.rejilla_actual=None
         self.referencias={}
         self.umbrales={k:u for k,_,u in self.categorias()}
 
@@ -218,6 +218,8 @@ class Motor(Almacen,Inventario,Revision,Planes):
             return self.valores(q)
         if op=="resumen":
             return self.totales()
+        if op=="rejilla":
+            return self.rejilla()
         if op=="incidencias":
             return self.incidencias(q)
         if op=="posicion":

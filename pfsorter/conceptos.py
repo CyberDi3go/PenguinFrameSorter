@@ -1,22 +1,4 @@
 """Conceptos revisables de la interfaz y anclas de CLIP, nunca textos de la colección."""
-CATEGORIAS = [
-    "Personas y retratos", "Aves de referencia", "Perro de referencia", "Capturas y recortes",
-    "Tecnología y equipos", "Ocio interactivo", "Documentos y apuntes", "Paisajes y viajes",
-    "Memes e imágenes de Internet", "Comida y bebida", "Documentos sensibles y privados",
-    "Perro", "Loro", "Otras aves",
-]
-
-# Stable disk components for NEW copies. These never come from the UI
-# dictionary, user edits, OCR or the current desktop locale. A change to the
-# layout must also change the plan fingerprint and its compatibility tests.
-CATEGORIAS_EN=(
-    "People and portraits", "Reference birds", "Reference dog", "Screenshots and clips",
-    "Computers and devices", "Interactive entertainment", "Documents and notes", "Landscapes and travel",
-    "Memes and web images", "Food and drink", "Sensitive and private documents",
-    "Dog", "Parrot", "Other birds",
-)
-
-
 def ramas_copias(en):
     return ("Private","Organized","Duplicates") if en else ("Privadas","Organizadas","Repetidas")
 

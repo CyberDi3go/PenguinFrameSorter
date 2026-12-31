@@ -39,7 +39,7 @@ def comprobar():
         assert huecos(es)==huecos(en),(es,en)
         assert en.count("\n")==es.count("\n"),(es,en)
     dinamicos=set()
-    for m,n in (("base","ERRORES"),("conceptos","RAZONES"),("galeria","VISTAS"),("conceptos","CATEGORIAS")):
+    for m,n in (("base","ERRORES"),("conceptos","RAZONES"),("galeria","VISTAS")):
         v=ast.literal_eval(asignacion(m,n))
         dinamicos.update(v.values() if isinstance(v,dict) else v)
     dinamicos.update(ast.literal_eval(k) for k in asignacion("conceptos","PERFILES").keys)

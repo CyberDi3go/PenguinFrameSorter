@@ -52,13 +52,13 @@ def probar(carpeta):
     for es,en in (("perro junto al ordenador","dog next to the computer"),
                  ("vídeos de loros","videos of parrots"),
                  ("Fotos de personas","People pictures"),
-                 ("Ocio interactivo","Interactive entertainment"),
+                 ("vídeo juegos","video games"),("animales","animals"),
                  ("apuntes","notes"),("fotos de viajes","travel photos"),
                  ("documentos sensibles","sensitive documents"),("capturas","screenshots")):
         def resultado(frase):
             return m.predicado({"vista":"Biblioteca","buscar":frase})
         assert resultado(es)==resultado(en)
-    print("Ocho pares de consultas en español e inglés generan el mismo filtro.")
+    print("Nueve pares de consultas en español e inglés generan el mismo filtro.")
     # Each even item has a strong dog match. Every third item has a weak
     # device match, including some with a strong dog. Check exact sets.
     for k,n,aceptada in ((12,2,True),(5,3,False)):

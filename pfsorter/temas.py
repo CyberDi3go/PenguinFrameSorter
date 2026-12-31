@@ -1,0 +1,140 @@
+"""Temas de fábrica, sus carpetas y las frases que los describen.
+
+Fixed table. Nothing here comes from the collection, from OCR or from what a
+person types. Numbers never change meaning: 1-14 existed before 2.0, 15-128
+belong to the topics a person creates and new built-in ones start at 201.
+"""
+VERSION_TEMAS=2
+
+# (clave, nombre ES, nombre EN). El orden es el de la pantalla a igualdad de fotos.
+CARPETAS=(
+ ("animales","Animales","Animals"),
+ ("personas","Personas","People"),
+ ("paisajes","Paisajes","Landscapes"),
+ ("espacio","Espacio","Space"),
+ ("ciudad","Ciudad e interiores","City and indoors"),
+ ("vehiculos","Vehículos","Vehicles"),
+ ("tecnologia","Tecnología","Technology"),
+ ("videojuegos","Videojuegos","Video games"),
+ ("pantalla","Pantalla","Screen"),
+ ("documentos","Documentos","Documents"),
+ ("comida","Comida y bebida","Food and drink"),
+ ("objetos","Objetos","Objects"),
+)
+
+# número: (carpeta, nombre ES, nombre EN, papel)
+# papel: "" normal | "resto" el amplio de su carpeta | "ref" solo a mano | "priv" solo protegido
+TEMAS={
+ 12:("animales","Perros","Dogs",""),
+ 221:("animales","Gatos","Cats",""),
+ 13:("animales","Loros","Parrots",""),
+ 14:("animales","Otras aves","Other birds",""),
+ 229:("animales","Otros animales","Other animals","resto"),
+ 2:("animales","Aves de referencia","Reference birds","ref"),
+ 3:("animales","Perro de referencia","Reference dog","ref"),
+ 1:("personas","Caras y retratos","Faces and portraits","resto"),
+ 211:("personas","Grupos y fiestas","Groups and parties",""),
+ 232:("paisajes","Montaña","Mountains",""),
+ 231:("paisajes","Playa y mar","Beach and sea",""),
+ 234:("paisajes","Nubes y cielo","Clouds and sky",""),
+ 233:("paisajes","Flores y plantas","Flowers and plants",""),
+ 8:("paisajes","Naturaleza y viajes","Nature and travel","resto"),
+ 235:("espacio","Astrofotografía","Astrophotography","resto"),
+ 236:("espacio","Cohetes","Rockets",""),
+ 241:("ciudad","Calles y edificios","Streets and buildings","resto"),
+ 243:("ciudad","Interiores","Indoors",""),
+ 261:("vehiculos","Coches","Cars","resto"),
+ 262:("vehiculos","Motos y bicis","Motorbikes and bikes",""),
+ 263:("vehiculos","Aviones","Planes",""),
+ 264:("vehiculos","Barcos y trenes","Boats and trains",""),
+ 5:("tecnologia","Ordenadores","Computers",""),
+ 253:("tecnologia","Aparatos","Devices","resto"),
+ 254:("tecnologia","Cables y componentes","Cables and components",""),
+ 6:("videojuegos","Videojuegos","Video games",""),
+ 4:("pantalla","Capturas","Screenshots","resto"),
+ 9:("pantalla","Memes","Memes",""),
+ 271:("pantalla","Dibujos","Drawings",""),
+ 7:("documentos","Papeles","Papers","resto"),
+ 273:("documentos","Apuntes","Notes",""),
+ 272:("documentos","Recibos","Receipts",""),
+ 10:("comida","Comida y bebida","Food and drink",""),
+ 281:("objetos","Objetos","Objects",""),
+ 11:("documentos","Documentos sensibles","Sensitive documents","priv"),
+}
+
+# Marcar a mano uno de estos temas protege el contenido y todo lo relacionado.
+DOCUMENTOS=(7,272,273)
+PROTEGEN=(*DOCUMENTOS,11)
+
+# Nombres de fábrica de la 1.0. Solo se renombran si nadie los cambió.
+ANTERIORES={1:"Personas y retratos",2:"Aves de referencia",3:"Perro de referencia",4:"Capturas y recortes",
+ 5:"Tecnología y equipos",6:"Ocio interactivo",7:"Documentos y apuntes",8:"Paisajes y viajes",
+ 9:"Memes e imágenes de Internet",10:"Comida y bebida",11:"Documentos sensibles y privados",
+ 12:"Perro",13:"Loro",14:"Otras aves"}
+
+HOJAS={c:tuple(k for k,t in TEMAS.items() if t[0]==c and t[3] not in ("ref","priv")) for c,_,_ in CARPETAS}
+
+def carpeta_de(k):
+    """Folder key of a built-in topic. Empty for one created by a person."""
+    return TEMAS[k][0] if k in TEMAS else ""
+
+def ruta_copia(k,en=False):
+    """Stable disk components for NEW copies. They never come from an edited
+    name, from OCR or from the desktop locale. A change here must also change
+    the plan fingerprint in planes.py."""
+    if k not in TEMAS:
+        return f"Category {k}" if en else f"Categoría {k}"
+    clave,es,ingles,papel=TEMAS[k]
+    nombre=ingles if en else es
+    if papel=="priv":
+        return nombre
+    carpeta=next(c[2 if en else 1] for c in CARPETAS if c[0]==clave)
+    return carpeta if len(HOJAS[clave])==1 else carpeta+"/"+nombre
+
+# Palabras de búsqueda en los dos idiomas. «animales» abre la carpeta entera.
+PALABRAS={
+ 12:"perro perros perra perras perrito perritos can cachorro dog dogs puppy puppies",
+ 221:"gato gatos gata gatas gatito gatitos cat cats kitten kittens",
+ 13:"loro loros cotorra cotorras periquito periquitos cacatua cacatuas agapornis ninfa parrot parrots macaw macaws budgie cockatiel",
+ 14:"ave aves pajaro pajaros pajarito pajaritos bird birds",
+ 229:"caballo caballos vaca vacas oveja ovejas conejo conejos insecto insectos pez peces fish horse horses cow cows sheep rabbit rabbits insect insects",
+ 1:"cara caras retrato retratos selfie selfies face faces portrait portraits",
+ 211:"grupo grupos fiesta fiestas cumpleanos boda concierto deporte group groups party parties birthday wedding concert sport sports",
+ 232:"montana montanas monte montes mountain mountains",
+ 231:"playa playas mar oceano costa beach beaches sea ocean coast",
+ 234:"nube nubes cielo atardecer atardeceres amanecer cloud clouds sky sunset sunsets sunrise",
+ 233:"flor flores planta plantas jardin flower flowers plant plants garden",
+ 8:"naturaleza bosque bosques viaje viajes campo nieve nature forest forests travel trip trips snow countryside",
+ 235:"astrofotografia astronomia luna estrella estrellas galaxia nebulosa planeta astrophotography astronomy moon star stars galaxy nebula planet",
+ 236:"cohete cohetes lanzamiento nave rocket rockets launch spacecraft",
+ 241:"calle calles edificio edificios monumento monumentos castillo iglesia street streets building buildings monument monuments castle church town",
+ 243:"interior interiores habitacion salon cocina dormitorio indoor indoors room rooms kitchen bedroom",
+ 261:"coche coches carro carros camion camiones furgoneta car cars truck trucks van",
+ 262:"moto motos motocicleta bici bicis bicicleta bicicletas motorbike motorbikes motorcycle bike bikes bicycle bicycles",
+ 263:"avion aviones helicoptero plane planes airplane airplanes aircraft helicopter",
+ 264:"barco barcos tren trenes boat boats ship ships train trains",
+ 5:"ordenador ordenadores computadora pc portatil monitor monitores teclado setup computer computers laptop laptops keyboard monitors desktop",
+ 253:"aparato aparatos dispositivo dispositivos electronica movil telefono camara consola mando device devices electronics phone camera console gamepad",
+ 254:"cable cables componente componentes placa router conector wire wires component components motherboard connector",
+ 6:"juego juegos videojuego videojuegos partida partidas ocio game games gaming gameplay videogame videogames",
+ 4:"captura capturas recorte recortes pantallazo screenshot screenshots screengrab snip snips",
+ 9:"meme memes",
+ 271:"dibujo dibujos ilustracion ilustraciones pintura drawing drawings illustration illustrations painting cartoon",
+ 7:"papel papeles impreso formulario paper papers printed form",
+ 273:"apunte apuntes nota notas manuscrito pizarra note notes handwriting handwritten whiteboard",
+ 272:"recibo recibos ticket tickets factura facturas receipt receipts invoice invoices",
+ 10:"comida comidas bebida bebidas plato platos postre cafe food meal meals drink drinks dish dishes coffee",
+ 281:"objeto objetos ropa zapatos juguete juguetes herramienta object objects clothes shoes toy toys tool tools",
+ 11:"privado privados sensible sensibles dni pasaporte private sensitive passport confidential",
+}
+PALABRAS_CARPETA={
+ "animales":"animal animales mascota mascotas fauna animals pet pets wildlife",
+ "personas":"persona personas gente familia people person family",
+ "paisajes":"paisaje paisajes landscape landscapes scenery",
+ "espacio":"espacio space",
+ "ciudad":"ciudad ciudades city cities",
+ "vehiculos":"vehiculo vehiculos transporte vehicle vehicles",
+ "tecnologia":"tecnologia informatica technology hardware",
+ "pantalla":"pantalla screen",
+ "documentos":"documento documentos document documents",
+}

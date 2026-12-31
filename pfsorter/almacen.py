@@ -10,7 +10,7 @@ import sqlite3
 import time
 import secrets
 from base import *
-from conceptos import CATEGORIAS
+from temas import TEMAS,ANTERIORES,VERSION_TEMAS
 
 SAL=16
 sodio=C.CDLL("libsodium.so.23")
@@ -249,8 +249,9 @@ class Almacen:
             self.guardar("origen",origen)
             self.guardar("exclusiones",{})
             self.guardar("epoca",0)
-            for i,s in enumerate(CATEGORIAS,1):
-                self.sql("INSERT INTO categorias VALUES(?,?,?)",(i,self.cofre.codificar(s),.68))
+            self.guardar("temas",VERSION_TEMAS)
+            for k,t in TEMAS.items():
+                self.sql("INSERT INTO categorias VALUES(?,?,?)",(k,self.cofre.codificar(t[1]),.68))
             self.db.commit()
         else:
             comprobar(self.sql("PRAGMA quick_check(1)").fetchone()[0]=="ok","CATALOGO")
@@ -261,11 +262,36 @@ class Almacen:
             if previo!=origen:
                 comprobar(misma_carpeta(previo,origen),"CATALOGO")
                 self.guardar("origen",origen)
+            self.renovar_temas()
         self.cod=self.cofre.codificar
         self.leer=self.cofre.leer
         self.id=self.cofre.id
         self.en_transaccion()
         self.version=self.cargar("version","")
+
+    def renovar_temas(self):
+        """Añade los temas nuevos a un catálogo anterior, en una transacción.
+
+        Decisions, thresholds and names chosen by a person stay untouched. A
+        catalog written by a later version is refused without changing it.
+        """
+        previa=self.cargar("temas",1)
+        comprobar(type(previa) is int and 1<=previa<=VERSION_TEMAS,"CATALOGO")
+        if previa==VERSION_TEMAS:
+            return
+        self.en_transaccion()
+        try:
+            for k,t in TEMAS.items():
+                self.sql("INSERT OR IGNORE INTO categorias VALUES(?,?,?)",(k,self.cofre.codificar(t[1]),.68))
+            for k,antiguo in ANTERIORES.items():
+                nombre=self.sql("SELECT nombre FROM categorias WHERE k=?",(k,)).fetchone()
+                if nombre and self.cofre.leer(nombre[0])==antiguo:
+                    self.sql("UPDATE categorias SET nombre=? WHERE k=?",(self.cofre.codificar(TEMAS[k][1]),k))
+            self.guardar("temas",VERSION_TEMAS)
+            self.db.commit()
+        except BaseException:
+            self.db.rollback()
+            raise
 
     def escalar(self,consulta,datos=(),defecto=0):
         r=self.sql(consulta,datos).fetchone()

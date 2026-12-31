@@ -5,6 +5,7 @@ import argparse,os,sys,subprocess,tempfile
 base=Path(__file__).resolve().parents[1]
 conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso_b","metadatos","color","multiplicacion","ensayo","detencion","cortes","progreso"],
      "contenidos":["matriz","animaciones","multipagina","codigos","calidad","rostros","reserva","medidas","perfiles","rafagas"],
+     "carpetas":["carpetas"],
      "interfaz":["selector","tamanos","gui --sonda","gui --muestra","gui --memoria","gui --fallo","gui --interrumpir"],
      "ingles":["idiomas","gui --sonda --ingles","gui --muestra --ingles","gui --memoria --ingles","privados --ingles"],
      "privacidad":["canal","aislamiento","precarga","catalogo","texto","demora","memoria","privados"],
@@ -35,7 +36,7 @@ def prueba(entrada):
     modulo,*arg=entrada.split()
     aislado=["/usr/bin/unshare","-cmfinp","--mount-proc","--keep-caps","--propagation","private"]
     programa=["/usr/bin/python3","-B","pruebas/"+modulo+".py"]
-    if modulo in ("primer_muro","test_muros","test_fallos","color","volumen","consultas","idiomas","canal","geometria",
+    if modulo in ("primer_muro","test_muros","test_fallos","color","volumen","consultas","carpetas","idiomas","canal","geometria",
                   "agrupaciones","animales","tecnologia","selector","vocabulario","git_local","contexto_flatpak","busqueda_ram","multiplicacion","paquetes_local","protecciones","resumen_local"):
         return aislado+programa
     if modulo=="arch_entorno":

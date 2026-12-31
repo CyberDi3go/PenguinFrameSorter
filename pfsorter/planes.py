@@ -5,7 +5,8 @@ import collections
 import select
 import unicodedata
 from base import *
-from conceptos import CATEGORIAS,CATEGORIAS_EN,ramas_copias
+from conceptos import ramas_copias
+from temas import TEMAS,CARPETAS,ruta_copia
 from rutas import excluida
 
 def comparable(ruta):
@@ -35,6 +36,7 @@ class Planes:
         adicional=ficha is not None and padre["u"]!=ficha["primero"]
         if adicional:
             base=prefijo+repetida+"/"+g
+            rama=prefijo+repetida+("/‹group›" if en else "/‹grupo›")
         else:
             # Todos los componentes principales de un conjunto tienen el mismo
             # destino, aunque un MOV y su foto sugieran fechas o temas diferentes.
@@ -60,11 +62,11 @@ class Planes:
                 # layout, prefer a more specific accepted label if available.
                 if privada and k==11 and len(categorias)>1 and self.tema_copias(cabeza["gid"])!=11:
                     k=categorias[1]
-                nombres=CATEGORIAS_EN if en else CATEGORIAS
-                cat=nombres[k-1] if 1<=k<=len(nombres) else (f"Category {k}" if en else f"Categoría {k}")
+                cat=ruta_copia(k,en)
             else:
                 cat="Unclassified" if en else "Sin clasificar"
             base=prefijo+normal+"/"+cat
+            rama=base
             if fecha and cabeza is not None:
                 dia=self.resultado(cabeza["gid"]).get("meta",{}).get("fecha","")
                 if len(dia)>=10 and dia[:4].isdecimal() and dia[5:7].isdecimal():
@@ -74,7 +76,7 @@ class Planes:
         if r["conjunto"]:
             base+=("/Set-" if en else "/Conjunto-")+r["conjunto"]
         nombre=self.leer(r["ruta"]).rsplit("/",1)[-1]
-        return dict(carpeta=base,nombre=nombre,privada=privada,aux=aux,
+        return dict(carpeta=base,rama=rama,nombre=nombre,privada=privada,aux=aux,
                     adicional=bool(adicional),etiquetas=aceptadas)
 
     def planificar(self,q):
@@ -88,7 +90,6 @@ class Planes:
         comprobar(type(temas) is bool and (not temas or admitir),"PRIVADO")
         en=q.get("carpetas_en",False)
         comprobar(type(en) is bool,"SELECCION")
-        oculta,normal,repetida=ramas_copias(en)
         anio=bool(q["fecha"])
         self.descartar_simulaciones()
         self.sql("CREATE TEMP TABLE IF NOT EXISTS directorios(u TEXT PRIMARY KEY, d TEXT) WITHOUT ROWID")
@@ -98,7 +99,7 @@ class Planes:
         # Bind the full folder vocabulary to the plan, even if an updated
         # default category currently has no files. Never resume an older
         # consent after a change to any of the built-in output names.
-        firma.update(serializar(["layout-v2",CATEGORIAS_EN if en else CATEGORIAS]))
+        firma.update(serializar(["layout-v3",CARPETAS,sorted(TEMAS.items())]))
         # A previous consent must never carry over from another privacy
         # setting, even with no labeled private media in that particular plan.
         if temas:
@@ -114,7 +115,7 @@ class Planes:
         for r in self.sql("""SELECT * FROM rutas WHERE activo=1 AND tipo IN ('foto','video','aux')
                               ORDER BY u"""):
             d=self.ubicacion(r,anio,temas,en)
-            base,nombre=d["carpeta"],d.pop("nombre")
+            base,nombre,rama=d["carpeta"],d.pop("nombre"),d.pop("rama")
             objetivo=base+"/"+nombre
             clave=self.id(comparable(objetivo))
             if self.escalar("SELECT 1 FROM salidas WHERE plan=? AND indice=?",(ident,clave)):
@@ -138,10 +139,6 @@ class Planes:
                 contador["bytes"]+=r["tam"]
                 contador["asignacion"]+=((r["tam"]+b-1)//b+1)*b
                 contador["aux" if d["aux"] else "adicionales" if d["adicional"] else "principales"]+=1
-                if d["adicional"]:
-                    rama=(oculta+"/" if d["privada"] else "")+repetida+("/‹group›" if en else "/‹grupo›")
-                else:
-                    rama="/".join(base.split("/")[:3 if d["privada"] else 2])
                 tree[rama]+=1
             if r["conjunto"]:
                 self.sql("INSERT INTO directorios VALUES(?,?)",(r["u"],self.id(objetivo.rpartition("/")[0])))

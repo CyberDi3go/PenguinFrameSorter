@@ -10,6 +10,9 @@ from base import *
 from formatos import extension,detectar,IMAGENES,VIDEOS,RAW,AUX,DOCUMENTOS
 from conceptos import VERSION,PERFILES,ERRORES_SEGUIDOS
 from rutas import excluida
+from temas import PROTEGEN
+
+_PROTEGEN=",".join(map(str,PROTEGEN))
 
 MEDIOS=("foto","video")
 
@@ -556,7 +559,7 @@ class Inventario:
           UNION SELECT y.gid,x.gid FROM relaciones l CROSS JOIN rutas x ON l.a=x.u CROSS JOIN rutas y ON l.b=y.u
             WHERE x.activo=1 AND y.activo=1
           ), protegidos(gid) AS (SELECT gid FROM grupos WHERE privado=1 OR estado<>'OK'
-              OR gid IN (SELECT gid FROM manual WHERE k IN (7,11,-1011) AND v='1')
+              OR gid IN (SELECT gid FROM manual WHERE k IN ("""+_PROTEGEN+""",-1011) AND v='1')
               UNION SELECT b FROM lazos JOIN protegidos p ON p.gid=lazos.a)
           INSERT INTO proteger SELECT gid FROM grupos WHERE privado=0 AND gid IN (SELECT gid FROM protegidos)""")
         for g, in self.sql("SELECT gid FROM proteger"):

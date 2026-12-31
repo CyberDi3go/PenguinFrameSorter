@@ -7,7 +7,22 @@ import unicodedata
 from datetime import datetime
 import numpy as np
 from base import *
-from conceptos import RAZONES,CATEGORIAS,muestra_tema
+from conceptos import muestra_tema
+from temas import TEMAS,CARPETAS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CARPETA
+
+# Por debajo no se enseña ni como duda.
+DUDA=.35
+# Parecido entre vectores a partir del que un ejemplo corregido a mano cuenta.
+EJEMPLO,MARGEN_EJEMPLO,PENDIENTE_EJEMPLO=.69,.04,2.5
+_PROTEGEN=",".join(map(str,PROTEGEN))
+
+# Las cuatro listas no se solapan. Lo que no se abrió va primero y después lo privado.
+VISTAS_REVISAR={
+ "No se pudo analizar":"g.estado NOT IN ('OK','PENDIENTE')",
+ "Revisión privada":"g.privado=1 AND g.estado='OK'",
+ "Por revisar":"g.privado=0 AND g.estado='OK' AND EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada=0)",
+ "Sin clasificar":"g.privado=0 AND g.estado='OK' AND NOT EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada>=0)",
+}
 
 def simple(s):
     return "".join(c for c in unicodedata.normalize("NFD",s.casefold()) if not unicodedata.combining(c))
@@ -22,33 +37,29 @@ def facial(v):
     bits=np.packbits(v>0)
     return [f"{i}:{int(b)}" for i,b in enumerate(bits[:10])]
 
+def _indice(palabras):
+    return {p:k for k,lista in palabras.items() for p in lista.split()}
+
+_TEMAS,_CARPETAS=_indice(PALABRAS),_indice(PALABRAS_CARPETA)
+
 def texto_categorias(s,nombres):
     # Search in either language, whatever the current display language. None
     # of these aliases is derived from OCR, file contents or search history.
-    consulta=re.sub(r"\bvideo[\s-]+games?\b","videogames",simple(s))
-    t=set(re.findall(r"[a-z0-9]+",consulta))
+    consulta=re.sub(r"\bvideo[\s-]*(games?|juegos?)\b","videogames",simple(s))
+    t=re.findall(r"[a-z0-9]+",consulta)
     fotos="foto fotos imagen imagenes photo photos picture pictures image images photograph photographs".split()
     videos="video videos grabacion grabaciones movie movies recording recordings footage".split()
-    tipo="video" if t.intersection(videos) else "foto" if t.intersection(fotos) else ""
-    claves=[
-        ((1,),"gente familiar familia personas persona retrato selfie retratos people family person portrait portraits faces selfies"),
-        ((2,13),"loro loros cotorra cotorras parrot parrots macaw macaws cacatua cacatuas agapornis"),
-        ((3,12),"perra perrito perro perros perras can mascota dog dogs puppy puppies pup"),
-        ((4,),"capturas captura movil recorte recortes pantalla terminal chat screenshot screenshots snip snips screengrab"),
-        ((5,),"tecnologia equipos devices ordenador computadora pc setup aparatos electronica informatica monitor monitores cables cable router escritorio computer computers desk setups keyboard monitors laptop hardware electronics"),
-        ((6,),"ocio interactivo interactive entertainment juego juegos partida partidas videojuegos videojuego gameplay game games gaming videogame videogames"),
-        ((7,),"documento documentos apuntes factura facturas papel trabajo recibo ticket document documents receipt receipts invoice notes paper"),
-        ((8,),"paisaje viaje viajes ciudad playa paisajes naturaleza landscape landscapes travel trip trips beach city nature"),
-        ((9,),"meme memes ilustracion internet illustration illustrations web"),
-        ((10,),"comida bebida bebidas plato food meal meals drink drinks"),
-        ((11,),"privado privados sensible sensibles dni pasaporte private sensitive passport confidential"),
-        ((2,13,14),"ave aves pajaro pajaros pajaritos bird birds"),
-    ]
-    ks=[ids for ids,w in claves if t.intersection(w.split())]
+    tipo="video" if set(t).intersection(videos) else "foto" if set(t).intersection(fotos) else ""
+    ks=set()
+    for palabra in t:
+        if palabra in _TEMAS:
+            ks.add(_TEMAS[palabra])
+        if palabra in _CARPETAS:
+            ks.update(HOJAS[_CARPETAS[palabra]])
     for k,n in nombres.items():
-        if simple(n) in simple(s) and not any(k in a for a in ks):
-            ks.append((k,))
-    return tipo,ks
+        if k not in TEMAS and simple(n) in simple(s):
+            ks.add(k)
+    return tipo,sorted(ks)
 
 class Revision:
     def preparar_referencias(self):
@@ -71,39 +82,93 @@ class Revision:
                     self.referencias[k,valor]=np.array(muestras,dtype="f")
 
     def etiquetar(self,g,res):
-        etiquetas={int(k):list(v) for k,v in res.get("puntos",{}).items()}
+        """Un solo tema por contenido. Lo que una persona decide manda siempre.
+
+        The best automatic topic is accepted above its threshold, shown as a
+        question below it, and ignored when the evidence is weak. The
+        sensitive-document signal is kept apart and never competes.
+        """
+        puntos={int(k):list(v) for k,v in res.get("puntos",{}).items()}
         if self.referencias and res.get("vector"):
             v=vector(res["vector"])
             for (k,valor),ej in self.referencias.items():
-                if valor!="1" or k==11:
+                if valor!="1" or k==11 or k in TEMAS and TEMAS[k][3]=="ref":
                     continue
                 cerca=float(np.max(ej@v))
-                # Reference birds can be drawn from either bird category.
-                if (k in (2,3) and (len(ej)<2 or max(etiquetas.get(i,[0])[0]
-                        for i in ((13,14) if k==2 else (12,)))<.35)):
-                    continue
                 otros=self.referencias.get((k,"-1"))
-                if otros is not None and float(np.max(otros@v))>cerca-.04:
+                if otros is not None and float(np.max(otros@v))>cerca-MARGEN_EJEMPLO:
                     continue
-                if cerca>.69:
-                    ev=min(.9,.35+(cerca-.69)*2.5)
-                    if k in (2,3):
-                        ev=min(ev,.64)
-                    if ev>etiquetas.get(k,[0])[0]:
-                        etiquetas[k]=[ev,8 if k in (2,3) else 5]
-        for k,v in self.sql("SELECT k,v FROM manual WHERE gid=? AND k>0",(g,)):
-            etiquetas[k]=[1. if v=="1" else -1.,6]
+                if cerca>EJEMPLO:
+                    ev=min(.9,.35+(cerca-EJEMPLO)*PENDIENTE_EJEMPLO)
+                    if ev>puntos.get(k,[0])[0]:
+                        puntos[k]=[ev,5]
+        manual={k:int(v) for k,v in self.sql("SELECT k,v FROM manual WHERE gid=? AND k>0",(g,))}
+        etiquetas={k:(float(v),6,v) for k,v in manual.items() if k in self.umbrales}
+        sensible=puntos.pop(11,None)
+        if sensible and 11 not in manual and sensible[0]>=.31:
+            etiquetas[11]=(*sensible,int(sensible[0]>=self.umbrales.get(11,.68)))
+        if not any(v==1 and k!=11 for k,v in manual.items()):
+            libres=[(-v,k,m) for k,(v,m) in puntos.items() if k in self.umbrales and k not in manual
+                    and not (k in TEMAS and TEMAS[k][3]=="ref")]
+            if libres:
+                valor,k,motivo=min(libres)
+                if -valor>=DUDA:
+                    etiquetas[k]=(-valor,motivo,int(-valor>=self.umbrales[k]))
         self.sql("DELETE FROM etiquetas WHERE gid=?",(g,))
-        mejor=0
-        for k,(valor,motivo) in etiquetas.items():
-            if k not in self.umbrales or valor<.31 and motivo!=6:
-                continue
-            aceptada=-1 if valor<0 else int(valor>=self.umbrales[k] or motivo==6)
-            if k in (2,3) and motivo!=6:
-                aceptada=0
+        for k,(valor,motivo,aceptada) in etiquetas.items():
             self.sql("INSERT INTO etiquetas VALUES(?,?,?,?,?)",(g,k,valor,motivo,aceptada))
-            mejor=max(mejor,valor)
-        self.sql("UPDATE grupos SET maximo=? WHERE gid=?",(mejor,g))
+        self.sql("UPDATE grupos SET maximo=? WHERE gid=?",
+                 (max((v for v,_,ok in etiquetas.values() if ok==1),default=0),g))
+
+    def rejilla(self):
+        """Carpetas con sus fotos, una portada pública y lo que queda por revisar.
+
+        One pass over accepted labels. Counts are distinct contents. The reply
+        holds no path, name, date or text. A cover is only a hint: asking for
+        its preview checks privacy again.
+        """
+        comprobar(self.cargar("listo",False),"REVISION")
+        epoca=self.cargar("epoca")
+        if self.rejilla_actual and self.rejilla_actual[0]==epoca:
+            return self.rejilla_actual[1]
+        hojas,carpetas={},{}
+        def sumar(donde,clave,gid,privado,mejor,u):
+            d=donde.setdefault(clave,dict(n=0,protegidas=0,portada="",mejor=None,ultimo=None))
+            if d["ultimo"]==gid:
+                return
+            d["ultimo"]=gid
+            d["protegidas" if privado else "n"]+=1
+            if not privado and mejor is not None and (d["mejor"] is None or mejor<d["mejor"]):
+                d.update(mejor=mejor,portada=u)
+        for gid,k,valor,privado,estado,u,marca,luz,nitidez in self.sql("""
+                SELECT e.gid,e.k,e.valor,g.privado,g.estado,g.primero,g.marca,g.luz,g.nitidez
+                FROM etiquetas e CROSS JOIN grupos g ON g.gid=e.gid WHERE e.aceptada=1 ORDER BY e.gid"""):
+            if k==11 or estado!="OK":
+                continue
+            clara=48<=luz<=235 and nitidez>=26
+            mejor=None if privado or marca<0 else (not clara,-valor,u)
+            sumar(hojas,k,gid,privado,mejor,u)
+            if k in TEMAS:
+                sumar(carpetas,TEMAS[k][0],gid,privado,mejor,u)
+        def fila(d):
+            return dict(n=d["n"],protegidas=d["protegidas"],portada=d["portada"])
+        lista=[]
+        for clave,_,_ in CARPETAS:
+            if clave in carpetas:
+                lista.append(dict(fila(carpetas[clave]),c=clave,hojas=[dict(fila(hojas[k]),k=k)
+                    for k,t in TEMAS.items() if t[0]==clave and k in hojas]))
+        cuenta=lambda c: self.escalar("SELECT count(*) FROM grupos g WHERE "+VISTAS_REVISAR[c])
+        publicas=self.escalar("SELECT count(*) FROM grupos g WHERE g.privado=0 AND g.estado='OK'")
+        portada=self.escalar("""SELECT primero FROM grupos WHERE privado=0 AND estado='OK' AND marca>=0
+             ORDER BY luz BETWEEN 48 AND 235 AND nitidez>=26 DESC,rowid LIMIT 1""",defecto="")
+        r=dict(epoca=epoca,total=self.escalar("SELECT count(*) FROM grupos"),publicas=publicas,portada=portada,carpetas=lista,
+               propias=[dict(fila(hojas[k]),k=k) for k in sorted(hojas) if k not in TEMAS],
+               revisar={"privadas":cuenta("Revisión privada"),"dudosas":cuenta("Por revisar"),
+                        "sin_tema":cuenta("Sin clasificar"),"fallidas":cuenta("No se pudo analizar")},
+               repetidas=self.escalar("SELECT sum(n-1) FROM grupos"),
+               parecidas=self.escalar("SELECT count(*) FROM grupos WHERE privado=0 AND similar<>''"))
+        self.rejilla_actual=(epoca,r)
+        return r
 
     def medicion(self):
         comprobar(self.cargar("listo",False),"REVISION")
@@ -267,7 +332,7 @@ class Revision:
             if dh:
                 self.semejantes(g,u,res["meta"])
             if self.opciones["caras"] and self.motor.get("caras") and not self.escalar(
-                "SELECT 1 FROM etiquetas WHERE gid=? AND k IN (7,11) AND aceptada>=0",(g,)):
+                "SELECT 1 FROM etiquetas WHERE gid=? AND k IN ("+_PROTEGEN+") AND aceptada>=0",(g,)):
                 r=self.por_uid(u)
                 if "caras_verificadas" not in res:
                     with cerrar(self.ruta_fd(r)) as fd:
@@ -401,16 +466,13 @@ class Revision:
             c+=["g.estado<>'PENDIENTE'"]
         if vista=="Repetidas":
             c+=["r.u<>g.primero"]
-        if vista=="Revisión privada":
-            c+=["g.privado=1"]
+        if vista in VISTAS_REVISAR:
+            c+=[VISTAS_REVISAR[vista]]
+        if f.get("publicas"):
+            # Solo puede reducir el resultado, también en un lote completo.
+            c+=["g.privado=0"]
         if vista=="Similares y ráfagas":
             c+=["g.privado=0","g.similar<>''"]
-        if vista=="Por revisar":
-            c+=["(g.duda OR g.estado='PENDIENTE' OR EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada=0))"]
-        if vista=="Sin clasificar":
-            c+=["g.estado='OK' AND NOT EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada=1)"]
-        if vista=="No se pudo analizar":
-            c+=["g.estado NOT IN ('OK','PENDIENTE')"]
         if vista=="Apartadas":
             c+=["g.marca=-1"]
         if vista=="Conservadas":
@@ -481,10 +543,16 @@ class Revision:
             comprobar(nivel in evidencia,"SELECCION")
             c+=["g.gid IN (SELECT gid FROM etiquetas WHERE k=? AND "+estado+evidencia[nivel]+")"]
             args.append(tema)
-        for grupo in ks:
-            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE aceptada>=0 AND k IN ("+
-                  ",".join("?"*len(grupo))+"))"]
-            args.extend(grupo)
+        carpeta_tema=f.get("carpeta_tema","")
+        comprobar(carpeta_tema=="" or carpeta_tema in HOJAS and not tema,"SELECCION")
+        if carpeta_tema:
+            grupo=[k for k,t in TEMAS.items() if t[0]==carpeta_tema and k!=11]
+            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE aceptada=1 AND k IN ("+",".join("?"*len(grupo))+"))"]
+            args+=grupo
+        if ks:
+            # Cada contenido tiene un tema. Dos palabras amplían la búsqueda.
+            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE aceptada>=0 AND k IN ("+",".join("?"*len(ks))+"))"]
+            args+=ks
         # Los criterios son fragmentos constantes. Si todos se aplican al
         # contenido, paginar directamente sobre los grupos. Solo se recuperan
         # las rutas activas de la página visible. Las modificaciones por lotes
@@ -590,7 +658,7 @@ class Revision:
         # A specific sample is only available to an explicitly revealed
         # view. The ordinary gallery never receives private timestamps.
         tema=q.get("tema",0)
-        comprobar(type(tema) is int and 0<=tema<=128,"SELECCION")
+        comprobar(type(tema) is int and (tema==0 or tema in self.umbrales),"SELECCION")
         comprobar(not tema or q.get("revelar") is True and "t" not in q,"SELECCION")
         segundo=float(q.get("t",0))
         elegido=None
@@ -613,12 +681,12 @@ class Revision:
         n=mostrar(q["nombre"]).strip()[:78]
         comprobar(n and (not k or self.escalar("SELECT 1 FROM categorias WHERE k=?",(k,))),"SELECCION")
         if not k:
-            k=1+self.escalar("SELECT max(k) FROM categorias")
-        comprobar(k<=128,"LIMITE")
+            k=1+max(14,self.escalar("SELECT max(k) FROM categorias WHERE k<=128"))
+            comprobar(k<=128,"LIMITE")
         u=max(.32,min(.96,float(q["umbral"])))
         self.sql("INSERT OR REPLACE INTO categorias VALUES(?,?,?)",(k,self.cod(n),u))
         self.umbrales[k]=u
-        self.sql("""UPDATE etiquetas SET aceptada=(valor>=?) WHERE k=? AND razon<>6 AND k NOT IN (2,3)""",(u,k))
+        self.sql("""UPDATE etiquetas SET aceptada=(valor>=?) WHERE k=? AND razon<>6""",(u,k))
         self.guardar("epoca",1+self.cargar("epoca",0))
         self.confirmar()
         return {"categorias":self.categorias()}
@@ -660,12 +728,14 @@ class Revision:
                     n+=1
                 elif self.escalar("SELECT 1 FROM grupos WHERE gid=?",(g,)):
                     self.cambio(g,k,v)
-                    privacidad|=k in (7,11,-1011)
+                    privacidad|=k in (*PROTEGEN,-1011)
                     n+=1
             self.sql("DELETE FROM historial WHERE lote=?",(lote,))
         else:
             k={"marca":-1,"principal":-3}.get(q["accion"],0)
-            if q["accion"] in ("evaluar","etiqueta","tema"):
+            if q["accion"] in ("evaluar","etiqueta","tema","mover"):
+                if q["accion"]=="mover":
+                    comprobar(q["valor"]==1,"SELECCION")
                 if q["accion"]=="tema":
                     comprobar(not self.memoria and q["valor"]==1,"SELECCION")
                 k=int(q.get("k",0))
@@ -701,10 +771,18 @@ class Revision:
                         self.sql("INSERT INTO historial VALUES(?,?,?,?)",(lote,g,-6,str(antes) if antes else None))
                         self.cambio(g,-6,str(nueva) if nueva else None)
                         cambio_tema=True
+                if q["accion"]=="mover":
+                    # Move means one folder. Drop the other topics confirmed by
+                    # hand in the same undo step. What is private stays private.
+                    for otro,previo in self.sql("SELECT k,v FROM manual WHERE gid=? AND k>0 AND k<>? AND v='1'",(g,k)).fetchall():
+                        if otro!=11:
+                            self.sql("INSERT INTO historial VALUES(?,?,?,?)",(lote,g,otro,previo))
+                            self.cambio(g,otro,None)
+                            cambio_tema=True
                 if v!=anterior:
                     self.sql("INSERT INTO historial VALUES(?,?,?,?)",(lote,g,k,anterior))
                     self.cambio(g,k,v)
-                    privacidad|=k in (7,11,-1011)
+                    privacidad|=k in (*PROTEGEN,-1011)
                 if v!=anterior or cambio_tema:
                     n+=1
         if privacidad:

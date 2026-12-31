@@ -15,7 +15,7 @@ import estadisticas
 import guardar_txt
 import portal
 
-ACEPTADOS={"estado","pausa","cancelar","resumen","consulta","valores","vista","detalle","componentes","accion",
+ACEPTADOS={"estado","pausa","cancelar","resumen","rejilla","consulta","valores","vista","detalle","componentes","accion",
            "incidencias","medicion","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
 BUSQUEDAS={"estado","pausa","cancelar","nueva_frase","pagina_ia","vista_ia"}
 NOMBRE_LANZADOR="org.pfsorter.Organizador.desktop"
