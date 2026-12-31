@@ -2,8 +2,11 @@
 
 ES · Sustituye el módulo de compilación de escritorio en el paquete Flatpak
 únicamente. No existe un selector por argumento, variable o preferencia.
+La carpeta elegida en la ventana del escritorio llega por el portal de documentos.
+Landlock y seccomp la mantienen en solo lectura en cada proceso que la abre.
 EN · This backend is selected by the trusted builder. The app cannot switch
-to it as a fallback. No code talks to the host bus or requests portal access.
+to it as a fallback. Only portal.py talks to the desktop, to show its folder
+window. This module validates the answer and confines every role to it.
 """
 import ctypes as C
 import os
@@ -29,9 +32,17 @@ ENTORNO={
 # must supply individual grants through Flatpak. Do not infer siblings.
 HOGAR=os.environ.get("PFSORTER_USUARIO","")
 CARPETAS=("","","")
-ARCHIVO,LECTURA,CATALOGO,COPIAS,NAVEGAR=range(5)
+ARCHIVO,LECTURA,CATALOGO,COPIAS,NAVEGAR,RAIZ_PORTAL=range(6)
 ACTIVAS={}
 _VIRTUAL=None
+# Carpeta elegida en la ventana del escritorio y carpeta privada de la aplicación.
+DOCUMENTOS="/run/flatpak/doc"
+DATOS="/var/data"
+PROPIO=DATOS+"/Catalogos"
+UNIDAD=0x7066
+_PORTAL=_DATOS=None
+FIJAS={}
+HUESPED={}
 
 
 def sufijo(ruta):
@@ -174,6 +185,248 @@ def preparacion():
     # Publish grants only when the complete set of mount identities is valid.
     aprovisionar(solicitadas,tabla,anclar)
     CARPETAS=solicitadas
+    reconocer(tabla)
+    asignar_catalogo()
+
+
+def reconocer(tabla):
+    """Two mounts every Flatpak run receives. Neither needs a permission.
+
+    The document mount only contains folders the person chose for this app in
+    the desktop window. The data mount is the private folder of this app.
+    """
+    from base import B,UNIDADES,DIR,comprobar
+    from rutas import LOCALES
+    global _PORTAL,_DATOS
+    comprobar(_PORTAL is None and _DATOS is None)
+    for sitio in (DOCUMENTOS,DATOS):
+        puntos=[(n,d) for n,d in tabla.items() if d[0]==sitio]
+        if len(puntos)!=1:
+            continue
+        n,d=puntos[0]
+        opciones=set(d[5].split(","))
+        if not {"rw","nodev","nosuid"}<=opciones:
+            continue
+        fd=os.open(sitio,DIR)
+        try:
+            t=os.fstat(fd)
+            if B.montaje(fd)!=n or t.st_uid!=os.getuid() or t.st_mode&0o022:
+                continue
+        finally:
+            os.close(fd)
+        if sitio==DOCUMENTOS and d[1]=="fuse.portal" and d[3]=="/by-app/"+ID:
+            _PORTAL=(n,d)
+            # The kernel numbers this mount anew at each login. Files keep a
+            # stable signature so that a saved analysis can be resumed.
+            UNIDADES[t.st_dev]=UNIDAD
+        elif sitio==DATOS and d[1] in LOCALES and d[3].endswith("/.var/app/"+ID+"/data"):
+            _DATOS=(n,d)
+
+
+def elegible():
+    return _PORTAL is not None
+
+
+def es_portal(n,datos):
+    return _PORTAL is not None and _PORTAL==(n,datos)
+
+
+def entregada(p,n,datos):
+    """A path inside a folder chosen in the desktop window in this session."""
+    from rutas import debajo
+    return es_portal(n,datos) and any(debajo(p,r) for r in HUESPED if r.startswith(DOCUMENTOS+"/"))
+
+
+def protegida(fd):
+    """Read-only at mount level, or a chosen folder for a Landlock-bound role."""
+    from base import B
+    return bool(os.fstatvfs(fd).f_flag&os.ST_RDONLY) or (_PORTAL is not None and B.montaje(fd)==_PORTAL[0])
+
+
+def visible(p):
+    """The path as the person knows it. Never used to open anything."""
+    from rutas import debajo
+    for r,h in HUESPED.items():
+        if debajo(p,r):
+            return h+p[len(r):]
+    return p
+
+
+def interna(p):
+    from rutas import debajo
+    if type(p) is str:
+        for r,h in HUESPED.items():
+            if debajo(p,h):
+                return r+p[len(h):]
+    return p
+
+
+def asignar_catalogo():
+    """Use the private app folder unless a Catalogos folder was granted.
+
+    One catalog per source. The directory is only created when a session
+    needs it, so a memory-only session leaves nothing behind.
+    """
+    import hashlib
+    global CARPETAS
+    actual=CARPETAS[1]
+    if actual and not actual.startswith(PROPIO+"/"):
+        return
+    if actual:
+        ACTIVAS.pop(actual)
+        HUESPED.pop(actual)
+    nueva=""
+    if _DATOS and CARPETAS[0]:
+        # The same folder has another identity when it arrives through the portal.
+        via="portal" if CARPETAS[0] in HUESPED else "permiso"
+        clave=hashlib.sha256(os.fsencode(via+"\0"+visible(CARPETAS[0]))).hexdigest()[:24]
+        nueva=PROPIO+"/"+clave
+        ACTIVAS[nueva]=_DATOS
+        HUESPED[nueva]=HOGAR+"/.var/app/"+ID+"/data/Catalogos/"+clave
+    CARPETAS=(CARPETAS[0],nueva,CARPETAS[2])
+
+
+def preparar_catalogo():
+    """Create the catalog folder in the private app data. Never elsewhere."""
+    from base import B,RUTA,comprobar
+    p=CARPETAS[1]
+    if not p.startswith(PROPIO+"/"):
+        return
+    fd=os.open(DATOS,RUTA|os.O_DIRECTORY)
+    try:
+        for nombre in p[len(DATOS)+1:].split("/"):
+            try:
+                os.mkdir(nombre,0o700,dir_fd=fd)
+            except FileExistsError:
+                pass
+            sig=os.open(nombre,RUTA|os.O_DIRECTORY,dir_fd=fd)
+            os.close(fd)
+            fd=sig
+            t=os.fstat(fd)
+            comprobar(t.st_uid==os.getuid() and not t.st_mode&0o077 and B.montaje(fd)==_DATOS[0],"CATALOGO")
+    finally:
+        os.close(fd)
+
+
+def sitio_valido(h):
+    """Accept a specific folder. Refuse a whole home, system or hidden path."""
+    from rutas import debajo
+    if not (h.startswith("/") and h.isprintable() and len(os.fsencode(h))<4096):
+        return False
+    partes=h[1:].split("/")
+    if not all(k and k==k.strip() and not k.startswith(".") and "\\" not in k for k in partes):
+        return False
+    if debajo(HOGAR,h):
+        return False
+    for medio in ("/run/media","/media","/mnt"):
+        if debajo(h,medio):
+            return len(partes)>={"/run/media":4,"/media":2,"/mnt":1}[medio]
+    return partes[0] not in ("bin","boot","dev","efi","etc","lib","lib32","lib64","opt","proc","root",
+                             "run","sbin","sys","tmp","usr","var")
+
+
+def conceder(i,ruta,resuelta=False):
+    """Validate one folder chosen by the person and make it the active one.
+
+    The supervisor holds the only copy of this state. Roles are created later
+    with rules for this exact folder. A refused folder leaves all unchanged.
+    """
+    from base import comprobar
+    comprobar(i in (0,2) and type(ruta) is str)
+    previas=(CARPETAS,dict(ACTIVAS),dict(HUESPED))
+    if ruta==CARPETAS[i] and ruta in ACTIVAS:
+        return
+    comprobar(elegible(),"VENTANA")
+    fija=FIJAS.get(i)
+    if fija and fija[0]==ruta:
+        # The desktop returns the plain path of a folder granted at launch.
+        return activar(i,ruta,ruta,fija[1],previas)
+    comprobar(re.fullmatch(re.escape(DOCUMENTOS)+r"/[0-9a-zA-Z_-]{1,64}/[^/\0]+",
+              ruta.replace("/run/user/%d/doc/"%os.getuid(),DOCUMENTOS+"/",1)),"SITIO")
+    ruta=ruta.replace("/run/user/%d/doc/"%os.getuid(),DOCUMENTOS+"/",1)
+    if not resuelta:
+        # The window may return a link name. The portal holds one real folder.
+        # The selector process receives the resolved path and cannot list it.
+        try:
+            base=ruta.rpartition("/")[0]
+            nombre,=os.listdir(base)
+            ruta=base+"/"+nombre
+        except (OSError,ValueError):
+            comprobar(False,"VENTANA")
+    try:
+        h=os.fsdecode(os.getxattr(ruta,"user.document-portal.host-path",follow_symlinks=False).rstrip(b"\0"))
+    except OSError:
+        comprobar(False,"VENTANA")
+    comprobar(sitio_valido(h),"SITIO")
+    activar(i,ruta,h,_PORTAL,previas)
+
+
+def activar(i,ruta,h,entrada,previas):
+    from base import comprobar,cerrar,identidad
+    from rutas import montajes,anclar,cruza
+    import unicodedata
+    global CARPETAS
+    plegar=lambda p:unicodedata.normalize("NFC",p.casefold())
+    if i==0:
+        # A new source drops the previous one before anything else is checked,
+        # and the copies folder chosen for it. Copies are chosen when exporting.
+        HUESPED.pop(CARPETAS[0],None)
+        ACTIVAS.pop(CARPETAS[0],None)
+        if CARPETAS[2] in HUESPED:
+            HUESPED.pop(CARPETAS[2])
+            ACTIVAS.pop(CARPETAS[2],None)
+            CARPETAS=(CARPETAS[0],CARPETAS[1],"")
+    elif CARPETAS[2]:
+        HUESPED.pop(CARPETAS[2],None)
+        ACTIVAS.pop(CARPETAS[2],None)
+    otra=CARPETAS[2-i]
+    try:
+        comprobar(ruta!=otra and not (otra and cruza(plegar(h),plegar(visible(otra)))),"SOLAPA")
+        if entrada==_PORTAL:
+            HUESPED[ruta]=h
+        ACTIVAS[ruta]=entrada
+        tabla=montajes()
+        comprobar(tabla.get(entrada[0])==entrada[1],"CAMBIO")
+        with cerrar(anclar(ruta,tabla)) as fd:
+            t=os.fstat(fd)
+            comprobar(identidad(t)==identidad(os.stat(ruta,follow_symlinks=False)),"CAMBIO")
+            if i:
+                comprobar(t.st_uid==os.getuid() and not t.st_mode&0o022,"DESTINO_LOCAL")
+        CARPETAS=(ruta if not i else CARPETAS[0],CARPETAS[1],ruta if i else CARPETAS[2])
+        if not i:
+            asignar_catalogo()
+    except BaseException:
+        CARPETAS=previas[0]
+        for actual,previo in ((ACTIVAS,previas[1]),(HUESPED,previas[2])):
+            actual.clear()
+            actual.update(previo)
+        raise
+
+
+def independientes(rutas):
+    """Compare real locations. One portal mount hides where folders live."""
+    from base import comprobar
+    from rutas import cruza
+    import unicodedata
+    reales=[unicodedata.normalize("NFC",visible(p).casefold()) for p in rutas]
+    comprobar(not any(cruza(a,b) for k,a in enumerate(reales) for b in reales[:k]),"SOLAPA")
+
+
+def matriz(vigiladas=()):
+    """The supervisor that starts the roles. Folders only, never the rest.
+
+    Each role intersects these rules with its own single folder and mode.
+    """
+    from base import CORE
+    reglas=[(CORE,LECTURA),("/proc",LECTURA)]+[(p,ARCHIVO) for p in vigiladas]
+    for i,p in enumerate(CARPETAS):
+        if p in ACTIVAS and p not in HUESPED:
+            reglas.append((p,CATALOGO if i else LECTURA))
+    if _PORTAL:
+        reglas.append((DOCUMENTOS,RAIZ_PORTAL))
+    if _DATOS:
+        reglas.append((DATOS,CATALOGO))
+    limitar(reglas)
 
 
 def aprovisionar(solicitadas,tabla,anclar):
@@ -183,8 +436,10 @@ def aprovisionar(solicitadas,tabla,anclar):
                 n,=[n for n,d in tabla.items() if d[0]==ruta]
                 ACTIVAS[ruta]=(n,tabla[n])
                 verificar_anclaje(i,ruta,n,tabla,anclar)
+                FIJAS[i]=(ruta,ACTIVAS[ruta])
     except BaseException:
         ACTIVAS.clear()
+        FIJAS.clear()
         raise
 
 
@@ -203,7 +458,7 @@ def verificar_anclaje(i,ruta,n,tabla,anclar):
 def concedido(sitio,n,datos):
     if sitio=="/":
         return _VIRTUAL==(n,datos)
-    return ACTIVAS.get(sitio)==(n,datos)
+    return ACTIVAS.get(sitio)==(n,datos) or (sitio==DATOS and _DATOS==(n,datos))
 
 
 def comprobar_ruta(p,i):
@@ -234,10 +489,11 @@ def limitar(elementos):
             os.close(fd)
 
 
-def asignador():
+def asignador(indices=(1,2)):
     from base import CORE
     os.chdir(CORE+"/vacio")
-    limitar([(r,i+1) for i,r in enumerate(CARPETAS) if i and r in ACTIVAS])
+    limitar([(DATOS if CARPETAS[i].startswith(PROPIO+"/") else CARPETAS[i],i+1)
+             for i in indices if CARPETAS[i] in ACTIVAS])
 
 
 def selector(vigiladas=()):
@@ -303,7 +559,8 @@ def asignar_lectura(sock):
     """Only the source side can spawn readers. No path, model or output access via IPC."""
     from base import B,atender,comprobar,enviar,hijo,terminar,vigencia
     from rutas import lector
-    # Forked after the no-network and read-only filters. Landlock is inherited
+    comprobar(not B.solo_lectura())
+    # Forked after the no-network filter and its own read-only filter. Landlock is inherited
     # by each child, which intersects it with the selected directory descriptor.
     comprobar_lector()
     vigencia()
@@ -323,7 +580,7 @@ def asignar_lectura(sock):
         comprobar(type(q["perfil"]) is dict and CARPETAS[0] in ACTIVAS)
         fd=q["_fd"]
         comprobar(stat.S_ISDIR(os.fstat(fd).st_mode) and B.montaje(fd)==ACTIVAS[CARPETAS[0]][0])
-        comprobar(os.fstatvfs(fd).f_flag&os.ST_RDONLY,"PERMISO")
+        comprobar(protegida(fd),"PERMISO")
         canal,pid=hijo(lector,fd,None,q["perfil"],conservar=(fd,))
         return {"_fd":canal.detach()}
     enviar(sock,{"aislado":True})
@@ -338,7 +595,7 @@ def datos(fd,modo):
     t=os.fstat(fd)
     comprobar(stat.S_ISDIR(t.st_mode))
     if modo==LECTURA:
-        comprobar(os.fstatvfs(fd).f_flag&os.ST_RDONLY,"PERMISO")
+        comprobar(protegida(fd),"PERMISO")
     os.fchdir(fd)
     limitar([(fd,modo)])
     os.close(fd)

@@ -159,6 +159,24 @@ int cerrar_privilegios(void) {
     return 0;
 }
 
+/* Para los procesos que escriben su propia salida y también reciben originales
+ * abiertos en lectura. Ni un descriptor de lectura permite entonces cambiar
+ * permisos, dueño, fechas o atributos, aunque el volumen admita escritura. */
+int sin_atributos(void) {
+    struct sock_filter s[] = {
+        BASE,BLOQUEA(chmod),BLOQUEA(fchmod),BLOQUEA(fchmodat),BLOQUEA(fchmodat2),
+        BLOQUEA(chown),BLOQUEA(fchown),BLOQUEA(lchown),BLOQUEA(fchownat),
+        BLOQUEA(utime),BLOQUEA(utimensat),BLOQUEA(utimes),BLOQUEA(futimesat),
+        BLOQUEA(setxattr),BLOQUEA(lsetxattr),BLOQUEA(fsetxattr),
+        BLOQUEA(removexattr),BLOQUEA(lremovexattr),BLOQUEA(fremovexattr),
+#ifdef __NR_setxattrat
+        BLOQUEA(setxattrat),BLOQUEA(removexattrat),
+#endif
+        RET(SECCOMP_RET_ALLOW)
+    };
+    return ACTIVAR(s);
+}
+
 int sellado(void) {
     struct rlimit v;
     return prctl(PR_GET_NO_NEW_PRIVS,0,0,0,0)==1 && prctl(PR_GET_SECCOMP,0,0,0,0)==2 &&

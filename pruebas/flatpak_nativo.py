@@ -213,15 +213,18 @@ def comprobar_red(ruta,display):
         n=sum(operacion in s for s in tramo)
         print(operacion,n)
         assert not n
-    conexiones=0
+    conexiones=portal=0
     for s in tramo:
         if "socket(" in s:
             assert "AF_UNIX" in s
-        if "connect(" in s:
+        if "connect(" in s and 'sun_path="/run/flatpak/bus"' in s:
+            # Folder window of the desktop, through the filtered session bus.
+            portal+=1
+        elif "connect(" in s:
             assert "AF_UNIX" in s and ('/tmp/.X11-unix/X99"' in s or '/tmp/.X11-unix/X'+display[1:]+'"' in s)
             conexiones+=1
-    assert conexiones>0
-    print("Conexiones solo al socket UNIX de la pantalla local",conexiones)
+    assert conexiones>0 and portal<=1
+    print("Conexiones solo al socket UNIX de la pantalla local",conexiones,"y al selector de carpetas del escritorio",portal)
     print("RED_FLATPAK_OK")
 
 

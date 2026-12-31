@@ -84,14 +84,14 @@ from control import ejecutar''')
         time.sleep(150)
         os.write(3,b"EXPIRACION_FALLIDA\\n")''')
     marcas=[
-        ("control","    comprobar(not B.sin_conexiones() and not B.solo_lectura())","selector",""),
+        ("control","        comprobar(not B.sin_conexiones() and not B.solo_lectura())","selector",""),
         ("control","    encerrar(CORE+\"/vacio\")","asignador",""),
         ("control","    proteger(lectura=False)","menu",""),
         ("control","        proteger()","interfaz-ipc",""),
         ("interfaz","    app.setStyle(\"Fusion\")","interfaz-qt",""),
         ("almacen","    proteger(lectura=False)","catalogo",""),
         ("motor","        proteger()\n        candado=None","catalogo-ram",""),
-        ("rutas","    proteger()\n    raiz=os.open(\".\",RUTA|os.O_DIRECTORY)","lector",""),
+        ("rutas","    proteger()\n    bloqueadas=set(exclusiones)","lector",""),
         ("rutas","    proteger()\n    with cerrar(os.open(\"/\",DIR)) as fd:","navegacion",""),
         ("inventario",'        with cerrar(self.ruta_fd(r)) as fd:\n            if aux:',"catalogo-fd","fd"),
         ("medios","    proteger()","modelos",""),
@@ -101,7 +101,7 @@ from control import ejecutar''')
         ("decodificar",'    comprobar(64<=q["lado"]<=2400 and 0<=q.get("t",0)<=8640000,"LIMITE")',"decodificador","fd"),
         ("medios","    limitar_mb(2048,45)","consulta-visual",""),
         ("privacidad",'    gris=im.convert("L")',"ocr",""),
-        ("exportar","    comprobar(not B.crear_exclusivo())","exportador",""),
+        ("exportar","    comprobar(not B.sin_atributos())","exportador",""),
         ("exportar",'        src=q["_fd"]',"exportador-fd","src"),
     ]
     for archivo,fragmento,rol,descriptor in marcas:

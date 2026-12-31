@@ -170,6 +170,7 @@ def iniciar_privado(raiz):
     else:
         encerrar(d)
     proteger(lectura=False)
+    comprobar(not B.sin_atributos())
     candado=os.open(".",DIR)
     fcntl.flock(candado,fcntl.LOCK_EX|fcntl.LOCK_NB)
     return candado
@@ -185,6 +186,11 @@ def misma_carpeta(a,b):
         (ra,(_,ia,fa,_,sa,_,na)),(rb,(_,ib,fb,_,sb,_,nb))=a,b
     except (TypeError,ValueError):
         return False
+    if fa==fb=="portal":
+        # El portal calcula el inodo con el número del disco y no informa de la
+        # fecha de creación. La ruta es la real del equipo. Los archivos con
+        # otra firma se vuelven a leer.
+        return ra==rb
     return type(na) is int and na>0 and [ra,ia,fa,sa,na]==[rb,ib,fb,sb,nb]
 
 class Almacen:

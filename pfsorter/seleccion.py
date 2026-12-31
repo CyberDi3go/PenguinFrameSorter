@@ -107,6 +107,8 @@ class Portada(QWidget):
         self.grafica=etiqueta(tr("Motor de CPU"),"texto",True)
         self.avanzar=boton(tr("Revisar carpetas   →"),self.continuar,"primario","preparar")
         self.avanzar.setEnabled(False)
+        self.falta=etiqueta("","ambar",True)
+        self.falta.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
         self.solo=QCheckBox(tr("Conservo otra copia fuera de la aplicación") if recinto.FLATPAK
                             else tr("He elegido material desechable de prueba"))
         self.solo.toggled.connect(self.validar)
@@ -141,7 +143,7 @@ class Portada(QWidget):
         centro.setLayout(columna(VistaPortada(),
             fila((rutas,11),(motores,8),espacio=16),
             self.advertencia,
-            fila(self.solo,1,self.avanzar),espacio=15))
+            fila(self.solo,(self.falta,1),self.avanzar),espacio=15))
         centro.setMinimumWidth(690)
         self.setLayout(columna((centro,1),espacio=0))
     def cambiar_catalogo(self,memoria):
@@ -153,9 +155,14 @@ class Portada(QWidget):
             w.setEnabled(not memoria)
         if not memoria and not self.trabajo.text() and self.owner.info.get("carpetas_fp"):
             self.trabajo.setText(self.owner.info["carpetas_fp"][1])
-        self.trabajo.setPlaceholderText(tr("Sin carpeta de catálogo") if memoria else tr("Fuera del origen y del destino"))
+        # Without a granted Catalogos folder the app uses its own private one.
+        propio=self.owner.info.get("propio") or (self.owner.info.get("elegible") and
+                                                 not self.owner.info["carpetas_fp"][1])
+        self.trabajo.setPlaceholderText(tr("Sin carpeta de catálogo") if memoria else
+            tr("Se prepara al elegir la carpeta de origen") if propio else tr("Fuera del origen y del destino"))
         self.aviso_cat.setText(tr("Hasta 5.000 entradas y 128 MiB de catálogo. Sin archivos ni copias.")
-            if memoria else tr("Usa una carpeta local sin sincronización. Se guardará en «Catalogo PenguinFrameSorter»."))
+            if memoria else tr("Lo guarda la aplicación en su carpeta privada, uno por cada origen.") if propio
+            else tr("Usa una carpeta local sin sincronización. Se guardará en «Catalogo PenguinFrameSorter»."))
         self.aviso_clave.setText(tr("Al cerrar o cambiar de origen se pierden las decisiones y el perfil.")
             if memoria else tr("La contraseña no se puede recuperar. Las copias quedan sin cifrar."))
         self.validar()
@@ -171,8 +178,14 @@ class Portada(QWidget):
             en_ram=self.ram.isChecked() and self.ram.isEnabled() and not self.trabajo.text()
             ubicacion=lectura and self.origen.text()==origen and ubicacion and (
                 en_ram or (not self.ram.isChecked() and guardado))
-        self.avanzar.setEnabled(bool(self.owner.info and ruta_valida(self.origen.text()) and ubicacion and
-            self.solo.isChecked() and (not self.asegurar.isChecked() or len(self.clave.text())>=8)))
+        # Say what is missing instead of leaving a disabled button unexplained.
+        falta=("" if not self.owner.info else
+               tr("Falta elegir la carpeta con tus fotos y vídeos.") if not ruta_valida(self.origen.text()) else
+               tr("Falta la carpeta del catálogo.") if not ubicacion else
+               tr("Falta la contraseña, de 8 caracteres o más.") if self.asegurar.isChecked() and len(self.clave.text())<8 else
+               tr("Falta marcar la casilla de la izquierda.") if not self.solo.isChecked() else "")
+        self.falta.setText(falta)
+        self.avanzar.setEnabled(bool(self.owner.info) and not falta)
     def cargar(self,a):
         self.ram.setEnabled(not a["swap"])
         self.ram.setToolTip(tr(ERRORES["RAM_NO_SEGURA"]) if a["swap"] else
@@ -180,19 +193,10 @@ class Portada(QWidget):
         self.seg.setText(tr("●  Red bloqueada · procesos aislados"))
         if a.get("carpetas_fp"):
             self.seg.setText(tr("●  Flatpak · Sin red · Landlock activo"))
-            for entrada,bot in ((self.origen,self.elegir_origen),(self.trabajo,self.elegir_cat)):
+            for entrada in (self.origen,self.trabajo):
                 entrada.setReadOnly(True)
-                entrada.setPlaceholderText(tr("Sin carpeta autorizada"))
-                bot.setText(tr("Permisos"))
-            origen,catalogo,copias=a["montadas_fp"]
-            aviso=(tr("Sin acceso a tus archivos. Pulsa Permisos para autorizar una carpeta en solo lectura.") if not origen else
-                   tr("Modo en memoria no disponible. Autoriza Catalogos por separado para continuar.") if not catalogo and a["swap"] else
-                   tr("Solo lectura. Autoriza Catalogos por separado para guardar el análisis.") if not catalogo else
-                   tr("Origen en solo lectura. Autoriza Copias por separado para exportar.") if not copias else
-                   tr("Origen en solo lectura. Comprueba las rutas y usa una copia local sin sincronización."))
-            self.advertencia.setText(aviso)
-            if origen and not catalogo and not a["swap"]:
-                self.ram.setChecked(True)
+            self.origen.setPlaceholderText(tr("Pulsa Elegir para buscar tu carpeta"))
+            self.situacion()
         modelos=a["modelos"]
         clip=tr("CLIP · imagen y texto") if modelos["bpe.gz"] else tr("CLIP · solo imagen")
         self.modelo.setText(clip if modelos["clip.f16"] else tr("CLIP no disponible"))
@@ -206,6 +210,19 @@ class Portada(QWidget):
             gpu+=tr(" · pendiente de prueba") if a["acelerador"]=="PENDIENTE" else tr(" · CPU activa")
         self.grafica.setText("CPU  ·  "+str(a["cpu"])+tr(" hilos disponibles\n")+bytes_humanos(a["ram"])+tr(" de RAM\n")+gpu)
         self.validar()
+    def situacion(self):
+        """Flatpak. Notices for the folders available at this moment."""
+        a=self.owner.info
+        origen,catalogo,_=a["montadas_fp"]
+        # The catalog lives in the private app folder, with nothing to choose.
+        self.elegir_cat.setVisible(not a["propio"] and not a["elegible"])
+        aviso=(tr("Pulsa Elegir y busca la carpeta con tus fotos y vídeos. La aplicación solo verá esa carpeta, en solo lectura.") if not origen else
+               tr("Modo en memoria no disponible. Autoriza Catalogos por separado para continuar.") if not catalogo and a["swap"] else
+               tr("Origen en solo lectura. Usa una copia local sin sincronización. La carpeta de las copias se elige al exportar."))
+        self.advertencia.setText(aviso)
+        if origen and not catalogo and not a["swap"]:
+            self.ram.setChecked(True)
+        self.cambiar_catalogo(self.ram.isChecked())
     def continuar(self):
         if not self.avanzar.isEnabled():
             return

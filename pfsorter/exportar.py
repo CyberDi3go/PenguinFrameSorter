@@ -1,5 +1,6 @@
 """Escritor aislado. Solo crea salidas nuevas en un único destino confirmado."""
 import base64
+import fcntl
 import hashlib
 import re
 import select
@@ -24,6 +25,9 @@ def limitado(fd):
     usados=0
     try:
         for nombre in os.listxattr(fd):
+            if nombre.startswith("user.document-portal."):
+                # Ubicación que añade el portal. No es un atributo del archivo.
+                continue
             try:
                 valor=os.getxattr(fd,nombre)
                 usados+=len(valor)+len(os.fsencode(nombre))
@@ -61,6 +65,18 @@ def aplicar(dst,v):
     except (OSError,OverflowError):
         p.append("FECHAS")
     return p
+
+def rotulador(sock):
+    """Aplica permisos y fechas a la copia nueva. Nunca recibe un original."""
+    def resolver(q):
+        vigencia()
+        if q["op"]=="fin":
+            return {}
+        # Originals only ever arrive open for reading. Landlock denies the rest.
+        comprobar(q["op"]=="aplicar" and stat.S_ISREG(os.fstat(q["_fd"]).st_mode) and
+                  fcntl.fcntl(q["_fd"],fcntl.F_GETFL)&os.O_ACCMODE==os.O_RDWR)
+        return {"avisos":aplicar(q["_fd"],q["atributos"])}
+    atender(sock,resolver)
 
 def diferencia(original,otro):
     return [k.upper() for k in original if otro.get(k)!=original[k]]
@@ -128,8 +144,9 @@ def comparar(src,dst,h,sha,progreso):
     estable(dst,huella(a))
 
 class Exportador:
-    def __init__(self,sock):
+    def __init__(self,sock,rotulos):
         self.sock=sock
+        self.rotulos=rotulos
         self.raiz=os.open(".",DIR|NA)
         if recinto.FLATPAK:
             recinto.espacio_propio(recinto.COPIAS,self.raiz)
@@ -277,7 +294,7 @@ class Exportador:
             estable(src,h)
             sincronizar(f)
             comparar(src,f,h,sha,self.avanzar)
-            avisos+=aplicar(f,attrs)
+            avisos+=pedir(self.rotulos,"aplicar",fd=f,atributos=attrs)["avisos"]
             sincronizar(f)
             self.reconfirmar()
             comprobar_actual(d,temp,f)
@@ -359,6 +376,9 @@ def servidor(sock,fd):
         encerrar(fd)
     proteger(lectura=False)
     comprobar(not B.crear_exclusivo())
-    e=Exportador(sock)
+    # From here on this process can also receive originals open for reading.
+    rotulos,_=hijo(rotulador)
+    comprobar(not B.sin_atributos())
+    e=Exportador(sock,rotulos)
     enviar(sock,e.estado())
     atender(sock,e.resolver)

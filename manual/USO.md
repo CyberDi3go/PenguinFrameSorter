@@ -23,13 +23,16 @@ Si ya tienes instalada una compilación previa, todas usan la rama `1.0` y los c
 
 ## Abrir una sesión
 
-Desde el menú se abre sin acceso a los medios, salvo permisos previos. Estas órdenes conceden permisos **solo para un arranque**. Sustituye la primera ruta por la carpeta exacta que contiene tu copia. Conserva las comillas y `:ro`. Los ejemplos no requieren privilegios de administrador.
+Abre la aplicación desde el menú. Al principio no tiene acceso a tus medios.
 
-**Con ventanas.** `elegir-carpetas.sh` se entrega junto a la aplicación. Abre el selector de tu escritorio, crea `Catalogos` y `Copias` si hacen falta y arranca el programa con esos permisos para esa sesión. Funciona fuera del recinto, con zenity, kdialog o las bibliotecas de GNOME. Con `--instalar` aparece en el menú de aplicaciones y con `--quitar` se retira.
+1. Pulsa **Elegir…** junto a **Carpeta de origen**. Se abre la ventana de carpetas de tu escritorio. Elige una carpeta concreta con tus fotos. No se admiten la carpeta personal completa, las ocultas ni las del sistema.
+2. El catálogo se guarda en la carpeta privada de la aplicación, uno por cada origen. Vuelve a elegir la misma carpeta para continuar donde lo dejaste.
+3. Marca **Conservo otra copia fuera de la aplicación** y pulsa **Revisar carpetas**. Si el botón está apagado, el texto de su izquierda dice qué falta.
+4. Al exportar, pulsa **Elegir…** y busca una carpeta vacía y privada para las copias, fuera del origen.
 
-```sh
-bash elegir-carpetas.sh
-```
+La aplicación solo abre la carpeta elegida y nunca escribe en el origen. El escritorio recuerda el permiso. [Cómo retirarlo y qué cambia frente a un permiso manual](FLATPAK.md#elegir-la-carpeta-en-la-aplicación).
+
+**A mano.** Sirve si tu escritorio no ofrece la ventana o prefieres un montaje de solo lectura. Estas órdenes conceden permisos **solo para un arranque**. Sustituye la primera ruta por la carpeta exacta que contiene tu copia. Conserva las comillas y `:ro`. Los ejemplos no requieren privilegios de administrador.
 
 **Buscar sin conservar el índice.** No necesita catálogo ni destino.
 
@@ -114,13 +117,16 @@ flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 
 Earlier builds share the `1.0` branch and catalogs remain valid. If one is installed, close active sessions and add `--reinstall` to the verified bundle installation command. Expect only the local `x11` socket in the context. To install offline, first check `flatpak info --user org.freedesktop.Platform//26.08`. With the verified runtime already present use `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. Stop if unavailable. Never weaken protections to get past a blocked start.
 
-**With windows.** `elegir-carpetas.sh` is supplied with the app. It opens your desktop's folder picker, creates `Catalogos` and `Copias` when needed and starts the program with those permissions for that session. It runs outside the sandbox using zenity, kdialog or the GNOME libraries. `--instalar` adds it to the application menu and `--quitar` removes it.
+Open the app from the menu. It starts with no access to your media.
 
-```sh
-bash elegir-carpetas.sh
-```
+1. Click **Choose…** next to **Source folder**. Your desktop's folder window opens. Pick one specific folder with your photos. A whole home, hidden folders and system folders are refused.
+2. The catalog is kept in the app's private folder, one per source. Pick the same folder again to continue where you left off.
+3. Confirm that you keep another copy and continue. If the button is disabled, the text to its left says what is missing.
+4. When exporting, click **Choose…** and pick an empty private folder for the copies, outside the source.
 
-The desktop launcher has no media access by default. These commands apply to **one session**. Substitute the exact path of your working copy. Keep the quotes and `:ro`. Never grant the entire home or disk. For **search only**, use the first command. For **folder export**, create two empty private folders called `Catalogos` and `Copias`, separate from one another and the source. Then use the second command. Omit the `Copias` line to save a catalog without authorizing export.
+The app only opens the chosen folder and never writes to the source. The desktop remembers the permission. [How to remove it and how it differs from a manual grant](FLATPAK.md#choosing-the-folder-in-the-app).
+
+**By hand.** Use this if your desktop has no such window or you prefer a read-only mount. These commands apply to **one session**. Substitute the exact path of your working copy. Keep the quotes and `:ro`. Never grant the entire home or disk. For **search only**, use the first command. For **folder export**, create two empty private folders called `Catalogos` and `Copias`, separate from one another and the source. Then use the second command. Omit the `Copias` line to save a catalog without authorizing export.
 
 ```sh
 flatpak run --user '--filesystem=~/Working media:ro' local.pfsorter.PenguinFrameSorter//1.0

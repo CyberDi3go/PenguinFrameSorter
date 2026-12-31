@@ -53,9 +53,9 @@ class Copias(QDialog):
         self.destino.setText(owner.destino)
         self.ruta_autorizada=None
         if owner.info.get("carpetas_fp"):
-            self.ruta_autorizada=owner.info["carpetas_fp"][2] if owner.info["montadas_fp"][2] else ""
+            self.autorizar()
             self.destino.setReadOnly(True)
-            self.destino.setPlaceholderText(tr("Sin carpeta autorizada"))
+            self.destino.setPlaceholderText(tr("Elige una carpeta vacía"))
         self.anio=QCheckBox(tr("Crear subcarpetas por año y mes de captura"))
         self.carpetas_en=QCheckBox(tr("Carpetas en inglés"))
         self.carpetas_en.setToolTip(tr("Solo para las carpetas nuevas. Conserva los nombres de los archivos. Al reanudar, usa la misma opción."))
@@ -71,12 +71,20 @@ class Copias(QDialog):
                 formato(r["tipos"].get("aux",0))+tr(" auxiliares"))
         self.setLayout(caja([etiqueta(tr("Simular la exportación"),"h2"),etiqueta(datos,"texto",True),
             etiqueta(tr("Destino de las copias"),"h3"),fila(self.destino,boton(
-                tr("Permisos") if self.ruta_autorizada is not None else tr("Elegir…"),
-                lambda:owner.elegir(self.destino,tr("Destino local")))),
+                tr("Elegir…"),self.elegir,nombre="copias")),
             fila(self.anio,1,self.carpetas_en),linea(),etiqueta(formato(r["privadas"])+tr(" contenidos protegidos"),"h3"),
             fila(self.priv,1,self.temas),etiqueta(tr("Sin autorización quedarán pendientes. Las copias conservan la ubicación si existe. Ni las copias ni los nombres de las carpetas están cifrados."),"menor",True),
             etiqueta(tr("La colección completa puede necesitar tanto espacio como todas sus rutas juntas. La simulación no escribe en el destino."),"cuidado",True),
             fila(boton(tr("Cancelar"),self.reject),1,self.ok)],margen=23,espacio=15))
+    def autorizar(self):
+        info=self.owner.info
+        self.ruta_autorizada=info["carpetas_fp"][2] if info["montadas_fp"][2] else ""
+    def elegir(self):
+        self.owner.elegir(self.destino,tr("Destino local"),2,self)
+        if self.ruta_autorizada is not None:
+            self.autorizar()
+            self.destino.setText(self.ruta_autorizada)
+            self.validar_destino()
     def autorizacion(self,incluir):
         if not incluir:
             self.temas.setChecked(False)

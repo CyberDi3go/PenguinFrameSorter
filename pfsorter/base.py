@@ -61,7 +61,9 @@ ERRORES = {
     "ANALISIS": "No se pudo analizar este medio dentro de los límites.",
     "MODELO": "No se pudo verificar o iniciar el modelo local. Operación detenida.",
     "VINCULO": "Archivo con varios enlaces. Se ha omitido para respetar los límites del origen.",
-    "ESPACIO_PROPIO": "Usa carpetas privadas dedicadas a Catalogos y Copias. Elige carpetas nuevas si ya contienen otros archivos.",
+    "ESPACIO_PROPIO": "Esa carpeta ya contiene otros archivos. Elige una vacía o una que solo tenga copias de esta aplicación.",
+    "SITIO": "Elige una carpeta concreta de tu carpeta personal o de un disco. No sirven la carpeta personal completa, las ocultas ni las del sistema.",
+    "VENTANA": "No se pudo abrir la ventana de carpetas del escritorio. Comprueba que xdg-desktop-portal está instalado y vuelve a intentarlo.",
     "DESCONOCIDO": "Formato sin identificar.",
     "LIMITE": "Límite de seguridad alcanzado.",
     "SELECCION": "Comprueba la selección y los valores introducidos.",
@@ -208,7 +210,7 @@ def detalle_prueba(e):
     # En la aplicación se descartan el objeto y la traza de toda excepción.
     return None
 
-def atender(s, funcion):
+def atender(s, funcion, relevo=None):
     while True:
         try:
             q = recibir(s)
@@ -223,7 +225,7 @@ def atender(s, funcion):
             if "_fd" in q:
                 os.close(q.pop("_fd"))
         responder(s,r)
-        if q.get("op","fin")=="fin":
+        if q.get("op","fin")=="fin" or relevo is not None and relevo():
             return
 
 def limitar_mb(mb, segundos=0, espera=None):
@@ -298,11 +300,14 @@ def encerrar(raiz):
 def ipc(d):
     return socket.socket(fileno=d.pop("_fd"))
 
+# Número fijo para el montaje de carpetas elegidas en Flatpak. Vacío en el resto.
+UNIDADES={}
+
 def identidad(t):
-    return [t.st_dev,t.st_ino]
+    return [UNIDADES.get(t.st_dev,t.st_dev),t.st_ino]
 
 def huella(t):
-    return [t.st_dev,t.st_ino,t.st_size,t.st_mtime_ns,t.st_ctime_ns,t.st_mode,t.st_nlink]
+    return [UNIDADES.get(t.st_dev,t.st_dev),t.st_ino,t.st_size,t.st_mtime_ns,t.st_ctime_ns,t.st_mode,t.st_nlink]
 
 def estable(fd, esperado):
     comprobar(huella(os.fstat(fd)) == esperado,"CAMBIO")

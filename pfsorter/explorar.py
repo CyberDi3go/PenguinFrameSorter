@@ -56,8 +56,7 @@ class EntradaIA(QWidget):
     def cargar(self,a):
         if a.get("carpetas_fp"):
             self.origen.setReadOnly(True)
-            self.origen.setPlaceholderText(tr("Sin carpeta autorizada"))
-            self.elegir.setText(tr("Permisos"))
+            self.origen.setPlaceholderText(tr("Pulsa Elegir para buscar tu carpeta"))
         self.origen.setText(a.get("carpetas_fp",[""])[0])
         self.validar()
 
@@ -89,7 +88,7 @@ class EntradaIA(QWidget):
             valida=False
         elif info.get("carpetas_fp") and (not info["montadas_fp"][0] or
                 self.origen.text()!=info["carpetas_fp"][0]):
-            aviso=tr("Autoriza una carpeta en solo lectura. Cierra la aplicación antes de cambiar los permisos.")
+            aviso=tr("Falta elegir la carpeta con tus fotos y vídeos.")
             valida=False
         elif not valida and self.origen.text():
             aviso=ayuda_ruta()
@@ -97,6 +96,10 @@ class EntradaIA(QWidget):
             aviso=tr("Revisa las {0} exclusiones de esta sesión antes de buscar.",len(self.heredar[1]))
         else:
             aviso=tr("Podrás excluir varias carpetas y todas sus subcarpetas en el siguiente paso.")
+        if valida and not tema_valido(self.frase):
+            aviso=tr("Falta escribir el tema que quieres buscar.")
+        elif valida and not self.solo.isChecked():
+            aviso=tr("Falta marcar la casilla «{0}».",self.solo.text())
         self.aviso.setText(aviso)
         self.avanzar.setEnabled(valida and self.solo.isChecked() and tema_valido(self.frase))
 

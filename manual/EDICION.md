@@ -7,22 +7,22 @@
 ### Identidad y alcance
 
 - [Uso y requisitos](USO.md) · [Suma SHA-256 del archivo](../terceros/flatpak-1.0.sha256) · [Inventario SPDX](../terceros/flatpak-1.0.spdx.json) · [Huellas internas](../terceros/publicacion-1.0.sha256).
-- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `1d9cf469248fb12d177846df972198e308c68b029e374f5b7746d1be9738e473`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
+- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `@OSTREE@`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
 - El instalador para Linux reúne el programa, los modelos, los lectores, la guía y las licencias. La plataforma Freedesktop 26.08 es una dependencia compartida de Flatpak. Se necesita para ejecutar esta edición. El programa utiliza CPU y no descarga modelos.
-- El origen se debe conceder con `:ro`. Para buscar basta esa carpeta. Para organizar hacen falta dos áreas de escritura privadas y separadas. Un catálogo existente y las carpetas exportadas contienen información personal. Las exclusiones del programa filtran el recorrido dentro del origen. No son permisos del núcleo para subcarpetas individuales. Para separar datos sensibles con el límite más estricto, colócalos fuera de todo el árbol concedido.
+- El origen se elige en la aplicación o se concede a mano con `:ro`. Para buscar basta esa carpeta. Para exportar hace falta otra, privada y separada. Un catálogo existente y las carpetas exportadas contienen información personal. Las exclusiones del programa filtran el recorrido dentro del origen. No son permisos del núcleo para subcarpetas individuales. Para separar datos sensibles con el límite más estricto, colócalos fuera de todo el árbol concedido.
 
 ### Pruebas de la 1.0.1
 
-La letra tenía un tamaño fijo y en pantallas de mucha densidad no se podía leer. Ahora la interfaz sigue la escala que el escritorio comunica a X11 y se puede ajustar con botones o con el teclado. No cambian los permisos, el aislamiento, los modelos ni los catálogos. Los resultados corresponden al mismo laboratorio y a datos sintéticos. No se ha usado un escritorio físico.
+La letra tenía un tamaño fijo y en pantallas de mucha densidad no se podía leer. Ahora la interfaz sigue la escala que el escritorio comunica a X11 y se puede ajustar con botones o con el teclado. El botón **Elegir…** abre la ventana de carpetas del escritorio. Los permisos del paquete, los modelos y el formato del catálogo no cambian. Una primera compilación 1.0.1 sin este selector queda en el [histórico](../terceros/historico/flatpak-1.0.1-previa.sha256). Los resultados corresponden al mismo laboratorio y a datos sintéticos. No se ha usado un escritorio físico.
 
 | Comprobación | Resultado observado |
 |---|---|
 | Comparación con la 1.0 | 939 de 948 archivos idénticos. Cambian la guía, seis módulos Python de la interfaz, el lanzador y la lista de componentes. La [1.0](../terceros/historico/flatpak-1.0-definitiva.sha256) queda en el histórico. |
 | Tamaño de la interfaz | Catorce casos en pantallas virtuales, de 1024 × 700 a 3840 × 2160, con y sin escala comunicada. Tamaño inicial correcto, recorrido completo con pulsaciones reales de X11, atajos, listas, diálogos, cambio de idioma y muestras en píxeles reales. |
 | Paquete instalado | La auditoría de la carga y del Flatpak se ha superado. La instalación y las copias en Debian y Arch se probaron con la 1.0 y no se han repetido. |
-| Laboratorio instrumentado | 44 de 46 pruebas superadas con una compilación previa de la 1.0.1. Las dos restantes, `gui --sonda` en cada idioma, fallaron por un paso nuevo que pedía un tamaño que no cabía en la pantalla virtual. El paso se corrigió. No se han repetido con los últimos cambios de la interfaz. |
-| Selector de carpetas | `elegir-carpetas.sh` solo se ha revisado por lectura y sintaxis. No se ha ejecutado en un escritorio. |
-| Pendiente | Un escritorio físico, incluida la escala fraccionaria de GNOME y KDE, y varios monitores con densidades distintas. |
+| Laboratorio instrumentado | 24 pruebas superadas con el código de esta compilación, entre ellas aislamiento, permisos de Flatpak, exclusiones, buscador, privacidad, catálogo, reanudación y `gui --sonda` en los dos idiomas. No se ha repetido el banco completo. Las sondas nuevas comprueban que ni el catálogo ni el exportador pueden cambiar permisos, fechas o atributos de un original. |
+| Selector de carpetas | Flatpak 1.16.6 y xdg-desktop-portal 1.20.3 reales, con una ventana de carpetas simulada que devuelve la ruta. Elegir, analizar siete archivos sintéticos, exportar 7 de 7 copias idénticas, cambiar de destino tras simular, cierre forzado y reapertura con **Reanudar**. Contenido, permisos, fechas de modificación y accesos de archivo del origen intactos. Carpeta personal, ocultas y del sistema rechazadas. |
+| Pendiente | La ventana de carpetas de GNOME, KDE y otros escritorios, y una colección grande a través del portal. Un escritorio físico, incluida la escala fraccionaria de GNOME y KDE, y varios monitores con densidades distintas. |
 
 ### Pruebas de la 1.0
 
@@ -124,22 +124,22 @@ La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfi
 ### Identity and scope
 
 - [Usage and requirements](USO.md#english) · [Bundle SHA-256](../terceros/flatpak-1.0.sha256) · [SPDX inventory](../terceros/flatpak-1.0.spdx.json) · [Internal checksums](../terceros/publicacion-1.0.sha256).
-- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `1d9cf469248fb12d177846df972198e308c68b029e374f5b7746d1be9738e473`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
+- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `@OSTREE@`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
 - The Linux application includes the program, models, readers, guide and licenses. The shared Freedesktop 26.08 Flatpak runtime is required. The program runs on the CPU and never downloads models.
-- Grant the source with `:ro`. This single folder is sufficient for search. Organizing also requires two private and separate writable areas. Existing catalogs and exported directories contain private information. Exclusions filter traversal within the source and operate at the application level. For kernel-level separation keep sensitive folders outside the entire granted tree.
+- Pick the source in the app or grant it by hand with `:ro`. This single folder is sufficient for search. Exporting needs another private and separate one. Existing catalogs and exported directories contain private information. Exclusions filter traversal within the source and operate at the application level. For kernel-level separation keep sensitive folders outside the entire granted tree.
 
 ### Checks for 1.0.1
 
-Text had a fixed size and was unreadable on high density screens. The interface now follows the scale the desktop reports to X11 and can be adjusted with buttons or the keyboard. Permissions, containment, models and catalogs are unchanged. Results come from the same lab with synthetic data. No physical desktop was used.
+Text had a fixed size and was unreadable on high density screens. The interface now follows the scale the desktop reports to X11 and can be adjusted with buttons or the keyboard. **Choose…** opens the desktop folder window. Package permissions, models and the catalog format are unchanged. A first 1.0.1 build without this picker is kept in the [archive](../terceros/historico/flatpak-1.0.1-previa.sha256). Results come from the same lab with synthetic data. No physical desktop was used.
 
 | Check | Observed result |
 |---|---|
 | Comparison with 1.0 | 939 of 948 files are identical. The guide, six interface Python modules, the launcher and the component list changed. [1.0](../terceros/historico/flatpak-1.0-definitiva.sha256) is kept in the archive. |
 | Interface size | Fourteen cases on virtual screens from 1024 × 700 to 3840 × 2160, with and without a reported scale. Correct starting size, a full pass with real X11 clicks, shortcuts, lists, dialogs, language change and previews in real pixels. |
 | Installed package | The payload and Flatpak audits pass. Installation and copying on Debian and Arch were tested with 1.0 and have not been repeated. |
-| Instrumented lab | 44 of 46 tests passed on an earlier 1.0.1 build. The other two, `gui --sonda` in each language, failed on a new step asking for a size that did not fit the virtual screen. The step was fixed. They have not been repeated with the latest interface changes. |
-| Folder picker | `elegir-carpetas.sh` was only reviewed by reading and syntax check. It has not been run on a desktop. |
-| Pending | A physical desktop, including GNOME and KDE fractional scaling, and several monitors with different densities. |
+| Instrumented lab | 24 tests passed on the code of this build, including containment, Flatpak permissions, exclusions, search, privacy, catalog, resume and `gui --sonda` in both languages. The full suite was not repeated. New probes check that neither the catalog nor the exporter can change modes, dates or attributes of an original. |
+| Folder picker | Real Flatpak 1.16.6 and xdg-desktop-portal 1.20.3, with a simulated folder window that returns the path. Pick, analyze seven synthetic files, export 7 of 7 identical copies, change destination after a simulation, forced exit and reopening with **Resume**. Source contents, modes, modification times and file access times intact. Home, hidden and system folders refused. |
+| Pending | The folder window of GNOME, KDE and other desktops, and a large collection through the portal. A physical desktop, including GNOME and KDE fractional scaling, and several monitors with different densities. |
 
 ### Checks for 1.0
 

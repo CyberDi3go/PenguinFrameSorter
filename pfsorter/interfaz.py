@@ -328,13 +328,39 @@ class Ventana(QMainWindow):
         self.idioma.setEnabled(not self.origen and not self.trabajando)
         self.idioma.setToolTip(tr("Elige el idioma antes de abrir una colección.") if not self.origen else
             tr("Para cambiar el idioma, vuelve a Selección y pulsa Cambiar origen."))
-    def elegir(self,campo,titulo):
+    def elegir(self,campo,titulo,indice=0,sobre=None):
+        if self.info.get("elegible"):
+            # The desktop shows its own window. Only the folder chosen there
+            # becomes available, and the source stays read-only for every role.
+            self.eligiendo=True
+            try:
+                r=self.peticion("elegir",i=indice,ingles=en_ingles(),ventana=int((sobre or self).winId()))
+            finally:
+                self.eligiendo=False
+            if r is None or r.get("cancelado"):
+                return
+            a=r if indice else self.peticion("inicio")
+            if a is not None:
+                self.info.update(a)
+                self.carpetas_nuevas(indice)
+            return
         if self.info.get("carpetas_fp"):
-            mensaje(self,tr("Carpetas de Flatpak"),tr("Lo más cómodo es abrir el programa con elegir-carpetas.sh, que se entrega con la aplicación y muestra ventanas para elegir. También puedes hacerlo a mano.\n\n1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la copia de trabajo en lectura. Por ejemplo, ~/Fotos:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md."))
+            mensaje(self,tr("Carpetas de Flatpak"),tr("Tu escritorio no ofrece la ventana para elegir carpetas. Instala xdg-desktop-portal y vuelve a abrir la aplicación, o autoriza las carpetas a mano.\n\n1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la copia de trabajo en lectura. Por ejemplo, ~/Fotos:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md."))
             return
         d=Selector(self,titulo,campo.text() or self.info.get("inicio","/"))
         if d.exec_():
             campo.setText(d.actual)
+    def carpetas_nuevas(self,indice):
+        origen,catalogo,self.destino=self.info["carpetas_fp"]
+        if indice:
+            return
+        self.portada.origen.setText(origen)
+        self.portada.trabajo.setText("" if self.portada.ram.isChecked() else catalogo)
+        self.entrada.origen.setText(origen)
+        self.portada.situacion()
+        self.portada.validar()
+        self.entrada.validar()
+
     def nuevo(self,para_buscar=False):
         buscaba=self.buscar
         if buscaba and self.trabajando and not confirmar(self,tr("Cerrar búsqueda"),
@@ -579,11 +605,11 @@ class Ventana(QMainWindow):
             d.accept()
             r=self.peticion("guardar_cifras")
             if r is not None:
-                mensaje(self,tr("Resumen guardado"),tr("Revisa el texto antes de compartirlo. Se ha creado un archivo nuevo en la carpeta autorizada.\n\nCatalogos/Informes PenguinFrameSorter/{0}",r["archivo"]))
+                mensaje(self,tr("Resumen guardado"),tr("Revisa el texto antes de compartirlo. Se ha creado un archivo nuevo.\n\n{0}",mostrar(self.info["carpetas_fp"][1])+"/Informes PenguinFrameSorter/"+r["archivo"]))
         crear=boton(tr("Guardar .txt"),guardar,"primario","guardarResumen")
         crear.setEnabled(permiso)
         cerrar=boton(tr("Cerrar"),d.reject)
-        aviso=(tr("Se guardará solo este texto en Catalogos/Informes PenguinFrameSorter. El archivo permanecerá al cerrar la aplicación.")
+        aviso=(tr("Se guardará solo este texto en la carpeta del catálogo. El archivo permanecerá al cerrar la aplicación.")
                if permiso else tr("Solo vista previa. Para guardar, abre el Flatpak con una carpeta privada Catalogos autorizada. Puedes mantener el perfil en memoria."))
         d.setLayout(caja([etiqueta(tr("Resumen local"),"h2"),
             etiqueta(tr("Sin nombres, rutas, temas ni texto reconocido. Los intervalos revelan cifras aproximadas. El programa no envía el informe."),"texto",True),
@@ -661,7 +687,7 @@ class Ventana(QMainWindow):
             fila(instalar,quitar)]
         if self.info.get("carpetas_fp"):
             integracion=[linea(),etiqueta(tr("Carpetas de Flatpak"),"h3"),etiqueta(
-                tr("El acceso de Flatpak se limita a las rutas exactas autorizadas al arrancar. Pulsa Permisos junto a la ruta para cambiar de carpeta."),"menor",True)]
+                tr("La aplicación solo ve las carpetas que eliges en la ventana de tu escritorio. El origen se abre en solo lectura."),"menor",True)]
         d.setLayout(caja([etiqueta(tr("Datos y privacidad"),"h2"),
             etiqueta(tr("Originales de solo lectura y sin red. Sin historial, miniaturas persistentes ni registros de diagnóstico."),"texto",True),
             etiqueta(tr("No se guardan búsquedas, miniaturas ni un catálogo. Sin OCR, identificación de personas ni exportación.") if self.buscar else tr(ERRORES["SOLO_RAM"]) if self.memoria else
@@ -691,6 +717,10 @@ class Ventana(QMainWindow):
     def closeEvent(self,ev):
         if self.cerrando:
             ev.accept()
+            return
+        if getattr(self,"eligiendo",False):
+            # The desktop folder window is open on top. It has to close first.
+            ev.ignore()
             return
         texto=(tr("Se detendrá la búsqueda y se descartarán los resultados en memoria.") if self.buscar
                else tr("El perfil, las decisiones y el progreso de esta sesión se perderán al cerrar.") if self.memoria

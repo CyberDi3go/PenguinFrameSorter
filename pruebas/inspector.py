@@ -63,6 +63,11 @@ def sonda(rol,descriptor=None):
     if descriptor is not None:
         assert fcntl.fcntl(descriptor,fcntl.F_GETFL)&os.O_ACCMODE==os.O_RDONLY
         denegado(lambda:os.pwrite(descriptor,b"",0),(errno.EPERM,errno.EBADF,errno.EROFS))
+        if rol in ("catalogo-fd","exportador-fd"):
+            # These two also write. The filter alone must protect an original.
+            denegado(lambda:os.fchmod(descriptor,0o600))
+            denegado(lambda:os.utime(descriptor))
+            denegado(lambda:os.setxattr(descriptor,"user.prueba",b"x"))
     os.write(3,("SONDA "+rol+" OK\n").encode())
 
 def reconocido(s):

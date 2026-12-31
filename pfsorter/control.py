@@ -13,6 +13,7 @@ import gpu
 import exportar
 import estadisticas
 import guardar_txt
+import portal
 
 ACEPTADOS={"estado","pausa","cancelar","resumen","consulta","valores","vista","detalle","componentes","accion",
            "incidencias","medicion","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
@@ -108,11 +109,11 @@ def acceso_menu(sock,fd,quitar,ruta):
         os.fsync(f)
     enviar(sock,{"instalado":not quitar})
 
-def asignador(s):
+def asignador(s,indices=(1,2)):
     """Una raíz vacía, sin ficheros ni sockets del equipo. No recibe descriptores del origen."""
     comprobar(not B.sin_conexiones())
     if recinto.FLATPAK:
-        recinto.asignador()
+        recinto.asignador(indices)
     else:
         encerrar(CORE+"/vacio")
     signal.signal(signal.SIGCHLD,signal.SIG_IGN)
@@ -153,8 +154,12 @@ def crear_analista(modelos,swap,tarjetas=()):
         raise
 
 class Control:
-    def __init__(self,escritor,analista,pid_analista,info,autoridad,lectores=None):
+    def __init__(self,escritor,analista,pid_analista,info,autoridad,lectores=None,supervisor=None):
         self.escritor=escritor
+        # Solo en Flatpak. Un escritor distinto para la carpeta de copias elegida.
+        self.supervisor=supervisor
+        self.copias=None
+        self.relevo=False
         self.analista=analista
         self.pid_analista=pid_analista
         self.info=info
@@ -242,19 +247,21 @@ class Control:
             recinto.comprobar_ruta(origen,0)
             if not memoria:
                 recinto.comprobar_ruta(trabajo,1)
+                pedir(self.supervisor,"catalogo")
         if memoria:
             comprobar(not trabajo and not q.get("clave"),"SOLO_RAM")
             comprobar(not self.info["swap"] and not intercambio(),"RAM_NO_SEGURA")
+        registrado=recinto.visible(origen) if recinto.FLATPAK else origen
         tabla=montajes()
         self.ids=separar([origen] if memoria else [origen,trabajo],self.reservadas,tabla)
         if memoria:
-            sub=ipc(pedir(self.escritor,"memoria",origen=[origen,self.ids[origen]]))
+            sub=ipc(pedir(self.escritor,"memoria",origen=[registrado,self.ids[origen]]))
         else:
             with cerrar(anclar(trabajo,tabla)) as d:
                 comprobar_destino(trabajo,d,self.ids,self.reservadas)
                 comprobar(self.ids[trabajo][2] in ESCRITURA_SEGURA,"DESTINO_LOCAL")
                 comprobar(not os.fstatvfs(d).f_flag & os.ST_RDONLY,"PERMISO")
-                sub=ipc(pedir(self.escritor,"catalogo",fd=d,origen=[origen,self.ids[origen]],clave=q.get("clave","")))
+                sub=ipc(pedir(self.escritor,"catalogo",fd=d,origen=[registrado,self.ids[origen]],clave=q.get("clave","")))
         try:
             res=inicio_hijo(sub)
             comprobar(res["memoria"] is memoria)
@@ -472,8 +479,9 @@ class Control:
         with cerrar(anclar(p,tabla)) as fd:
             comprobar_destino(p,fd,identidades,self.reservadas)
             ident=identidades[p]
-            comprobar(ident[2] in ESCRITURA_SEGURA,"DESTINO_LOCAL")
-            with ipc(pedir(self.escritor,"salida",fd=fd)) as dest:
+            # The writer itself refuses a folder without private Linux modes.
+            comprobar(ident[2] in ESCRITURA_SEGURA or recinto.FLATPAK and ident[2]=="portal","DESTINO_LOCAL")
+            with ipc(pedir(self.copias or self.escritor,"salida",fd=fd)) as dest:
                 r=inicio_hijo(dest)
                 comprobar(r["disco"]==[ident[0],ident[1],ident[-1]],"CAMBIO")
                 pedir(self.cliente,"destino",fd=dest.fileno())
@@ -481,7 +489,7 @@ class Control:
             self.ids.pop(self.salida,None)
         self.ids[p]=ident
         self.salida=p
-        d=dict(ruta=p,sello=r["disco"],fs=ident[2],id=ident)
+        d=dict(ruta=recinto.visible(p) if recinto.FLATPAK else p,sello=r["disco"],fs=ident[2],id=ident)
         return pedir(self.cliente,"simular",destino=d,privados=q["privados"],fecha=q["fecha"],
                      temas_privados=q.get("temas_privados",False),carpetas_en=q.get("carpetas_en",False))
 
@@ -500,6 +508,7 @@ class Control:
         comprobar(recinto.FLATPAK and set(q)=={"op"} and previa is not None,"SELECCION")
         p=recinto.CARPETAS[1]
         recinto.comprobar_ruta(p,1)
+        pedir(self.supervisor,"catalogo")
         self.validar(True)
         tabla=montajes()
         ids=separar(list(dict.fromkeys([*self.ids,p])),self.reservadas,tabla)
@@ -512,20 +521,60 @@ class Control:
                 resultado=inicio_hijo(dest)
                 return {"archivo":guardar_txt.nombre(resultado["numero"])}
 
+    def carpetas_elegidas(self):
+        return dict(carpetas_fp=[recinto.visible(r) for r in recinto.CARPETAS],
+                    montadas_fp=[r in recinto.ACTIVAS for r in recinto.CARPETAS],
+                    elegible=recinto.elegible() and self.info["ventanas"],
+                    propio=recinto.CARPETAS[1].startswith(recinto.PROPIO+"/"))
+
+    def elegir(self,q):
+        """The person picks in the desktop window. The UI never sends a path."""
+        comprobar(recinto.FLATPAK and set(q)=={"op","i","ingles","ventana"} and q["i"] in (0,2) and
+                  not self.buscar,"SELECCION")
+        if q["i"]==0:
+            comprobar(self.cliente is None,"SELECCION")
+        else:
+            comprobar(self.activo and not self.memoria,"SELECCION")
+        r=pedir(self.supervisor,"elegir",i=q["i"],ingles=q["ingles"],ventana=q["ventana"])
+        if r.get("cancelado"):
+            return {"cancelado":True}
+        if q["i"]==0:
+            # New roles, confined to the new source, take over after this reply.
+            self.relevo=True
+            return {}
+        nuevas=ipc(r)
+        if r["ruta"]!=recinto.CARPETAS[2]:
+            # The previous simulation belongs to a folder no longer available.
+            self.liberar_salida()
+        try:
+            recinto.conceder(2,r["ruta"],True)
+        except BaseException:
+            nuevas.close()
+            raise
+        if self.copias:
+            self.copias.close()
+        self.copias=nuevas
+        return self.carpetas_elegidas()
+
     def resolver(self,q):
         vigencia()
         op=q.get("op")
         comprobar(type(op) is str and 0<len(op)<=32,"SELECCION")
         comprobar("_fd" not in q and "_bin" not in q)
+        if recinto.FLATPAK:
+            for k in ("origen","trabajo","ruta","destino"):
+                if k in q:
+                    q[k]=recinto.interna(q[k])
         if op not in ("estado","vista","vista_ia","detalle","consulta","pagina_ia","guardar_cifras"):
             self.previa=None
         if op=="inicio":
             if recinto.FLATPAK:
-                return dict(self.info,inicio=recinto.CARPETAS[0],menu="",carpetas_fp=recinto.CARPETAS,
-                            montadas_fp=[r in recinto.ACTIVAS for r in recinto.CARPETAS])
+                return dict(self.info,inicio="",menu="",**self.carpetas_elegidas())
             return dict(self.info,inicio=self.hogar or "/",menu=self.menu)
         if op=="fin":
             return {}
+        if op=="elegir":
+            return self.elegir(q)
         if self.buscar:
             # Crossing to another source requires dropping this RAM session
             # first. The search picker cannot browse a sibling, parent or the
@@ -572,6 +621,8 @@ class Control:
             comprobar(op in BUSQUEDAS,"SOLO_RAM")
         if self.memoria:
             comprobar(op not in ("simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
+        if op=="exportar":
+            comprobar(self.salida,"SIN_PLAN")
         if op in ("nueva_frase","vista_ia","vista","detalle","simular","exportar"):
             # O_PATH checks only. Also verify the exclusions before a preview,
             # even if a different image from the same page was just shown.
@@ -639,6 +690,84 @@ def gui(sock,autoridad,fallo):
         from interfaz import mostrar_interfaz
         mostrar_interfaz(sock,fallo)
 
+def servir(s_gui,control):
+    """Attend the window until it closes or a new source needs new roles."""
+    retorno_interrumpido=False
+    try:
+        atender(s_gui,control.resolver,lambda:control.relevo)
+    except ConnectionError:
+        # La interfaz puede terminar entre la recepción de una petición y
+        # el envío de la respuesta. Cerrar todos los hijos también en ese caso.
+        retorno_interrumpido=True
+    finally:
+        control.cerrar()
+    return retorno_interrumpido
+
+def mediador(sock,s_gui,escritor,analista,lectores,datos,auth,vigiladas):
+    """Flatpak. The selector process for one source, with listing rights only."""
+    comprobar(not B.solo_lectura())
+    recinto.selector(vigiladas)
+    vigencia()
+    interrumpido=servir(s_gui,Control(escritor,analista,None,datos,auth,lectores,sock))
+    enviar(sock,{"op":"fin","interrumpido":interrumpido})
+
+def supervisar(s_gui,analista,datos,auth,ventanas,vigiladas):
+    """Flatpak. Create every role again when the person picks another source.
+
+    It never reads a file, a folder listing or a message from the window. It
+    keeps the validated folders and hands each role the rules for its own one.
+    """
+    comprobar(not B.sin_conexiones())
+    recinto.matriz(vigiladas)
+    while True:
+        escritor,p_esc=hijo(asignador)
+        lectores,p_lectores=hijo(recinto.asignar_lectura)
+        padre=p_control=None
+        copias=[]
+        relevo=interrumpido=False
+        try:
+            comprobar(inicio_hijo(lectores).get("aislado"))
+            padre,p_control=hijo(mediador,s_gui,escritor,analista,lectores,datos,auth,vigiladas,
+                                 conservar=(s_gui,escritor,analista,lectores))
+            while True:
+                q=recibir(padre)
+                comprobar("_fd" not in q and "op" in q)
+                if q["op"]=="fin":
+                    interrumpido=q["interrumpido"]
+                    break
+                try:
+                    if q["op"]=="catalogo":
+                        recinto.preparar_catalogo()
+                        r={}
+                    else:
+                        comprobar(q["op"]=="elegir" and q["i"] in (0,2),"SELECCION")
+                        r=pedir(ventanas,"carpeta",i=q["i"],ingles=q["ingles"],ventana=q["ventana"])
+                        if not r.get("cancelado"):
+                            recinto.conceder(q["i"],r["ruta"])
+                            r={"ruta":recinto.CARPETAS[q["i"]]}
+                            if q["i"]:
+                                sub,pid=hijo(asignador,(2,))
+                                copias.append(pid)
+                                r["_fd"]=sub.detach()
+                            else:
+                                relevo=True
+                except Exception as e:
+                    detalle_prueba(e)
+                    r={"error":codigo(e)}
+                responder(padre,r)
+        except (ConnectionError,Fallo) as e:
+            detalle_prueba(e)
+            relevo=False
+            interrumpido=True
+        finally:
+            terminar(padre,p_control)
+            terminar(lectores,p_lectores)
+            terminar(escritor,p_esc)
+            for pid in copias:
+                terminar(None,pid)
+        if not relevo or interrumpido:
+            return interrumpido
+
 def ejecutar():
     # Ninguna ruta personal entra en el selector hasta confirmar el sello.
     comprobar(not B.solo_ficheros_nss())
@@ -660,37 +789,41 @@ def ejecutar():
     basicas=[C.CDLL(n) for n in ("libresolv.so.2","librt.so.1","libpthread.so.0","libdl.so.2","libmvec.so.1","libutil.so.1")]
     datos=recursos()
     s_gui,p_gui=hijo(gui,auth,None)
-    escritor,p_esc=hijo(asignador)
+    ventanas=p_ventanas=None
+    if recinto.FLATPAK:
+        # The only role that ever talks to the desktop. No file access at all.
+        ventanas,p_ventanas=hijo(portal.servidor)
+        datos["ventanas"]=inicio_hijo(ventanas).get("disponible") is True
+    else:
+        escritor,p_esc=hijo(asignador)
     modelo=B.modelos_incluidos()
     with cerrar(modelo) as fd:
         analista,p_ia,estado=crear_analista(fd if fd>=0 else None,datos["swap"],datos["gpu"])
-    comprobar(not B.sin_conexiones() and not B.solo_lectura())
-    lectores=p_lectores=None
+    datos.update(estado)
     if recinto.FLATPAK:
         # Preserve *only* the kernel files needed to re-check already active
         # RAM-backed swap. A new device, lost grant or stale check fails closed.
         vigiladas=set()
         if not datos["swap"]:
             comprobar(not intercambio(vigiladas),"INTERCAMBIO")
-        lectores,p_lectores=hijo(recinto.asignar_lectura)
-        comprobar(inicio_hijo(lectores).get("aislado"))
-        recinto.selector(vigiladas)
-    datos.update(estado)
-    control=Control(escritor,analista,p_ia,datos,auth,lectores)
-    retorno_interrumpido=False
-    try:
-        atender(s_gui,control.resolver)
-    except ConnectionError:
-        # La interfaz puede terminar entre la recepción de una petición y
-        # el envío de la respuesta. Cerrar todos los hijos también en ese caso.
-        retorno_interrumpido=True
-    finally:
-        control.cerrar()
-        terminar(lectores,p_lectores)
-        terminar(control.analista,control.pid_analista)
-        terminar(escritor,p_esc)
-        estado_gui=terminar(s_gui,p_gui)
-    if estado_gui!=0 or retorno_interrumpido:
+        interrumpido=True
+        try:
+            interrumpido=supervisar(s_gui,analista,datos,auth,ventanas,vigiladas)
+        finally:
+            terminar(ventanas,p_ventanas)
+            terminar(analista,p_ia)
+            estado_gui=terminar(s_gui,p_gui)
+    else:
+        comprobar(not B.sin_conexiones() and not B.solo_lectura())
+        control=Control(escritor,analista,p_ia,datos,auth)
+        interrumpido=True
+        try:
+            interrumpido=servir(s_gui,control)
+        finally:
+            terminar(control.analista,control.pid_analista)
+            terminar(escritor,p_esc)
+            estado_gui=terminar(s_gui,p_gui)
+    if estado_gui!=0 or interrumpido:
         # A dead UI also closes its channel. Propagate the unexpected exit
         # without writing a traceback, paths or media details to any output.
         raise SystemExit(107)

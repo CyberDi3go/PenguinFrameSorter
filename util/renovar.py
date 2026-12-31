@@ -2,7 +2,7 @@
 """Proponer las huellas de una edición nueva a partir de una anterior autenticada.
 
 The previous payload must match its historical pins. The new payload may differ
-only in the files named with --cambia. Print the new pins, never write them.
+only in the files named with --cambia and add only those named with --nuevo. Print the new pins, never write them.
 Imprime las tres huellas nuevas. No modifica referencias ni ninguna carga.
 """
 import argparse
@@ -53,17 +53,19 @@ def main():
     a.add_argument("sellos",type=Path,help="Huellas históricas de la carga anterior")
     a.add_argument("nueva",type=Path,help="Carga nueva: .../carga/app/files/bin")
     a.add_argument("--cambia",nargs="+",default=[],help="Archivos cuyo cambio se ha revisado en Git")
+    a.add_argument("--nuevo",nargs="+",default=[],help="Archivos añadidos que se han revisado en Git")
     op=a.parse_args()
     op.previa,op.nueva=(Path.cwd()/p for p in (op.previa,op.nueva))
     exigir(__debug__ and os.getuid()!=0,"Usa una cuenta sin privilegios")
     exigir(op.sellos.read_text("ascii")==huellas(op.previa),"La carga anterior no es la publicada")
     x,y=inventario(op.previa),inventario(op.nueva)
-    exigir(x.keys()==y.keys(),"Archivos añadidos o retirados: "+" ".join(sorted(x.keys()^y.keys())))
+    exigir(y.keys()-x.keys()==set(op.nuevo) and not x.keys()-y.keys(),
+           "Archivos añadidos o retirados: "+" ".join(sorted(x.keys()^y.keys())))
     distintos={k for k in x if x[k]!=y[k]}
     exigir(distintos==set(op.cambia)|DERIVADOS,"Diferencias observadas: "+" ".join(sorted(distintos)))
     exigir(sha(op.nueva/"componentes.sha256").encode() in (op.nueva/"PenguinFrameSorter").read_bytes(),
            "El lanzador no lleva la suma del núcleo")
-    print("# Coinciden",len(x)-len(distintos),"de",len(x),"archivos. Cambian",*sorted(distintos))
+    print("# Coinciden",len(x)-len(distintos),"de",len(x),"archivos. Cambian",*sorted(distintos),*(["· Nuevos",*sorted(op.nuevo)] if op.nuevo else []))
     print(huellas(op.nueva),end="")
 
 

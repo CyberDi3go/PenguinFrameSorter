@@ -11,9 +11,7 @@ INGLES = {
     "Ampliar la interfaz": "Make the interface larger",
     "Resumen local": "Local summary",
     "Resumen guardado": "Summary saved",
-    "Revisa el texto antes de compartirlo. Se ha creado un archivo nuevo en la carpeta autorizada.\n\nCatalogos/Informes PenguinFrameSorter/{0}": "Review the text before sharing. A new file was created in the authorized folder.\n\nCatalogos/Informes PenguinFrameSorter/{0}",
     "Guardar .txt": "Save .txt",
-    "Se guardará solo este texto en Catalogos/Informes PenguinFrameSorter. El archivo permanecerá al cerrar la aplicación.": "Only this text will be saved in Catalogos/Informes PenguinFrameSorter. The file will remain after the app closes.",
     "Solo vista previa. Para guardar, abre el Flatpak con una carpeta privada Catalogos autorizada. Puedes mantener el perfil en memoria.": "Preview only. To save, start the Flatpak with a private Catalogos folder authorized. You can keep the profile in memory.",
     "Sin nombres, rutas, temas ni texto reconocido. Los intervalos revelan cifras aproximadas. El programa no envía el informe.": "No names, paths, topics or recognized text. Ranges reveal approximate figures. The app does not send the report.",
     "Resumen local (.txt)": "Local summary (.txt)",
@@ -131,26 +129,46 @@ INGLES = {
     "Proyecto de CyberDi3go · Código propio generado íntegramente por IA.\nGPL v3 o posterior · Sin garantía en la medida permitida por la ley.":
         "A project by CyberDi3go · Original project code generated entirely by AI.\nGPL v3 or later · No warranty to the extent allowed by law.",
     "●  Flatpak · Sin red · Landlock activo": "●  Flatpak · Offline · Landlock active",
-    "Permisos":
-        "Permissions",
-    "Sin carpeta autorizada":
-        "No folder granted",
-    "Sin acceso a tus archivos. Pulsa Permisos para autorizar una carpeta en solo lectura.":
-        "No access to your files. Select Permissions to grant read-only access to one folder.",
     "Modo en memoria no disponible. Autoriza Catalogos por separado para continuar.":
         "Memory-only mode unavailable. Grant Catalogos separately to continue.",
-    "Solo lectura. Autoriza Catalogos por separado para guardar el análisis.":
-        "Read-only. Grant Catalogos separately to save the analysis.",
-    "Origen en solo lectura. Autoriza Copias por separado para exportar.":
-        "Read-only source. Grant Copias separately to export.",
-    "Origen en solo lectura. Comprueba las rutas y usa una copia local sin sincronización.":
-        "Read-only source. Check the paths and use a local copy with sync turned off.",
-    "Autoriza una carpeta en solo lectura. Cierra la aplicación antes de cambiar los permisos.":
-        "Grant one read-only folder. Close the app before changing permissions.",
-    "El acceso de Flatpak se limita a las rutas exactas autorizadas al arrancar. Pulsa Permisos junto a la ruta para cambiar de carpeta.":
-        "Flatpak access is limited to the exact paths granted at startup. Click Permissions by the path to learn how to switch folders.",
-    "Lo más cómodo es abrir el programa con elegir-carpetas.sh, que se entrega con la aplicación y muestra ventanas para elegir. También puedes hacerlo a mano.\n\n1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la copia de trabajo en lectura. Por ejemplo, ~/Fotos:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md.":
-        "The easiest way is to start the app with elegir-carpetas.sh, supplied with it, which opens windows to choose from. You can also do it by hand.\n\n1. Close the app. In your desktop’s Flatpak permissions, grant read-only access to the full path of the working copy. For example, ~/Photos:ro. Never grant your entire home folder.\n\n2. To save the catalog, add a separate writable folder named Catalogos. For export only, add another named Copias. Use empty private folders outside the source.\n\n3. Reopen the app and check the paths. Remove the permissions on your desktop when finished. To grant them for one run only, see FLATPAK.md.",
+    "Tu escritorio no ofrece la ventana para elegir carpetas. Instala xdg-desktop-portal y vuelve a abrir la aplicación, o autoriza las carpetas a mano.\n\n1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la copia de trabajo en lectura. Por ejemplo, ~/Fotos:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md.":
+        "Your desktop does not offer the folder window. Install xdg-desktop-portal and reopen the app, or grant the folders by hand.\n\n1. Close the app. In your desktop’s Flatpak permissions, grant read-only access to the full path of the working copy. For example, ~/Photos:ro. Never grant your entire home folder.\n\n2. To save the catalog, add a separate writable folder named Catalogos. For export only, add another named Copias. Use empty private folders outside the source.\n\n3. Reopen the app and check the paths. Remove the permissions on your desktop when finished. To grant them for one run only, see FLATPAK.md.",
+    "La aplicación solo ve las carpetas que eliges en la ventana de tu escritorio. El origen se abre en solo lectura.":
+        "The app only sees the folders you choose in your desktop’s window. The source is opened read-only.",
+    "Revisa el texto antes de compartirlo. Se ha creado un archivo nuevo.\n\n{0}":
+        "Review the text before sharing it. A new file was created.\n\n{0}",
+    "Se guardará solo este texto en la carpeta del catálogo. El archivo permanecerá al cerrar la aplicación.":
+        "Only this text will be saved in the catalog folder. The file will remain after closing the app.",
+    "Elige una carpeta vacía":
+        "Choose an empty folder",
+    "Pulsa Elegir para buscar tu carpeta":
+        "Click Choose to find your folder",
+    "Falta elegir la carpeta con tus fotos y vídeos.":
+        "Choose the folder with your photos and videos first.",
+    "Falta escribir el tema que quieres buscar.":
+        "Type the topic you want to find first.",
+    "Falta marcar la casilla «{0}».":
+        "Tick the “{0}” box first.",
+    "Falta marcar la casilla de la izquierda.":
+        "Tick the box on the left first.",
+    "Falta la carpeta del catálogo.":
+        "The catalog folder is missing.",
+    "Falta la contraseña, de 8 caracteres o más.":
+        "Enter a password of 8 characters or more.",
+    "Lo guarda la aplicación en su carpeta privada, uno por cada origen.":
+        "Kept in the app’s private folder, one for each source.",
+    "Se prepara al elegir la carpeta de origen":
+        "Prepared when you choose the source folder",
+    "Pulsa Elegir y busca la carpeta con tus fotos y vídeos. La aplicación solo verá esa carpeta, en solo lectura.":
+        "Click Choose and find the folder with your photos and videos. The app will only see that folder, read-only.",
+    "Origen en solo lectura. Usa una copia local sin sincronización. La carpeta de las copias se elige al exportar.":
+        "Read-only source. Use a local copy with sync turned off. You choose the folder for the copies when exporting.",
+    "Elige una carpeta concreta de tu carpeta personal o de un disco. No sirven la carpeta personal completa, las ocultas ni las del sistema.":
+        "Choose a specific folder in your home folder or on a disk. Your whole home folder, hidden folders and system folders are not accepted.",
+    "No se pudo abrir la ventana de carpetas del escritorio. Comprueba que xdg-desktop-portal está instalado y vuelve a intentarlo.":
+        "The desktop folder window could not be opened. Check that xdg-desktop-portal is installed and try again.",
+    "Esa carpeta ya contiene otros archivos. Elige una vacía o una que solo tenga copias de esta aplicación.":
+        "That folder already contains other files. Choose an empty one or one that only holds copies from this app.",
     "Flatpak · cálculo por CPU": "Flatpak · CPU processing",
     "Carpetas de Flatpak": "Flatpak folders",
     "Selección": "Selection",
@@ -859,8 +877,6 @@ INGLES = {
         "Could not verify or start the local model. Operation stopped.",
     "Archivo con varios enlaces. Se ha omitido para respetar los límites del origen.":
         "File with multiple hard links. Skipped to respect the source boundary.",
-    "Usa carpetas privadas dedicadas a Catalogos y Copias. Elige carpetas nuevas si ya contienen otros archivos.":
-        "Use dedicated private folders for Catalogos and Copias. Choose new folders if they already contain other files.",
     "Formato sin identificar.": "Unknown format.",
     "Límite de seguridad alcanzado.": "Safety limit reached.",
     "Comprueba la selección y los valores introducidos.":

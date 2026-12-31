@@ -68,6 +68,9 @@ def locales(p,tabla,objetivo=True):
     for n,(sitio,fs,dev,raiz,disco,opciones) in tabla.items():
         if debajo(p,sitio):
             if fs not in LOCALES:
+                if recinto.FLATPAK and recinto.entregada(p,n,tabla[n]):
+                    candidatos.append((len(sitio),n))
+                    continue
                 # El árbol de /dev no se enumera. Se admite su tmpfs de usuario.
                 if (sitio=="/dev" and debajo(p,"/dev/shm")) or (
                     sitio=="/" and fs=="overlay" and debajo(p,"/dev/shm")):
@@ -114,7 +117,8 @@ def anclar(p,tabla=None,objetivo=True,archivo=False,vetadas=frozenset(),*,origen
                       stat.S_ISDIR(t.st_mode),"ENLACE")
             m=B.montaje(n)
             comprobar(m in tabla and debajo(prefijo,tabla[m][0]),"LOCAL")
-            comprobar(tabla[m][1] in LOCALES or (debajo(p,"/dev/shm") and prefijo=="/dev"),"LOCAL")
+            comprobar(tabla[m][1] in LOCALES or (debajo(p,"/dev/shm") and prefijo=="/dev") or
+                      (recinto.FLATPAK and recinto.es_portal(m,tabla[m])),"LOCAL")
             if origen is not None and prefijo==origen[0]:
                 comprobar(disco(n,tabla)==origen[1],"CAMBIO")
             # Una sustitución del punto de montaje no se resuelve en su directorio subyacente.
@@ -153,6 +157,8 @@ def ascendencia(fd):
         os.close(d)
 
 def separar(rutas,prohibidas,tabla):
+    if recinto.FLATPAK:
+        recinto.independientes(rutas)
     vistas=[]
     ids=set()
     ancestros=set()
@@ -190,6 +196,9 @@ def disco(fd,tabla):
     n=B.montaje(fd)
     comprobar(n in tabla,"CAMBIO")
     _,fs,dev,raiz,dispositivo,_=tabla[n]
+    if recinto.FLATPAK and recinto.es_portal(n,tabla[n]):
+        # The portal gives no filesystem type or creation date.
+        return [*identidad(os.fstat(fd)),"portal","",raiz,"",B.nacimiento(fd)]
     # st_dev e inodo se vuelven a contrastar. Si cambia un dato se requiere revisión.
     return [*identidad(os.fstat(fd)),fs,dev,raiz,dispositivo,B.nacimiento(fd)]
 
@@ -345,9 +354,9 @@ def lector(sock,origen,montaje,exclusiones):
             comprobar(B.enlazar_ro(d,os.fsencode(montaje),0)==0)
         os.close(origen)
         encerrar(montaje)
-    comprobar(os.statvfs(".").f_flag & os.ST_RDONLY)
-    proteger()
     raiz=os.open(".",RUTA|os.O_DIRECTORY)
+    comprobar(recinto.protegida(raiz) if recinto.FLATPAK else os.statvfs(".").f_flag & os.ST_RDONLY)
+    proteger()
     bloqueadas=set(exclusiones)
     vetadas={tuple(d[:2]) for d in exclusiones.values()} if isinstance(exclusiones,dict) else set()
     flujo=None

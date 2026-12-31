@@ -19,7 +19,7 @@ An independent trusted reference is essential. If a third party replaces both an
 
 ## Package scope
 
-The table below describes the **portable** build. Only run the launcher from a complete, verified folder. The **[Flatpak build](FLATPAK.md#english)** adds package isolation, the Freedesktop runtime and role-specific Landlock restrictions. It is CPU-only. There is no initial permission to access personal folders. Grant at most one read-only source and separate writable locations for the catalog and export. Keep the roles separate and unrelated data outside the granted folders.
+The table below describes the **portable** build. Only run the launcher from a complete, verified folder. The **[Flatpak build](FLATPAK.md#english)** adds package isolation, the Freedesktop runtime and role-specific Landlock restrictions. It is CPU-only. There is no initial permission to access personal folders. A folder picked in the desktop window is protected by Landlock and call filters, without a read-only mount. [Differences](FLATPAK.md#choosing-the-folder-in-the-app). For manual access, grant at most one read-only source and separate writable locations for the catalog and export. Keep the roles separate and unrelated data outside the granted folders.
 
 Each granted Flatpak path is exact. For a test with a subfolder, grant only that subfolder. The selector only serves directory requests under the confirmed source. The reader is further confined by Landlock. Exclusions within the source are enforced in the application. For kernel-level separation keep data outside the granted roots. Both builds need access to their own code, system resources and the information needed to check the environment. These restrictions do not extend to other desktop applications.
 

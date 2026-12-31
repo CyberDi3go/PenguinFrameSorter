@@ -3,7 +3,7 @@
 This script is placed under a private /app override for one process only.
 It must not be included in the exported application or platform.
 """
-import os,sys,errno,socket
+import os,re,sys,errno,socket
 assert __debug__ and os.getuid()==1000 and os.geteuid()==1000 and os.getcwd()=="/app/bin"
 # Exact guest kernel releases, including the isolated User-mode Linux lab.
 assert os.uname().release in ("7.3.11-arch1-2","6.12.122+deb13-amd64","6.12.123-pfs-lab")
@@ -172,8 +172,13 @@ def probar():
     recinto.preparacion()
     cantidad=3 if len(sys.argv)==1 else ("vacio","lectura","catalogo").index(sys.argv[1])
     raices=tuple("/datos/home/Muestra local/"+r for r in ("Álbum de ensayo","Catalogos","Copias"))
-    assert recinto.CARPETAS==tuple(p if i<cantidad else "" for i,p in enumerate(raices))
-    assert set(recinto.ACTIVAS)==set(raices[:cantidad])
+    propio=recinto.CARPETAS[1] if cantidad==1 else ""
+    if propio:
+        assert re.fullmatch(r"/var/data/Catalogos/[0-9a-f]{24}",propio) and not os.path.lexists(propio)
+        assert recinto.CARPETAS==(raices[0],propio,"") and set(recinto.ACTIVAS)=={raices[0],propio}
+    else:
+        assert recinto.CARPETAS==tuple(p if i<cantidad else "" for i,p in enumerate(raices))
+        assert set(recinto.ACTIVAS)==set(raices[:cantidad])
     # Existing unshared siblings are invisible even before per-role Landlock.
     assert not any(os.path.lexists(p) for p in (*raices[cantidad:],"/datos/home/Extra","/datos/home/.pf-local"))
     for i,p in enumerate(raices):

@@ -66,7 +66,7 @@ def perfiles(idioma):
             padre.destino=LIMITES[2] if n==3 else ""
             padre.galeria=SimpleNamespace(res=dict(principales=1,adicionales=0,tipos={},privadas=0))
             rutas=tuple(r if i<n else "" for i,r in enumerate(LIMITES))
-            padre.info=dict(carpetas_fp=rutas,montadas_fp=list(map(bool,rutas)),swap=swap,
+            padre.info=dict(propio=False,elegible=False,carpetas_fp=rutas,montadas_fp=list(map(bool,rutas)),swap=swap,
                 modelos={"clip.f16":True,"bpe.gz":True,"yunet.onnx":True,"sface.onnx":True},
                 cpu=4,ram=4*2**30,ocr=True,gpu=[])
             p=Portada(padre)
@@ -77,7 +77,7 @@ def perfiles(idioma):
             b.cargar(padre.info)
             b.frase.setText("playa al atardecer" if idioma=="es" else "beach at sunset")
             assert not b.avanzar.isEnabled() and not p.avanzar.isEnabled()
-            assert p.elegir_origen.text()==b.elegir.text()==("Permisos" if idioma=="es" else "Permissions")
+            assert p.elegir_origen.text()==b.elegir.text()==("Elegir…" if idioma=="es" else "Choose…")
             assert p.ram.isChecked()==(n==1 and not swap)
             assert p.ram.isEnabled()!=swap
             if n==1 and swap:
@@ -90,6 +90,7 @@ def perfiles(idioma):
             b.solo.setChecked(True)
             assert b.avanzar.isEnabled()==(n>0 and not swap)
             assert p.avanzar.isEnabled()==(n>=2 or (n==1 and not swap))
+            assert bool(p.falta.text())!=p.avanzar.isEnabled()
             if n>=2 and not swap:
                 p.ram.click()
                 assert p.ram.isChecked() and p.avanzar.isEnabled() and not p.trabajo.text()

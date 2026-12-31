@@ -51,6 +51,8 @@ int pf_preparar(void) {
 
 /* 0: read-only file. 1: read-only tree. 2: catalog. 3: copy writer.
  * 4: directory listing only. Never grant file reads to the UI selector.
+ * 5: root of the document portal, for the supervisor alone. This virtual
+ * directory has no statvfs. The roles it starts use modes 1 to 4 below it.
  * Directories must not stand in for single files. No device or socket
  * creation, cross-directory reparenting, or execution, even for the writer.
  */
@@ -67,8 +69,8 @@ int pf_restringir(int n,const int *fds,const int *modo) {
     int r=-1;
     for(int j=0;j<n;j++){
         struct stat st;
-        struct statvfs fs;
-        if(fds[j]<0 || fstat(fds[j],&st) || fstatvfs(fds[j],&fs)) goto salir;
+        struct statvfs fs={0};
+        if(fds[j]<0 || fstat(fds[j],&st) || (modo[j]!=5 && fstatvfs(fds[j],&fs))) goto salir;
         if((!modo[j] && !S_ISREG(st.st_mode)) || (modo[j] && !S_ISDIR(st.st_mode))) goto salir;
         uint64_t permisos;
         switch(modo[j]){
@@ -77,9 +79,10 @@ int pf_restringir(int n,const int *fds,const int *modo) {
         case 2: permisos=LIBRETA; break;
         case 3: permisos=CREAR|LANDLOCK_ACCESS_FS_REMOVE_FILE; break;
         case 4: permisos=LANDLOCK_ACCESS_FS_READ_DIR; break;
+        case 5: permisos=LIBRETA; break;
         default: goto salir;
         }
-        if((modo[j]==2 || modo[j]==3) &&
+        if((modo[j]==2 || modo[j]==3 || modo[j]==5) &&
            (fs.f_flag&ST_RDONLY || st.st_uid!=getuid() || (st.st_mode&0022))) goto salir;
         struct landlock_path_beneath_attr regla={.allowed_access=permisos,.parent_fd=fds[j]};
         if(syscall(SYS_landlock_add_rule,reglas,LANDLOCK_RULE_PATH_BENEATH,&regla,0)) goto salir;

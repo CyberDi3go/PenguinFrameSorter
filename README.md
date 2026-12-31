@@ -43,7 +43,7 @@ La interfaz empieza en español y modo oscuro. Puedes elegir inglés y tema clar
 
 ### Instalar y abrir en Linux
 
-**Versión 1.0.1.** Añade el [tamaño ajustable de la interfaz](manual/USO.md#tamaño-de-la-ventana-y-de-la-letra) para pantallas de mucha densidad y conserva todas las funciones de la 1.0, incluido el [resumen local opcional](#un-informe-sin-adjuntar-la-colección). También trae [`elegir-carpetas.sh`](plataformas/flatpak/elegir-carpetas.sh), que abre el selector del escritorio y arranca la aplicación solo con las carpetas elegidas. Los catálogos de la 1.0 siguen siendo válidos. Si tienes una compilación anterior, cierra la aplicación y añade `--reinstall` a la orden de instalación. La [etiqueta `v1.0`](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) apunta todavía al código de la primera edición. Las [sumas históricas](terceros/historico) se conservan.
+**Versión 1.0.1.** Añade el [tamaño ajustable de la interfaz](manual/USO.md#tamaño-de-la-ventana-y-de-la-letra) para pantallas de mucha densidad y conserva todas las funciones de la 1.0, incluido el [resumen local opcional](#un-informe-sin-adjuntar-la-colección). El botón **Elegir…** abre la [ventana de carpetas de tu escritorio](manual/USO.md#abrir-una-sesión) y la pantalla de inicio dice qué falta para empezar. Los catálogos de la 1.0 siguen siendo válidos. Si tienes una compilación anterior, cierra la aplicación y añade `--reinstall` a la orden de instalación. La [etiqueta `v1.0`](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) apunta todavía al código de la primera edición. Las [sumas históricas](terceros/historico) se conservan.
 
 La edición 1.0.1 para x86_64 utiliza **un único archivo de aplicación**. Incluye modelos de IA, OCR, lectores de imágenes y vídeo, guía y licencias. Se necesita Flatpak de tu distribución, una sesión local de confianza con X11 o Xwayland, seccomp y Landlock ABI 5 o superior. El gestor puede descargar la plataforma compartida Freedesktop 26.08 desde Flathub durante la instalación. La aplicación trabaja sin red. [Instalación sin conexión y requisitos](manual/USO.md#antes-de-elegir-una-carpeta).
 
@@ -67,7 +67,9 @@ flatpak install --user --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
-Solo se espera el socket local `x11`. Para **buscar** en una carpeta concreta, sustituye el ejemplo por la ruta de tu copia sin cambiar `:ro`.
+Solo se espera el socket local `x11`. Abre la aplicación desde el menú y pulsa **Elegir…** para buscar tu carpeta de fotos. Marca que conservas otra copia y pulsa **Revisar carpetas**. El catálogo se guarda solo y la carpeta de las copias se pide al exportar. No hace falta nada más.
+
+La carpeta elegida así se abre en solo lectura dentro de la aplicación, con Landlock y filtros de llamadas. Si además quieres que Flatpak la monte en solo lectura, o tu escritorio no ofrece esa ventana, concede las rutas a mano. Consulta las [diferencias](manual/FLATPAK.md#elegir-la-carpeta-en-la-aplicación). Para **buscar** en una carpeta concreta, sustituye el ejemplo por la ruta de tu copia sin cambiar `:ro`.
 
 ```sh
 flatpak run --user '--filesystem=~/Fotos de trabajo:ro' local.pfsorter.PenguinFrameSorter//1.0
