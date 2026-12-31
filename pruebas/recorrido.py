@@ -255,7 +255,7 @@ def guardar_resumen(p,raiz):
     archivo,=salida.iterdir()
     assert archivo.name=="PenguinFrameSorter-001.txt" and archivo.lstat().st_mode&0o777==0o600
     s=archivo.read_text("utf-8")
-    assert s.startswith("Penguin Frame Sorter 1.0  /  Resumen local\n") and len(s)<4096
+    assert s.startswith("Penguin Frame Sorter 1.0.1  /  Resumen local\n") and len(s)<4096
     assert "Medios encontrados · 5–9" in s and str(raiz) not in s
     assert not re.search(r"[0-9a-f]{24}|\.[a-zA-Z]{2,5}\b",s)
     print("Resumen voluntario · vista previa sin escritura y un archivo 0600 sin rutas ni nombres.",flush=True)

@@ -107,6 +107,8 @@ class Ventana(QMainWindow):
         self.setWindowTitle(tr("Penguin Frame Sorter  ·  Archivo local"))
         self.info={}
         self.bus=Puente(sock)
+        for tecla,paso in (("Ctrl++",1),("Ctrl+=",1),("Ctrl+-",-1),("Ctrl+0",0)):
+            QShortcut(QKeySequence(tecla),self,activated=lambda paso=paso:self.ampliar(paso)).setAutoRepeat(False)
         self.origen=self.trabajo=self.destino=""
         self.disponible=self.trabajando=self.resumen_listo=False
         self.menu_activo=False
@@ -118,7 +120,7 @@ class Ventana(QMainWindow):
         self.timer.setInterval(460)
         self.timer.timeout.connect(self.consultar)
         self.pidiendo=False
-        self.setMinimumSize(984,665)
+        self.setMinimumSize(*MINIMO)
         self.resize(1340,855)
         self.construir()
         self.bus.pedir("inicio",self.inicial)
@@ -128,8 +130,7 @@ class Ventana(QMainWindow):
         lateral=QFrame()
         lateral.setObjectName("rail")
         lateral.setFixedWidth(220)
-        marca=QLabel()
-        marca.setPixmap(icono_pfsorter(42))
+        self.marca=marca=QLabel()
         logo=etiqueta("Penguin\nFrame Sorter","h1")
         logo.setStyleSheet("font-size:17px;letter-spacing:-.3px;")
         self.bts={}
@@ -160,8 +161,18 @@ class Ventana(QMainWindow):
         self.idioma=boton("Español" if en_ingles() else "English",self.cambiar_idioma,"preferencia")
         self.tema=boton("",self.cambiar_tema,"preferencia")
         self.rotular_tema()
-        lateral.setLayout(caja([(scroll,1),fila((self.idioma,1),(self.tema,1),espacio=6),linea(),
-            self.configurar,self.conexion,etiqueta(tr("1.0   ·   Sin conexión") if recinto.FLATPAK else tr("1.0-dev   ·   Validación"),"menor")],margen=15,espacio=8))
+        self.menor=boton("A−",lambda:self.ampliar(-1),"preferencia")
+        self.mayor=boton("A+",lambda:self.ampliar(1),"preferencia")
+        self.tam=etiqueta("","menor")
+        self.tam.setAlignment(Qt.AlignCenter)
+        self.menor.setAccessibleName(tr("Reducir el tamaño de la interfaz"))
+        self.mayor.setAccessibleName(tr("Ampliar la interfaz"))
+        self.menor.setToolTip(self.menor.accessibleName()+"  ·  Ctrl+−")
+        self.mayor.setToolTip(self.mayor.accessibleName()+"  ·  Ctrl++")
+        self.rotular_tamano()
+        lateral.setLayout(caja([(scroll,1),fila((self.menor,1),(self.tam,1),(self.mayor,1),espacio=6),
+            fila((self.idioma,1),(self.tema,1),espacio=6),linea(),
+            self.configurar,self.conexion,etiqueta(tr("1.0.1   ·   Sin conexión") if recinto.FLATPAK else tr("1.0-dev   ·   Validación"),"menor")],margen=15,espacio=8))
         self.ubicacion=etiqueta(tr("Archivo local"),"h3")
         self.ubicacion.setMinimumWidth(75)
         self.ubicacion.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
@@ -199,6 +210,23 @@ class Ventana(QMainWindow):
         self.setCentralWidget(w)
         self.bts["Selección"].setChecked(True)
         self.navegacion()
+
+    def rotular_tamano(self):
+        k,todos=tamano(),tamanos(self.screen())
+        self.marca.setPixmap(icono_pfsorter(42,k/100))
+        self.tam.setText(f"{k} %")
+        self.menor.setEnabled(k>todos[0])
+        self.mayor.setEnabled(k<todos[-1])
+
+    def ampliar(self,paso):
+        """Cambiar el tamaño de toda la interfaz. Con 0 vuelve al 100 %."""
+        k,todos=tamano(),tamanos(self.screen())
+        nuevo=100 if not paso else next((z for z in (todos if paso>0 else reversed(todos))
+                                         if (z-k)*paso>0),k)
+        if nuevo==k or self.cerrando or QApplication.activeModalWidget():
+            return
+        cambiar_tamano(self,nuevo)
+        self.rotular_tamano()
 
     def rotular_tema(self):
         self.tema.setText("◐  "+tr("Oscuro") if tema_claro() else "☀  "+tr("Claro"))
@@ -664,7 +692,9 @@ class Ventana(QMainWindow):
         ev.accept()
 
 def mostrar_interfaz(sock,fallo):
+    preparar_pantalla()
     app=QApplication(["PenguinFrameSorter"])
+    tamano_inicial(app)
     app.setApplicationName("Penguin Frame Sorter")
     app.setOrganizationName("Penguin Frame Sorter")
     app.setQuitOnLastWindowClosed(True)

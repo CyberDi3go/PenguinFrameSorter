@@ -118,6 +118,15 @@ def paso(w):
     QTest.qWait(210)
     assert w.galeria.total==3
     captura(w,"repetidas")
+    # Cambiar el tamaño con la colección abierta conserva la vista y los datos.
+    from estilo import tamano
+    w.ampliar(1)
+    QTest.qWait(400)
+    assert tamano()==125 and w.isVisible() and w.stack.currentIndex()==2 and w.galeria.total==3
+    captura(w,"repetidas-125")
+    w.ampliar(0)
+    QTest.qWait(300)
+    assert tamano()==100 and w.galeria.total==3
     g=w.galeria
     if en_ingles():
         assert g.titulo.text()=="Duplicates" and len(g.nombres)==14
@@ -292,7 +301,7 @@ def busqueda(w):
     def inspeccionar():
         d=QApplication.activeModalWidget()
         assert d and d.windowTitle()==tr("Resumen local")
-        texto=next(q.text() for q in d.findChildren(QLabel) if q.text().startswith("Penguin Frame Sorter 1.0  /  "))
+        texto=next(q.text() for q in d.findChildren(QLabel) if q.text().startswith("Penguin Frame Sorter 1.0.1  /  "))
         assert ("Completed queries" if en_ingles() else "Consultas completadas")+" · 1–4" in texto
         assert b.frase.text() not in texto and w.origen not in texto
         guardar=next(q for q in d.findChildren(QPushButton) if q.property("qa")=="guardarResumen")

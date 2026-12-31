@@ -2,6 +2,7 @@
 import sys
 import os
 import math
+import ctypes as C
 from PyQt5.QtCore import (Qt,QSize,QPoint,QPointF,QRectF,QRect,QTimer,QEvent,QObject,
     QThread,pyqtSignal,pyqtSlot,QEventLoop,QItemSelectionModel)
 from PyQt5.QtGui import (QColor,QFont,QPalette,QIcon,QPainter,QPen,QBrush,QPainterPath,
@@ -105,6 +106,8 @@ QListWidget#miniaturas {padding:0px;background:#11171c;border:none;}
 QPushButton#preferencia {padding:5px 9px;border-radius:7px;font-size:12px;}
 QLabel#conexion {color:#7ce3c2;font-size:12px;}
 """
+
+MINIMO=(984,665)
 
 def aplicar_tema(claro):
     app=QApplication.instance()
@@ -319,9 +322,17 @@ def imagen_rgb(z):
         return QPixmap()
     return QPixmap.fromImage(QImage(b,w,h,w*3,QImage.Format_RGB888).copy())
 
-def icono_pfsorter(t=64):
+def encajar(pix,tam,w):
+    """Ajustar una muestra a los píxeles reales de la ventana, sin emborronarla."""
+    d=w.devicePixelRatioF()
+    z=pix.scaled(tam*d,Qt.KeepAspectRatio,Qt.SmoothTransformation)
+    z.setDevicePixelRatio(d)
+    return z
+
+def icono_pfsorter(t=64,detalle=1):
     """Render the built-in paths directly. No image decoder or filesystem access."""
-    lienzo=QPixmap(t,t)
+    lienzo=QPixmap(round(t*detalle),round(t*detalle))
+    lienzo.setDevicePixelRatio(detalle)
     lienzo.fill(Qt.transparent)
     p=QPainter(lienzo)
     p.setRenderHint(QPainter.Antialiasing)
@@ -508,6 +519,73 @@ def seleccion_local(q,ev):
         return False
     ev.accept()
     return True
+
+# Tamaño de la interfaz en esta sesión. Qt amplía texto, controles y dibujos con
+# la nitidez de la pantalla. El factor del escritorio (Xft.dpi) llega por X11.
+TAMANOS=(100,125,150,175,200,250,300)
+_tamano=100
+_propio=1.0
+
+def preparar_pantalla():
+    """Antes de crear QApplication. No lee variables, archivos ni servicios."""
+    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
+    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
+    QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
+
+def _fijar(pct):
+    """Qt solo expone este factor en C++. La biblioteca es la incluida y anclada."""
+    global _tamano
+    q=C.CDLL("libQt5Gui.so.5",mode=os.RTLD_NOW|os.RTLD_NOLOAD)
+    f=q._ZN15QHighDpiScaling15setGlobalFactorEd
+    f.argtypes,f.restype=[C.c_double],None
+    f(pct/100/_propio)
+    _tamano=pct
+
+def tamano():
+    return _tamano
+
+def _pixeles(pantalla):
+    """Zona útil en píxeles reales, sea cual sea el tamaño elegido."""
+    z=pantalla.availableGeometry()
+    return z.width()*_tamano/100,z.height()*_tamano/100
+
+def tamanos(pantalla):
+    """Tamaños con los que la ventana mínima todavía cabe en la pantalla."""
+    ancho,alto=_pixeles(pantalla)
+    return [k for k in TAMANOS if k==100 or MINIMO[0]*k<=100*ancho and (MINIMO[1]+30)*k<=100*alto]
+
+def tamano_inicial(app):
+    global _propio,_tamano
+    pantalla=app.primaryScreen()
+    if pantalla is None:
+        return
+    _propio=max(.1,pantalla.devicePixelRatio())
+    _tamano=_propio*100
+    ancho,alto=_pixeles(pantalla)
+    # Muchos escritorios no comunican su escala a X11. En una pantalla de 4K
+    # sin ese dato, la letra de 13 píxeles no se puede leer.
+    ideal=_propio*100 if _propio>=1.1 else 150 if min(ancho,alto)>=1900 else 100
+    _fijar(min(tamanos(pantalla),key=lambda k:(abs(k-ideal),k)))
+
+def cambiar_tamano(ventana,pct):
+    """Recrear las ventanas nativas con otro factor. El contenido no cambia."""
+    maxima=ventana.isMaximized()
+    ancho,alto=ventana.width()*_tamano/pct,ventana.height()*_tamano/pct
+    app=QApplication.instance()
+    seguir=app.quitOnLastWindowClosed()
+    app.setQuitOnLastWindowClosed(False)
+    try:
+        ventana.hide()
+        for w in app.topLevelWindows():
+            w.destroy()
+        _fijar(pct)
+        if not maxima:
+            ventana.resize(round(ancho),round(alto))
+        ventana.showMaximized() if maxima else ventana.show()
+        ventana.raise_()
+        ventana.activateWindow()
+    finally:
+        app.setQuitOnLastWindowClosed(seguir)
 
 def ajustar_ventana(obj):
     pantalla=obj.screen()

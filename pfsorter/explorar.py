@@ -225,7 +225,7 @@ class ImagenIA(QDialog):
 
     def ajustar(self):
         if not self.pix.isNull():
-            self.imagen.setPixmap(self.pix.scaled(self.imagen.size(),Qt.KeepAspectRatio,Qt.SmoothTransformation))
+            self.imagen.setPixmap(encajar(self.pix,self.imagen.size(),self))
 
     def resizeEvent(self,ev):
         super().resizeEvent(ev)

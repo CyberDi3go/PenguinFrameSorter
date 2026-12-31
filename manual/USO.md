@@ -1,4 +1,4 @@
-# Penguin Frame Sorter 1.0 · Linux x86_64
+# Penguin Frame Sorter 1.0.1 · Linux x86_64
 
 [English](#english) · CyberDi3go · GPL-3.0-or-later
 
@@ -14,12 +14,12 @@ En Arch Linux instala antes `flatpak` y `xorg-xwayland` con `pacman`. En Debian 
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-sha256sum PenguinFrameSorter-1.0-x86_64.flatpak
-flatpak install --user --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak
+sha256sum PenguinFrameSorter-1.0.1-x86_64.flatpak
+flatpak install --user --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
-Si ya tienes instalada una compilación previa (la primera 1.0 o la 1.0.1), todas usan la rama `1.0`. Cierra las sesiones y añade `--reinstall` a la orden de instalación del paquete verificado. El único permiso de contexto esperado es el socket local `x11`. Para instalar sin red, comprueba primero `flatpak info --user org.freedesktop.Platform//26.08` y, si está disponible, utiliza `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak`. Sin la plataforma, detente. Nunca desactives protecciones para forzar el arranque.
+Si ya tienes instalada una compilación previa, todas usan la rama `1.0` y los catálogos siguen siendo válidos. Cierra las sesiones y añade `--reinstall` a la orden de instalación del paquete verificado. El único permiso de contexto esperado es el socket local `x11`. Para instalar sin red, comprueba primero `flatpak info --user org.freedesktop.Platform//26.08` y, si está disponible, utiliza `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. Sin la plataforma, detente. Nunca desactives protecciones para forzar el arranque.
 
 ## Abrir una sesión
 
@@ -52,6 +52,10 @@ Se admiten subcarpetas de tu directorio personal y de un volumen local en `/run/
 5. Revisa las sugerencias por tema, las dudas y las incidencias. Elige si quieres ver contenido privado en pantalla. El vídeo se analiza por muestras y un formato, códec o archivo dañado puede impedir la lectura. No se garantiza precisión perfecta.
 6. Simula la exportación y deja desactivada la ordenación por fecha si prefieres solo temas. Comprueba espacio, conteos y ubicación. Autoriza por separado las copias privadas. Los medios repetidos se conservan. Se crea una carpeta nueva `PenguinFrameSorter-…`, sin sustituir el origen. Las copias conservan el contenido, incluidos los metadatos internos. El sistema de archivos puede cambiar fechas de creación, permisos y otros atributos.
 7. Comprueba **Informes**, las incidencias y las copias en el gestor de archivos. Un resultado incompleto, un aviso de atributos o una copia sin verificar exige revisión. No uses el recuento de copias para decidir si puedes borrar algo. Si hay un corte, vuelve a abrir las mismas rutas y el mismo catálogo, revisa las exclusiones y reanuda. No manipules archivos parciales durante el proceso.
+
+## Tamaño de la ventana y de la letra
+
+Los botones **A−** y **A+**, abajo a la izquierda, cambian el tamaño de toda la interfaz entre 100 % y 300 %, según lo que quepa en tu pantalla. También puedes usar `Ctrl` `+`, `Ctrl` `-` y `Ctrl` `0`. No interrumpe el trabajo en curso. Las vistas privadas pueden volver a ocultarse. Al abrir se sigue la escala que tu escritorio comunica a X11. Si no la comunica, una pantalla 4K empieza al 150 %. El tamaño no se guarda entre sesiones. Con una ventana de diálogo abierta, ciérrala antes de cambiarlo.
 
 ## Colecciones grandes
 
@@ -97,12 +101,12 @@ On Arch Linux first install `flatpak` and `xorg-xwayland` with `pacman`. On Debi
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-sha256sum PenguinFrameSorter-1.0-x86_64.flatpak
-flatpak install --user --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak
+sha256sum PenguinFrameSorter-1.0.1-x86_64.flatpak
+flatpak install --user --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
-Earlier builds (the first 1.0 and 1.0.1) share the `1.0` branch. If one is installed, close active sessions and add `--reinstall` to the verified bundle installation command. Expect only the local `x11` socket in the context. To install offline, first check `flatpak info --user org.freedesktop.Platform//26.08`. With the verified runtime already present use `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak`. Stop if unavailable. Never weaken protections to get past a blocked start.
+Earlier builds share the `1.0` branch and catalogs remain valid. If one is installed, close active sessions and add `--reinstall` to the verified bundle installation command. Expect only the local `x11` socket in the context. To install offline, first check `flatpak info --user org.freedesktop.Platform//26.08`. With the verified runtime already present use `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. Stop if unavailable. Never weaken protections to get past a blocked start.
 
 The desktop launcher has no media access by default. These commands apply to **one session**. Substitute the exact path of your working copy. Keep the quotes and `:ro`. Never grant the entire home or disk. For **search only**, use the first command. For **folder export**, create two empty private folders called `Catalogos` and `Copias`, separate from one another and the source. Then use the second command. Omit the `Copias` line to save a catalog without authorizing export.
 
@@ -129,6 +133,10 @@ Choose a local directory, preferably on ext4, under your home or below `/run/med
 5. Review topics, uncertain matches and issues. Choose when to reveal private previews. Video sampling can miss scenes. Unsupported and damaged media may be unreadable. Never assume perfect recognition.
 6. Simulate the copy plan. Leave date grouping off for topic folders. Review space, counts and paths. Approve private copies separately. Duplicates are retained in a new `PenguinFrameSorter-…` tree. Byte verification includes embedded metadata. Creation times, permissions and other filesystem attributes may differ.
 7. Check reports, issues and files in the exported tree. Investigate incomplete, unverified or limited results. Never use a copy count to decide what to delete. After interruption, open the same paths and catalog, review exclusions and resume. Leave partial files untouched.
+
+### Window and text size
+
+The **A−** and **A+** buttons at the bottom left resize the whole interface from 100% to 300%, depending on what fits your screen. `Ctrl` `+`, `Ctrl` `-` and `Ctrl` `0` work too. Running work continues. Private previews may be hidden again. At startup the app follows the scale your desktop reports to X11. Without one, a 4K screen starts at 150%. The size is not kept between sessions. Close any open dialog before changing it.
 
 ### Large collections
 

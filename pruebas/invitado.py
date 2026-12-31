@@ -419,7 +419,7 @@ class Panel:
         t=archivo.lstat()
         assert stat.S_ISREG(t.st_mode) and stat.S_IMODE(t.st_mode)==0o600 and t.st_nlink==1 and 0<t.st_size<4096
         s=archivo.read_text("utf-8")
-        assert s.startswith("Penguin Frame Sorter 1.0  /  Resumen local\n")
+        assert s.startswith("Penguin Frame Sorter 1.0.1  /  Resumen local\n")
         assert "Catálogo · Análisis · Finalizada" in s and "Medios encontrados · 5–9" in s
         assert "Fotos encontradas · 5–9" in s and "Vídeos encontrados · 1–4" in s
         assert all(m not in s for m in (str(origen),str(catalogos),str(copias),"Álbum de ensayo","memoria.sqlite","/datos/"))

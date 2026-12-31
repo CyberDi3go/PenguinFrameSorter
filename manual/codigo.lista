@@ -188,6 +188,7 @@ pruebas/selector.py
 pruebas/serie.py
 pruebas/superficies.py
 pruebas/tablas.py
+pruebas/tamanos.py
 pruebas/tecnologia.py
 pruebas/temas.py
 pruebas/test_fallos.py
@@ -236,12 +237,15 @@ terceros/flatpak-1.0.spdx.json
 terceros/flatpak-laboratorio.tsv
 terceros/fuentes-kit.tsv
 terceros/fuentes.tsv
+terceros/historico/flatpak-1.0-definitiva.sha256
+terceros/historico/flatpak-1.0-definitiva.spdx.json
 terceros/historico/flatpak-1.0-inicial.sha256
 terceros/historico/flatpak-1.0-inicial.spdx.json
 terceros/historico/flatpak-1.0-previa.sha256
 terceros/historico/flatpak-1.0-previa.spdx.json
 terceros/historico/flatpak-1.0.1.sha256
 terceros/historico/flatpak-1.0.1.spdx.json
+terceros/historico/publicacion-1.0-definitiva.sha256
 terceros/historico/publicacion-1.0-inicial.sha256
 terceros/historico/publicacion-1.0-previa.sha256
 terceros/historico/publicacion-1.0.1.sha256

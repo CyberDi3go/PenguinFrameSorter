@@ -41,7 +41,7 @@ def generar(flatpak=False):
     pines="publicacion-1.0.sha256" if flatpak else "publicacion.sha256"
     sello={n:h for h,n in (s.split("  ",1) for s in
            (TERCEROS/pines).read_text().splitlines())}
-    agregar(paquete("PenguinFrameSorter","PenguinFrameSorter","1.0" if flatpak else "1.0-dev","PenguinFrameSorter",sello["PenguinFrameSorter"],"NONE","GPL-3.0-or-later",
+    agregar(paquete("PenguinFrameSorter","PenguinFrameSorter","1.0.1" if flatpak else "1.0-dev","PenguinFrameSorter",sello["PenguinFrameSorter"],"NONE","GPL-3.0-or-later",
            "Suma del lanzador estático. SHA-256 del inventario de su núcleo "+sello["componentes.sha256"]+
            ". La licencia indicada corresponde al código propio. Véanse los avisos de cada componente."),None)
     relacion("SPDXRef-DOCUMENT","DESCRIBES","SPDXRef-PenguinFrameSorter")
@@ -105,15 +105,15 @@ def generar(flatpak=False):
        "comment":"Inventario de procedencia a nivel de paquete. Los archivos .deb son referencias, no instaladores de la aplicación. Los listados de archivos, fuentes y avisos se suministran por separado.",
        "packages":ps,"relationships":rel}
     if flatpak:
-        d.update(name="PenguinFrameSorter-1.0-flatpak-x86_64",
-                 creationInfo={"created":"2026-12-31T17:00:00Z","creators":["Tool: PenguinFrameSorter-inventario-1.0"]})
+        d.update(name="PenguinFrameSorter-1.0.1-flatpak-x86_64",
+                 creationInfo={"created":"2026-12-31T18:00:00Z","creators":["Tool: PenguinFrameSorter-inventario-1.0.1"]})
         d["comment"]+=" Plataforma externa requerida y no incluida: org.freedesktop.Platform/x86_64/26.08."
     return (json.dumps(d,ensure_ascii=False,indent=2,sort_keys=True)+"\n").encode("utf-8")
 
 def main():
     a=argparse.ArgumentParser()
     a.add_argument("--generar",action="store_true",help="Emite el JSON en la salida estándar sin escribir archivos.")
-    a.add_argument("--flatpak",action="store_true",help="Flatpak 1.0. Sin esta opción se coteja la referencia portable histórica.")
+    a.add_argument("--flatpak",action="store_true",help="Flatpak 1.0.1. Sin esta opción se coteja la referencia portable histórica.")
     op=a.parse_args()
     b=generar(op.flatpak)
     referencia=TERCEROS/"flatpak-1.0.spdx.json" if op.flatpak else REFERENCIA

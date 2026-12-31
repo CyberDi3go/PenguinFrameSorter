@@ -10,7 +10,7 @@
 
 **A y B usan la red** solo para obtener el código y los archivos públicos del constructor. Revisa antes el repositorio y las direcciones. El comando de preparación en Python trabaja solo con archivos locales. El programa instalado no incluye este proceso ni descarga modelos. Si ya tienes la caché verificada, copia el directorio `build/insumos` en el clon nuevo y pasa a C.
 
-**C y D se hacen sin red.** El resultado de C es un único archivo `PenguinFrameSorter-1.0-x86_64.flatpak` con los modelos incorporados. D requiere además una copia de laboratorio de Freedesktop 26.08. Es una dependencia compartida del gestor. Al instalar en otro equipo, Flatpak puede solicitar la plataforma si falta. Sin D, informa de que falta probar la instalación.
+**C y D se hacen sin red.** El resultado de C es un único archivo `PenguinFrameSorter-1.0.1-x86_64.flatpak` con los modelos incorporados. D requiere además una copia de laboratorio de Freedesktop 26.08. Es una dependencia compartida del gestor. Al instalar en otro equipo, Flatpak puede solicitar la plataforma si falta. Sin D, informa de que falta probar la instalación.
 
 ## English
 
@@ -20,7 +20,7 @@
 
 **A and B use the network** only to retrieve public sources and build inputs. Review the repository and addresses first. The Python staging tool is offline. The installed application contains no staging code or model downloader. If you have the verified cache, copy `build/insumos` into the fresh checkout and skip to C.
 
-**Run C and D offline.** C produces a single `PenguinFrameSorter-1.0-x86_64.flatpak` with embedded models. D also requires a laboratory copy of Freedesktop 26.08. The platform is a shared dependency. On another machine Flatpak may request it if it is missing. Without D, report the installation test as pending.
+**Run C and D offline.** C produces a single `PenguinFrameSorter-1.0.1-x86_64.flatpak` with embedded models. D also requires a laboratory copy of Freedesktop 26.08. The platform is a shared dependency. On another machine Flatpak may request it if it is missing. Without D, report the installation test as pending.
 
 ## A
 
@@ -113,7 +113,7 @@ umask 077
     sha256sum --strict --check SHA256SUMS
     ostree --repo=repositorio rev-parse app/local.pfsorter.PenguinFrameSorter/x86_64/1.0 |
         grep -Fx 1531c38bb4bfb4095b0358e70bf6d3d76d8d1cbac2b0305d1d1b27ab2e370125
-    sha256sum PenguinFrameSorter-1.0-x86_64.flatpak
+    sha256sum PenguinFrameSorter-1.0.1-x86_64.flatpak
 )
 ```
 

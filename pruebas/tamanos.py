@@ -1,0 +1,247 @@
+#!/usr/bin/python3
+"""Tamaño de la interfaz real en pantallas sintéticas de varias densidades.
+Drives the real Qt window over X11 with a synthetic IPC peer and no media.
+"""
+from pathlib import Path
+import contextlib,ctypes as C,os,signal,subprocess,sys,tempfile,time
+
+raiz=Path.cwd()
+if not (__debug__ and os.getuid()==os.geteuid()!=0 and os.getpid()==1 and
+        raiz==Path(__file__).resolve().parents[1] and
+        len(Path("/proc/net/dev").read_text().splitlines())==3):
+    raise SystemExit("Requiere el laboratorio aislado")
+root=Path(sys.argv[1]).resolve().parent
+core=root/"nucleo"
+capturas=raiz/"build/tamanos"
+os.environ["PFSORTER_BASE"]=str(root)
+sys.path.insert(0,str(core/"app"))
+from base import B,canal,atender,terminar
+
+# Ancho, alto, escala que el escritorio comunica por X11 (Xft.dpi) y tamaño esperado.
+CASOS=((3840,2160,None,150),(3840,2160,192,200),(3840,2160,168,175),(3840,2160,480,300),
+       (2560,1440,None,100),(2560,1440,144,150),(2160,3840,None,150),(1920,1080,120,125),
+       (1440,900,None,100),(1440,900,192,125),(1024,700,192,100))
+
+@contextlib.contextmanager
+def pantalla(ancho,alto,dpi):
+    with tempfile.TemporaryDirectory(prefix="pfsorter-x11-",dir="/dev/shm") as d:
+        r,w=os.pipe()
+        p=subprocess.Popen(["/usr/bin/Xvfb","-displayfd",str(w),"-screen","0",f"{ancho}x{alto}x24","-nolisten","tcp","-noreset"],
+            pass_fds=[w],env={"PATH":"/usr/bin:/bin","HOME":d},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        os.close(w)
+        try:
+            env={"PATH":"/usr/bin:/bin","HOME":d,"DISPLAY":":"+os.read(r,16).decode().strip(),"LC_ALL":"C.UTF-8"}
+            if dpi:
+                subprocess.run(["xrdb","-nocpp","-merge"],input=f"Xft.dpi: {dpi}\n".encode(),env=env,check=True)
+            yield env
+        finally:
+            os.close(r)
+            p.terminate()
+            p.wait(timeout=8)
+
+class Raton:
+    """Pulsaciones del propio servidor X, en píxeles reales de la pantalla."""
+    def __init__(self):
+        self.x=C.CDLL("libX11.so.6")
+        self.t=C.CDLL("libXtst.so.6")
+        self.x.XOpenDisplay.restype=C.c_void_p
+        self.d=C.c_void_p(self.x.XOpenDisplay(None))
+        assert self.d
+    def nativa(self,w):
+        raiz,x,y,ancho,alto,borde,fondo=C.c_ulong(),C.c_int(),C.c_int(),C.c_uint(),C.c_uint(),C.c_uint(),C.c_uint()
+        assert self.x.XGetGeometry(self.d,C.c_ulong(int(w.winId())),*map(C.byref,(raiz,x,y,ancho,alto,borde,fondo)))
+        return ancho.value,alto.value
+    def pulsar(self,x,y):
+        self.t.XTestFakeMotionEvent(self.d,-1,x,y,0)
+        self.t.XTestFakeButtonEvent(self.d,1,1,0)
+        self.t.XTestFakeButtonEvent(self.d,1,0,40)
+        self.x.XSync(self.d,0)
+
+def recorrer(w,app,raton,salidas,ancho,alto,esperado):
+    from PyQt5.QtCore import Qt,QBuffer,QIODevice
+    from PyQt5.QtTest import QTest
+    from PyQt5.QtWidgets import QDialog
+    import estilo
+    def reposo():
+        QTest.qWait(170)
+    def foto(nombre):
+        b=QBuffer()
+        b.open(QIODevice.WriteOnly)
+        assert app.primaryScreen().grabWindow(0).save(b,"PNG")
+        os.write(salidas[nombre],bytes(b.data()))
+    def pulsar(b):
+        d=w.devicePixelRatioF()
+        c=b.mapToGlobal(b.rect().center())
+        raton.pulsar(round(c.x()*d),round(c.y()*d))
+        reposo()
+    def revisar(pct):
+        reposo()
+        assert estilo.tamano()==pct and w.isVisible() and abs(w.devicePixelRatioF()-pct/100)<.001,(pct,estilo.tamano(),w.devicePixelRatioF())
+        real=raton.nativa(w)
+        assert all(abs(a-b*pct/100)<=2 for a,b in zip(real,(w.width(),w.height()))),(pct,real,w.size())
+        assert real[0]<=ancho and real[1]<=alto and w.width()>=984 and w.height()>=665
+        # La letra ocupa los píxeles esperados y la ventana entera se ha pintado.
+        f=w.grab()
+        assert abs(f.width()-w.width()*pct/100)<=2 and w.tam.text()==f"{pct} %"
+        assert w.fontMetrics().height()==alturas.setdefault("letra",w.fontMetrics().height())
+        assert w.marca.pixmap().width()==round(42*pct/100)
+        visibles=[v for v in app.topLevelWindows() if v.isVisible()]
+        assert len(visibles)==1,visibles
+        assert w.portada.origen.text()=="/Fotos de ejemplo" and w.stack.currentIndex()==0
+    alturas={}
+    w.portada.origen.setText("/Fotos de ejemplo")
+    revisar(esperado)
+    foto("inicio")
+    posibles=estilo.tamanos(w.screen())
+    assert posibles==[k for k in estilo.TAMANOS if k==100 or 984*k<=100*ancho and 695*k<=100*alto],posibles
+    # Botones reales, en toda la escala y de vuelta.
+    while estilo.tamano()<posibles[-1]:
+        i=posibles.index(estilo.tamano())
+        pulsar(w.mayor)
+        revisar(posibles[i+1])
+    assert not w.mayor.isEnabled()
+    foto("maximo")
+    pulsar(w.tema)
+    assert estilo.tema_claro()
+    pulsar(w.tema)
+    while estilo.tamano()>100:
+        i=posibles.index(estilo.tamano())
+        pulsar(w.menor)
+        revisar(posibles[i-1])
+    assert not w.menor.isEnabled()
+    # Atajos, lista desplegable ya abierta antes del cambio y diálogos.
+    if len(posibles)>1:
+        w.activateWindow()
+        combo=w.alcance.perfil
+        w.stack.setCurrentIndex(1)
+        reposo()
+        medidas=[]
+        for vuelta in range(2):
+            combo.showPopup()
+            reposo()
+            lista=combo.view().window()
+            assert lista.isVisible()
+            medidas.append((lista.width(),lista.height()))
+            combo.hidePopup()
+            reposo()
+            if not vuelta:
+                QTest.keyClick(w,Qt.Key_Plus,Qt.ControlModifier)
+                reposo()
+                assert estilo.tamano()==posibles[1]
+        assert abs(medidas[0][0]-medidas[1][0])<=3 and abs(medidas[0][1]-medidas[1][1])<=3,medidas
+        w.stack.setCurrentIndex(0)
+        QTest.keyClick(w,Qt.Key_0,Qt.ControlModifier)
+        revisar(100)
+        w.showMaximized()
+        reposo()
+        w.ampliar(1)
+        reposo()
+        assert w.isMaximized() and estilo.tamano()==posibles[1]
+        w.showNormal()
+        w.ampliar(0)
+        reposo()
+        d=QDialog(w)
+        d.open()
+        reposo()
+        w.ampliar(1)
+        assert estilo.tamano()==100
+        d.reject()
+    # Rebuilding the idle screen in another language keeps the size.
+    w.ampliar(1)
+    antes=estilo.tamano()
+    w.cambiar_idioma()
+    reposo()
+    assert estilo.tamano()==antes and w.tam.text()==f"{antes} %" and w.portada.origen.text()=="/Fotos de ejemplo"
+    # La muestra se ajusta a los píxeles reales y al 100 % no se reescala.
+    from visor import Lienzo
+    im=Lienzo()
+    im.resize(700,500)
+    im.show()
+    reposo()
+    im.mostrar(dict(w=600,h=400,_bin=bytes(600*400*3)))
+    im.cambiar(100)
+    assert (im.img.pixmap().width(),im.img.pixmap().height())==(600,400)
+    im.cambiar(0)
+    p=im.img.pixmap()
+    d,v=im.devicePixelRatioF(),im.viewport()
+    assert abs(p.width()-(v.width()-6)*d)<=4 or abs(p.height()-(v.height()-6)*d)<=4,(p.size(),v.size(),d)
+    assert abs(im.img.width()*d-p.width())<=2
+    im.close()
+    im.deleteLater()
+
+def interfaz(env,sock,caso):
+    os.environ.clear()
+    os.environ.update(env)
+    os.environ.update(QT_NO_GLIB="1",QT_IM_MODULE="compose",QT_QPA_PLATFORM="xcb",
+        QT_QPA_PLATFORM_PLUGIN_PATH=str(core/"plugins/platforms"),QT_PLUGIN_PATH=str(core/"plugins"),
+        QT_ACCESSIBILITY="0",QT_XCB_NO_MITSHM="1",QT_XCB_GL_INTEGRATION="none",QT_STYLE_OVERRIDE="Fusion",
+        HOME="/inexistente",TZ="UTC",XDG_RUNTIME_DIR="/inexistente",DBUS_SESSION_BUS_ADDRESS="disabled:",
+        FONTCONFIG_FILE=str(core/"etc/fonts/aviso.conf"),PFSORTER_BASE=str(root),PFSORTER_QA="tamanos_")
+    sys.path.insert(0,str(core/"lib/python3.13/site-packages"))
+    signal.alarm(100)
+    # The interface seals itself against connections, new programs and writes.
+    # Open the lab observer and the two result files beforehand.
+    raton=Raton()
+    salidas={k:os.open(capturas/f"{caso[0]}x{caso[1]}-{caso[2]}-{k}.png",os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+             for k in ("inicio","maximo")}
+    assert not B.solo_lectura() and not B.cerrar_privilegios()
+    import traceback
+    import interfaz as modulo
+    from interfaz import Ventana,QTimer,QApplication
+    iniciar=Ventana.inicial
+    def preparado(w,a):
+        Ventana.inicial=iniciar
+        iniciar(w,a)
+        def ensayo():
+            try:
+                recorrer(w,QApplication.instance(),raton,salidas,*caso)
+            except BaseException:
+                traceback.print_exc()
+                os._exit(72)
+            w.close()
+        QTimer.singleShot(0,ensayo)
+    Ventana.inicial=preparado
+    modulo.mostrar_interfaz(sock,None)
+
+def probar(ancho,alto,dpi,esperado):
+    with pantalla(ancho,alto,dpi) as env:
+        a,b=canal()
+        pid=os.fork()
+        if not pid:
+            a.close()
+            try:
+                interfaz(env,b,(ancho,alto,esperado))
+            except BaseException as e:
+                print(type(e).__name__,e,flush=True)
+                os._exit(71)
+            os._exit(0)
+        b.close()
+        def responder(q):
+            if q["op"]=="inicio":
+                return dict(swap=False,gpu=[],ram=4096<<20,cpu=2,ocr=False,
+                    modelos={"clip.f16":True,"bpe.gz":True,"yunet.onnx":False,"sface.onnx":False},inicio="/",menu="")
+            assert q=={"op":"fin"}
+            return {}
+        try:
+            atender(a,responder)
+        finally:
+            estado=terminar(a,pid)
+        assert estado==0,(ancho,alto,dpi,estado)
+    print(f"{ancho}x{alto}","Xft.dpi",dpi or "ausente","· inicio",esperado,"%",flush=True)
+
+capturas.mkdir(parents=True,exist_ok=True)
+# Cuatro pantallas independientes a la vez. Ninguna comparte datos con otra.
+hijos=[]
+for i in range(4):
+    pid=os.fork()
+    if not pid:
+        try:
+            for caso in CASOS[i::4]:
+                probar(*caso)
+        except BaseException as e:
+            print(type(e).__name__,e,flush=True)
+            os._exit(1)
+        os._exit(0)
+    hijos.append(pid)
+assert not any([os.waitpid(pid,0)[1] for pid in hijos])
+print("TAMANOS_OK · botones, atajos, listas, diálogos, idioma y muestras con la densidad real.")

@@ -5,7 +5,7 @@ import argparse,os,sys,subprocess,tempfile
 base=Path(__file__).resolve().parents[1]
 conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso_b","metadatos","color","multiplicacion","ensayo","detencion","cortes","progreso"],
      "contenidos":["matriz","animaciones","multipagina","codigos","calidad","rostros","reserva","medidas","perfiles","rafagas"],
-     "interfaz":["selector","gui --sonda","gui --muestra","gui --memoria","gui --fallo","gui --interrumpir"],
+     "interfaz":["selector","tamanos","gui --sonda","gui --muestra","gui --memoria","gui --fallo","gui --interrumpir"],
      "ingles":["idiomas","gui --sonda --ingles","gui --muestra --ingles","gui --memoria --ingles","privados --ingles"],
      "privacidad":["canal","aislamiento","precarga","catalogo","texto","demora","memoria","privados"],
      "pantallas":["tecnologia","geometria","superficies --ajuste","superficies --pequenas","superficies",

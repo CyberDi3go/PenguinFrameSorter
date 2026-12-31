@@ -6,7 +6,9 @@ Traducción de textos de la aplicación. Mantén los parámetros numerados.
 INGLES = {
     "Conservo otra copia fuera de la aplicación": "I keep a separate backup outside the app",
     "Comprueba las rutas y conserva otra copia independiente.": "Check the paths and keep an independent backup.",
-    "1.0   ·   Sin conexión": "1.0   ·   Offline",
+    "1.0.1   ·   Sin conexión": "1.0.1   ·   Offline",
+    "Reducir el tamaño de la interfaz": "Make the interface smaller",
+    "Ampliar la interfaz": "Make the interface larger",
     "Resumen local": "Local summary",
     "Resumen guardado": "Summary saved",
     "Revisa el texto antes de compartirlo. Se ha creado un archivo nuevo en la carpeta autorizada.\n\nCatalogos/Informes PenguinFrameSorter/{0}": "Review the text before sharing. A new file was created in the authorized folder.\n\nCatalogos/Informes PenguinFrameSorter/{0}",

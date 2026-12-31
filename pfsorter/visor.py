@@ -27,12 +27,11 @@ class Lienzo(QScrollArea):
     def dibujar(self,*_):
         if not self.pix or self.pix.isNull():
             return
-        if self.zoom:
-            tam=self.pix.size()*(self.zoom/100)
-        else:
-            tam=self.viewport().size()-QSize(6,6)
-        w=self.pix.scaled(tam,Qt.KeepAspectRatio,Qt.SmoothTransformation)
-        self.img.resize(w.size())
+        # Al 100 %, un píxel de la muestra ocupa un píxel de la pantalla.
+        d=self.devicePixelRatioF()
+        tam=self.pix.size()*(self.zoom/100/d) if self.zoom else self.viewport().size()-QSize(6,6)
+        w=encajar(self.pix,tam,self)
+        self.img.resize(w.size()/d)
         self.img.setPixmap(w)
     def cambiar(self,z):
         self.zoom=z if z>=25 else 0
