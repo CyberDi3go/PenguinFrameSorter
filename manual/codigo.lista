@@ -22,6 +22,7 @@ manual/BUILD.md
 manual/BUSCAR.md
 manual/COMPILAR.md
 manual/COMPROBAR.md
+manual/EDICION.md
 manual/EMPEZAR.md
 manual/ESTADO.md
 manual/FLATPAK.md
@@ -37,6 +38,7 @@ manual/SAFETY.md
 manual/SEGURIDAD.md
 manual/START.md
 manual/STATUS.md
+manual/USO.md
 manual/VERIFY.md
 manual/codigo.lista
 manual/evidencias.lista
@@ -171,6 +173,7 @@ pruebas/primer_muro.py
 pruebas/privacidad_busqueda.py
 pruebas/privados.py
 pruebas/programas.py
+pruebas/protecciones.py
 pruebas/rafagas.py
 pruebas/recorrido.py
 pruebas/reserva.py
@@ -223,6 +226,8 @@ terceros/exfatprogs-1.4.5-1-x86_64.pkg.tar.zst.sig
 terceros/fauna.tsv
 terceros/ffmpeg-8.1.4.tar.xz.asc
 terceros/ffmpeg-keys.asc
+terceros/flatpak-1.0.sha256
+terceros/flatpak-1.0.spdx.json
 terceros/flatpak-laboratorio.tsv
 terceros/fuentes-kit.tsv
 terceros/fuentes.tsv
@@ -247,6 +252,7 @@ terceros/pantallas.tsv
 terceros/portable/archivos.tsv
 terceros/portable/componentes.tsv
 terceros/portable/textos.tsv
+terceros/publicacion-1.0.sha256
 terceros/publicacion-flatpak.sha256
 terceros/publicacion.sha256
 terceros/virtualizacion.tsv

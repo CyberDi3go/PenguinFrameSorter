@@ -4,6 +4,10 @@ Traducción de textos de la aplicación. Mantén los parámetros numerados.
 """
 
 INGLES = {
+    "Conservo otra copia fuera de la aplicación": "I keep a separate backup outside the app",
+    "Comprueba las rutas y conserva otra copia independiente.": "Check the paths and keep an independent backup.",
+    "1.0   ·   Sin conexión": "1.0   ·   Offline",
+    "Busca en una copia local sin sincronización. El origen se abre en solo lectura.": "Search a local copy with sync turned off. The source opens read-only.",
     "Hay exclusiones que han cambiado o ya no existen. Selecciona las marcadas para revisar. Puedes cerrar y restaurar esas carpetas en el disco antes de volver a abrir el catálogo.": "Some excluded folders have changed or disappeared. Select the flagged items for review. You can close the app and restore those folders on disk before reopening the catalog.",
     "Revisar seleccionadas": "Review selected",
     "Revisar   ·   {0}": "Review   ·   {0}",
@@ -27,7 +31,7 @@ INGLES = {
     "Se comprobarán {0} rutas sin listar su contenido. Revisa las raíces finales antes de iniciar.": "Paths to check without listing their contents · {0}. Review the final roots before starting.",
     "Usa grupos más pequeños. Máximo de 65.536 caracteres y 4.096 carpetas.": "Use smaller batches. Limit of 65,536 characters and 4,096 folders.",
     "CLIP · solo imagen": "CLIP · image only",
-    "1. Describe lo que buscas y elige una carpeta local de prueba. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra privada. Editar las exclusiones descarta los resultados. No se guarda el historial.": "1. Describe the subject in English or Spanish and choose a local test folder.\n\n2. Review exclusions before starting. Each checked folder and all of its descendants are skipped.\n\n3. Results are ranked by similarity. Change the topic or include weak matches to broaden the search.\n\n4. Select View photo or View video for a private preview. Editing exclusions discards results. No search history is saved.",
+    "1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra privada. Editar las exclusiones descarta los resultados. No se guarda el historial.": "1. Describe the subject in English or Spanish and choose a local working copy.\n\n2. Review exclusions before starting. Each checked folder and all of its descendants are skipped.\n\n3. Results are ranked by similarity. Change the topic or include weak matches to broaden the search.\n\n4. Select View photo or View video for a private preview. Editing exclusions discards results. No search history is saved.",
     "Resultados de la búsqueda en curso": "Results from the current search",
     "Incluir parecidos débiles": "Include weak matches",
     "Incluye también los archivos con menor parecido, ordenados por similitud.": "Also include less similar files, ordered by similarity.",
@@ -80,7 +84,7 @@ INGLES = {
     "Revisa las {0} exclusiones de esta sesión antes de buscar.": "Review the {0} exclusions from this session before searching.",
     "Revisar exclusiones   →": "Review exclusions   →",
     "Ruta dentro del origen": "Path within the source",
-    "Se cerrará la colección actual. Se conservarán el origen y las exclusiones para revisarlos. Las decisiones de una prueba solo en memoria se perderán.": "The current collection will close. You can review its source and exclusions. Decisions from a memory-only trial will be lost.",
+    "Se cerrará la colección actual. Se conservarán el origen y las exclusiones para revisarlos. Las decisiones de una sesión solo en memoria se perderán.": "The current collection will close. You can review its source and exclusions. Decisions from a memory-only session will be lost.",
     "Se detendrá la búsqueda y se descartarán los resultados en memoria.": "Search will stop and discard its in-memory results.",
     "Se mostrarán hasta doce imágenes de esta página durante dos minutos. Comprueba que solo tú ves la pantalla.": "Up to twelve images from this page will appear for two minutes. Make sure only you can see the screen.",
     "Sin vista": "No preview",
@@ -121,22 +125,22 @@ INGLES = {
         "Permissions",
     "Sin carpeta autorizada":
         "No folder granted",
-    "Sin acceso a colecciones. Pulsa Permisos para autorizar una carpeta de prueba en solo lectura.":
-        "No collection access. Click Permissions to grant read-only access to one test folder.",
-    "La prueba en memoria no está disponible. Concede acceso por separado a Catalogos para continuar.":
-        "Memory-only trial unavailable. Grant separate access to Catalogos to continue.",
-    "Prueba de solo lectura. Autoriza Catalogos por separado para guardar el análisis.":
-        "Read-only trial. Grant Catalogos separately to save the analysis.",
-    "Prueba con catálogo. Autoriza Copias por separado para exportar.":
-        "Catalog trial. Grant Copias separately to export.",
-    "Versión de prueba · Comprueba las rutas exactas. Usa solo copias desechables.":
-        "Test build · Check the exact paths. Use disposable copies only.",
-    "Permite una sola carpeta de prueba en lectura. Cierra la aplicación antes de cambiar los permisos.":
-        "Allow read access to a single test folder. Close the app before changing permissions.",
+    "Sin acceso a tus archivos. Pulsa Permisos para autorizar una carpeta en solo lectura.":
+        "No access to your files. Select Permissions to grant read-only access to one folder.",
+    "Modo en memoria no disponible. Autoriza Catalogos por separado para continuar.":
+        "Memory-only mode unavailable. Grant Catalogos separately to continue.",
+    "Solo lectura. Autoriza Catalogos por separado para guardar el análisis.":
+        "Read-only. Grant Catalogos separately to save the analysis.",
+    "Origen en solo lectura. Autoriza Copias por separado para exportar.":
+        "Read-only source. Grant Copias separately to export.",
+    "Origen en solo lectura. Comprueba las rutas y usa una copia local sin sincronización.":
+        "Read-only source. Check the paths and use a local copy with sync turned off.",
+    "Autoriza una carpeta en solo lectura. Cierra la aplicación antes de cambiar los permisos.":
+        "Grant one read-only folder. Close the app before changing permissions.",
     "El acceso de Flatpak se limita a las rutas exactas autorizadas al arrancar. Pulsa Permisos junto a la ruta para cambiar de carpeta.":
         "Flatpak access is limited to the exact paths granted at startup. Click Permissions by the path to learn how to switch folders.",
-    "1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la carpeta de prueba en lectura. Por ejemplo, ~/Fotos de prueba:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md.":
-        "1. Close the app. In your desktop’s Flatpak permissions, grant read-only access to the full path of one test folder. For example, ~/Test photos:ro. Never grant your entire home folder.\n\n2. To save the catalog, add a separate writable folder named Catalogos. For export only, add another named Copias. Use empty private folders outside the source.\n\n3. Reopen the app and check the paths. Remove the permissions on your desktop when finished. To grant them for one run only, see FLATPAK.md.",
+    "1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la copia de trabajo en lectura. Por ejemplo, ~/Fotos:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md.":
+        "1. Close the app. In your desktop’s Flatpak permissions, grant read-only access to the full path of the working copy. For example, ~/Photos:ro. Never grant your entire home folder.\n\n2. To save the catalog, add a separate writable folder named Catalogos. For export only, add another named Copias. Use empty private folders outside the source.\n\n3. Reopen the app and check the paths. Remove the permissions on your desktop when finished. To grant them for one run only, see FLATPAK.md.",
     "Flatpak · cálculo por CPU": "Flatpak · CPU processing",
     "Carpetas de Flatpak": "Flatpak folders",
     "Selección": "Selection",
@@ -254,8 +258,8 @@ INGLES = {
         "Changing the source or closing the app discards decisions and the profile.",
     "La contraseña no se puede recuperar. Las copias quedan sin cifrar.":
         "Lost passwords cannot be recovered. Exported copies are unencrypted.",
-    "Sesión de prueba sin escribir en disco. Se pierde al cerrar o cambiar de origen.":
-        "Temporary session. Nothing is saved when you close the app or change the source.",
+    "Sesión en memoria. Se pierde al cerrar o cambiar de origen.":
+        "In-memory session. Closing the app or switching sources discards this session.",
     "●  Red bloqueada · procesos aislados": "●  Network blocked · isolated processes",
     "CLIP · imagen y texto": "CLIP · images and text",
     "CLIP no disponible": "CLIP unavailable",
@@ -372,9 +376,9 @@ INGLES = {
     "Guía": "Guide",
     "●  Red bloqueada": "●  Network blocked",
     "●   Solo local   ·   CPU": "●   Local only   ·   CPU",
-    "Cerrar la prueba en memoria": "Close the temporary session",
-    "Perderás el perfil, las decisiones y el progreso de esta prueba.":
-        "You will lose the profile, decisions and progress from this session.",
+    "Cerrar la sesión en memoria": "Close the in-memory session",
+    "Perderás el perfil, las decisiones y el progreso de esta sesión.":
+        "The profile, decisions and progress for this session will be lost.",
     "●  Solo RAM · Sin red": "●  RAM only · Offline",
     "Operación incompleta.": "Operation incomplete.",
     "Se conservó lo confirmado. Puedes retomar la tarea al volver al perfil.":
@@ -438,7 +442,7 @@ INGLES = {
     "Usa estas opciones antes de elegir una colección. Desinstalar el acceso no borra el catálogo ni las copias.":
         "Use these options before selecting a collection. Removing the shortcut preserves your catalog and copies.",
     "Guía rápida": "Quick guide",
-    "1. Usa una carpeta local de prueba sin sincronización. Elige otra para el catálogo o activa «Solo en memoria» para una prueba sin guardar ni exportar.\n\n2. Despliega solo las ramas necesarias y marca las que quieras excluir. Revisa la lista y pulsa Iniciar.\n\n3. En Biblioteca usa Ctrl, Mayús o Todo el filtro para decidir por lote. Las flechas del visor marcan Apartar, Después o Conservar. Ctrl+Z deshace.\n\n4. Para reanudar, vuelve a elegir el mismo origen y catálogo. Una exclusión nueva requiere recalcular el perfil.\n\n5. Simula las copias en otra carpeta. La autorización del grupo privado va por separado. Consulta después Informes.":
+    "1. Usa una copia local sin sincronización. Elige otra para el catálogo o activa «Solo en memoria» para una prueba sin guardar ni exportar.\n\n2. Despliega solo las ramas necesarias y marca las que quieras excluir. Revisa la lista y pulsa Iniciar.\n\n3. En Biblioteca usa Ctrl, Mayús o Todo el filtro para decidir por lote. Las flechas del visor marcan Apartar, Después o Conservar. Ctrl+Z deshace.\n\n4. Para reanudar, vuelve a elegir el mismo origen y catálogo. Una exclusión nueva requiere recalcular el perfil.\n\n5. Simula las copias en otra carpeta. La autorización del grupo privado va por separado. Consulta después Informes.":
         "1. Select an unsynced local folder of test files. Choose a separate catalog folder or select “Memory only” to try the app without saving or exporting.\n\n2. Expand only the branches you need. Check the folders to exclude, review the list and select Start.\n\n3. Use Ctrl, Shift or All results in the library to work in batches. The viewer’s arrow keys mark Set aside, Later or Keep. Press Ctrl+Z to undo.\n\n4. To resume, choose the same source and catalog. New exclusions require the profile to be recalculated.\n\n5. Preview copies in another folder. Private items require separate confirmation. Check Reports afterwards.",
     "El perfil, las decisiones y el progreso de esta sesión se perderán al cerrar.":
         "Closing the app will discard this session’s profile, decisions and progress.",
@@ -841,8 +845,12 @@ INGLES = {
         "Private content requires separate permission.",
     "No se pudo analizar este medio dentro de los límites.":
         "Unable to analyze this media file within the safety limits.",
-    "Modelo ausente o suma incorrecta. Función desactivada.":
-        "Model missing or checksum mismatch. Feature disabled.",
+    "No se pudo verificar o iniciar el modelo local. Operación detenida.":
+        "Could not verify or start the local model. Operation stopped.",
+    "Archivo con varios enlaces. Se ha omitido para respetar los límites del origen.":
+        "File with multiple hard links. Skipped to respect the source boundary.",
+    "Usa carpetas privadas dedicadas a Catalogos y Copias. Elige carpetas nuevas si ya contienen otros archivos.":
+        "Use dedicated private folders for Catalogos and Copias. Choose new folders if they already contain other files.",
     "Formato sin identificar.": "Unknown format.",
     "Límite de seguridad alcanzado.": "Safety limit reached.",
     "Comprueba la selección y los valores introducidos.":
@@ -863,12 +871,12 @@ INGLES = {
         "OCR disabled or unavailable. Private review required.",
     "Ha cambiado la memoria de intercambio. Se ha detenido la sesión. Cierra Penguin Frame Sorter y vuelve a abrirlo para comprobar si se puede usar el OCR.":
         "Swap settings changed. The session stopped. Close Penguin Frame Sorter and reopen it to check whether OCR is safe to use.",
-    "Esta prueba usa un catálogo en memoria. Al cerrarla se pierden las decisiones y el perfil. No se pueden crear copias.":
-        "This trial uses an in-memory catalog. Your decisions and profile will be lost on close. Export is disabled.",
+    "Esta sesión usa un catálogo en memoria. Al cerrarla se pierden las decisiones y el perfil. No se pueden crear copias.":
+        "This session uses an in-memory catalog. Closing it discards decisions and the profile. Export is unavailable.",
     "No se puede descartar el intercambio de memoria a disco. La sesión sin guardar no está disponible.":
         "Disk swap could not be ruled out. Memory-only sessions are unavailable.",
-    "La prueba en memoria admite hasta 5.000 entradas y 128 MiB de catálogo. Prueba con una carpeta más pequeña.":
-        "Memory-only sessions support up to 5,000 entries and a 128 MiB catalog. Try a smaller folder.",
+    "El modo en memoria admite hasta 5.000 entradas y 128 MiB de catálogo. Prueba con una carpeta más pequeña.":
+        "Memory-only mode supports up to 5,000 entries and a 128 MiB catalog. Try a smaller folder.",
     "Personas y retratos": "People and portraits",
     "Aves de referencia": "Reference birds",
     "Perro de referencia": "Reference dog",

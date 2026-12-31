@@ -276,6 +276,10 @@ def acceso(raiz,p,carpeta=False,vetadas=frozenset()):
                 if esdir:
                     nuevo=os.dup(n)
                 else:
+                    # An alias may also exist in an excluded or ungranted
+                    # tree. Don't open its contents to find out.
+                    if recinto.FLATPAK:
+                        comprobar(t.st_nlink==1,"VINCULO")
                     try:
                         nuevo=os.open(k,SOLO|NA,dir_fd=d)
                     except PermissionError:
@@ -284,6 +288,8 @@ def acceso(raiz,p,carpeta=False,vetadas=frozenset()):
             os.close(d)
             d=nuevo
             comprobar(identidad(os.fstat(d))==identidad(t) and B.montaje(d)==B.montaje(raiz),"CAMBIO")
+            if recinto.FLATPAK and not esdir:
+                comprobar(os.fstat(d).st_nlink==1,"VINCULO")
         if carpeta:
             with cerrar(d):
                 return directorio_na(d)
@@ -311,6 +317,8 @@ def recorrer(raiz,bloqueadas,vetadas=frozenset()):
                         if stat.S_ISDIR(t.st_mode):
                             yield from nivel(r)
                         elif stat.S_ISREG(t.st_mode):
+                            if recinto.FLATPAK:
+                                comprobar(t.st_nlink==1,"VINCULO")
                             yield [r,huella(t),""]
                         else:
                             yield [r,None,"ENLACE" if stat.S_ISLNK(t.st_mode) else "ESPECIAL"]

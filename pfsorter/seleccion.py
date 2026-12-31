@@ -1,5 +1,6 @@
 """Navegación local sin QFileDialog, portales, historial ni previsualizaciones."""
 from estilo import *
+from base import recinto
 from conceptos import PERFILES,indice_mb
 from explorar import entrada_tema,tema_valido
 from base import ruta_visible
@@ -106,7 +107,8 @@ class Portada(QWidget):
         self.grafica=etiqueta(tr("Motor de CPU"),"texto",True)
         self.avanzar=boton(tr("Revisar carpetas   →"),self.continuar,"primario","preparar")
         self.avanzar.setEnabled(False)
-        self.solo=QCheckBox(tr("He elegido material desechable de prueba"))
+        self.solo=QCheckBox(tr("Conservo otra copia fuera de la aplicación") if recinto.FLATPAK
+                            else tr("He elegido material desechable de prueba"))
         self.solo.toggled.connect(self.validar)
         self.ram=QCheckBox(tr("Solo en memoria"))
         self.ram.setEnabled(False)
@@ -134,7 +136,7 @@ class Portada(QWidget):
             etiqueta(tr("RECONOCIMIENTO"),"ceja"),self.modelo,self.analisis,
             etiqueta(tr("PROCESAMIENTO"),"ceja"),self.grafica,1,
             fila(boton(tr("Formatos y motores"),owner.info_modelos,"liga"),1),espacio=11,margen=20)
-        self.advertencia=etiqueta(tr("Pendiente de validación en Arch Linux. Prueba solo con archivos desechables."),"cuidado",True)
+        self.advertencia=etiqueta(tr("Comprueba las rutas y conserva otra copia independiente.") if recinto.FLATPAK else tr("Pendiente de validación en Arch Linux. Prueba solo con archivos desechables."),"cuidado",True)
         centro=QWidget()
         centro.setLayout(columna(VistaPortada(),
             fila((rutas,11),(motores,8),espacio=16),
@@ -174,7 +176,7 @@ class Portada(QWidget):
     def cargar(self,a):
         self.ram.setEnabled(not a["swap"])
         self.ram.setToolTip(tr(ERRORES["RAM_NO_SEGURA"]) if a["swap"] else
-                    tr("Sesión de prueba sin escribir en disco. Se pierde al cerrar o cambiar de origen."))
+                    tr("Sesión en memoria. Se pierde al cerrar o cambiar de origen."))
         self.seg.setText(tr("●  Red bloqueada · procesos aislados"))
         if a.get("carpetas_fp"):
             self.seg.setText(tr("●  Flatpak · Sin red · Landlock activo"))
@@ -183,11 +185,11 @@ class Portada(QWidget):
                 entrada.setPlaceholderText(tr("Sin carpeta autorizada"))
                 bot.setText(tr("Permisos"))
             origen,catalogo,copias=a["montadas_fp"]
-            aviso=(tr("Sin acceso a colecciones. Pulsa Permisos para autorizar una carpeta de prueba en solo lectura.") if not origen else
-                   tr("La prueba en memoria no está disponible. Concede acceso por separado a Catalogos para continuar.") if not catalogo and a["swap"] else
-                   tr("Prueba de solo lectura. Autoriza Catalogos por separado para guardar el análisis.") if not catalogo else
-                   tr("Prueba con catálogo. Autoriza Copias por separado para exportar.") if not copias else
-                   tr("Versión de prueba · Comprueba las rutas exactas. Usa solo copias desechables."))
+            aviso=(tr("Sin acceso a tus archivos. Pulsa Permisos para autorizar una carpeta en solo lectura.") if not origen else
+                   tr("Modo en memoria no disponible. Autoriza Catalogos por separado para continuar.") if not catalogo and a["swap"] else
+                   tr("Solo lectura. Autoriza Catalogos por separado para guardar el análisis.") if not catalogo else
+                   tr("Origen en solo lectura. Autoriza Copias por separado para exportar.") if not copias else
+                   tr("Origen en solo lectura. Comprueba las rutas y usa una copia local sin sincronización."))
             self.advertencia.setText(aviso)
             if origen and not catalogo and not a["swap"]:
                 self.ram.setChecked(True)

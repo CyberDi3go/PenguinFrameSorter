@@ -3,6 +3,7 @@ import sys
 import os
 from base import B,vigencia,comprobar
 from estilo import *
+from base import recinto
 from seleccion import Portada,Alcance,Selector
 from explorar import EntradaIA,ResultadosIA
 from galeria import Galeria,VISTAS
@@ -160,7 +161,7 @@ class Ventana(QMainWindow):
         self.tema=boton("",self.cambiar_tema,"preferencia")
         self.rotular_tema()
         lateral.setLayout(caja([(scroll,1),fila((self.idioma,1),(self.tema,1),espacio=6),linea(),
-            self.configurar,self.conexion,etiqueta(tr("1.0-dev   ·   Validación"),"menor")],margen=15,espacio=8))
+            self.configurar,self.conexion,etiqueta(tr("1.0   ·   Sin conexión") if recinto.FLATPAK else tr("1.0-dev   ·   Validación"),"menor")],margen=15,espacio=8))
         self.ubicacion=etiqueta(tr("Archivo local"),"h3")
         self.ubicacion.setMinimumWidth(75)
         self.ubicacion.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
@@ -288,7 +289,7 @@ class Ventana(QMainWindow):
             tr("Para cambiar el idioma, vuelve a Selección y pulsa Cambiar origen."))
     def elegir(self,campo,titulo):
         if self.info.get("carpetas_fp"):
-            mensaje(self,tr("Carpetas de Flatpak"),tr("1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la carpeta de prueba en lectura. Por ejemplo, ~/Fotos de prueba:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md."))
+            mensaje(self,tr("Carpetas de Flatpak"),tr("1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la copia de trabajo en lectura. Por ejemplo, ~/Fotos:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md."))
             return
         d=Selector(self,titulo,campo.text() or self.info.get("inicio","/"))
         if d.exec_():
@@ -298,8 +299,8 @@ class Ventana(QMainWindow):
         if buscaba and self.trabajando and not confirmar(self,tr("Cerrar búsqueda"),
                 tr("Se detendrá la búsqueda y se descartarán los resultados en memoria."),tr("Cerrar")):
             return False
-        if not buscaba and not para_buscar and self.memoria and not confirmar(self,tr("Cerrar la prueba en memoria"),
-                tr("Perderás el perfil, las decisiones y el progreso de esta prueba."),tr("Cambiar origen")):
+        if not buscaba and not para_buscar and self.memoria and not confirmar(self,tr("Cerrar la sesión en memoria"),
+                tr("Perderás el perfil, las decisiones y el progreso de esta sesión."),tr("Cambiar origen")):
             return False
         self.turno+=1
         self.pidiendo=False
@@ -368,7 +369,7 @@ class Ventana(QMainWindow):
                 sello=self.alcance.ambito
                 cambio=self.alcance.cambio
                 if not confirmar(self,tr("Buscar con IA"),
-                    tr("Se cerrará la colección actual. Se conservarán el origen y las exclusiones para revisarlos. Las decisiones de una prueba solo en memoria se perderán."),
+                    tr("Se cerrará la colección actual. Se conservarán el origen y las exclusiones para revisarlos. Las decisiones de una sesión solo en memoria se perderán."),
                     tr("Continuar")) or not self.nuevo(True):
                     if self.stack.currentIndex()==2:
                         self.bts[self.galeria.vista_actual].setChecked(True)
@@ -590,10 +591,10 @@ class Ventana(QMainWindow):
         d.exec_()
     def guia(self):
         if self.buscar or self.stack.currentIndex()==4:
-            mensaje(self,tr("Buscar con IA"),tr("1. Describe lo que buscas y elige una carpeta local de prueba. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra privada. Editar las exclusiones descarta los resultados. No se guarda el historial."))
+            mensaje(self,tr("Buscar con IA"),tr("1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra privada. Editar las exclusiones descarta los resultados. No se guarda el historial."))
             return
         mensaje(self,tr("Guía rápida"),
-            tr("1. Usa una carpeta local de prueba sin sincronización. Elige otra para el catálogo o activa «Solo en memoria» para una prueba sin guardar ni exportar.\n\n"
+            tr("1. Usa una copia local sin sincronización. Elige otra para el catálogo o activa «Solo en memoria» para una prueba sin guardar ni exportar.\n\n"
             "2. Despliega solo las ramas necesarias y marca las que quieras excluir. Revisa la lista y pulsa Iniciar.\n\n"
             "3. En Biblioteca usa Ctrl, Mayús o Todo el filtro para decidir por lote. Las flechas del visor marcan Apartar, Después o Conservar. Ctrl+Z deshace.\n\n"
             "4. Para reanudar, vuelve a elegir el mismo origen y catálogo. Una exclusión nueva requiere recalcular el perfil.\n\n"

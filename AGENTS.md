@@ -10,8 +10,8 @@
 
 [Revisión del código y del historial / Code and history review](manual/GIT.md)
 
-- **ES** Proyecto de CyberDi3go. El repositorio público contiene desarrollo experimental. La rama de desarrollo es `main`. La primera versión estable prevista es **1.0**. El identificador `1.0-dev` distingue las pruebas. Comprueba los permisos, la visibilidad y el destino antes de subir cambios autorizados. No fuerces el historial, crees etiquetas o lanzamientos ni cambies la visibilidad sin autorización específica.
-- **EN** A CyberDi3go project. The public repository contains experimental development work on `main`. **1.0** is reserved for the first stable version. `1.0-dev` identifies test builds. Verify permissions, visibility and destination before an authorized push. Force pushes, tags, releases and visibility changes each require separate authorization.
+- **ES** Proyecto de CyberDi3go. La rama de desarrollo es `main`. El Flatpak **1.0** tiene su propia [receta y comprobaciones](manual/EDICION.md). El identificador `1.0-dev` distingue las pruebas. Comprueba los permisos, la visibilidad y el destino antes de subir cambios autorizados. No fuerces el historial, crees etiquetas o lanzamientos ni cambies la visibilidad sin autorización específica.
+- **EN** A CyberDi3go project. The development branch is `main`. The **1.0** Flatpak has a dedicated [build and test record](manual/EDICION.md#english). `1.0-dev` identifies test builds. Verify permissions, visibility and destination before an authorized push. Force pushes, tags, releases and visibility changes each require separate authorization.
 - **ES / EN** Solo código, documentación, licencias, inventarios y resultados revisados de laboratorio. / Only reviewed project code, documentation, licenses, manifests and laboratory results belong in Git. Never include personal paths, media, OCR samples extracted from user files, hashes of private files, models, catalogs, tokens, crash dumps, local logs, build outputs or chat history. Keep development tools and tests out of the production runtime.
 
 - **ES** Usa ejemplos impersonales y de alcance general. No atribuyas consultas, categorías ni material de prueba al autor. No transcribas conversaciones. Conserva el nombre público del proyecto y la atribución solicitada. El paquete instalable no incluye material de ensayo.
@@ -58,18 +58,28 @@ Las rutas de Python de la tabla son relativas a `pfsorter/`. Las claves internas
 
 **EN** Start with `git status --short`, `git log -5 --oneline`, the relevant requirement and its regression test. The Git tree contains source and pins. The separate offline reconstruction kit supplies external build inputs. Obtain the six verified model and vocabulary files from the companion portable folder. Follow `manual/COMPILAR.md` for the pinned builder. Work in a fresh directory named `PenguinFrameSorter` as an unprivileged user in a disposable offline lab with no personal files. Avoid optimized Python, elevated privileges and the bundled interpreter for build commands.
 
-### Reproducir la referencia intacta / Rebuild the unmodified reference
+### Reconstruir el Flatpak 1.0 / Rebuild Flatpak 1.0
 
-[Preparación y reproducción en español](manual/COMPILAR.md) · [Review, reproduce the build and check evidence in English](manual/VERIFY.md)
+[Preparación y verificación](manual/EDICION.md) · [Build and verification](manual/EDICION.md#english)
 
 ```sh
-/usr/bin/python3 -B util/reconstruir.py --modelos "../PenguinFrameSorter 1.0-dev/modelos" --procesos 2
-/usr/bin/python3 -B util/auditar.py "dist/PenguinFrameSorter 1.0-dev"
-cmp "dist/PenguinFrameSorter 1.0-dev/SHA256SUMS" "../PenguinFrameSorter 1.0-dev/SHA256SUMS"
+umask 077
+/usr/bin/python3 -B util/reconstruir.py --flatpak --modelos ../modelos --procesos 2
+/usr/bin/python3 -B util/paquetes.py sellar
+/usr/bin/python3 -B util/paquetes.py cotejar
+/usr/bin/python3 -B util/paquetes.py exportar
+/usr/bin/python3 -B util/paquetes.py probar
+```
+
+**ES** Para los ensayos instrumentados usa el mismo entorno desechable del constructor. No incluyas esa variante en la distribución.
+
+**EN** Use the same disposable builder for instrumented tests. Keep that variant out of the distribution.
+
+```sh
 make build/vulkan-qa.so
 /usr/bin/python3 -B util/portable.py --laboratorio build/Ensayo
 /usr/bin/python3 -B pruebas/estatico.py
-/usr/bin/python3 -B pruebas/serie.py basicas privacidad interfaz ingles contenidos etiquetas
+/usr/bin/python3 -B pruebas/serie.py flatpak basicas privacidad interfaz ingles contenidos etiquetas busqueda
 ```
 
 **ES** Las comprobaciones de aislamiento requieren espacios de nombres de usuario habilitados. Ante una denegación, conserva la configuración y documenta el bloqueo. Los ensayos extendidos `escala`, `ficheros`, `grande`, `vulkan` y los de compatibilidad tienen condiciones de recursos adicionales. Los tiempos de una máquina virtual no predicen el rendimiento de otro equipo.

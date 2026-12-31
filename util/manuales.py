@@ -15,8 +15,16 @@ GUIAS=(
 ENLACE=re.compile(r"\[([^\]\n]+)\]\(([^)\n]+)\)")
 
 
-def manuales(base):
+def manuales(base,flatpak=False):
     directorio=base/"manual"
+    if flatpak:
+        # Keep the older validation notes in the source kit. Only the guide
+        # matching the installed release may advise on grants or installation.
+        ruta=directorio/"USO.md"
+        if ruta.resolve()!=ruta or not ruta.is_file() or not 1<=ruta.stat().st_size<=65536:
+            raise ValueError("Guía de la edición Flatpak irregular")
+        yield "FLATPAK.md",ruta.read_text("utf-8")
+        return
     nombres={n+".md" for n in GUIAS}
     if (len(nombres)!=len(GUIAS) or directorio.resolve()!=directorio or not directorio.is_dir()):
         raise ValueError("Entradas de documentación incorrectas")

@@ -61,7 +61,7 @@ def verificar(p,flatpak=False):
     for f in referencias:
         exige(not f.is_symlink() and f.is_file() and f.stat().st_nlink==1,f.name)
     observado="".join(sha(f)+"  "+f.name+"\n" for f in referencias)
-    registro="publicacion-flatpak.sha256" if flatpak else "publicacion.sha256"
+    registro="publicacion-1.0.sha256" if flatpak else "publicacion.sha256"
     exige((base/"terceros"/registro).read_text()==observado,
           "El lanzador o el inventario no corresponden a esta publicación")
     vacios=indice(p/"SHA256SUMS",p,p/"SHA256SUMS")
@@ -80,7 +80,7 @@ def verificar(p,flatpak=False):
     print("Inventario general fijado en el kit · 6 directorios vacíos, 2 permisos de ejecución del propietario")
     def modulos(d):
         return {f.name:sha(f) for f in d.glob("*.py")}
-    guias=dict(manuales(base))
+    guias=dict(manuales(base,flatpak=flatpak))
     exige(set(guias)=={f.name for f in p.glob("*.md")},"Lista de guías inesperada")
     for nombre,texto in guias.items():
         exige((p/nombre).read_bytes()==texto.encode("utf-8"),"Guía distinta "+nombre)

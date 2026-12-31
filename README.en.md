@@ -6,10 +6,20 @@
 <p align="center"><strong>Find photos and videos by what they show.</strong><br>
 Organize copies by topic in folders you can open in your file manager.</p>
 <p align="center">A project by <strong>CyberDi3go</strong> · Original project code generated entirely by AI</p>
-<p align="center"><a href="README.md">Español</a> · <strong>English</strong> · <a href="manual/FLATPAK.md#english">Flatpak</a> · <a href="manual/RESULTS.md">Test results</a> · <a href="NOTICE.md">Licensing</a></p>
+<p align="center"><a href="README.md">Español</a> · <strong>English</strong> · <a href="manual/USO.md#english">Flatpak</a> · <a href="manual/EDICION.md#english">Test results</a> · <a href="NOTICE.md">Licensing</a></p>
 
-> [!WARNING]
-> **1.0-dev · Experimental development.** Use disposable synthetic fixtures only. **1.0** is reserved for the first stable release. This repository publishes development code. There is no signed stable release. Read the [known limitations](manual/STATUS.md), [dependency advisories](manual/AVISOS.md) and [test report](manual/RESULTS.md).
+> [!IMPORTANT]
+> **1.0 · Linux x86_64** · [User guide](manual/USO.md#english) · [What was tested](manual/EDICION.md#english) · [Checksums](terceros/flatpak-1.0.sha256)
+>
+> Work on a local copy with an independent backup outside the app’s reach. The source opens read-only. Exports create new files in the destination you authorize. Review uncertain predictions and check the copy report.
+>
+> **Known search limitation.** The first query displayed seven masked results. The virtual machine checker timed out on a different topic within the same session. If the page does not update, reopen the same read-only folder and review exclusions again. [Test details](manual/EDICION.md#english).
+
+### Three steps
+
+1. **Choose a folder.** The desktop launcher has no default media access. Grant only the path you need for this session. The first screen shows the effective grants.
+2. **Search or classify.** Review all exclusions before starting. The bundled models run on your CPU. If a required engine cannot start, the app stops before collecting an inventory.
+3. **Review and export.** Simulate the output and check counts, space and warnings. Browse the exported folders with your file manager. Catalog and export locations have separate permissions.
 
 A picture named `IMG_0427.JPG` might show mountains at sunset. With **AI search**, describe the scene even if you have forgotten the name and date. Use the **Library** to review topics and duplicates, correct suggestions and plan a folder export.
 
@@ -26,34 +36,50 @@ Examples are fictional. Tests use synthetic fixtures or documented public datase
 
 The app starts in Spanish with a dark theme. You can switch to English and a light theme. The language of new export folders is a separate choice.
 
-### Try on Linux
+### Install and open on Linux
 
-| Build | Requirements and scope |
-| --- | --- |
-| [Flatpak x86_64](manual/FLATPAK.md#english) | One file for the app and its models. CPU, Landlock ABI 5 or later, seccomp and local X11 or Xwayland. No personal folder grants by default |
-| [Portable x86_64](manual/START.md) | Laboratory build without installation. Its picker has wider visibility for path validation. Review [containment](manual/SAFETY.md) |
-| [Windows](plataformas/windows/README.md) | Research on path handling and isolation. No Windows installer |
+This x86_64 release uses **one application bundle** containing the models, OCR, image and video readers, user guide and licenses. You need your distribution’s Flatpak, a trusted local X11 or Xwayland session, seccomp and Landlock ABI 5 or later. The package manager may fetch the shared Freedesktop 26.08 platform from Flathub during installation. The app runs offline. [Offline installation and requirements](manual/USO.md#install-and-open).
 
-This repository provides [build instructions](manual/BUILD.md). If you have a test bundle, authenticate its source and compare its SHA-256 with a trusted reference. A checksum delivered with the file can detect damage or differences. The app is independent of Linux distributions and Flathub.
-
-**Check the file.** In your downloads directory, verify the package against [this revision’s checksum](terceros/ensayo.sha256). Stop if verification fails or the source is untrusted.
+**Distribution.** This repository revision publishes the source, build recipe and checksums. GitHub’s automatic source archives do not install the application. If you have the bundle, verify its origin and checksum before installation. This independent project lacks a trusted publisher signature. Stop if your policy requires one.
 
 ```sh
-printf '%s\n' 'f16f3c7766ecf407c0f3992d3a9390c1616634535a7bc59a9330f4d70a406535  PenguinFrameSorter-1.0-dev-x86_64.flatpak' | sha256sum --check --strict -
+printf '%s\n' '6557e5a5055ded2c3c1c50b41bc7bffcae6206a040278938e4f07a1010421941  PenguinFrameSorter-1.0-x86_64.flatpak' | sha256sum --check --strict -
 ```
 
-**Per-user installation.** Open the file with a compatible software center or run these commands from the download directory. The package manager may need to download the shared Freedesktop 26.08 platform from Flathub. The app runs offline. For [offline installation](manual/FLATPAK.md#english), check first that the platform is already installed.
+Once verification succeeds, install for your user account and check the permissions.
 
 ```sh
-flatpak install --user --bundle ./PenguinFrameSorter-1.0-dev-x86_64.flatpak
-flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0-dev
+flatpak install --user --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak
+flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
-Only the local `x11` socket is expected. Follow the [exact folder guide](manual/FLATPAK.md#english) for the first trial. You can open the app without granting any personal folders. To search, grant only the exact source folder read-only. To save a catalog or export, grant each necessary writable folder separately. The one-run examples in the guide do not create persistent grants.
+Expect only the local `x11` socket. To **search** one folder, substitute the path to your copy and keep the `:ro` suffix.
+
+```sh
+flatpak run --user '--filesystem=~/Working media:ro' local.pfsorter.PenguinFrameSorter//1.0
+```
+
+To **organize by topic**, first create two empty private folders named `Catalogos` and `Copias`, separate from each other and the source. The program checks names and permissions. If both names are available in your home directory, create the folders once with the following command.
+
+```sh
+mkdir -m 700 -- "$HOME/Catalogos" "$HOME/Copias"
+```
+
+If either folder exists, check its contents before continuing. Avoid synchronized directories. These grants apply to one run only.
+
+```sh
+flatpak run --user \
+  '--filesystem=~/Working media:ro' \
+  '--filesystem=~/Catalogos' \
+  '--filesystem=~/Copias' \
+  local.pfsorter.PenguinFrameSorter//1.0
+```
+
+On external drives use the absolute path of the exact subfolder. See [supported mounts](manual/USO.md#install-and-open). Never grant a whole drive, `home` or `host`. If a required safeguard is missing, access stays blocked.
 
 ### From sample files to verified folders
 
-1. **Check the source.** Use the [seven-item sample](manual/COMPROBAR.md). Exclude `Lote` and `Reserva`. Keep `Lote adicional`. Review exclusions before starting.
+1. **Check the source.** Start with a few backed-up files. Select multiple folders to exclude, review their names and leave a similarly named sibling included. For a reproducible check, see the [seven-file fixture](manual/COMPROBAR.md).
 2. **Review suggestions.** A picture can have more than one topic. The **To confirm** filter shows uncertain suggestions. Read or analysis failures require attention and remain protected.
 3. **Preview the output.** Review paths, duplicate groups, storage requirements and warnings. Leave year and month unchecked to sort by topic alone.
 4. **Approve the copies.** Confirm the destination separately. Existing files are never intentionally overwritten. Verification compares sizes, SHA-256 and bytes. Check the attribute report as well.
@@ -66,7 +92,7 @@ A landscape photo might appear in `Organizadas/Paisajes y viajes/lago.png` or `O
 
 Enter `mountains at sunset` or `barcos en un lago`, review exclusions and confirm the scope. You can change the phrase or include weaker matches while the search runs. Samples stay hidden until you choose to view them. Editing exclusions discards the index and lets you review the new scope. Direct search runs in memory without OCR or facial identification. It is disabled if the application cannot rule out disk-backed swap.
 
-The [installed Flatpak test](manual/RESULTS.md#two-searches-with-one-grant) completed two consecutive queries with a single read-only grant. The verifier confirmed reads of the seven permitted media files and detected no access in either exclusion, the catalog or the destination.
+The [installed search test](manual/EDICION.md#english) checks the read-only workflow separately from relevance. A successful query does not guarantee every match is useful.
 
 **Videos.** Search uses selected frames. A brief appearance can fall between samples. In a [half-second appearance test](pruebas/evidencia/breves.txt), the Balanced profile sampled the scene in 4 of 8 positive videos. Maximum precision sampled it in 6 of 8. Use a visual match as a starting point for reviewing the video.
 
@@ -76,7 +102,7 @@ The [installed Flatpak test](manual/RESULTS.md#two-searches-with-one-grant) comp
 
 ### What the tests found
 
-Search orders results by resemblance. The classifier may accept a tag, suggest it for review or abstain. This comparison shows two topics on the same public set of 70 images. Hits count how many of the relevant images were found.
+These measurements describe an earlier evaluation of the same model and topic rules. Search orders results by resemblance. The classifier may accept a tag, suggest it for review or abstain. This comparison shows two topics on the same public set of 70 images. Hits count how many of the relevant images were found.
 
 | Topic | Search hits | Search false positives | Automatic hits | Automatic false positives | Awaiting review |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -100,25 +126,23 @@ The [200,000-path test](manual/RESULTS.md#current-interface-test-with-200000-pat
 | File operations | [Paths](pfsorter/rutas.py) · [Preview](pfsorter/planes.py) · [Copies](pfsorter/exportar.py) |
 | Linux isolation | [Launcher](seguridad/lanzar.c) · [Filters](seguridad/barrera.c) · [Flatpak](plataformas/flatpak/recinto.py) |
 
-### Development and independent review
+### Building, checking and contributing
 
-- [Offline build](manual/BUILD.md) · [Model and dependency provenance](manual/PROVENANCE.md) · [SPDX inventory](terceros/inventario.spdx.json)
-- [Requirement status](manual/STATUS.md) · [Results and observed failures](manual/RESULTS.md) · [Dependency advisories](manual/AVISOS.md)
+- [Flatpak 1.0 build and verification](manual/EDICION.md#english) · [Component provenance](manual/PROVENANCE.md) · [SPDX inventory](terceros/flatpak-1.0.spdx.json)
+- [Earlier development reports](manual/RESULTS.md) · [Dependency notices](manual/AVISOS.md) · [Archived status](manual/STATUS.md)
 - [Review Git history](manual/GIT.md#english) · [Report a security issue](SECURITY.md)
 
 For both human contributors and coding assistants, start with **[CONTINUAR.md](CONTINUAR.md#continue-development)** and follow the [developer instructions](AGENTS.md). Use verifiable synthetic or public fixtures. Keep photos, catalogs, personal screenshots, names and real paths out of issue reports.
 
-### Test limitations
+### Safety and limitations
 
 The app has no telemetry and never downloads models. Its launcher confines processes and blocks networking before media processing starts. The [isolation tests](pruebas/evidencia/aislamiento.txt) cover specific cases. The operating system, desktop and storage must be trusted. Other X11 clients in the same session might observe the screen. A folder synchronized by another application could expose your copies.
 
 A persistent library retains private data. If you choose a password at creation, fields such as paths and embeddings are encrypted. Other fields, including file sizes, counts and category numbers, remain visible. Review [which fields are protected](manual/SAFETY.md). Copies keep embedded metadata, including location where present, and remain unencrypted. Flatpak retains its installation and can keep runtime data. Use the in-memory mode for a trial without a saved library.
 
-**Before testing the package**, review [the exit incident](CONTINUAR.md#exit-status-still-under-investigation) and [the checks for this build](manual/RESULTS.md#checks-after-restricting-folder-access). An earlier Flatpak build terminated unexpectedly after export. The shutdown changes passed [96 window tests](manual/RESULTS.md#96-window-shutdowns-with-the-current-components) and need validation on real desktops.
+See the [1.0 checks and their scope](manual/EDICION.md#english). The [earlier exit incident](CONTINUAR.md#exit-status-still-under-investigation) remains documented. The previous build sometimes finished copies with visual analysis unavailable under slow CPU emulation. The new Flatpak checks a synthetic inference before listing media.
 
-In [two installed Flatpak tests](manual/RESULTS.md#installed-flatpak-in-virtual-machines), all seven sample copies were verified and the program exited cleanly. **Four paths per run were filed under visual analysis failure** on the emulated CPU. The application kept the files.
-
-On the native CPU, the [Flatpak installed under User-mode Linux](manual/RESULTS.md#flatpak-on-the-native-cpu-under-user-mode-linux) completed two tests on the same fixture. Both verified **7/7 copies, zero analysis failures, zero events in exclusions and a clean exit**. The portable edition also recorded zero analysis failures on X11 and Xwayland. These counts show whether analysis completed. See the [measurements by topic](#what-the-tests-found) for tag accuracy.
+The [Windows work](plataformas/windows/README.md) is exploratory. The archived portable and development builds are for disposable fixtures only. Linux tests do not certify every distribution, codec, filesystem or desktop.
 
 The [second Debian check](manual/RESULTS.md#second-security-check-on-31-december) found 337 open advisories and one undetermined record across 38 source package families. These figures update the previous day’s snapshot in the bundled guides. Applicability to the application remains under review.
 

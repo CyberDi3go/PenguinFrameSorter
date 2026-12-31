@@ -255,13 +255,57 @@ def solo_origen():
     limitar([(raiz,LECTURA)] if raiz in ACTIVAS else [])
 
 
+def verificar_modelos(disponibles):
+    from base import comprobar
+    exigidos={"clip.f16","bpe.gz","spa.traineddata","eng.traineddata","sface.onnx","yunet.onnx"}
+    comprobar(type(disponibles) is dict and disponibles.keys()==exigidos and
+              all(v is True for v in disponibles.values()),"MODELO")
+
+
+def espacio_propio(modo,fd):
+    """Check only the top level, after confinement to the selected workspace.
+
+    No opening pre-existing entries, following links or inferring ownership
+    from a directory name alone. Resume still requires a matching identity.
+    """
+    from base import DIR,NA,comprobar,cerrar,huella
+    comprobar(modo in (CATALOGO,COPIAS))
+    with cerrar(os.open(".",DIR|NA,dir_fd=fd)) as raiz, os.scandir(raiz) as lista:
+        inicial=huella(os.fstat(raiz))
+        for i,entrada in enumerate(lista):
+            nombre=entrada.name
+            comprobar(i<4096 and (nombre=="Catalogo PenguinFrameSorter" if modo==CATALOGO
+                      else re.fullmatch("PenguinFrameSorter-[0-9a-f]{24}",nombre)),"ESPACIO_PROPIO")
+            t=entrada.stat(follow_symlinks=False)
+            comprobar(stat.S_ISDIR(t.st_mode) and t.st_uid==os.getuid() and
+                      not t.st_mode&0o7077,"ESPACIO_PROPIO")
+        comprobar(huella(os.fstat(raiz))==inicial,"CAMBIO")
+
+
+def comprobar_lector():
+    """Positive and negative controls using only our own public module."""
+    import errno
+    from base import CORE,SOLO,cerrar,comprobar
+    testigo=CORE+"/app/base.py"
+    with cerrar(os.open(testigo,SOLO)) as fd:
+        comprobar(stat.S_ISREG(os.fstat(fd).st_mode))
+    solo_origen()
+    try:
+        fd=os.open(testigo,SOLO)
+    except PermissionError as e:
+        comprobar(e.errno==errno.EACCES)
+    else:
+        os.close(fd)
+        comprobar(False)
+
+
 def asignar_lectura(sock):
     """Only the source side can spawn readers. No path, model or output access via IPC."""
     from base import B,atender,comprobar,enviar,hijo,terminar,vigencia
     from rutas import lector
     # Forked after the no-network and read-only filters. Landlock is inherited
     # by each child, which intersects it with the selected directory descriptor.
-    solo_origen()
+    comprobar_lector()
     vigencia()
     pid=None
     def cerrar():

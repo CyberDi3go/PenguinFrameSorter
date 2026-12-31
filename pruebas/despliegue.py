@@ -11,12 +11,12 @@ if not __debug__:
     raise SystemExit("Ejecuta sin optimización")
 
 base=Path(__file__).resolve().parents[1]
-laboratorio=base/"build/flatpak/individual/verificacion"
+laboratorio=base/"build/flatpak/estable/verificacion"
 plataforma=base/"build/flatpak/plataforma"
 nombres=("org.freedesktop.Platform","local.pfsorter.PenguinFrameSorter")
 FDO="55c0997eecae4eeeb6701b6f95c830388eee17280bb4d9e48f5e50368200188b"
 ARBOL="7104f97d206c599f8d862649c0bb87e50b3d9c654f8151d404931e7f5059215c"
-rama="x86_64/1.0-dev"
+rama="x86_64/1.0"
 
 
 def normal(p,carpeta):
@@ -110,7 +110,7 @@ def cotejar(raiz):
     # First validate the manifest against an independent pinned hash.
     p=d/"files/bin"
     normal(p,True)
-    f=base/"terceros/publicacion-flatpak.sha256"
+    f=base/"terceros/publicacion-1.0.sha256"
     filas=f.read_text("ascii").splitlines()
     assert [s[66:] for s in filas]==["PenguinFrameSorter","componentes.sha256","SHA256SUMS"]
     for s in filas:
@@ -180,18 +180,23 @@ def paridad(raiz):
         assert real.keys()==esperado.keys()
         return real
     x=ver(a,"publicacion.sha256")
-    y=ver(b,"publicacion-flatpak.sha256")
+    y=ver(b,"publicacion-1.0.sha256")
     assert len(x)==784 and x.keys()==y.keys()
     distintos={k for k in x if x[k]!=y[k]}
-    assert distintos=={"nucleo/app/recinto.py","nucleo/lib/barrera.so"}
+    # Compare against the archived pre-release portable. Exact allowed
+    # differences are pinned in both manifests. No changes to native media
+    # readers, inference code or any model may sneak into this comparison.
+    cambios={"almacen","base","control","explorar","exportar","ingles","interfaz",
+             "inventario","planes","recinto","rutas","seleccion"}
+    assert distintos=={"nucleo/app/"+k+".py" for k in cambios}|{"nucleo/lib/barrera.so"}
     modelos={k.split("/")[1] for k in x if k.startswith("modelos/")}
     assert modelos=={"bpe.gz","clip.f16","eng.traineddata","sface.onnx","spa.traineddata","yunet.onnx"}
     print("Portable y Flatpak · 784 archivos por edición contrastados con sus manifiestos fijados")
-    print("Tipo, SHA-256, longitud y permiso de ejecución coincidentes en 776 de 778 componentes y 6 de 6 datos de modelos")
+    print("Tipo, SHA-256, longitud y permiso de ejecución coincidentes en 765 de 778 componentes y 6 de 6 datos de modelos")
     for nombre in sorted(modelos):
         digest,n=x["modelos/"+nombre]
         print(nombre,n,digest)
-    print("Componentes específicos de aislamiento",*sorted(distintos))
+    print("Cambios de la edición 1.0 frente al portable de desarrollo",*sorted(distintos))
     print("PARIDAD_OK")
 
 
@@ -199,7 +204,7 @@ def lugar():
     assert __debug__ and os.getuid()!=0 and Path.cwd()==base and laboratorio.resolve()==laboratorio
     sello=laboratorio/".ensayo-local"
     normal(sello,False)
-    assert sello.read_bytes()==b"PenguinFrameSorter-1.0-dev\n"
+    assert sello.read_bytes()==b"PenguinFrameSorter-1.0\n"
     return laboratorio/"data/flatpak"
 
 

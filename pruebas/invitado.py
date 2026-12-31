@@ -641,7 +641,7 @@ assert not consulta or observar
 if plano:
     sys.path.insert(0,"/ensayo")
     from huella_gestor import huella_gestor
-    nombre="local.pfsorter.PenguinFrameSorter//1.0-dev"
+    nombre="local.pfsorter.PenguinFrameSorter//1.0"
     principal=["/usr/bin/flatpak","run","--user"]
     # Independent runtime baseline. This invokes only the verified platform's
     # /usr/bin/true before the application or any evaluation sidecar starts.

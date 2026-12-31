@@ -398,6 +398,9 @@ class Control:
         comprobar(q.get("modo") in ("todo","muestra","reanudar","busqueda") and
                   self.buscar==(q["modo"]=="busqueda"),"SELECCION")
         motor.validar_opciones(q.get("opciones"),self.buscar)
+        if recinto.FLATPAK:
+            # Require the complete, verified bundle before creating a reader.
+            recinto.verificar_modelos(self.info["modelos"])
         if self.buscar:
             comprobar(self.memoria and type(q.get("frase")) is str and
                       0<len(q["frase"])<=120,"FRASE")

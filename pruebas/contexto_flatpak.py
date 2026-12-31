@@ -27,7 +27,7 @@ __EGL_EXTERNAL_PLATFORM_CONFIG_DIRS=/etc/egl/egl_external_platform.d:/usr/lib/x8
 PYTHONUSERBASE=/var/data/python
 [Instance]
 arch=x86_64
-branch=1.0-dev
+branch=1.0
 [Context]
 sockets=x11;
 filesystems=~/PenguinFrameSorter/Originales:ro;~/PenguinFrameSorter/Catalogos;~/PenguinFrameSorter/Copias;

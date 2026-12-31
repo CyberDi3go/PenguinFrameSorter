@@ -115,7 +115,7 @@ def verificar(solo_gestor=False):
     import shutil
     flatpak=shutil.which("flatpak")
     assert flatpak in ("/usr/bin/flatpak","/usr/local/bin/flatpak")
-    idapp="local.pfsorter.PenguinFrameSorter//1.0-dev"
+    idapp="local.pfsorter.PenguinFrameSorter//1.0"
     permisos=subprocess.check_output([flatpak,"info","--user","--show-permissions",idapp],text=True)
     print(permisos,end="")
     assert permisos.strip()=="[Context]\nsockets=x11;"

@@ -4,6 +4,7 @@ The UI never receives embeddings. Each page has a short-lived identifier,
 so late previews cannot unmask a different page or a new search.
 """
 from estilo import *
+from base import recinto
 from frases import interpretar
 
 def entrada_tema():
@@ -29,7 +30,8 @@ class EntradaIA(QWidget):
         self.origen.setAccessibleName(tr("Carpeta de origen"))
         self.frase=entrada_tema()
         self.aviso=etiqueta("","menor",True)
-        self.solo=QCheckBox(tr("He elegido material desechable de prueba"))
+        self.solo=QCheckBox(tr("Conservo otra copia fuera de la aplicación") if recinto.FLATPAK
+                            else tr("He elegido material desechable de prueba"))
         self.avanzar=boton(tr("Revisar exclusiones   →"),self.continuar,"primario","prepararBusqueda")
         self.avanzar.setEnabled(False)
         self.elegir=boton(tr("Elegir…"),lambda:owner.elegir(self.origen,tr("Elegir carpeta de origen")),nombre="rutaBusqueda")
@@ -47,7 +49,7 @@ class EntradaIA(QWidget):
             linea(),etiqueta(tr("No se guardan búsquedas, miniaturas ni un catálogo. Sin OCR, identificación de personas ni exportación."),"menor",True),
             etiqueta(tr("Las imágenes se ocultan hasta que tú decidas verlas."),"menor",True),1,espacio=12)
         self.setLayout(columna(VistaPortada(True),fila((inicio,11),(seguro,8),espacio=16),
-             etiqueta(tr("Versión de prueba · Usa una carpeta local de material desechable sin sincronización."),"cuidado",True),
+             etiqueta(tr("Busca en una copia local sin sincronización. El origen se abre en solo lectura.") if recinto.FLATPAK else tr("Versión de prueba · Usa una carpeta local de material desechable sin sincronización."),"cuidado",True),
              fila(self.solo,1,self.avanzar),espacio=15))
         self.setMinimumWidth(690)
 
@@ -87,7 +89,7 @@ class EntradaIA(QWidget):
             valida=False
         elif info.get("carpetas_fp") and (not info["montadas_fp"][0] or
                 self.origen.text()!=info["carpetas_fp"][0]):
-            aviso=tr("Permite una sola carpeta de prueba en lectura. Cierra la aplicación antes de cambiar los permisos.")
+            aviso=tr("Autoriza una carpeta en solo lectura. Cierra la aplicación antes de cambiar los permisos.")
             valida=False
         elif not valida and self.origen.text():
             aviso=ayuda_ruta()

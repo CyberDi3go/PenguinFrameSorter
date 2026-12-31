@@ -328,11 +328,18 @@ class Inventario:
         finally:
             self.motor=recibir(self.medios)
         comprobar("error" not in self.motor,self.motor.get("error","PROTECCION"))
+        if recinto.FLATPAK:
+            # The worker must complete its bounded synthetic inference. An
+            # unavailable engine must not silently demote an entire collection.
+            for k in ("clip","ocr","caras"):
+                if k=="clip" or self.opciones[k]:
+                    comprobar(self.motor.get(k) is True,"MODELO")
 
     def analizar(self,muestra):
         cant=self.escalar("SELECT count(*) FROM grupos")
         muestra=min(cant,96) if muestra else 0
-        yield from self.preparar_motor()
+        if not recinto.FLATPAK:
+            yield from self.preparar_motor()
         # La detección se invalida si cambian los modelos utilizables, la
         # privacidad o el muestreo. El número de procesos no altera el modelo.
         self.version=VERSION+"/"+self.id(serializar([self.opciones["perfil"],self.opciones["ocr"],
@@ -519,6 +526,8 @@ class Inventario:
         self.guardar("perfil",q["perfil_id"])
         self.guardar("pendiente","analisis")
         self.confirmar()
+        if recinto.FLATPAK:
+            yield from self.preparar_motor()
         yield from self.listar()
         yield from self.identificar()
         yield from self.identificar(True)
@@ -527,6 +536,8 @@ class Inventario:
         yield from self.asociaciones()
         self.preparar_referencias()
         yield from self.indizar()
+        if recinto.FLATPAK:
+            yield from self.revisar_vigencia()
         self.rendimiento(q["modo"]=="muestra")
         self.guardar("listo",True)
         self.guardar("muestra",q["modo"]=="muestra")

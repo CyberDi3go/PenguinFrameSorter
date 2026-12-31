@@ -8,7 +8,7 @@ from procedencia import base
 from icono import svg
 
 ID="local.pfsorter.PenguinFrameSorter"
-RAMA="1.0-dev"
+RAMA="1.0"
 RUNTIME="org.freedesktop.Platform/x86_64/26.08"
 SDK="org.freedesktop.Sdk/x86_64/26.08"
 

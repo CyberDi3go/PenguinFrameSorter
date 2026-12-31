@@ -254,6 +254,12 @@ class Planes:
         without retaining clear names or metadata from the whole collection.
         """
         comprobar(self.lector is not None and self.cargar("listo",False),"REVISION")
+        yield from self.revisar_vigencia()
+
+    def revisar_vigencia(self):
+        # Also used just before the analysis becomes available. Never set
+        # 'listo' temporarily just to reuse the export precondition.
+        comprobar(self.lector is not None,"REVISION")
         total=self.escalar("SELECT count(*) FROM rutas WHERE activo=1")
         self.fase("Comprobando el inventario de origen",total)
         self.sql("CREATE TEMP TABLE IF NOT EXISTS vigentes(u TEXT PRIMARY KEY) WITHOUT ROWID")

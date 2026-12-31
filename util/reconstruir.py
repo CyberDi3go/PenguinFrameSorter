@@ -30,10 +30,18 @@ def copiar_modelos(d):
 def principal():
     p=argparse.ArgumentParser()
     p.add_argument("--modelos",type=Path,default=base/"modelos",help="Carpeta modelos de una distribución válida de PenguinFrameSorter.")
-    p.add_argument("--destino",type=Path,default=base/"dist/PenguinFrameSorter 1.0-dev")
-    p.add_argument("--laboratorio",action="store_true",help="Instrumentación exclusiva de las pruebas, sin uso personal.")
+    p.add_argument("--destino",type=Path,help="Destino exclusivo de la variante de laboratorio.")
+    grupo=p.add_mutually_exclusive_group()
+    grupo.add_argument("--laboratorio",action="store_true",help="Instrumentación exclusiva de las pruebas, sin uso personal.")
+    grupo.add_argument("--flatpak",action="store_true",help="Construir y verificar la carga antes de exportarla (predeterminado).")
     p.add_argument("--procesos",type=int,choices=range(1,9),default=3)
     a=p.parse_args()
+    if a.laboratorio:
+        a.destino=a.destino or base/"build/Ensayo"
+    else:
+        if a.destino is not None:
+            p.error("Flatpak requiere su directorio fijo de construcción")
+        a.destino=base/"build/flatpak/estable/carga/app/files/bin"
     if not __debug__ or os.getuid()==0 or sys.version_info[:2]!=(3,13):
         raise SystemExit("Usa el Python 3.13 del constructor como usuario normal, sin -O")
     if a.destino.exists() or not any(a.destino.resolve().is_relative_to(base/x) for x in ("dist","build")):
@@ -56,9 +64,10 @@ def principal():
     comprueba(datos/"fuentes.tsv",base/"terceros/fuentes.tsv")
     corre("make","all",*(["build/vulkan-qa.so"] if a.laboratorio else []))
     python("anclas.py")
-    python("portable.py",*(["--laboratorio"] if a.laboratorio else []),a.destino.resolve())
+    variante=["--laboratorio"] if a.laboratorio else ["--flatpak"]
+    python("portable.py",*variante,a.destino.resolve())
     if not a.laboratorio:
-        python("auditar.py",a.destino.resolve())
+        python("auditar.py",*variante,a.destino.resolve())
 
 entorno=dict(PATH="/usr/bin:/bin",HOME="/inexistente",LC_ALL="C",LANG="C",TZ="UTC",
           SOURCE_DATE_EPOCH="1796060900",OMP_NUM_THREADS="1",OPENBLAS_NUM_THREADS="1",PYTHONHASHSEED="0")

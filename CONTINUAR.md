@@ -4,7 +4,15 @@
 
 ## Lee esto antes de proponer un cambio
 
-Penguin Frame Sorter es un proyecto de **CyberDi3go** para ordenar una colección local de fotos y vídeos por temas. El código propio se ha creado íntegramente con IA. Las bibliotecas, los modelos y las herramientas tienen sus propios autores y licencias. La rama pública `main` muestra el desarrollo. `1.0-dev` identifica paquetes de prueba. **1.0** queda reservada para la primera versión estable. No hay un lanzamiento estable. El programa se distribuye bajo GPL-3.0-or-later, sin garantía en la medida permitida por la ley.
+Penguin Frame Sorter es un proyecto de **CyberDi3go** para ordenar una colección local de fotos y vídeos por temas. El código propio se ha creado íntegramente con IA. Las bibliotecas, los modelos y las herramientas tienen sus propios autores y licencias. La rama pública `main` muestra el desarrollo. `1.0-dev` identifica paquetes de prueba. **1.0** corresponde al Flatpak Linux x86_64. Para reproducir esta edición usa la etiqueta `v1.0`. Los informes de desarrollo se conservan como antecedentes. El programa se distribuye bajo GPL-3.0-or-later, sin garantía en la medida permitida por la ley.
+
+### Punto de partida para la 1.0
+
+Primero lee [Uso](manual/USO.md), [Alcance de las pruebas](manual/EDICION.md) y [Mapa de módulos](AGENTS.md). Cuando difieran de las instrucciones antiguas, usa la receta de la edición 1.0 y sus sumas. Los informes A–K, el portable, las capturas y las pruebas de máquinas anteriores documentan el desarrollo. Conserva sus huellas sin reasignarlas a una edición posterior.
+
+- La rama de instalación es `1.0`. El perfil desechable de las pruebas está en `build/flatpak/estable`. Los modelos y paquetes quedan fuera de Git. La referencia de archivos internos está en `terceros/publicacion-1.0.sha256`, la del paquete en `terceros/flatpak-1.0.sha256`. Un cambio en el programa o en la guía interna exige reconstruir y repetir la verificación.
+- Empieza por `pruebas/protecciones.py` y `pruebas/serie.py`. Mantén en `pfsorter/base.py` las pruebas de acceso efectivo. Conserva la inferencia previa al inventario, las comprobaciones del árbol al finalizar y al exportar y el rechazo de enlaces físicos. No relajes las condiciones para que pase una prueba en una máquina virtual lenta.
+- Antes de otra publicación repite en un escritorio Linux de confianza ambos recorridos de la guía, el ensayo con cortes, los casos de permisos negativos y la revisión de dependencias. Registra el alcance, los errores y los límites sin datos de una persona. Actualiza la documentación en ambos idiomas.
 
 Mantén este orden de prioridades al resolver conflictos.
 
@@ -96,7 +104,15 @@ Las rutas de ejemplo son sintéticas. Para que el proyecto siga siendo de uso ge
 
 ### Start here
 
-Penguin Frame Sorter is a **CyberDi3go** project for organizing a local photo and video collection by topic. The original project code was written entirely by AI. Libraries, models and tools have their own authors and licenses. The public `main` branch tracks development. `1.0-dev` identifies test packages. **1.0** is reserved for the first stable version. No stable release is available. The project is distributed under GPL-3.0-or-later, without warranty to the extent permitted by law.
+Penguin Frame Sorter is a **CyberDi3go** project for organizing a local photo and video collection by topic. The original project code was written entirely by AI. Libraries, models and tools have their own authors and licenses. The public `main` branch tracks development. `1.0-dev` identifies test packages. **1.0** is the Linux x86_64 Flatpak. Check out `v1.0` to reproduce this edition. The development reports are retained as historical records. The project is distributed under GPL-3.0-or-later, without warranty to the extent permitted by law.
+
+### Starting point for 1.0
+
+Read [Usage](manual/USO.md#english), [Test scope](manual/EDICION.md#english) and [Module map](AGENTS.md) first. Where older instructions differ, use the 1.0 build recipe and checksums. The A–K reports, portable build, screenshots and earlier virtual machine runs document development. Keep their checksums tied to the original builds.
+
+- The install branch is `1.0`. Disposable profiles live under `build/flatpak/estable`. Models and packages stay outside Git. Internal file hashes live in `terceros/publicacion-1.0.sha256` and the bundle hash in `terceros/flatpak-1.0.sha256`. Rebuild and recheck when changing the program or bundled guide.
+- Start with `pruebas/protecciones.py` and `pruebas/serie.py`. Keep effective access probes in `pfsorter/base.py`, inference before inventory, tree checks at completion and export, and hard link rejection. Keep the same safeguards in slow virtual machines.
+- Before a further release rerun both workflows on a trusted Linux desktop, interruption tests, negative permissions and dependency review. Record scope, failures and limitations without any personal data. Update both language versions.
 
 Resolve conflicting goals in this order.
 

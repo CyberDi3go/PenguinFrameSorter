@@ -2,7 +2,7 @@
 
 ## Español
 
-**1.0-dev es una versión experimental en validación. Prueba exclusivamente con archivos desechables.** No hay versiones certificadas ni una auditoría de seguridad independiente. Una firma del distribuidor de una dependencia no autentica el programa completo. Para conocer las limitaciones consulta [Seguridad](manual/SEGURIDAD.md), [Avisos](manual/AVISOS.md), [Estado](manual/ESTADO.md) y [Pruebas](manual/RESULTADOS.md).
+**Flatpak 1.0 para Linux x86_64.** Usa únicamente copias de trabajo respaldadas en un entorno local de confianza. Consulta el [alcance y los riesgos](manual/EDICION.md) antes de conceder permisos. Reserva `1.0-dev` para archivos desechables. No hay versiones certificadas ni una auditoría de seguridad independiente. Una firma del distribuidor de una dependencia no autentica el programa completo. Para conocer las limitaciones consulta [Seguridad](manual/SEGURIDAD.md), [Avisos](manual/AVISOS.md), [Estado](manual/ESTADO.md) y [Pruebas](manual/RESULTADOS.md).
 
 Si falla el aislamiento o sospechas que se ha alterado el origen, interrumpe la prueba. Deja los originales, el catálogo y las copias donde están. No desactives protecciones del sistema, no abras el programa como administrador y no reanudes en una carpeta compartida. El programa no tiene telemetría ni un servicio de envío de errores.
 
@@ -16,7 +16,7 @@ Una incidencia de integridad, acceso a exclusiones, fuga de datos, conectividad,
 
 ## English
 
-**1.0-dev is an experimental build undergoing validation. Use disposable files only.** No version is certified or independently audited. A distribution signature on a dependency does not authenticate the complete application. See [Safety](manual/SAFETY.md), [Advisories](manual/AVISOS.md), [Status](manual/STATUS.md) and [Results](manual/RESULTS.md).
+**Flatpak 1.0 for Linux x86_64.** Only use backed-up working copies on a trusted local system. Review [scope and risks](manual/EDICION.md#english) before granting permissions. Use disposable files only with `1.0-dev`. No version is certified or independently audited. A distribution signature on a dependency does not authenticate the complete application. See [Safety](manual/SAFETY.md), [Advisories](manual/AVISOS.md), [Status](manual/STATUS.md) and [Results](manual/RESULTS.md).
 
 If containment fails or a source file appears to have changed, stop testing. Leave originals, catalogs and copies in place. Keep system protections enabled. Do not run as an administrator or resume inside a shared location. The application has no telemetry or crash reporting service.
 

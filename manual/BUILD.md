@@ -1,5 +1,7 @@
 # Offline build and packaging · Penguin Frame Sorter 1.0-dev
 
+> Use `manual/EDICION.md` for the 1.0 build procedure. This guide retains the historical instructions, builder dependencies and test runtime preparation. Earlier portable commands and `1.0-dev` identifiers refer to the development tree.
+
 [Español](COMPILAR.md) · [Independent checks](VERIFY.md) · [Provenance](PROVENANCE.md) · [Status](STATUS.md) · [Testing](RESULTS.md)
 
 **Builder instructions only.** Use a disposable, offline Debian 13 amd64 environment. Review the inputs before executing any code. All tests use generated files or separately verified public examples. Never point a test, a tool or a debugger at personal media, a working catalog or an existing export.

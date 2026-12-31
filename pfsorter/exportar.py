@@ -131,6 +131,8 @@ class Exportador:
     def __init__(self,sock):
         self.sock=sock
         self.raiz=os.open(".",DIR|NA)
+        if recinto.FLATPAK:
+            recinto.espacio_propio(recinto.COPIAS,self.raiz)
         self.d=None
         self.actual=None
         self.informe=None
@@ -150,6 +152,8 @@ class Exportador:
         comprobar(type(en) is bool and type(self.privados) is bool,"SIN_PLAN")
         self.ramas=ramas_copias(en)
         self.nombre="PenguinFrameSorter-"+q["id"]
+        if recinto.FLATPAK:
+            recinto.espacio_propio(recinto.COPIAS,self.raiz)
         if not q.get("continuar"):
             os.mkdir(self.nombre,0o700,dir_fd=self.raiz)
             sincronizar(self.raiz)

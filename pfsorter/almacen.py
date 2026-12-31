@@ -154,6 +154,8 @@ def seguro(t,carpeta=False):
 def iniciar_privado(raiz):
     if recinto.FLATPAK:
         recinto.datos(raiz,recinto.CATALOGO)
+        with cerrar(os.open(".",DIR|NA)) as raiz_privada:
+            recinto.espacio_propio(recinto.CATALOGO,raiz_privada)
     else:
         encerrar(raiz)
     carpeta="Catalogo PenguinFrameSorter"

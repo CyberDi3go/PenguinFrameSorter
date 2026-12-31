@@ -13,12 +13,12 @@ import subprocess
 import sys
 
 BASE=Path(__file__).resolve().parents[1]
-RAIZ=BASE/"build/flatpak/individual"
+RAIZ=BASE/"build/flatpak/estable"
 PLATAFORMA=BASE/"build/flatpak/plataforma/data/flatpak"
 CARGA=RAIZ/"carga"
 SALIDA=RAIZ/"paquetes"
 ENSAYO=RAIZ/"verificacion"
-FICHEROS=("PenguinFrameSorter-1.0-dev-x86_64.flatpak",)
+FICHEROS=("PenguinFrameSorter-1.0-x86_64.flatpak",)
 AMBIENTE={"LANG":"C.UTF-8","PATH":"/usr/bin:/bin","LC_ALL":"C.UTF-8","TZ":"UTC",
           "SOURCE_DATE_EPOCH":"1796060900","PYTHONDONTWRITEBYTECODE":"1",
           "PYTHONNOUSERSITE":"1","HOME":"/inexistente","PYTHONHASHSEED":"0"}
@@ -54,17 +54,17 @@ PERMISOS=r"""
 flatpak build-finish --unshare=network --unshare=ipc --socket=x11 /destino
 """
 APLICACION=r"""
-flatpak build-export --timestamp=2026-12-30T17:20:00Z \
-    /destino/repositorio /carga/app 1.0-dev
+flatpak build-export --timestamp=2026-12-31T14:00:00Z \
+    /destino/repositorio /carga/app 1.0
 flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo /destino/repositorio \
-    /destino/PenguinFrameSorter-1.0-dev-x86_64.flatpak local.pfsorter.PenguinFrameSorter 1.0-dev
+    /destino/PenguinFrameSorter-1.0-x86_64.flatpak local.pfsorter.PenguinFrameSorter 1.0
 """
 INSTALAR=r"""
 cp -a --no-preserve=ownership /plataforma "$XDG_DATA_HOME/flatpak"
 flatpak install --noninteractive --user --no-deps --no-related --bundle \
-    /carga/PenguinFrameSorter-1.0-dev-x86_64.flatpak
-flatpak info --user --show-runtime local.pfsorter.PenguinFrameSorter//1.0-dev |grep -Fx org.freedesktop.Platform/x86_64/26.08
-flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0-dev
+    /carga/PenguinFrameSorter-1.0-x86_64.flatpak
+flatpak info --user --show-runtime local.pfsorter.PenguinFrameSorter//1.0 |grep -Fx org.freedesktop.Platform/x86_64/26.08
+flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 """
 
 
@@ -116,6 +116,16 @@ def aislado(operacion,destino,origen=None):
 def preparar():
     CARGA.mkdir(mode=0o700)
     python("util/portable.py","--flatpak",CARGA/"app/files/bin")
+    sellar()
+
+
+def sellar():
+    # Also supports the fresh, audited payload from reconstruir.py --flatpak.
+    for d in (CARGA,CARGA/"app",CARGA/"app/files",CARGA/"app/files/bin"):
+        carpeta(d)
+    exigir({p.name for p in (CARGA/"app").iterdir()}=={"files"})
+    exigir({p.name for p in (CARGA/"app/files").iterdir()}=={"bin"})
+    python("util/auditar.py","--flatpak",CARGA/"app/files/bin")
     python("util/flatpak.py","app",CARGA/"app")
     aislado(PERMISOS,CARGA/"app")
     print("CARGA_FLATPAK_OK",flush=True)
@@ -169,14 +179,14 @@ def probar():
     python("pruebas/despliegue.py","--plataforma")
     ENSAYO.mkdir(mode=0o700)
     with (ENSAYO/".ensayo-local").open("x",encoding="ascii") as f:
-        f.write("PenguinFrameSorter-1.0-dev\n")
+        f.write("PenguinFrameSorter-1.0\n")
     aislado(INSTALAR,ENSAYO,SALIDA)
     python("pruebas/despliegue.py")
 
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("operacion",choices=("preparar","cotejar","exportar","probar","todo"))
+    parser.add_argument("operacion",choices=("preparar","sellar","cotejar","exportar","probar","todo"))
     a=parser.parse_args()
     exigir(__debug__ and os.getuid()==os.geteuid()!=0 and BASE==Path.cwd() and sys.platform=="linux")
     os.umask(0o077)
@@ -190,7 +200,7 @@ def main():
         exportar()
         probar()
     else:
-        {"preparar":preparar,"cotejar":cotejar,"exportar":exportar,"probar":probar}[a.operacion]()
+        {"preparar":preparar,"sellar":sellar,"cotejar":cotejar,"exportar":exportar,"probar":probar}[a.operacion]()
 
 
 if __name__=="__main__":

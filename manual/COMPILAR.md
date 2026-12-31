@@ -1,5 +1,7 @@
 # Revisión y construcción sin conexión
 
+> El procedimiento de la edición 1.0 está en `manual/EDICION.md`. Esta guía conserva las instrucciones históricas de desarrollo, las dependencias del constructor y la preparación de la plataforma. Los comandos antiguos del portable y los identificadores `1.0-dev` corresponden al árbol de desarrollo.
+
 [Build instructions in English](BUILD.md) · [Independent verification](VERIFY.md)
 
 Este manual se dirige a quien vaya a **auditar o reconstruir** el programa. La aplicación portable no necesita estas herramientas ni descarga nada. No ejecutes utilidades de construcción en tus carpetas de fotos. Usa un entorno aislado, desechable y sin conexión, con un usuario normal. No instales paquetes de Debian en Arch.
