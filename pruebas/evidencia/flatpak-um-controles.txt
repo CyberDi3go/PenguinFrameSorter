@@ -19,3 +19,4 @@ Sin cambios en el anfitrión, el Flatpak o sus límites. Causa exacta sin confir
 Otros controles independientes · QEMU TCG con reloj de instrucciones y una sola CPU virtual.
 Biblioteca desde OSTree y búsqueda desde paquete · barreras comprobadas, dos exclusiones seleccionadas por la interfaz.
 Ambas máquinas detenidas por el operador tras más de dos horas sin un nuevo hito en cada una. Sin resultados funcionales ni de rendimiento.
+Repetición con tres arranques · invitado 0, siete copias correctas y cierre de la aplicación 0. Estado del proceso externo sin recuperar. Control incompleto.

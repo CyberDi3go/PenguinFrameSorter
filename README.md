@@ -66,6 +66,8 @@ Una foto clasificada como paisaje puede salir en `Organizadas/Paisajes y viajes/
 
 Escribe `montañas al atardecer` o `boats on a lake`, revisa las exclusiones y confirma el ámbito. Durante la búsqueda puedes cambiar la frase o ver parecidos más débiles. Las muestras permanecen ocultas hasta que elijas verlas. Editar las exclusiones descarta el índice y permite revisar el nuevo ámbito. La búsqueda directa usa memoria y prescinde del OCR y de la identificación facial. Se desactiva si no se puede descartar el intercambio de memoria a disco.
 
+El [ensayo con el Flatpak instalado](manual/RESULTADOS.md#dos-búsquedas-con-un-solo-permiso) completó dos consultas seguidas con un único permiso de lectura. El verificador confirmó que se leyeron los siete medios permitidos y no detectó accesos en las dos exclusiones, el catálogo ni el destino.
+
 **Vídeos.** Se analizan fotogramas seleccionados. Un instante corto puede quedar entre dos muestras. En una [prueba con apariciones de medio segundo](pruebas/evidencia/breves.txt), el perfil Equilibrado llegó a muestrear la escena en 4 de 8 vídeos positivos. Máxima precisión lo consiguió en 6 de 8. Un resultado visual es una pista para revisar el vídeo.
 
 ### Qué IA usa
@@ -116,7 +118,7 @@ La biblioteca persistente conserva datos privados. Si eliges contraseña al crea
 
 En los [dos ensayos del Flatpak instalado](manual/RESULTADOS.md#flatpak-instalado-en-máquinas-virtuales) se verificaron las siete copias de la muestra y el cierre fue correcto. **En cada prueba, cuatro rutas quedaron en fallo de análisis visual** con CPU emulada. El programa conservó esos archivos.
 
-Con CPU nativa, el [Flatpak instalado en User-mode Linux](manual/RESULTADOS.md#flatpak-con-cpu-nativa-en-user-mode-linux) verificó **7/7 copias, cero fallos de análisis, cero eventos en exclusiones y cierre correcto**. El portable con X11 y Xwayland también dio cero fallos de análisis. Estos recuentos indican si el motor terminó su trabajo. Para valorar el acierto de las etiquetas, revisa las [mediciones por tema](#qué-encontró-en-las-pruebas).
+Con CPU nativa, el [Flatpak instalado en User-mode Linux](manual/RESULTADOS.md#flatpak-con-cpu-nativa-en-user-mode-linux) completó dos ensayos sobre la misma muestra. En ambos se verificaron **7/7 copias, cero fallos de análisis, cero eventos en exclusiones y cierre correcto**. El portable con X11 y Xwayland también dio cero fallos de análisis. Estos recuentos indican si el motor terminó su trabajo. Para valorar el acierto de las etiquetas, revisa las [mediciones por tema](#qué-encontró-en-las-pruebas).
 
 El [segundo cotejo de Debian](manual/RESULTADOS.md#segundo-cotejo-de-seguridad-del-31-de-diciembre) registró 337 avisos abiertos y uno sin determinar en 38 familias de paquetes fuente. Estas cifras actualizan la instantánea del día anterior que figura en las guías incluidas. Su aplicabilidad al programa sigue en revisión.
 

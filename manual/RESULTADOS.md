@@ -129,12 +129,25 @@ El cotejo descarta una diferencia entre los archivos de cálculo examinados. La 
 | Núcleo y registro | Copias verificadas | Rutas en fallo de análisis | Eventos en exclusiones y documento | Salida del programa |
 |---|---:|---:|---:|---:|
 | UM `6.12.123-pfs-lab` · `flatpak-um-actual.txt` | 7/7 | 0 | 0 | 0 |
+| UM después de tres arranques `6.12.123-pfs-lab` · `flatpak-um-perfiles.txt` | 7/7 | 0 | 0 | 0 |
+
+En la segunda ejecución completa, la aplicación instalada se abrió y cerró tres veces antes de analizar. Se concedieron sucesivamente cero carpetas, solo el origen de lectura y el origen más el catálogo. En cada caso hubo cero eventos en los nueve archivos vigilados, con catálogo y destino vacíos. La cuarta apertura añadió el destino y repitió la biblioteca, la simulación y la exportación sobre la misma muestra. Los dos recorridos son repeticiones de la misma prueba, con siete medios por recorrido.
 
 El verificador confirmó cuatro contenidos principales y tres copias adicionales, con el nombre, tamaño, SHA-256, hora de acceso y hora de modificación de cada ruta. El origen permaneció intacto y la simulación dejó el destino vacío. La traza del recorrido registró dos conexiones UNIX al servidor de pantalla, sin sockets de red. Tras el cierre se conservaron el catálogo y las copias autorizadas. No se detectaron adiciones de la aplicación al perfil de la plataforma ni cambios en los temporales vigilados.
 
 La sonda independiente de permisos comprobó los distintos roles, rechazó 24 aperturas de sockets y detectó seis cambios de permisos o entorno. Las pruebas sobre la sonda y el recorrido del lanzador instalado se ejecutaron por separado. El resultado demuestra que esta instalación completó el análisis de la muestra. **Cero fallos de análisis no mide el acierto de las etiquetas.** La diferencia frente a TCG es compatible con un efecto de la emulación. El origen exacto de los fallos anteriores y el comportamiento en escritorios físicos quedan pendientes.
 
+#### Dos búsquedas con un solo permiso
+
+**Objetivo.** Buscar por tema sin conceder carpetas de escritura. El verificador abrió el Flatpak instalado con una sola ruta de origen y el permiso temporal de solo lectura. En la pantalla de exclusiones comprobó las dos marcas y confirmó el ámbito. Buscó «playa» y, tras terminar el análisis, activó la inclusión de resultados débiles. Vio siete tarjetas protegidas. Al editar la consulta se retiraron las tarjetas anteriores y se habilitó la nueva búsqueda. Al confirmar «edificio», el observador detectó de nuevo el estado de finalización y siete tarjetas protegidas.
+
+**Resultado.** En `flatpak-um-busqueda.txt` se verificaron la apertura y la lectura de los siete medios permitidos. Hubo cero eventos detectados en las exclusiones, el documento, el catálogo y el destino. El origen permaneció intacto, la memoria compartida vigilada quedó vacía y el perfil de plataforma se conservó. El proceso terminó con código 0, sin conexiones de red. Las únicas dos conexiones fueron al socket UNIX del servidor de pantalla. Se cotejaron las imágenes externas tras descartar los cambios de la sesión.
+
+El observador usó los estados de la interfaz y las notificaciones de acceso del núcleo. No leyó el texto privado de los archivos ni calificó la pertinencia de las siete tarjetas. La relevancia se evalúa en las [pruebas de búsqueda con etiquetas](BUSCAR.md#qué-encontró-la-búsqueda-directa).
+
 #### Intentos y controles de laboratorio
+
+En un intento con tres arranques se reinició la sesión del observador externo. El invitado continuó y registró siete copias correctas, origen intacto, ningún fallo de análisis, cierre de la aplicación con estado 0 y apagado normal. Se volvieron a cotejar las imágenes del laboratorio por separado. Faltó la confirmación final del proceso externo. Este intento queda fuera del recuento de recorridos completos.
 
 En `flatpak-um-controles.txt` se conservan seis intentos previos rechazados. El arranque del disco secundario, una interfaz virtual adicional y el nombre exacto de núcleo que esperaba la sonda exigieron ajustes en el banco antes de poder abrir la aplicación. Después, UM informó de memoria insuficiente al repetir un arranque, al analizar y al buscar. Se vieron hasta 61.055 áreas de memoria en un proceso del laboratorio durante el intento de búsqueda. El muestreo es parcial y no demuestra qué límite se alcanzó.
 

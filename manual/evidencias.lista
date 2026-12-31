@@ -99,7 +99,9 @@ flatpak-local.txt
 flatpak-origen.txt
 flatpak-salida.txt
 flatpak-um-actual.txt
+flatpak-um-busqueda.txt
 flatpak-um-controles.txt
+flatpak-um-perfiles.txt
 geometria.txt
 git-local.txt
 grande.txt

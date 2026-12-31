@@ -66,6 +66,8 @@ A landscape photo might appear in `Organizadas/Paisajes y viajes/lago.png` or `O
 
 Enter `mountains at sunset` or `barcos en un lago`, review exclusions and confirm the scope. You can change the phrase or include weaker matches while the search runs. Samples stay hidden until you choose to view them. Editing exclusions discards the index and lets you review the new scope. Direct search runs in memory without OCR or facial identification. It is disabled if the application cannot rule out disk-backed swap.
 
+The [installed Flatpak test](manual/RESULTS.md#two-searches-with-one-grant) completed two consecutive queries with a single read-only grant. The verifier confirmed reads of the seven permitted media files and detected no access in either exclusion, the catalog or the destination.
+
 **Videos.** Search uses selected frames. A brief appearance can fall between samples. In a [half-second appearance test](pruebas/evidencia/breves.txt), the Balanced profile sampled the scene in 4 of 8 positive videos. Maximum precision sampled it in 6 of 8. Use a visual match as a starting point for reviewing the video.
 
 ### Which AI runs here
@@ -116,7 +118,7 @@ A persistent library retains private data. If you choose a password at creation,
 
 In [two installed Flatpak tests](manual/RESULTS.md#installed-flatpak-in-virtual-machines), all seven sample copies were verified and the program exited cleanly. **Four paths per run were filed under visual analysis failure** on the emulated CPU. The application kept the files.
 
-On the native CPU, the [Flatpak installed under User-mode Linux](manual/RESULTS.md#flatpak-on-the-native-cpu-under-user-mode-linux) verified **7/7 copies, zero analysis failures, zero events in exclusions and a clean exit**. The portable edition also recorded zero analysis failures on X11 and Xwayland. These counts show whether analysis completed. See the [measurements by topic](#what-the-tests-found) for tag accuracy.
+On the native CPU, the [Flatpak installed under User-mode Linux](manual/RESULTS.md#flatpak-on-the-native-cpu-under-user-mode-linux) completed two tests on the same fixture. Both verified **7/7 copies, zero analysis failures, zero events in exclusions and a clean exit**. The portable edition also recorded zero analysis failures on X11 and Xwayland. These counts show whether analysis completed. See the [measurements by topic](#what-the-tests-found) for tag accuracy.
 
 The [second Debian check](manual/RESULTS.md#second-security-check-on-31-december) found 337 open advisories and one undetermined record across 38 source package families. These figures update the previous day’s snapshot in the bundled guides. Applicability to the application remains under review.
 

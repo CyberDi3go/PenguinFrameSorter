@@ -129,12 +129,25 @@ This rules out a difference in the compute files examined. Execution, permission
 | Kernel and record | Verified copies | Paths filed under analysis failure | Events in exclusions and document | App exit status |
 |---|---:|---:|---:|---:|
 | UM `6.12.123-pfs-lab` · `flatpak-um-actual.txt` | 7/7 | 0 | 0 | 0 |
+| UM after three launches `6.12.123-pfs-lab` · `flatpak-um-perfiles.txt` | 7/7 | 0 | 0 | 0 |
+
+In the second complete run, the installed app opened and closed three times before analysis. It received no folders, then only the read-only source, then the source and catalog. Each launch produced zero events on the nine monitored files, with an empty catalog directory and destination. The fourth launch added the destination and repeated the library, preview and export flow on the same fixture. Both runs use the same seven media paths.
 
 The verifier confirmed four main contents and three additional copies with matching name, size, SHA-256, access time and modification time for each path. The source stayed intact and the preview left the destination empty. The trace recorded two UNIX connections to the display server and zero network sockets. The authorized catalog and copies remained after exit. The app added no files to the platform profile and the monitored temporary locations matched their baseline.
 
 The separate permission probe checked roles, rejected 24 socket attempts and detected six changes to permissions or environment. The probe and the run through the installed launcher were separate. This installation completed analysis on the fixture. **Zero analysis failures does not measure tag accuracy.** The difference from TCG is consistent with an emulation effect. The exact cause of the earlier failures and behavior on physical desktops remain open.
 
+#### Two searches with one grant
+
+**Goal.** Search by topic without granting writable folders. The verifier opened the installed Flatpak with a single temporary read-only grant for the source. It checked the two selected exclusions and confirmed the scope. It searched for “playa” and enabled weak matches after analysis finished. It saw seven masked cards. Editing the query cleared the previous cards and enabled the next search. After confirming “edificio”, the observer detected completion and seven masked cards again.
+
+**Result.** In `flatpak-um-busqueda.txt` the verifier confirmed that all seven permitted media files were opened and read. It detected zero events in exclusions, the document, the catalog and the destination. The source stayed intact, monitored shared memory was empty at exit and the platform profile matched the baseline. The process exited with status 0 and no network connections. The only two connections were to the display server’s UNIX socket. The external disk images were verified after the temporary changes were discarded.
+
+The observer used GUI states and kernel notifications. It did not read private text from the media or judge how relevant the seven cards were. See the [labeled search measurements](BUSCAR.md) for relevance results.
+
 #### Lab attempts and controls
+
+In one attempt with three launches, the external monitoring session restarted. The guest continued and recorded seven verified copies, an intact source, zero analysis failures, app exit 0 and a normal shutdown. The lab disk images were checked again separately. The final status of the external process was unavailable. This attempt is excluded from the count of complete runs.
 
 The `flatpak-um-controles.txt` record preserves six rejected attempts. The secondary disk, an extra virtual interface and the exact kernel version expected by the probe required lab adjustments before the application could launch. UM then reported memory exhaustion on a repeat launch, during analysis and during search. Up to 61,055 memory areas were observed in a lab process during the search attempt. The samples are incomplete and do not establish which limit was reached.
 

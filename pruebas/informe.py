@@ -431,7 +431,14 @@ def invitado_actual(datos,nombre,nucleo,fallos,*,instrucciones=False,consulta=Fa
     assert lineas[:2]==[origen+" · OSTree "+identificador,
                         "Instalación cotejada. Sonda de permisos separada del programa instalado."]
     assert lineas.count("Control funcional con reloj de instrucciones TCG y una CPU virtual. Sin mediciones de duración.")==int(instrucciones)
-    assert not any(t.startswith(("filesystems=","Traceback","Señales fatales","Estados de hijos")) for t in lineas)
+    assert not any(t.startswith(("filesystems=","Traceback","Señales fatales","Estados de hijos","UML ran out",
+                                 "BadDrawable","BadWindow","syscall_stub_dump_error")) for t in lineas)
+    # Reject contradictory records even when all expected success lines are also present.
+    for prefijo in ("Código de salida al cerrar ","FIN_VM_PFSORTER=","Kernel invitado ","sockets=",
+                    "AF_INET ","AF_INET6 ","AF_NETLINK ","AF_PACKET ","bind( ","listen( ","accept( ",
+                    "accept4( ","Conexiones solo al socket UNIX ","Origen intacto. "):
+        assert sum(t.startswith(prefijo) for t in lineas)==1,(nombre,prefijo)
+    assert sum(t.startswith("Rutas en carpetas de fallo de análisis ") for t in lineas)==int(not consulta)
     equipo="Invitado UM sin red externa, carpetas ni dispositivos del equipo" if uml else \
            "Máquina TCG sin NIC, monitor, portapapeles, carpetas ni discos del equipo"
     for marca in ("Kernel invitado "+nucleo+" x86_64","Flatpak 1.16.6","sockets=x11;",
@@ -453,7 +460,8 @@ def invitado_actual(datos,nombre,nucleo,fallos,*,instrucciones=False,consulta=Fa
     if uml:
         assert not instrucciones and not directa
         assert lineas.count("Landlock ABI del invitado 6")==1
-        assert lineas[-1]=="UM_FLATPAK_OK"
+        assert lineas[-3:]==["FIN_VM_PFSORTER=0 errno=0","Imágenes intactas después de retirar la copia en memoria.",
+                             "UM_FLATPAK_OK"]
     else:
         assert lineas[-1].startswith("ARCH_VM_OK · imágenes externas intactas tras descartar las capas temporales ")
     assert lineas.count("Permiso adicional rechazado antes de autorizar ubicaciones.")==6
@@ -480,6 +488,15 @@ def invitado_actual(datos,nombre,nucleo,fallos,*,instrucciones=False,consulta=Fa
                 f"Rutas en carpetas de fallo de análisis {fallos}")
     for marca in marcas:
         assert lineas.count(marca)==1,(nombre,marca)
+    hitos=["BARRERAS_FLATPAK_OK"]
+    if perfiles:
+        hitos.append("INICIOS_FLATPAK_OK")
+    hitos.extend(marcas[:3] if consulta else marcas[:4])
+    hitos.extend(["Código de salida al cerrar 0",marcas[3] if consulta else marcas[4],"RED_FLATPAK_OK",
+                  "Sin restos en temporales. Cierre del ejecutable sin instrumentar.",
+                  "GESTOR_PERSISTENCIA_OK","FIN_VM_PFSORTER=0 errno=0"])
+    orden=[lineas.index(h) for h in hitos]
+    assert orden==sorted(orden),nombre
     fila=f"{nucleo}` · `{nombre}.txt` | 7/7 | {fallos} | 0 | 0 |"
     if not consulta:
         for idioma in ("RESULTADOS","RESULTS"):
@@ -507,7 +524,7 @@ def paridad(datos):
 
 def incidencias_um(datos):
     t=datos["flatpak-um-controles"].splitlines()
-    assert len(t)==21 and t[0].endswith("6.12.123-pfs-lab x86_64 · Landlock ABI 6")
+    assert len(t)==22 and t[0].endswith("6.12.123-pfs-lab x86_64 · Landlock ABI 6")
     assert [s.split()[-1] for s in t[1:4]]==[
         "6e2ce9f968a175d65422594bcf3f857bc5c452e5e36c8cd3e56f6e7200d8c957",
         "261942349d18272761bf740365c52abf9791867368abe31468d74f4d78093fd3",
@@ -521,7 +538,8 @@ def incidencias_um(datos):
     assert "Causa exacta sin confirmar." in t[17]
     assert "reloj de instrucciones" in t[18] and "búsqueda desde paquete" in t[19]
     assert t[20].endswith("Sin resultados funcionales ni de rendimiento.")
-    print("UM · seis incidencias y controles de memoria. TCG · dos intentos interrumpidos.")
+    assert t[21].endswith("Estado del proceso externo sin recuperar. Control incompleto.")
+    print("UM · seis incidencias, un intento incompleto y controles de memoria. TCG · dos intentos interrumpidos.")
 
 
 def control_gestor(datos):
@@ -1044,6 +1062,8 @@ if __name__=="__main__":
     paridad(datos)
     incidencias_um(datos)
     invitado_actual(datos,"flatpak-um-actual","6.12.123-pfs-lab",0,uml=True)
+    invitado_actual(datos,"flatpak-um-perfiles","6.12.123-pfs-lab",0,perfiles=True,uml=True)
+    invitado_actual(datos,"flatpak-um-busqueda","6.12.123-pfs-lab",None,uml=True,consulta=True)
     invitado_actual(datos,"flatpak-debian-actual","6.12.122+deb13-amd64",4)
     invitado_actual(datos,"flatpak-arch-actual","7.3.11-arch1-2",4,perfiles=True)
     bloqueo_actual(datos)
