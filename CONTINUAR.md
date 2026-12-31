@@ -46,7 +46,18 @@ La 1.0 calcula todo en la CPU. En un equipo con Radeon la ventana y el análisis
 4. **Paridad.** Compara con la CPU una muestra de cada lote. Ante diferencia, espera agotada o pérdida del dispositivo, descarta el lote y repítelo en la CPU.
 5. **Hardware real.** Prueba en una Radeon física aislamiento, resultados, cierres y tiempos de extremo a extremo. Vulkan por software no acredita nada de esto.
 
-Decide con la [medición por fases](manual/EDICION.md#gpu-y-aislamiento). CLIP es solo una parte del tiempo de cada foto, y paralelizar el OCR y la decodificación en la CPU puede rendir más sin tocar las protecciones.
+Decide con la [medición por fases](manual/EDICION.md#gpu-y-aislamiento). CLIP es solo una parte del tiempo de cada foto, y paralelizar el OCR y la decodificación en la CPU rinde más sin tocar las protecciones. Eso ya está hecho.
+
+**Una revisión del código corrigió este plan.** El cargador de Vulkan y RADV abren el nodo por su ruta, así que pasar un descriptor ya abierto no basta. La variante necesita una regla de Landlock para un único nodo con lectura, escritura e `ioctl`, y lectura de la carpeta PCI de esa tarjeta en `/sys`. `--device=dri` muestra los nodos a todo el recinto. Hoy el filtro inicial admite cualquier `ioctl` de tipo `d` porque no hay dispositivo. Antes de conceder uno hay que añadir un filtro que lo niegue en los demás procesos. `gpu.aislar` usa montajes y `chroot`, que Flatpak bloquea, y necesita una vía propia. RADV de Mesa 25.0.7 ya va en el paquete, sin probar con tarjetas físicas.
+
+### Procesos, errores de lectura y reanudación
+
+- **Número de procesos.** `conceptos.tope_procesos` deja un hilo libre y 3000 MiB de RAM, con un máximo de `MAX_PROCESOS`. La ventana lo propone y `control.iniciar` lo impone. Cada medio sigue en procesos propios y efímeros con los mismos límites de memoria y CPU. El número no cambia los resultados ni la versión guardada.
+- **OCR.** El servicio de modelos prepara un lector por idioma antes de recibir imágenes. Cada trabajo usa su copia privada una sola vez. Los fotogramas siguientes crean lectores nuevos. No compartas un lector entre imágenes. El decodificador hereda ese espacio virtual y tiene algo menos de margen en su límite de memoria.
+- **Errores.** Un `EIO` aislado es una incidencia. `ERRORES_SEGUIDOS` detiene el trabajo ante un disco averiado. `CAMBIO` sigue deteniendo la operación, incluida la exportación. Un fallo de disco al copiar anota el archivo en `releer` y el siguiente análisis lo lee entero otra vez.
+- **Catálogo.** Se confirma cada 32 resultados. `almacen.misma_carpeta` acepta otro `st_dev` solo con la misma ruta, inodo, sistema de archivos, subvolumen y fecha de creación. Las firmas cambian y los archivos se vuelven a leer. Las exclusiones se revisan de nuevo.
+- **Pendiente.** La lectura inicial, los rostros y la copia van de uno en uno. Una exportación interrumpida no continúa si cambia el origen. Un error al listar un directorio detiene el inventario. Para paralelizar, conserva el orden de `rowid` y todas las comprobaciones.
+- **Regresiones.** `pruebas/progreso.py` y `pruebas/protecciones.py`. No ejecutes `find /` ni otra lectura global durante las pruebas. Cambia las fechas de acceso y el banco lo detecta como una alteración del origen.
 
 ### Antecedentes de los ensayos 1.0-dev
 
@@ -170,7 +181,18 @@ Version 1.0 computes everything on the CPU. On a Radeon machine the window and t
 4. **Parity.** Compare a sample of every batch with the CPU. On a mismatch, timeout or device loss, discard the batch and repeat it on the CPU.
 5. **Real hardware.** Test isolation, results, shutdown and end-to-end times on a physical Radeon. Software Vulkan proves none of this.
 
-Decide using the [per-stage measurement](manual/EDICION.md#gpu-and-isolation). CLIP is only part of the time spent on each photo, and running OCR and decoding in parallel on the CPU may gain more without touching the safeguards.
+Decide using the [per-stage measurement](manual/EDICION.md#gpu-and-isolation). CLIP is only part of the time spent on each photo, and running OCR and decoding in parallel on the CPU gains more without touching the safeguards. That part is done.
+
+**A code review corrected this plan.** The Vulkan loader and RADV open the node by path, so passing an open descriptor is not enough. The variant needs a Landlock rule for one exact node with read, write and `ioctl`, plus read access to that card’s PCI directory under `/sys`. `--device=dri` shows the nodes to the whole sandbox. Today the first filter allows every `d` type `ioctl` because no device is present. Before granting one, add a filter that denies them in every other process. `gpu.aislar` relies on mounts and `chroot`, which Flatpak blocks, so it needs its own path. RADV from Mesa 25.0.7 already ships in the package and is untested on physical cards.
+
+### Workers, read errors and resume
+
+- **Worker count.** `conceptos.tope_procesos` keeps one thread and 3000 MiB of RAM free, up to `MAX_PROCESOS`. The window proposes it and `control.iniciar` enforces it. Each item still runs in its own short-lived processes with the same memory and CPU limits. The count changes neither the results nor the saved version.
+- **OCR.** The model service prepares one reader per language before it receives any image. Each job uses its private copy once. Later frames create new readers. Never share a reader between images. The decoder inherits that virtual space and has slightly less headroom in its memory limit.
+- **Errors.** An isolated `EIO` is an issue. `ERRORES_SEGUIDOS` stops the work on a failing disk. `CAMBIO` still stops the operation, exports included. A disk failure while copying records the file in `releer` and the next analysis reads it in full again.
+- **Catalog.** Commits every 32 results. `almacen.misma_carpeta` accepts another `st_dev` only with the same path, inode, filesystem, subvolume and creation time. Signatures change and files are read again. Exclusions are reviewed again.
+- **Open.** The first read, faces and copies run one at a time. An interrupted export does not continue if the source changes. An error while listing a directory stops the inventory. When adding parallelism, keep `rowid` order and every check.
+- **Regressions.** `pruebas/progreso.py` and `pruebas/protecciones.py`. Do not run `find /` or any other global read during tests. It changes access times and the bench reports it as a modified source.
 
 ### Historical 1.0-dev trials
 

@@ -8,7 +8,7 @@
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "urn:uuid:9536388a-0545-5f46-a1f5-b2bb5927db93",
+  "documentNamespace": "urn:uuid:fb326e24-5409-52b4-9ccc-944677608129",
   "name": "PenguinFrameSorter-1.0-flatpak-x86_64",
   "packages": [
     {
@@ -16,10 +16,10 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "cd0d7e7adae2a207e2dcf54508bb3bfddc8652a2e70d45ab4befea01c99d1669"
+          "checksumValue": "c3589e7f2201926f18a222e9d77a466ea1a03f838f8158d0f05702fb52c01b35"
         }
       ],
-      "comment": "Suma del lanzador estático. SHA-256 del inventario de su núcleo 2a19f45f198348239c02efcc2dadaf13fbd2bfba556c54de8a31ab13591ed878. La licencia indicada corresponde al código propio. Véanse los avisos de cada componente.",
+      "comment": "Suma del lanzador estático. SHA-256 del inventario de su núcleo 5d0a71b72fbfbe40970fb0b0ee7945ba0adeed5da6ab3ed704b594ed9c3705de. La licencia indicada corresponde al código propio. Véanse los avisos de cada componente.",
       "copyrightText": "NOASSERTION",
       "downloadLocation": "NONE",
       "filesAnalyzed": false,

@@ -13,19 +13,23 @@
 
 ### Pruebas de la 1.0 definitiva
 
-Esta edición sale del código de `main` y conserva todas las funciones de la 1.0.1. Cambian la versión mostrada, la guía incorporada y las herramientas de construcción. Los resultados siguientes corresponden al paquete identificado arriba o a su compilación instrumentada, en un laboratorio Debian 13 x86_64 con Linux 6.18, Landlock ABI 7, Flatpak 1.16.6, X11 virtual y datos sintéticos. No se ha usado un escritorio físico ni una colección privada.
+Esta edición conserva todas las funciones de la 1.0.1. Además usa más procesos a la vez, prepara el OCR una sola vez, sigue adelante si encuentra un archivo ilegible y reconoce el catálogo si Linux renumera el disco. Los resultados siguientes corresponden al paquete identificado arriba o a su compilación instrumentada, en un laboratorio Debian 13 x86_64 con Linux 6.18, Landlock ABI 7, Flatpak 1.16.6, X11 virtual y datos sintéticos. No se ha usado un escritorio físico ni una colección privada.
 
 | Comprobación | Resultado observado |
 |---|---|
 | Entradas | 160 de 160 archivos externos coinciden en tamaño y SHA-256. |
 | Reproducción de la 1.0.1 | Un clon limpio sin cambios produjo la misma carga y la misma revisión OSTree `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. |
-| Comparación con la 1.0.1 | 942 de 948 archivos idénticos. Cambian la guía, tres módulos con el texto de versión, el lanzador y la lista de componentes. Modelos, lectores y bibliotecas nativas no cambian. |
+| Comparación con la compilación previa | @IGUALES@ de 948 archivos idénticos. Cambian la guía, @MODULOS@ módulos Python, el lanzador y la lista de componentes. Modelos, lectores y bibliotecas nativas no cambian. La [compilación previa](../terceros/historico/flatpak-1.0-previa.sha256) se cotejó antes con la 1.0.1. |
+| Velocidad | 48 fotos JPEG sintéticas de 12 MP en un servidor de 4 hilos, perfil Equilibrado con OCR. 12,1 s con los dos procesos de antes, 6,8 s con tres y 5,4 s con cuatro. El resumen de resultados fue idéntico en todos los casos. No predice los tiempos de otro equipo. |
+| Cierre inesperado | Se mató el programa a mitad del análisis de 120 fotos. Al reabrir se reutilizaron 64 resultados guardados y se analizaron los 56 restantes. Origen intacto. |
+| Archivos ilegibles | Errores de lectura simulados. Los aislados quedan como incidencia, ocho seguidos detienen el trabajo y una copia sana sustituye al ejemplar ilegible. |
+| Colección grande | @ESCALA@ |
 | Instalación sin red | Archivo instalado en un perfil desechable. Coinciden 951 archivos con sus metadatos, la revisión OSTree y Freedesktop 26.08. El único permiso permanente es `x11`. |
 | Organizar con el paquete instalado | 7/7 copias con nombre, SHA-256 y fecha de modificación correctos, 4 principales y 3 repetidas. Origen intacto, exclusiones sin accesos, resumen voluntario con modo 0600, cierre 0. Solo hubo conexiones a la pantalla local. |
 | Buscar con el paquete instalado | Solo con el origen en lectura y dos exclusiones. Dos temas consecutivos en la misma sesión, ambos terminados, con 5 fotos y 2 vídeos. Sin escrituras ni red, cierre 0. Resuelve la duda que quedó abierta en la primera 1.0. |
 | Arch Linux | Los mismos tres ensayos, instalación, organizar y buscar, superados con el sistema de usuario de Arch y su Flatpak 1.18.6 sobre el mismo núcleo y X11 virtual. No equivale a un escritorio Arch físico. |
 | Laboratorio instrumentado | Superados los grupos `basicas`, `flatpak`, `privacidad`, `busqueda`, `contenidos`, `interfaz`, `ingles` y `etiquetas`, además de `tecnologia`, `geometria`, `superficies` y `superficies --nuevo`. |
-| Pendiente | Escritorio físico con su compositor, GPU física, otras distribuciones, colecciones grandes con esta compilación, grupos `escenas` y `escala`, y auditoría independiente. `superficies --ajuste` y `--pequenas` no arrancan porque el banco pide una escena `familia` que `pruebas/arte.py` no define. Es un defecto de la prueba, anterior a esta edición. |
+| Pendiente | Escritorio físico con su compositor, GPU física, otras distribuciones, más de cuatro procesos a la vez, decenas de miles de contenidos distintos, grupos `escenas` y `escala`, y auditoría independiente. `superficies --ajuste` y `--pequenas` no arrancan porque el banco pide una escena `familia` que `pruebas/arte.py` no define. Es un defecto de la prueba, anterior a esta edición. |
 
 La compilación desde cero descubrió dos dependencias del constructor que no estaban declaradas, `libjsoncpp26` y `librsvg2-common`. Ya figuran en [constructor.tsv](../terceros/constructor.tsv).
 
@@ -50,7 +54,7 @@ La compilación de Flatpak usa CPU. La versión de escritorio experimental prepa
 
 En un ensayo separado con Mesa lavapipe sobre CPU y carga simultánea, el límite de cuatro segundos de una espera Vulkan hizo que el motor volviera a CPU. La prueba exigía Vulkan activo y falló. No se probó rendimiento en una GPU física. Antes de ofrecer una opción de GPU hacen falta un proceso aislado sin acceso a los medios, verificación de resultados con la CPU, pruebas de pérdida de dispositivo, comprobaciones de aislamiento y mediciones de extremo a extremo con hardware real.
 
-**Medición de referencia.** En un servidor x86_64 compartido y con un solo hilo, una foto JPEG sintética de 12 MP necesitó unos 55 ms para decodificar, 85 ms para reducir, 241 ms de OCR, 25 ms de detección facial y 146 ms de CLIP. Una GPU solo aceleraría esa última parte. Aunque fuera instantánea, el análisis completo ganaría como máximo alrededor de un 35 % y la búsqueda directa, sin OCR ni caras, alrededor del doble. No predice los tiempos de otro equipo. El diseño propuesto está en [CONTINUAR.md](../CONTINUAR.md#motor-de-gpu-aislado-como-siguiente-paso).
+**Medición de referencia.** En un servidor x86_64 compartido y con un solo hilo, una foto JPEG sintética de 12 MP necesitó unos 55 ms para decodificar, 85 ms para reducir, 241 ms de OCR, 25 ms de detección facial y 146 ms de CLIP. Desde entonces el OCR se prepara una sola vez y tarda menos. Una GPU solo aceleraría la última parte. Aunque fuera instantánea, el análisis completo ganaría como máximo alrededor de un 35 % y la búsqueda directa, sin OCR ni caras, alrededor del doble. No predice los tiempos de otro equipo. El diseño propuesto está en [CONTINUAR.md](../CONTINUAR.md#motor-de-gpu-aislado-como-siguiente-paso).
 
 ### Antecedentes de la 1.0 inicial
 
@@ -113,19 +117,23 @@ La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfi
 
 ### Checks for the definitive 1.0
 
-This edition is built from `main` and keeps every 1.0.1 feature. The displayed version, the bundled guide and the build tools changed. The results below apply to the package identified above or to its instrumented build, in a Debian 13 x86_64 lab with Linux 6.18, Landlock ABI 7, Flatpak 1.16.6, virtual X11 and synthetic data. No physical desktop or private collection was used.
+This edition keeps every 1.0.1 feature. It also runs more processes at once, prepares OCR only once, carries on past an unreadable file and recognizes the catalog when Linux renumbers the disk. The results below apply to the package identified above or to its instrumented build, in a Debian 13 x86_64 lab with Linux 6.18, Landlock ABI 7, Flatpak 1.16.6, virtual X11 and synthetic data. No physical desktop or private collection was used.
 
 | Check | Observed result |
 |---|---|
 | Inputs | 160 of 160 external files match in size and SHA-256. |
 | Reproducing 1.0.1 | An unmodified clean clone produced the same payload and the same OSTree commit `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. |
-| Comparison with 1.0.1 | 942 of 948 files are identical. The guide, three modules holding the version text, the launcher and the component list changed. Models, readers and native libraries did not. |
+| Comparison with the previous build | @IGUALES@ of 948 files are identical. The guide, @MODULOS@ Python modules, the launcher and the component list changed. Models, readers and native libraries did not. The [previous build](../terceros/historico/flatpak-1.0-previa.sha256) had been compared with 1.0.1. |
+| Speed | 48 synthetic 12 MP JPEG photos on a 4-thread server, Balanced profile with OCR. 12.1 s with the former two processes, 6.8 s with three and 5.4 s with four. The result digest was identical in every case. This does not predict times on other machines. |
+| Unexpected exit | The program was killed halfway through 120 photos. On reopening, 64 saved results were reused and the other 56 were analyzed. Source intact. |
+| Unreadable files | Simulated read errors. Isolated ones become issues, eight in a row stop the work and a healthy copy replaces the unreadable one. |
+| Large collection | @SCALE@ |
 | Offline installation | Bundle installed in a disposable profile. All 951 files and their metadata, the OSTree commit and Freedesktop 26.08 match. The only permanent permission is `x11`. |
 | Organizing with the installed package | 7/7 copies with correct names, SHA-256 and modification times, 4 primary and 3 duplicates. Source intact, no access to exclusions, optional summary with mode 0600, exit 0. Only local display connections. |
 | Searching with the installed package | Only the read-only source and two exclusions. Two consecutive topics in the same session, both completed, with 5 photos and 2 videos. No writes or network, exit 0. This settles the question left open in the first 1.0. |
 | Arch Linux | The same three checks, installation, organizing and searching, passed with Arch user space and its Flatpak 1.18.6 on the same kernel and virtual X11. This is not a physical Arch desktop. |
 | Instrumented lab | Passed the `basicas`, `flatpak`, `privacidad`, `busqueda`, `contenidos`, `interfaz`, `ingles` and `etiquetas` groups, plus `tecnologia`, `geometria`, `superficies` and `superficies --nuevo`. |
-| Pending | A physical desktop with its compositor, a physical GPU, other distributions, large collections with this build, the `escenas` and `escala` groups, and an independent audit. `superficies --ajuste` and `--pequenas` do not start because the bench requests a `familia` scene that `pruebas/arte.py` does not define. This test defect predates the edition. |
+| Pending | A physical desktop with its compositor, a physical GPU, other distributions, more than four simultaneous processes, tens of thousands of distinct items, the `escenas` and `escala` groups, and an independent audit. `superficies --ajuste` and `--pequenas` do not start because the bench requests a `familia` scene that `pruebas/arte.py` does not define. This test defect predates the edition. |
 
 The build from scratch exposed two undeclared builder dependencies, `libjsoncpp26` and `librsvg2-common`. Both are now listed in [constructor.tsv](../terceros/constructor.tsv).
 
@@ -150,7 +158,7 @@ The Flatpak uses the CPU. The experimental desktop implementation sets up an AMD
 
 In a separate test under concurrent load, a four-second Vulkan fence timeout with Mesa lavapipe on the CPU triggered CPU fallback. The test required active Vulkan and failed. No physical GPU performance was measured. An optional GPU path needs an isolated process without media access, CPU parity checks, device loss tests, containment checks and end-to-end measurements on real hardware.
 
-**Reference measurement.** On a shared x86_64 server with a single thread, a synthetic 12 MP JPEG took about 55 ms to decode, 85 ms to resize, 241 ms for OCR, 25 ms for face detection and 146 ms for CLIP. A GPU would only speed up that last part. Even if it were instant, full analysis would gain about 35% at most, and direct search, which skips OCR and faces, about twofold. This does not predict times on other machines. The proposed design is in [CONTINUAR.md](../CONTINUAR.md#isolated-gpu-engine-as-the-next-step).
+**Reference measurement.** On a shared x86_64 server with a single thread, a synthetic 12 MP JPEG took about 55 ms to decode, 85 ms to resize, 241 ms for OCR, 25 ms for face detection and 146 ms for CLIP. OCR has since been prepared only once and takes less. A GPU would only speed up the last part. Even if it were instant, full analysis would gain about 35% at most, and direct search, which skips OCR and faces, about twofold. This does not predict times on other machines. The proposed design is in [CONTINUAR.md](../CONTINUAR.md#isolated-gpu-engine-as-the-next-step).
 
 ### Historical results for the first 1.0
 
