@@ -169,6 +169,7 @@ class Ventana(QMainWindow):
         self.mayor.setAccessibleName(tr("Ampliar la interfaz"))
         self.menor.setToolTip(self.menor.accessibleName()+"  ·  Ctrl+−")
         self.mayor.setToolTip(self.mayor.accessibleName()+"  ·  Ctrl++")
+        self.medida=None
         self.rotular_tamano()
         lateral.setLayout(caja([(scroll,1),fila((self.menor,1),(self.tam,1),(self.mayor,1),espacio=6),
             fila((self.idioma,1),(self.tema,1),espacio=6),linea(),
@@ -211,8 +212,17 @@ class Ventana(QMainWindow):
         self.bts["Selección"].setChecked(True)
         self.navegacion()
 
+    def event(self,ev):
+        # Otra pantalla u otra escala del escritorio con la ventana abierta.
+        if ev.type() in (QEvent.Move,QEvent.Resize,QEvent.WindowActivate,QEvent.UpdateRequest) and hasattr(self,"medida"):
+            self.rotular_tamano()
+        return super().event(ev)
+
     def rotular_tamano(self):
-        k,todos=tamano(),tamanos(self.screen())
+        k,todos=tamano(self.screen()),tamanos(self.screen())
+        if (k,todos)==self.medida:
+            return
+        self.medida=(k,todos)
         self.marca.setPixmap(icono_pfsorter(42,k/100))
         self.tam.setText(f"{k} %")
         self.menor.setEnabled(k>todos[0])
@@ -220,7 +230,7 @@ class Ventana(QMainWindow):
 
     def ampliar(self,paso):
         """Cambiar el tamaño de toda la interfaz. Con 0 vuelve al 100 %."""
-        k,todos=tamano(),tamanos(self.screen())
+        k,todos=tamano(self.screen()),tamanos(self.screen())
         nuevo=100 if not paso else next((z for z in (todos if paso>0 else reversed(todos))
                                          if (z-k)*paso>0),k)
         if nuevo==k or self.cerrando or QApplication.activeModalWidget():
@@ -320,7 +330,7 @@ class Ventana(QMainWindow):
             tr("Para cambiar el idioma, vuelve a Selección y pulsa Cambiar origen."))
     def elegir(self,campo,titulo):
         if self.info.get("carpetas_fp"):
-            mensaje(self,tr("Carpetas de Flatpak"),tr("1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la copia de trabajo en lectura. Por ejemplo, ~/Fotos:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md."))
+            mensaje(self,tr("Carpetas de Flatpak"),tr("Lo más cómodo es abrir el programa con elegir-carpetas.sh, que se entrega con la aplicación y muestra ventanas para elegir. También puedes hacerlo a mano.\n\n1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la copia de trabajo en lectura. Por ejemplo, ~/Fotos:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md."))
             return
         d=Selector(self,titulo,campo.text() or self.info.get("inicio","/"))
         if d.exec_():
@@ -691,6 +701,16 @@ class Ventana(QMainWindow):
         self.detener()
         ev.accept()
 
+def vigilar_escala(w):
+    """El escritorio puede cambiar su escala con la aplicación abierta.
+    Qt avisa antes de actualizar las medidas. Leerlas en la vuelta siguiente."""
+    app=QApplication.instance()
+    aviso=lambda *_: QTimer.singleShot(0,w.rotular_tamano)
+    seguir=lambda s: s.logicalDotsPerInchChanged.connect(aviso)
+    for s in app.screens():
+        seguir(s)
+    app.screenAdded.connect(seguir)
+
 def mostrar_interfaz(sock,fallo):
     preparar_pantalla()
     app=QApplication(["PenguinFrameSorter"])
@@ -721,6 +741,7 @@ def mostrar_interfaz(sock,fallo):
         return
     w=Ventana(sock)
     w.show()
+    vigilar_escala(w)
     try:
         estado=app.exec_()
     finally:

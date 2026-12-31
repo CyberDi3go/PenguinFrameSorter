@@ -10,8 +10,8 @@
 
 [Revisión del código y del historial / Code and history review](manual/GIT.md)
 
-- **ES** Proyecto de CyberDi3go. La rama de desarrollo es `main`. El Flatpak **1.0** definitivo tiene su propia [receta y comprobaciones](manual/EDICION.md). El identificador `1.0-dev` distingue las pruebas. Comprueba los permisos, la visibilidad y el destino antes de subir cambios autorizados. No fuerces el historial, crees etiquetas o lanzamientos ni cambies la visibilidad sin autorización específica.
-- **EN** A CyberDi3go project. The development branch is `main`. The definitive **1.0** Flatpak has a dedicated [build and test record](manual/EDICION.md#english). `1.0-dev` identifies test builds. Verify permissions, visibility and destination before an authorized push. Force pushes, tags, releases and visibility changes each require separate authorization.
+- **ES** Proyecto de CyberDi3go. La rama de desarrollo es `main`. El Flatpak **1.0.1** actual tiene su propia [receta y comprobaciones](manual/EDICION.md). El identificador `1.0-dev` distingue las pruebas. Comprueba los permisos, la visibilidad y el destino antes de subir cambios autorizados. No fuerces el historial, crees etiquetas o lanzamientos ni cambies la visibilidad sin autorización específica.
+- **EN** A CyberDi3go project. The development branch is `main`. The current **1.0.1** Flatpak has a dedicated [build and test record](manual/EDICION.md#english). `1.0-dev` identifies test builds. Verify permissions, visibility and destination before an authorized push. Force pushes, tags, releases and visibility changes each require separate authorization.
 - **ES / EN** Solo código, documentación, licencias, inventarios y resultados revisados de laboratorio. / Only reviewed project code, documentation, licenses, manifests and laboratory results belong in Git. Never include personal paths, media, OCR samples extracted from user files, hashes of private files, models, catalogs, tokens, crash dumps, local logs, build outputs or chat history. Keep development tools and tests out of the production runtime.
 
 - **ES** Usa ejemplos impersonales y de alcance general. No atribuyas consultas, categorías ni material de prueba al autor. No transcribas conversaciones. Conserva el nombre público del proyecto y la atribución solicitada. El paquete instalable no incluye material de ensayo.
@@ -56,9 +56,9 @@ Las rutas de Python de la tabla son relativas a `pfsorter/`. Las claves internas
 
 ## Cómo trabajar / How to work
 
-**ES** Comprueba `git status --short` y `git log -5 --oneline`. Para reconstruir la 1.0 desde un clon limpio sigue [RECONSTRUIR.md](manual/RECONSTRUIR.md). Usa `main`. La etiqueta `v1.0` apunta a la primera edición, ya sustituida por la 1.0 definitiva. Separa la obtención explícita de fuentes públicas de la compilación sin red. Usa una cuenta normal sin datos personales. Si ya tienes el kit y los modelos verificados, sigue [EDICION.md](manual/EDICION.md).
+**ES** Comprueba `git status --short` y `git log -5 --oneline`. Para reconstruir la 1.0 desde un clon limpio sigue [RECONSTRUIR.md](manual/RECONSTRUIR.md). Usa `main`. La etiqueta `v1.0` apunta a la primera edición, ya sustituida por la 1.0.1. Separa la obtención explícita de fuentes públicas de la compilación sin red. Usa una cuenta normal sin datos personales. Si ya tienes el kit y los modelos verificados, sigue [EDICION.md](manual/EDICION.md).
 
-**EN** Check `git status --short` and `git log -5 --oneline`. To rebuild 1.0 from a clean checkout follow [RECONSTRUIR.md](manual/RECONSTRUIR.md#english). Use `main`. Tag `v1.0` points to the first edition, superseded by the definitive 1.0. Separate explicit public input retrieval from the offline build. Use an unprivileged account with no personal data. For an existing verified kit and models see [EDICION.md](manual/EDICION.md#english).
+**EN** Check `git status --short` and `git log -5 --oneline`. To rebuild 1.0 from a clean checkout follow [RECONSTRUIR.md](manual/RECONSTRUIR.md#english). Use `main`. Tag `v1.0` points to the first edition, superseded by 1.0.1. Separate explicit public input retrieval from the offline build. Use an unprivileged account with no personal data. For an existing verified kit and models see [EDICION.md](manual/EDICION.md#english).
 
 **ES** Para los ensayos instrumentados usa el mismo entorno desechable del constructor. No incluyas esa variante en la distribución.
 
@@ -78,6 +78,10 @@ make build/vulkan-qa.so
 **ES** `progreso` mata el programa a mitad del análisis y comprueba que se reanuda. `protecciones` cubre el límite de procesos, la falta de memoria, los archivos ilegibles y el disco renumerado. Los ensayos comparan fechas de acceso. No recorras `/dev/shm` ni ejecutes `find /` mientras estén en marcha.
 
 **EN** `progreso` kills the program halfway through analysis and checks that it resumes. `protecciones` covers the worker limit, memory shortage, unreadable files and a renumbered disk. The tests compare access times. Do not walk `/dev/shm` or run `find /` while they are running.
+
+**ES** `tamanos` recorre la interfaz real en once pantallas virtuales con distintas densidades. Ejecútalo si cambias `estilo.py`, el visor o las listas.
+
+**EN** `tamanos` drives the real interface on eleven virtual screens with different densities. Run it when changing `estilo.py`, the viewer or lists.
 
 **ES** `pantallas` añade lotes aislados de interfaces, recortes y monitores de prueba. En `ejemplos` se requieren tres paquetes del complemento de fuentes colocado junto a la raíz del proyecto. Se leen ejemplos concretos de los propios proyectos después de comprobar el archivo comprimido. No añadas imágenes ni metadatos de los ejemplos al historial. `pruebas/informe.py` comprueba cifras del informe contra los registros incluidos en el kit completo. No sustituye una repetición independiente.
 

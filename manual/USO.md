@@ -25,6 +25,12 @@ Si ya tienes instalada una compilación previa, todas usan la rama `1.0` y los c
 
 Desde el menú se abre sin acceso a los medios, salvo permisos previos. Estas órdenes conceden permisos **solo para un arranque**. Sustituye la primera ruta por la carpeta exacta que contiene tu copia. Conserva las comillas y `:ro`. Los ejemplos no requieren privilegios de administrador.
 
+**Con ventanas.** `elegir-carpetas.sh` se entrega junto a la aplicación. Abre el selector de tu escritorio, crea `Catalogos` y `Copias` si hacen falta y arranca el programa con esos permisos para esa sesión. Funciona fuera del recinto, con zenity, kdialog o las bibliotecas de GNOME. Con `--instalar` aparece en el menú de aplicaciones y con `--quitar` se retira.
+
+```sh
+bash elegir-carpetas.sh
+```
+
 **Buscar sin conservar el índice.** No necesita catálogo ni destino.
 
 ```sh
@@ -55,7 +61,7 @@ Se admiten subcarpetas de tu directorio personal y de un volumen local en `/run/
 
 ## Tamaño de la ventana y de la letra
 
-Los botones **A−** y **A+**, abajo a la izquierda, cambian el tamaño de toda la interfaz entre 100 % y 300 %, según lo que quepa en tu pantalla. También puedes usar `Ctrl` `+`, `Ctrl` `-` y `Ctrl` `0`. No interrumpe el trabajo en curso. Las vistas privadas pueden volver a ocultarse. Al abrir se sigue la escala que tu escritorio comunica a X11. Si no la comunica, una pantalla 4K empieza al 150 %. El tamaño no se guarda entre sesiones. Con una ventana de diálogo abierta, ciérrala antes de cambiarlo.
+Los botones **A−** y **A+**, abajo a la izquierda, cambian el tamaño de toda la interfaz entre 100 % y 300 %, según lo que quepa en tu pantalla. También puedes usar `Ctrl` `+`, `Ctrl` `-` y `Ctrl` `0`. No interrumpe el trabajo en curso. Las vistas privadas pueden volver a ocultarse. Al abrir se sigue la escala que tu escritorio comunica a X11. Si no la comunica o indica 100 %, una pantalla 4K empieza al 150 %. El tamaño no se guarda entre sesiones. Con una ventana de diálogo abierta, ciérrala antes de cambiarlo.
 
 ## Colecciones grandes
 
@@ -108,6 +114,12 @@ flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 
 Earlier builds share the `1.0` branch and catalogs remain valid. If one is installed, close active sessions and add `--reinstall` to the verified bundle installation command. Expect only the local `x11` socket in the context. To install offline, first check `flatpak info --user org.freedesktop.Platform//26.08`. With the verified runtime already present use `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. Stop if unavailable. Never weaken protections to get past a blocked start.
 
+**With windows.** `elegir-carpetas.sh` is supplied with the app. It opens your desktop's folder picker, creates `Catalogos` and `Copias` when needed and starts the program with those permissions for that session. It runs outside the sandbox using zenity, kdialog or the GNOME libraries. `--instalar` adds it to the application menu and `--quitar` removes it.
+
+```sh
+bash elegir-carpetas.sh
+```
+
 The desktop launcher has no media access by default. These commands apply to **one session**. Substitute the exact path of your working copy. Keep the quotes and `:ro`. Never grant the entire home or disk. For **search only**, use the first command. For **folder export**, create two empty private folders called `Catalogos` and `Copias`, separate from one another and the source. Then use the second command. Omit the `Copias` line to save a catalog without authorizing export.
 
 ```sh
@@ -136,7 +148,7 @@ Choose a local directory, preferably on ext4, under your home or below `/run/med
 
 ### Window and text size
 
-The **A−** and **A+** buttons at the bottom left resize the whole interface from 100% to 300%, depending on what fits your screen. `Ctrl` `+`, `Ctrl` `-` and `Ctrl` `0` work too. Running work continues. Private previews may be hidden again. At startup the app follows the scale your desktop reports to X11. Without one, a 4K screen starts at 150%. The size is not kept between sessions. Close any open dialog before changing it.
+The **A−** and **A+** buttons at the bottom left resize the whole interface from 100% to 300%, depending on what fits your screen. `Ctrl` `+`, `Ctrl` `-` and `Ctrl` `0` work too. Running work continues. Private previews may be hidden again. At startup the app follows the scale your desktop reports to X11. If it reports 100% or nothing, a 4K screen starts at 150%. The size is not kept between sessions. Close any open dialog before changing it.
 
 ### Large collections
 

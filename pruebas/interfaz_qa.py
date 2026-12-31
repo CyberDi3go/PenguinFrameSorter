@@ -119,14 +119,16 @@ def paso(w):
     assert w.galeria.total==3
     captura(w,"repetidas")
     # Cambiar el tamaño con la colección abierta conserva la vista y los datos.
-    from estilo import tamano
-    w.ampliar(1)
+    # La pantalla virtual es menor que la ventana. Fijar aquí el factor.
+    from estilo import tamano,cambiar_tamano
+    cambiar_tamano(w,125)
     QTest.qWait(400)
-    assert tamano()==125 and w.isVisible() and w.stack.currentIndex()==2 and w.galeria.total==3
+    assert tamano(w.screen())==125 and w.isVisible() and w.stack.currentIndex()==2 and w.galeria.total==3
     captura(w,"repetidas-125")
-    w.ampliar(0)
+    cambiar_tamano(w,100)
+    w.resize(1420,860)
     QTest.qWait(300)
-    assert tamano()==100 and w.galeria.total==3
+    assert tamano(w.screen())==100 and w.galeria.total==3
     g=w.galeria
     if en_ingles():
         assert g.titulo.text()=="Duplicates" and len(g.nombres)==14

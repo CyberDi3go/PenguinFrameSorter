@@ -77,6 +77,7 @@ pfsorter/rutas.py
 pfsorter/seleccion.py
 pfsorter/vision.py
 pfsorter/visor.py
+plataformas/flatpak/elegir-carpetas.sh
 plataformas/flatpak/recinto.py
 plataformas/flatpak/reglas.c
 plataformas/windows/README.md

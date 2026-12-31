@@ -247,6 +247,14 @@ class ImagenIA(QDialog):
 
 class ResultadoPrivado(QToolButton):
     """Keep placeholders independent of the picture, its size and its name."""
+    pix=None
+
+    def mostrar(self,pix=None):
+        # A plain QIcon keeps a small portrait taller than the tile at high
+        # density. Fit it to the real pixels first. None drops the preview.
+        self.pix=pix
+        self.setIcon(QIcon() if pix is None or pix.isNull() else QIcon(encajar(pix,self.iconSize(),self)))
+
     def paintEvent(self,ev):
         super().paintEvent(ev)
         if self.icon().isNull() and self.height()>=96:
@@ -280,6 +288,8 @@ class ResultadoPrivado(QToolButton):
         super().resizeEvent(ev)
         self.ajustar_texto()
         self.setIconSize(QSize(max(80,self.width()-24),max(38,self.height()-43)))
+        if self.pix is not None:
+            self.mostrar(self.pix)
 
 class ResultadosIA(QWidget):
     def __init__(self,owner):
@@ -355,7 +365,7 @@ class ResultadosIA(QWidget):
         if isinstance(self.visor,ImagenIA):
             self.visor.ocultar()
         for b in self.tarjetas:
-            b.setIcon(QIcon())
+            b.mostrar()
             b.rotular(b.property("rotulo") or "")
 
     def descartar(self):
@@ -536,8 +546,7 @@ class ResultadosIA(QWidget):
                     return
                 b.rotular(tr("Sin vista"))
             else:
-                pm=imagen_rgb(d)
-                b.setIcon(QIcon(pm))
+                b.mostrar(imagen_rgb(d))
                 s=tr("Foto") if d["tipo"]=="foto" else tr("Vídeo")
                 if d["t"] is not None:
                     s+=tr("   ·   {0} s",decimal(f'{d["t"]:.1f}'))

@@ -3,7 +3,7 @@
 Drives the real Qt window over X11 with a synthetic IPC peer and no media.
 """
 from pathlib import Path
-import contextlib,ctypes as C,os,signal,subprocess,sys,tempfile,time
+import contextlib,ctypes as C,os,signal,struct,subprocess,sys,tempfile
 
 raiz=Path.cwd()
 if not (__debug__ and os.getuid()==os.geteuid()!=0 and os.getpid()==1 and
@@ -20,7 +20,9 @@ from base import B,canal,atender,terminar
 # Ancho, alto, escala que el escritorio comunica por X11 (Xft.dpi) y tamaño esperado.
 CASOS=((3840,2160,None,150),(3840,2160,192,200),(3840,2160,168,175),(3840,2160,480,300),
        (2560,1440,None,100),(2560,1440,144,150),(2160,3840,None,150),(1920,1080,120,125),
-       (1440,900,None,100),(1440,900,192,125),(1024,700,192,100))
+       (1440,900,None,100),(1440,900,192,125),(1024,700,192,100),
+       # El último valor llega por XSETTINGS y cambia con la ventana abierta.
+       (3840,2160,None,200,192),(3840,2160,None,150,96),(2560,1440,None,125,120))
 
 @contextlib.contextmanager
 def pantalla(ancho,alto,dpi):
@@ -47,6 +49,21 @@ class Raton:
         self.x.XOpenDisplay.restype=C.c_void_p
         self.d=C.c_void_p(self.x.XOpenDisplay(None))
         assert self.d
+    def escritorio(self,dpi):
+        """Publicar Xft/DPI por XSETTINGS, igual que GNOME, sin otro proceso."""
+        x=self.x
+        x.XInternAtom.restype=x.XDefaultRootWindow.restype=x.XCreateSimpleWindow.restype=C.c_ulong
+        atomo=lambda s:C.c_ulong(x.XInternAtom(self.d,s,0))
+        if not hasattr(self,"gestor"):
+            self.gestor=C.c_ulong(x.XCreateSimpleWindow(self.d,C.c_ulong(x.XDefaultRootWindow(self.d)),0,0,1,1,0,C.c_ulong(0),C.c_ulong(0)))
+            self.serie=0
+        self.serie+=1
+        nombre=b"Xft/DPI"
+        b=(struct.pack("<B3xII",0,self.serie,1)+struct.pack("<BxH",0,len(nombre))+nombre+b"\0"+struct.pack("<Ii",self.serie,dpi*1024))
+        a=atomo(b"_XSETTINGS_SETTINGS")
+        x.XChangeProperty(self.d,self.gestor,a,a,8,0,b,len(b))
+        x.XSetSelectionOwner(self.d,atomo(b"_XSETTINGS_S0"),self.gestor,C.c_ulong(0))
+        x.XSync(self.d,0)
     def nativa(self,w):
         raiz,x,y,ancho,alto,borde,fondo=C.c_ulong(),C.c_int(),C.c_int(),C.c_uint(),C.c_uint(),C.c_uint(),C.c_uint()
         assert self.x.XGetGeometry(self.d,C.c_ulong(int(w.winId())),*map(C.byref,(raiz,x,y,ancho,alto,borde,fondo)))
@@ -57,7 +74,7 @@ class Raton:
         self.t.XTestFakeButtonEvent(self.d,1,0,40)
         self.x.XSync(self.d,0)
 
-def recorrer(w,app,raton,salidas,ancho,alto,esperado):
+def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
     from PyQt5.QtCore import Qt,QBuffer,QIODevice
     from PyQt5.QtTest import QTest
     from PyQt5.QtWidgets import QDialog
@@ -76,7 +93,7 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado):
         reposo()
     def revisar(pct):
         reposo()
-        assert estilo.tamano()==pct and w.isVisible() and abs(w.devicePixelRatioF()-pct/100)<.001,(pct,estilo.tamano(),w.devicePixelRatioF())
+        assert estilo.tamano(w.screen())==pct and w.isVisible() and abs(w.devicePixelRatioF()-pct/100)<.001,(pct,estilo.tamano(w.screen()),w.devicePixelRatioF())
         real=raton.nativa(w)
         assert all(abs(a-b*pct/100)<=2 for a,b in zip(real,(w.width(),w.height()))),(pct,real,w.size())
         assert real[0]<=ancho and real[1]<=alto and w.width()>=984 and w.height()>=665
@@ -95,8 +112,8 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado):
     posibles=estilo.tamanos(w.screen())
     assert posibles==[k for k in estilo.TAMANOS if k==100 or 984*k<=100*ancho and 695*k<=100*alto],posibles
     # Botones reales, en toda la escala y de vuelta.
-    while estilo.tamano()<posibles[-1]:
-        i=posibles.index(estilo.tamano())
+    while estilo.tamano(w.screen())<posibles[-1]:
+        i=posibles.index(estilo.tamano(w.screen()))
         pulsar(w.mayor)
         revisar(posibles[i+1])
     assert not w.mayor.isEnabled()
@@ -104,8 +121,8 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado):
     pulsar(w.tema)
     assert estilo.tema_claro()
     pulsar(w.tema)
-    while estilo.tamano()>100:
-        i=posibles.index(estilo.tamano())
+    while estilo.tamano(w.screen())>100:
+        i=posibles.index(estilo.tamano(w.screen()))
         pulsar(w.menor)
         revisar(posibles[i-1])
     assert not w.menor.isEnabled()
@@ -127,7 +144,7 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado):
             if not vuelta:
                 QTest.keyClick(w,Qt.Key_Plus,Qt.ControlModifier)
                 reposo()
-                assert estilo.tamano()==posibles[1]
+                assert estilo.tamano(w.screen())==posibles[1]
         assert abs(medidas[0][0]-medidas[1][0])<=3 and abs(medidas[0][1]-medidas[1][1])<=3,medidas
         w.stack.setCurrentIndex(0)
         QTest.keyClick(w,Qt.Key_0,Qt.ControlModifier)
@@ -136,7 +153,7 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado):
         reposo()
         w.ampliar(1)
         reposo()
-        assert w.isMaximized() and estilo.tamano()==posibles[1]
+        assert w.isMaximized() and estilo.tamano(w.screen())==posibles[1]
         w.showNormal()
         w.ampliar(0)
         reposo()
@@ -144,14 +161,27 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado):
         d.open()
         reposo()
         w.ampliar(1)
-        assert estilo.tamano()==100
+        assert estilo.tamano(w.screen())==100
         d.reject()
     # Rebuilding the idle screen in another language keeps the size.
     w.ampliar(1)
-    antes=estilo.tamano()
+    antes=estilo.tamano(w.screen())
     w.cambiar_idioma()
     reposo()
-    assert estilo.tamano()==antes and w.tam.text()==f"{antes} %" and w.portada.origen.text()=="/Fotos de ejemplo"
+    assert estilo.tamano(w.screen())==antes and w.tam.text()==f"{antes} %" and w.portada.origen.text()=="/Fotos de ejemplo"
+    if gnome:
+        # El porcentaje sigue la escala real aunque el escritorio la cambie en marcha.
+        w.ampliar(0)
+        reposo()
+        assert estilo.tamano(w.screen())==100
+        raton.escritorio(144 if gnome==96 else 96)
+        QTest.qWait(500)
+        real=estilo.tamano(w.screen())
+        assert real==round(100*(144 if gnome==96 else 96)/gnome),real
+        assert w.tam.text()==f"{real} %",(real,w.tam.text())
+        w.ampliar(0)
+        reposo()
+        assert estilo.tamano(w.screen())==100 and w.tam.text()=="100 %" and abs(w.devicePixelRatioF()-1)<.001
     # La muestra se ajusta a los píxeles reales y al 100 % no se reescala.
     from visor import Lienzo
     im=Lienzo()
@@ -182,7 +212,9 @@ def interfaz(env,sock,caso):
     # The interface seals itself against connections, new programs and writes.
     # Open the lab observer and the two result files beforehand.
     raton=Raton()
-    salidas={k:os.open(capturas/f"{caso[0]}x{caso[1]}-{caso[2]}-{k}.png",os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+    if caso[3]:
+        raton.escritorio(caso[3])
+    salidas={k:os.open(capturas/f"{caso[0]}x{caso[1]}-{caso[2]}-{caso[3] or 'x'}-{k}.png",os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
              for k in ("inicio","maximo")}
     assert not B.solo_lectura() and not B.cerrar_privilegios()
     import traceback
@@ -203,14 +235,14 @@ def interfaz(env,sock,caso):
     Ventana.inicial=preparado
     modulo.mostrar_interfaz(sock,None)
 
-def probar(ancho,alto,dpi,esperado):
+def probar(ancho,alto,dpi,esperado,gnome=None):
     with pantalla(ancho,alto,dpi) as env:
         a,b=canal()
         pid=os.fork()
         if not pid:
             a.close()
             try:
-                interfaz(env,b,(ancho,alto,esperado))
+                interfaz(env,b,(ancho,alto,esperado,gnome))
             except BaseException as e:
                 print(type(e).__name__,e,flush=True)
                 os._exit(71)
@@ -227,7 +259,7 @@ def probar(ancho,alto,dpi,esperado):
         finally:
             estado=terminar(a,pid)
         assert estado==0,(ancho,alto,dpi,estado)
-    print(f"{ancho}x{alto}","Xft.dpi",dpi or "ausente","· inicio",esperado,"%",flush=True)
+    print(f"{ancho}x{alto}",*(("XSETTINGS",gnome) if gnome else ("Xft.dpi",dpi or "ausente")),"· inicio",esperado,"%",flush=True)
 
 capturas.mkdir(parents=True,exist_ok=True)
 # Cuatro pantallas independientes a la vez. Ninguna comparte datos con otra.

@@ -1,4 +1,4 @@
-# Penguin Frame Sorter 1.0 · Linux x86_64
+# Penguin Frame Sorter 1.0.1 · Linux x86_64
 
 [Español](#español) · [English](#english) · [CyberDi3go](https://github.com/CyberDi3go/PenguinFrameSorter)
 
@@ -7,19 +7,32 @@
 ### Identidad y alcance
 
 - [Uso y requisitos](USO.md) · [Suma SHA-256 del archivo](../terceros/flatpak-1.0.sha256) · [Inventario SPDX](../terceros/flatpak-1.0.spdx.json) · [Huellas internas](../terceros/publicacion-1.0.sha256).
-- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `1531c38bb4bfb4095b0358e70bf6d3d76d8d1cbac2b0305d1d1b27ab2e370125`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
+- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `@OSTREE@`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
 - El instalador para Linux reúne el programa, los modelos, los lectores, la guía y las licencias. La plataforma Freedesktop 26.08 es una dependencia compartida de Flatpak. Se necesita para ejecutar esta edición. El programa utiliza CPU y no descarga modelos.
 - El origen se debe conceder con `:ro`. Para buscar basta esa carpeta. Para organizar hacen falta dos áreas de escritura privadas y separadas. Un catálogo existente y las carpetas exportadas contienen información personal. Las exclusiones del programa filtran el recorrido dentro del origen. No son permisos del núcleo para subcarpetas individuales. Para separar datos sensibles con el límite más estricto, colócalos fuera de todo el árbol concedido.
 
-### Pruebas de la 1.0 definitiva
+### Pruebas de la 1.0.1
 
-Esta edición conserva todas las funciones de la 1.0.1. Además usa más procesos a la vez, prepara el OCR una sola vez, sigue adelante si encuentra un archivo ilegible y reconoce el catálogo si Linux renumera el disco. Los resultados siguientes corresponden al paquete identificado arriba o a su compilación instrumentada, en un laboratorio Debian 13 x86_64 con Linux 6.18, Landlock ABI 7, Flatpak 1.16.6, X11 virtual y datos sintéticos. No se ha usado un escritorio físico ni una colección privada.
+La letra tenía un tamaño fijo y en pantallas de mucha densidad no se podía leer. Ahora la interfaz sigue la escala que el escritorio comunica a X11 y se puede ajustar con botones o con el teclado. No cambian los permisos, el aislamiento, los modelos ni los catálogos. Los resultados corresponden al mismo laboratorio y a datos sintéticos. No se ha usado un escritorio físico.
+
+| Comprobación | Resultado observado |
+|---|---|
+| Comparación con la 1.0 | 939 de 948 archivos idénticos. Cambian la guía, seis módulos Python de la interfaz, el lanzador y la lista de componentes. La [1.0](../terceros/historico/flatpak-1.0-definitiva.sha256) queda en el histórico. |
+| Tamaño de la interfaz | Once pantallas virtuales, de 1024 × 700 a 3840 × 2160, con y sin escala comunicada. Tamaño inicial correcto, recorrido completo con pulsaciones reales de X11, atajos, listas, diálogos, cambio de idioma y muestras en píxeles reales. |
+| Paquete instalado | La auditoría de la carga y del Flatpak se ha superado. La instalación y las copias en Debian y Arch se probaron con la 1.0 y no se han repetido. |
+| Laboratorio instrumentado | 44 de 46 pruebas superadas con una compilación previa de la 1.0.1. Las dos restantes, `gui --sonda` en cada idioma, fallaron por un paso nuevo que pedía un tamaño que no cabía en la pantalla virtual. El paso se corrigió. No se han repetido con los últimos cambios de la interfaz. |
+| Selector de carpetas | `elegir-carpetas.sh` solo se ha revisado por lectura y sintaxis. No se ha ejecutado en un escritorio. |
+| Pendiente | Un escritorio físico, incluida la escala fraccionaria de GNOME y KDE, y varios monitores con densidades distintas. |
+
+### Pruebas de la 1.0
+
+Su revisión OSTree es `1531c38bb4bfb4095b0358e70bf6d3d76d8d1cbac2b0305d1d1b27ab2e370125`. Esta edición conserva todas las funciones de la 1.0.1 de desarrollo, que no llegó a publicarse. Además usa más procesos a la vez, prepara el OCR una sola vez, sigue adelante si encuentra un archivo ilegible y reconoce el catálogo si Linux renumera el disco. Los resultados siguientes corresponden al paquete identificado arriba o a su compilación instrumentada, en un laboratorio Debian 13 x86_64 con Linux 6.18, Landlock ABI 7, Flatpak 1.16.6, X11 virtual y datos sintéticos. No se ha usado un escritorio físico ni una colección privada.
 
 | Comprobación | Resultado observado |
 |---|---|
 | Entradas | 160 de 160 archivos externos coinciden en tamaño y SHA-256. |
-| Reproducción de la 1.0.1 | Un clon limpio sin cambios produjo la misma carga y la misma revisión OSTree `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. |
-| Comparación con la compilación previa | 932 de 948 archivos idénticos. Cambian la guía, 13 módulos Python, el lanzador y la lista de componentes. Modelos, lectores y bibliotecas nativas no cambian. La [compilación previa](../terceros/historico/flatpak-1.0-previa.sha256) se cotejó antes con la 1.0.1. |
+| Reproducción de la 1.0.1 de desarrollo | Un clon limpio sin cambios produjo la misma carga y la misma revisión OSTree `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. |
+| Comparación con la compilación previa | 932 de 948 archivos idénticos. Cambian la guía, 13 módulos Python, el lanzador y la lista de componentes. Modelos, lectores y bibliotecas nativas no cambian. La [compilación previa](../terceros/historico/flatpak-1.0-previa.sha256) se cotejó antes con la 1.0.1 de desarrollo. |
 | Velocidad | 48 fotos JPEG sintéticas de 12 MP en un servidor de 4 hilos, perfil Equilibrado con OCR. 12,1 s con los dos procesos de antes, 6,8 s con tres y 5,4 s con cuatro. El resumen de resultados fue idéntico en todos los casos. También lo fue al forzar 12 y 16 procesos en una variante de laboratorio, sin ganancia en solo cuatro hilos. No predice los tiempos de otro equipo. |
 | Cierre inesperado | Se mató el programa a mitad del análisis de 120 fotos. Al reabrir se reutilizaron 64 resultados guardados y se analizaron los 56 restantes. Origen intacto. |
 | Archivos ilegibles | Errores de lectura simulados. Los aislados quedan como incidencia, ocho seguidos detienen el trabajo y una copia sana sustituye al ejemplar ilegible. |
@@ -33,7 +46,7 @@ Esta edición conserva todas las funciones de la 1.0.1. Además usa más proceso
 
 La compilación desde cero descubrió dos dependencias del constructor que no estaban declaradas, `libjsoncpp26` y `librsvg2-common`. Ya figuran en [constructor.tsv](../terceros/constructor.tsv).
 
-### Registro de la 1.0.1
+### Registro de la 1.0.1 de desarrollo
 
 Esa revisión añadió el resumen voluntario con `Ctrl+I`. La [guía](USO.md#guardar-un-resumen-local-opcional) explica las dos opciones de acceso. La interfaz no transmite consultas, imágenes o rutas al escritor del informe. Los intervalos ofrecen una aproximación y pueden decir algo sobre la sesión. La revisión del texto antes de compartir sigue siendo importante.
 
@@ -97,7 +110,7 @@ umask 077
 /usr/bin/python3 -B util/paquetes.py probar
 ```
 
-La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfil desechable y la plataforma verificada. La compilación de referencia fija la fecha de exportación. El archivo 1.0 definitivo usa el empaquetador de Debian 13 sin modificar, con XZ. Los archivos históricos 1.0 inicial y 1.0.1 utilizan partes internas de tipo 0, sin compresión. Para obtener esa representación se usó `flatpak build-bundle` 1.16.6 con una compilación aislada de libostree 2025.2. El SHA-256 del archivo fuente de libostree se cotejó con el índice de Debian firmado, `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. La única modificación en el código de la herramienta afecta a la serialización de `finish_part` en `src/libostree/ostree-repo-static-delta-compilation.c`. Los bytes de `delta_part_content` se guardan directamente con identificador 0 y se calculan las sumas habituales. Véase el fragmento de construcción al final. El empaquetador predeterminado emplea XZ y genera otra suma externa. Compara entonces la revisión y las sumas instaladas. La instalación de prueba utiliza las herramientas de Debian sin modificaciones. La biblioteca de construcción queda fuera de la aplicación. Las operaciones de construcción no forman parte del programa instalado.
+La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfil desechable y la plataforma verificada. La compilación de referencia fija la fecha de exportación. Los archivos 1.0 definitivo y 1.0.1 usan el empaquetador de Debian 13 sin modificar, con XZ. Los archivos históricos 1.0 inicial y 1.0.1 de desarrollo utilizan partes internas de tipo 0, sin compresión. Para obtener esa representación se usó `flatpak build-bundle` 1.16.6 con una compilación aislada de libostree 2025.2. El SHA-256 del archivo fuente de libostree se cotejó con el índice de Debian firmado, `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. La única modificación en el código de la herramienta afecta a la serialización de `finish_part` en `src/libostree/ostree-repo-static-delta-compilation.c`. Los bytes de `delta_part_content` se guardan directamente con identificador 0 y se calculan las sumas habituales. Véase el fragmento de construcción al final. El empaquetador predeterminado emplea XZ y genera otra suma externa. Compara entonces la revisión y las sumas instaladas. La instalación de prueba utiliza las herramientas de Debian sin modificaciones. La biblioteca de construcción queda fuera de la aplicación. Las operaciones de construcción no forman parte del programa instalado.
 
 ### Límites y decisiones pendientes
 
@@ -111,19 +124,32 @@ La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfi
 ### Identity and scope
 
 - [Usage and requirements](USO.md#english) · [Bundle SHA-256](../terceros/flatpak-1.0.sha256) · [SPDX inventory](../terceros/flatpak-1.0.spdx.json) · [Internal checksums](../terceros/publicacion-1.0.sha256).
-- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `1531c38bb4bfb4095b0358e70bf6d3d76d8d1cbac2b0305d1d1b27ab2e370125`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
+- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `@OSTREE@`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
 - The Linux application includes the program, models, readers, guide and licenses. The shared Freedesktop 26.08 Flatpak runtime is required. The program runs on the CPU and never downloads models.
 - Grant the source with `:ro`. This single folder is sufficient for search. Organizing also requires two private and separate writable areas. Existing catalogs and exported directories contain private information. Exclusions filter traversal within the source and operate at the application level. For kernel-level separation keep sensitive folders outside the entire granted tree.
 
-### Checks for the definitive 1.0
+### Checks for 1.0.1
 
-This edition keeps every 1.0.1 feature. It also runs more processes at once, prepares OCR only once, carries on past an unreadable file and recognizes the catalog when Linux renumbers the disk. The results below apply to the package identified above or to its instrumented build, in a Debian 13 x86_64 lab with Linux 6.18, Landlock ABI 7, Flatpak 1.16.6, virtual X11 and synthetic data. No physical desktop or private collection was used.
+Text had a fixed size and was unreadable on high density screens. The interface now follows the scale the desktop reports to X11 and can be adjusted with buttons or the keyboard. Permissions, containment, models and catalogs are unchanged. Results come from the same lab with synthetic data. No physical desktop was used.
+
+| Check | Observed result |
+|---|---|
+| Comparison with 1.0 | 939 of 948 files are identical. The guide, six interface Python modules, the launcher and the component list changed. [1.0](../terceros/historico/flatpak-1.0-definitiva.sha256) is kept in the archive. |
+| Interface size | Eleven virtual screens from 1024 × 700 to 3840 × 2160, with and without a reported scale. Correct starting size, a full pass with real X11 clicks, shortcuts, lists, dialogs, language change and previews in real pixels. |
+| Installed package | The payload and Flatpak audits pass. Installation and copying on Debian and Arch were tested with 1.0 and have not been repeated. |
+| Instrumented lab | 44 of 46 tests passed on an earlier 1.0.1 build. The other two, `gui --sonda` in each language, failed on a new step asking for a size that did not fit the virtual screen. The step was fixed. They have not been repeated with the latest interface changes. |
+| Folder picker | `elegir-carpetas.sh` was only reviewed by reading and syntax check. It has not been run on a desktop. |
+| Pending | A physical desktop, including GNOME and KDE fractional scaling, and several monitors with different densities. |
+
+### Checks for 1.0
+
+Its OSTree commit is `1531c38bb4bfb4095b0358e70bf6d3d76d8d1cbac2b0305d1d1b27ab2e370125`. This edition keeps every feature of the 1.0.1 development build, which was never published. It also runs more processes at once, prepares OCR only once, carries on past an unreadable file and recognizes the catalog when Linux renumbers the disk. The results below apply to the package identified above or to its instrumented build, in a Debian 13 x86_64 lab with Linux 6.18, Landlock ABI 7, Flatpak 1.16.6, virtual X11 and synthetic data. No physical desktop or private collection was used.
 
 | Check | Observed result |
 |---|---|
 | Inputs | 160 of 160 external files match in size and SHA-256. |
-| Reproducing 1.0.1 | An unmodified clean clone produced the same payload and the same OSTree commit `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. |
-| Comparison with the previous build | 932 of 948 files are identical. The guide, 13 Python modules, the launcher and the component list changed. Models, readers and native libraries did not. The [previous build](../terceros/historico/flatpak-1.0-previa.sha256) had been compared with 1.0.1. |
+| Reproducing the 1.0.1 development build | An unmodified clean clone produced the same payload and the same OSTree commit `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. |
+| Comparison with the previous build | 932 of 948 files are identical. The guide, 13 Python modules, the launcher and the component list changed. Models, readers and native libraries did not. The [previous build](../terceros/historico/flatpak-1.0-previa.sha256) had been compared with the 1.0.1 development build. |
 | Speed | 48 synthetic 12 MP JPEG photos on a 4-thread server, Balanced profile with OCR. 12.1 s with the former two processes, 6.8 s with three and 5.4 s with four. The result digest was identical in every case. It was also identical with 12 and 16 processes forced in a lab variant, with no gain on only four threads. This does not predict times on other machines. |
 | Unexpected exit | The program was killed halfway through 120 photos. On reopening, 64 saved results were reused and the other 56 were analyzed. Source intact. |
 | Unreadable files | Simulated read errors. Isolated ones become issues, eight in a row stop the work and a healthy copy replaces the unreadable one. |
@@ -137,7 +163,7 @@ This edition keeps every 1.0.1 feature. It also runs more processes at once, pre
 
 The build from scratch exposed two undeclared builder dependencies, `libjsoncpp26` and `librsvg2-common`. Both are now listed in [constructor.tsv](../terceros/constructor.tsv).
 
-### Record for 1.0.1
+### Record for the 1.0.1 development build
 
 That revision added the optional `Ctrl+I` summary. The [guide](USO.md#save-an-optional-local-summary) explains the two access choices. The UI sends no queries, images or paths to the report writer. Ranges give approximate figures that can still say something about the session. Review the text before sharing.
 
@@ -201,7 +227,7 @@ umask 077
 /usr/bin/python3 -B util/paquetes.py probar
 ```
 
-Outputs go to `build/flatpak/actualizacion/paquetes`. The `probar` subcommand uses a disposable profile and a verified runtime. The reference build fixes the export date. The definitive 1.0 file uses the unmodified Debian 13 packager, with XZ. The historical first 1.0 and 1.0.1 files use standard uncompressed inline parts of type 0. To obtain that representation, `flatpak build-bundle` 1.16.6 used an isolated build of libostree 2025.2. The libostree source archive SHA-256 verified against the signed Debian index was `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. The only tool source change affects serialization in `finish_part` in `src/libostree/ostree-repo-static-delta-compilation.c`. The bytes of `delta_part_content` are stored directly with identifier 0 and checksummed as usual. See the build snippet below. The default packager uses XZ and produces a different bundle checksum. Compare the commit and installed file checksums in that case. The installation test uses unmodified Debian tools. The build library stays outside the application. The installed application does not run build operations.
+Outputs go to `build/flatpak/actualizacion/paquetes`. The `probar` subcommand uses a disposable profile and a verified runtime. The reference build fixes the export date. The definitive 1.0 and 1.0.1 files use the unmodified Debian 13 packager, with XZ. The historical first 1.0 and 1.0.1 development files use standard uncompressed inline parts of type 0. To obtain that representation, `flatpak build-bundle` 1.16.6 used an isolated build of libostree 2025.2. The libostree source archive SHA-256 verified against the signed Debian index was `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. The only tool source change affects serialization in `finish_part` in `src/libostree/ostree-repo-static-delta-compilation.c`. The bytes of `delta_part_content` are stored directly with identifier 0 and checksummed as usual. See the build snippet below. The default packager uses XZ and produces a different bundle checksum. Compare the commit and installed file checksums in that case. The installation test uses unmodified Debian tools. The build library stays outside the application. The installed application does not run build operations.
 
 ### Limitations and remaining work
 
