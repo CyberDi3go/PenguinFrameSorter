@@ -32,6 +32,7 @@ manual/GIT.md
 manual/LEEME-FLATPAK.txt
 manual/PROCEDENCIA.md
 manual/PROVENANCE.md
+manual/RECONSTRUIR.md
 manual/RESULTADOS.md
 manual/RESULTS.md
 manual/SAFETY.md
@@ -236,6 +237,7 @@ terceros/flatpak-1.0.spdx.json
 terceros/flatpak-laboratorio.tsv
 terceros/fuentes-kit.tsv
 terceros/fuentes.tsv
+terceros/insumos-1.0.1.tsv
 terceros/inventario.spdx.json
 terceros/juegos-debian.tsv
 terceros/juegos.tsv
@@ -277,6 +279,7 @@ util/flatpak.py
 util/fuentes.py
 util/guia.py
 util/icono.py
+util/insumos.py
 util/inventario.py
 util/kit.py
 util/manuales.py

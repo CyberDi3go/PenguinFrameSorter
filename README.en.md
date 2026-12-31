@@ -142,7 +142,7 @@ The [200,000-path test](manual/RESULTS.md#current-interface-test-with-200000-pat
 - [Earlier development reports](manual/RESULTS.md) · [Dependency notices](manual/AVISOS.md) · [Archived status](manual/STATUS.md)
 - [Review Git history](manual/GIT.md#english) · [Report a security issue](SECURITY.md)
 
-For both human contributors and coding assistants, start with **[CONTINUAR.md](CONTINUAR.md#continue-development)** and follow the [developer instructions](AGENTS.md). Use verifiable synthetic or public fixtures. Keep photos, catalogs, personal screenshots, names and real paths out of issue reports.
+For both human contributors and coding assistants, start with **[CONTINUAR.md](CONTINUAR.md#continue-development)** and follow the [developer instructions](AGENTS.md). To build the installer, use the [clean checkout guide](manual/RECONSTRUIR.md#english). Use verifiable synthetic or public fixtures. Keep photos, catalogs, personal screenshots, names and real paths out of issue reports.
 
 ### Safety and limitations
 

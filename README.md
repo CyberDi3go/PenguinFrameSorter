@@ -142,7 +142,7 @@ En el [ensayo de 200.000 rutas](manual/RESULTADOS.md#prueba-de-200000-rutas-en-l
 - [Informes anteriores de desarrollo](manual/RESULTADOS.md) · [Avisos de dependencias](manual/AVISOS.md) · [Estado histórico](manual/ESTADO.md)
 - [Revisión del historial Git](manual/GIT.md) · [Comunicar un problema de seguridad](SECURITY.md)
 
-Para continuar el proyecto, tanto si colaboras directamente como si utilizas un asistente de programación, empieza por **[CONTINUAR.md](CONTINUAR.md)**. Después lee las [reglas de desarrollo](AGENTS.md). Trabaja con ejemplos sintéticos o públicos que puedan verificarse. En una incidencia, evita subir fotos, catálogos, capturas personales, nombres o rutas reales.
+Para continuar el proyecto, tanto si colaboras directamente como si utilizas un asistente de programación, empieza por **[CONTINUAR.md](CONTINUAR.md)**. Después lee las [reglas de desarrollo](AGENTS.md). Para obtener el instalador a partir del código, sigue la [guía de compilación desde un clon limpio](manual/RECONSTRUIR.md). Trabaja con ejemplos sintéticos o públicos que puedan verificarse. En una incidencia, evita subir fotos, catálogos, capturas personales, nombres o rutas reales.
 
 ### Seguridad y límites
 

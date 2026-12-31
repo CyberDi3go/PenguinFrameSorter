@@ -22,6 +22,7 @@ Esta actualización añade el resumen voluntario con `Ctrl+I`. La [guía](USO.md
 | Instalación sin red | Se instaló el archivo con Flatpak 1.16.6 en un perfil desechable y se cotejaron 951 archivos de aplicación y sus metadatos. Coincidieron la revisión OSTree, Freedesktop 26.08 y el permiso `x11`. No hay concesión permanente de carpetas, red ni dispositivos gráficos. |
 | Límites de acceso | Se aceptaron 14 configuraciones de prueba y se rechazaron 105. Se detectaron diez cambios de identidad de rutas. La prueba de búsquedas con dos marcas de texto ficticias no las encontró en escrituras y no observó sockets de red ni accesos a exclusiones. |
 | Resumen | `pruebas/resumen_local.py` comprueba datos ficticios intercambiados, umbrales, índices inválidos, autorización, tres escrituras independientes con modo 0600, enlaces y colisión durante la publicación. El archivo ocupado se conservó. |
+| Copias en Linux emulado | Flatpak 1.16.6, Linux 6.12.123, Landlock ABI 6 y X11 virtual. Se comprobó el guardado del resumen, la simulación sin escritura y 7/7 copias con tamaño, nombre, SHA-256 y tiempos correctos. Cero eventos en las exclusiones, origen intacto y salida 0. Solo se observaron conexiones locales a la pantalla. |
 | Interfaz en laboratorio | En español e inglés se verificaron la vista previa, el guardado desactivado sin permiso, siete resultados protegidos, un cambio de consulta con dos vídeos y una nueva búsqueda con exclusiones ampliadas. Ninguno de los tres directorios de prueba cambió. |
 | Escala | 200.000 fichas y 320.000 descriptores numéricos sintéticos para probar el índice y el orden. Esta cifra excluye la decodificación y la inferencia. |
 
@@ -57,6 +58,8 @@ La primera consulta sobre el origen de solo lectura con dos exclusiones mostró 
 Por separado, `pruebas/gui.py --buscar` en el laboratorio instrumentado completó el cambio de tema, dos vídeos y una nueva consulta tras ampliar las exclusiones, con salida 0 y los tres directorios intactos. En `pruebas/privacidad_busqueda.py`, la consulta no dejó las frases de control en las escrituras vigiladas y no se observaron sockets de red ni accesos a exclusiones. Si una búsqueda deja de actualizarse, comienza otra sesión en solo lectura y vuelve a comprobar las exclusiones. La organización por copias se verificó en un recorrido independiente.
 
 ### Cómo reconstruir
+
+**Desde un clon limpio**, sigue [RECONSTRUIR.md](RECONSTRUIR.md). Los comandos de este apartado presuponen un kit ya preparado.
 
 El árbol de GitHub contiene el código y los manifiestos. La preparación sin red requiere el kit de fuentes con las entradas verificadas de Debian y FFmpeg y una carpeta de modelos cuyas sumas coincidan con el inventario. Usa un entorno desechable de Debian 13 amd64, Python 3.13 del sistema y una cuenta sin privilegios. Consulta [herramientas y procedencia](COMPILAR.md#entorno-del-constructor) y [plataforma de ensayo](COMPILAR.md#entorno-verificado-para-la-prueba-de-instalación). Usa el árbol recién extraído, sin resultados previos, en una ruta sencilla. En este ejemplo los modelos están junto al árbol.
 
@@ -99,6 +102,7 @@ This update adds the optional `Ctrl+I` summary. The [guide](USO.md#save-an-optio
 | Offline installation | Installed the bundle with Flatpak 1.16.6 in a disposable profile. Verified 951 application files and their metadata. The OSTree commit, Freedesktop 26.08 and `x11` permission matched. No permanent folder, network or graphics device grants. |
 | Access controls | Accepted 14 test configurations and rejected 105. Detected ten path identity changes. The search test found neither synthetic marker in monitored writes and observed no network sockets or access to exclusions. |
 | Summary | `pruebas/resumen_local.py` covers substitution of synthetic sensitive fields, thresholds, invalid indices, authorization, three independent 0600 writes, links and a collision during publication. The occupied file survived unchanged. |
+| Copies on emulated Linux | Flatpak 1.16.6, Linux 6.12.123, Landlock ABI 6 and virtual X11. Verified summary saving, a write-free preview and 7/7 copies with matching sizes, names, SHA-256 and timestamps. No events in excluded folders. The source stayed intact. Exit status 0. Only local display connections were observed. |
 | Instrumented UI | Both Spanish and English runs verified preview, disabled saving without authorization, seven protected results, a second query with two videos, and another search with expanded exclusions. All three test directories remained unchanged. |
 | Scale | The ranking and index test used 200,000 synthetic entries and 320,000 numerical descriptors. This excludes media decoding and inference. |
 
@@ -134,6 +138,8 @@ The first query on the read-only source with two exclusions displayed seven mask
 Separately, `pruebas/gui.py --buscar` in the instrumented laboratory completed a topic change, two videos and a new query after expanding exclusions, with exit code 0 and all three directories intact. In `pruebas/privacidad_busqueda.py` the query left no control phrases in monitored writes. The checker observed no network sockets or accesses to exclusions. If results stop refreshing, start a new read-only session and review exclusions again. The copy workflow was verified separately.
 
 ### Rebuild
+
+**For a clean checkout**, use [RECONSTRUIR.md](RECONSTRUIR.md#english). The commands in this section assume an existing kit.
 
 The GitHub tree includes code and manifests. Offline preparation requires the source kit with verified Debian and FFmpeg inputs and a model directory matching the inventory. Use disposable Debian 13 amd64, system Python 3.13 and an unprivileged user. See [builder requirements](BUILD.md) and [test platform](BUILD.md#verified-runtime-for-the-installation-test). Use a fresh extraction with a simple path. In this example the models are next to the source directory.
 

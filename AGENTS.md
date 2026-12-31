@@ -55,22 +55,9 @@ Las rutas de Python de la tabla son relativas a `pfsorter/`. Las claves internas
 
 ## Cómo trabajar / How to work
 
-**ES** Para conocer el contexto sin ejecutar la aplicación, revisa `git status --short` y `git log -5 --oneline`, el requisito afectado en los manuales y su prueba en `pruebas/`. El repositorio de código no descarga dependencias. Se necesita el kit completo de reconstrucción, los seis archivos de `modelos` del portable y el entorno de construcción de `manual/COMPILAR.md`. Usa una carpeta nueva `PenguinFrameSorter` en un sistema de prueba aislado, sin privilegios, sin colecciones y sin red. No uses `python -O`, `sudo` ni el Python de la aplicación para construir.
+**ES** Comprueba `git status --short` y `git log -5 --oneline`. Para reconstruir la 1.0.1 desde un clon limpio sigue [RECONSTRUIR.md](manual/RECONSTRUIR.md). Usa `main`. La etiqueta `v1.0` identifica la edición anterior. Separa la obtención explícita de fuentes públicas de la compilación sin red. Usa una cuenta normal sin datos personales. Si ya tienes el kit y los modelos verificados, sigue [EDICION.md](manual/EDICION.md).
 
-**EN** Start with `git status --short`, `git log -5 --oneline`, the relevant requirement and its regression test. The Git tree contains source and pins. The separate offline reconstruction kit supplies external build inputs. Obtain the six verified model and vocabulary files from the companion portable folder. Follow `manual/COMPILAR.md` for the pinned builder. Work in a fresh directory named `PenguinFrameSorter` as an unprivileged user in a disposable offline lab with no personal files. Avoid optimized Python, elevated privileges and the bundled interpreter for build commands.
-
-### Reconstruir el Flatpak 1.0.1 / Rebuild Flatpak 1.0.1
-
-[Preparación y verificación](manual/EDICION.md) · [Build and verification](manual/EDICION.md#english)
-
-```sh
-umask 077
-/usr/bin/python3 -B util/reconstruir.py --flatpak --modelos ../modelos --procesos 2
-/usr/bin/python3 -B util/paquetes.py sellar
-/usr/bin/python3 -B util/paquetes.py cotejar
-/usr/bin/python3 -B util/paquetes.py exportar
-/usr/bin/python3 -B util/paquetes.py probar
-```
+**EN** Check `git status --short` and `git log -5 --oneline`. To rebuild 1.0.1 from a clean checkout follow [RECONSTRUIR.md](manual/RECONSTRUIR.md#english). Use `main`. Tag `v1.0` identifies the previous edition. Separate explicit public input retrieval from the offline build. Use an unprivileged account with no personal data. For an existing verified kit and models see [EDICION.md](manual/EDICION.md#english).
 
 **ES** Para los ensayos instrumentados usa el mismo entorno desechable del constructor. No incluyas esa variante en la distribución.
 

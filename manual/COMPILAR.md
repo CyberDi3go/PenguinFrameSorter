@@ -1,6 +1,6 @@
 # Revisión y construcción sin conexión
 
-> El procedimiento de la edición 1.0 está en `manual/EDICION.md`. Esta guía conserva las instrucciones históricas de desarrollo, las dependencias del constructor y la preparación de la plataforma. Los comandos antiguos del portable y los identificadores `1.0-dev` corresponden al árbol de desarrollo.
+> Para la 1.0.1 empieza por [la guía desde GitHub](RECONSTRUIR.md) y [el registro de la edición](EDICION.md). Esta guía conserva las instrucciones históricas de desarrollo, las dependencias del constructor y la preparación de la plataforma. Los comandos antiguos del portable y los identificadores `1.0-dev` corresponden al árbol de desarrollo.
 
 [Build instructions in English](BUILD.md) · [Independent verification](VERIFY.md)
 
