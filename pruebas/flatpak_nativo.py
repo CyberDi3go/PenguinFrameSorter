@@ -74,7 +74,7 @@ def pantalla_activa(q):
     raise TimeoutError("Comprobación de inicio")
 
 
-def verificar(solo_gestor=False):
+def verificar(solo_gestor=False,consulta=False):
     aceptar=entorno()
     sys.path.insert(0,str(Path.cwd()/"pruebas"))
     # Pre-launch a private session bus with no service activation directories.
@@ -92,9 +92,10 @@ def verificar(solo_gestor=False):
     os.environ["DBUS_SESSION_BUS_ADDRESS"]=bus
     from pantalla import pantalla
     from arch_grafico import cerrar
-    from recorrido import Pantalla,navegar,comprobar
+    from recorrido import Pantalla,navegar,comprobar,buscar_en_arch,aceptar_salida
     from ensayo import mapa,no_acceso
     from caso_b import preparar
+    assert not (consulta and solo_gestor)
     os.umask(0o077)
     laboratorio=Path("build")
     laboratorio.mkdir()
@@ -108,6 +109,8 @@ def verificar(solo_gestor=False):
     assert sum(1 for t in antes.values() if len(t)==12)==9
     vigilancia=[origen/p for p in ("Lote","Lote/Fondo","Lote/Fondo/A",
                   "Lote/Fondo/A/oculta.JPG","Reserva","notas.txt")]
+    if consulta:
+        vigilancia+=[datos/"Catalogos",datos/"Copias"]
     if not aceptar or solo_gestor:
         vigilancia=[origen/k for k in antes]+[datos/"Catalogos",datos/"Copias"]
     # Preserve OSTree's hard links and modes on the private tmpfs.
@@ -121,6 +124,9 @@ def verificar(solo_gestor=False):
     assert permisos.strip()=="[Context]\nsockets=x11;"
     concedidas=["--filesystem=~/PenguinFrameSorter/Originales:ro",
                 "--filesystem=~/PenguinFrameSorter/Catalogos","--filesystem=~/PenguinFrameSorter/Copias"]
+    if consulta:
+        # Search needs the read-only source alone.
+        concedidas=concedidas[:1]
     assert mapa(origen)==antes
     with pantalla() as env,no_acceso(vigilancia):
         valores=dict(os.environ)
@@ -162,16 +168,20 @@ def verificar(solo_gestor=False):
                 comprobar_mensaje(q)
         finally:
             q.cierre()
-        if aceptar:
+        if aceptar and consulta:
+            buscar_en_arch(env,vid,laboratorio,plano=True)
+        elif aceptar:
             navegar(env,vid,datos,laboratorio,plano=True)
         cerrar(env,vid)
+        if aceptar and consulta:
+            aceptar_salida(env,vid,laboratorio)
         assert p.wait(timeout=45)==0
     assert sin_programa==huella_gestor(Path.home())
     print("Flatpak · caché de bibliotecas y enlace del gestor sin cambios · archivos añadidos por la aplicación 0")
     despues=mapa(origen)
     assert antes.keys()==despues.keys()
     assert antes==despues,sorted({i for k in antes for i,(a,b) in enumerate(zip(antes[k],despues[k],strict=True)) if a!=b})
-    if aceptar:
+    if aceptar and not consulta:
         comprobar(datos,plano=True)
     else:
         for destino in ("Copias","Catalogos"):
@@ -179,7 +189,7 @@ def verificar(solo_gestor=False):
         print("Las nueve entradas de prueba siguen intactas. Sin eventos de acceso en origen, catálogo y destino.")
         print("Catálogo y destino sin archivos.")
     comprobar_red(registro,env["DISPLAY"])
-    print("FLATPAK_NATIVO_OK" if aceptar else "BLOQUEO_FLATPAK_OK")
+    print("BLOQUEO_FLATPAK_OK" if not aceptar else "BUSQUEDA_FLATPAK_OK" if consulta else "FLATPAK_NATIVO_OK")
 
 
 def comprobar_red(ruta,display):
@@ -217,6 +227,10 @@ def ejecutar_banco():
     args=sys.argv[1:]
     solo_gestor=args[-1:]==["--solo-gestor"]
     if solo_gestor:
+        args=args[:-1]
+    consulta=args[-1:]==["--buscar"]
+    if consulta:
+        assert not solo_gestor
         args=args[:-1]
     if args not in ([],["--prefijo-local"]):
         raise SystemExit(1)
@@ -272,15 +286,17 @@ exec /usr/bin/unshare --user --map-current-user /usr/bin/python3 -I -B -u prueba
 """
     if solo_gestor:
         inicio=inicio.removesuffix("\n")+" --solo-gestor\n"
+    if consulta:
+        inicio=inicio.removesuffix("\n")+" --buscar\n"
     orden+=["--chdir",base,"--","/bin/bash","--noprofile","--norc","-c",inicio]
     subprocess.run(orden,check=True,env={"PATH":"/usr/bin:/bin","LC_ALL":"C.UTF-8","HOME":"/inexistente"},
                    stdin=subprocess.DEVNULL,timeout=1400)
 
 
 if __name__=="__main__":
-    if sys.argv[1:] in (["--prueba"],["--prueba","--solo-gestor"]):
+    if sys.argv[1:] in (["--prueba"],["--prueba","--solo-gestor"],["--prueba","--buscar"]):
         solo=sys.argv[-1]=="--solo-gestor"
-        verificar(solo)
+        verificar(solo,sys.argv[-1]=="--buscar")
         if solo:
             print("GESTOR_SOLO_OK")
     else:

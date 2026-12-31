@@ -202,6 +202,8 @@ def navegar(env,vid,raiz,lugar,memoria=False,*,plano=False):
                 raise AssertionError("No concluyó el análisis desde la pantalla ficticia")
             time.sleep(1.7)
         print("Análisis por interfaz finalizado",flush=True)
+        if plano:
+            guardar_resumen(p,raiz)
         if memoria:
             p.propiedad()
             p.pulsar(115,218)
@@ -236,8 +238,32 @@ def navegar(env,vid,raiz,lugar,memoria=False,*,plano=False):
     finally:
         p.cierre()
 
-def buscar_en_arch(env,vid,lugar):
-    """Drive the shipped binary on a virtual display. Only synthetic case B."""
+def guardar_resumen(p,raiz):
+    # The preview must not write. One explicit save creates one private file.
+    salida=raiz/"Catalogos/Informes PenguinFrameSorter"
+    assert not salida.exists()
+    p.tecla("Control_L",[1])
+    p.tecla("i")
+    p.tecla("Control_L",[0])
+    p.ventana("Resumen local")
+    p.grabar("resumen")
+    assert not salida.exists()
+    p.pulsar(-71,-38)
+    p.ventana("Penguin Frame Sorter")
+    p.pulsar(-65,-42)
+    p.ventana()
+    archivo,=salida.iterdir()
+    assert archivo.name=="PenguinFrameSorter-001.txt" and archivo.lstat().st_mode&0o777==0o600
+    s=archivo.read_text("utf-8")
+    assert s.startswith("Penguin Frame Sorter 1.0  /  Resumen local\n") and len(s)<4096
+    assert "Medios encontrados · 5–9" in s and str(raiz) not in s
+    assert not re.search(r"[0-9a-f]{24}|\.[a-zA-Z]{2,5}\b",s)
+    print("Resumen voluntario · vista previa sin escritura y un archivo 0600 sin rutas ni nombres.",flush=True)
+
+def buscar_en_arch(env,vid,lugar,*,plano=False):
+    """Drive the shipped binary on a virtual display. Only synthetic case B.
+    With plano the installed Flatpak already proposes its single :ro grant.
+    """
     from PIL import ImageOps
     import io
     p=Pantalla(env,vid,lugar)
@@ -285,7 +311,8 @@ def buscar_en_arch(env,vid,lugar):
         p.marcador()
         p.pulsar(115,139)
         palabra(364,343,"playa")
-        p.editar(368,480,"/datos/origen")
+        if not plano:
+            p.editar(368,480,"/datos/origen")
         p.pulsar(250,-41)
         p.pagina_preparada("busqueda-origen")
         p.pulsar(-80,-41)

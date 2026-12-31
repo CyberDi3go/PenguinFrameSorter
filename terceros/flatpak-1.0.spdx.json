@@ -2,13 +2,13 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "comment": "Inventario de procedencia a nivel de paquete. Los archivos .deb son referencias, no instaladores de la aplicación. Los listados de archivos, fuentes y avisos se suministran por separado. Plataforma externa requerida y no incluida: org.freedesktop.Platform/x86_64/26.08.",
   "creationInfo": {
-    "created": "2026-12-31T14:00:00Z",
+    "created": "2026-12-31T17:00:00Z",
     "creators": [
       "Tool: PenguinFrameSorter-inventario-1.0"
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "urn:uuid:efa747cd-65c5-56b8-a57e-5b2ac861268d",
+  "documentNamespace": "urn:uuid:9536388a-0545-5f46-a1f5-b2bb5927db93",
   "name": "PenguinFrameSorter-1.0-flatpak-x86_64",
   "packages": [
     {
@@ -16,10 +16,10 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7014f11ffc7c273874e83c2333b1c386550a01b4dbdb30266ccc90f20118aa89"
+          "checksumValue": "cd0d7e7adae2a207e2dcf54508bb3bfddc8652a2e70d45ab4befea01c99d1669"
         }
       ],
-      "comment": "Suma del lanzador estático. SHA-256 del inventario de su núcleo e66127b1820607d582e64aa557f335727e82e0dae4d8c795139bd8c4025b4f1e. La licencia indicada corresponde al código propio. Véanse los avisos de cada componente.",
+      "comment": "Suma del lanzador estático. SHA-256 del inventario de su núcleo 2a19f45f198348239c02efcc2dadaf13fbd2bfba556c54de8a31ab13591ed878. La licencia indicada corresponde al código propio. Véanse los avisos de cada componente.",
       "copyrightText": "NOASSERTION",
       "downloadLocation": "NONE",
       "filesAnalyzed": false,

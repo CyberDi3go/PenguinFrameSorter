@@ -1,4 +1,4 @@
-# Penguin Frame Sorter 1.0.1 · Linux x86_64
+# Penguin Frame Sorter 1.0 · Linux x86_64
 
 [English](#english) · CyberDi3go · GPL-3.0-or-later
 
@@ -10,13 +10,16 @@ Usa un escritorio de confianza con X11 local o Xwayland. Otras aplicaciones X11 
 
 **Requisitos.** Linux x86_64, Flatpak de tu distribución, plataforma compartida Freedesktop 26.08, seccomp y Landlock ABI 5 o superior. La aplicación incluye el motor de CPU, OpenAI CLIP ViT-B/32, YuNet, SFace, Tesseract ES/EN y los lectores. Funciona sin red. El gestor puede necesitar descargar la plataforma durante la instalación. Comprueba la procedencia y el SHA-256 completo frente a una referencia independiente de confianza. El paquete del proyecto carece de firma de un editor acreditado. Si tu política requiere esa firma, detente.
 
+En Arch Linux instala antes `flatpak` y `xorg-xwayland` con `pacman`. En Debian y Ubuntu, `flatpak` y `xwayland` con `apt`. Añadir Flathub a tu usuario permite que el gestor obtenga la plataforma compartida.
+
 ```sh
-sha256sum PenguinFrameSorter-1.0.1-x86_64.flatpak
-flatpak install --user --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sha256sum PenguinFrameSorter-1.0-x86_64.flatpak
+flatpak install --user --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
-La actualización 1.0.1 conserva la rama `1.0`. Si ya tienes la aplicación, cierra las sesiones y añade `--reinstall` a la orden de instalación del paquete verificado. El único permiso de contexto esperado es el socket local `x11`. Para instalar sin red, comprueba primero `flatpak info --user org.freedesktop.Platform//26.08` y, si está disponible, utiliza `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. Sin la plataforma, detente. Nunca desactives protecciones para forzar el arranque.
+Si ya tienes instalada una compilación previa (la primera 1.0 o la 1.0.1), todas usan la rama `1.0`. Cierra las sesiones y añade `--reinstall` a la orden de instalación del paquete verificado. El único permiso de contexto esperado es el socket local `x11`. Para instalar sin red, comprueba primero `flatpak info --user org.freedesktop.Platform//26.08` y, si está disponible, utiliza `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak`. Sin la plataforma, detente. Nunca desactives protecciones para forzar el arranque.
 
 ## Abrir una sesión
 
@@ -79,13 +82,16 @@ Use a **local working copy** of your media. Keep a separate verified backup outs
 
 You need x86_64 Linux, your distribution’s Flatpak, Freedesktop Platform 26.08, seccomp and Landlock ABI 5 or later. This single application bundle includes CPU inference, OpenAI CLIP ViT-B/32, YuNet, SFace, English and Spanish Tesseract data, and media readers. The package manager may fetch the shared platform during installation. The app runs offline. Verify the source and compare the entire SHA-256 with a trusted independent reference. The project bundle lacks a trusted publisher signature. Stop if your policy requires one.
 
+On Arch Linux first install `flatpak` and `xorg-xwayland` with `pacman`. On Debian and Ubuntu use `flatpak` and `xwayland` from `apt`. Adding Flathub for your user lets the package manager fetch the shared platform.
+
 ```sh
-sha256sum PenguinFrameSorter-1.0.1-x86_64.flatpak
-flatpak install --user --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sha256sum PenguinFrameSorter-1.0-x86_64.flatpak
+flatpak install --user --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
-Update 1.0.1 keeps the `1.0` branch. If already installed, close active sessions and add `--reinstall` to the verified bundle installation command. Expect only the local `x11` socket in the context. To install offline, first check `flatpak info --user org.freedesktop.Platform//26.08`. With the verified runtime already present use `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. Stop if unavailable. Never weaken protections to get past a blocked start.
+Earlier builds (the first 1.0 and 1.0.1) share the `1.0` branch. If one is installed, close active sessions and add `--reinstall` to the verified bundle installation command. Expect only the local `x11` socket in the context. To install offline, first check `flatpak info --user org.freedesktop.Platform//26.08`. With the verified runtime already present use `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak`. Stop if unavailable. Never weaken protections to get past a blocked start.
 
 The desktop launcher has no media access by default. These commands apply to **one session**. Substitute the exact path of your working copy. Keep the quotes and `:ro`. Never grant the entire home or disk. For **search only**, use the first command. For **folder export**, create two empty private folders called `Catalogos` and `Copias`, separate from one another and the source. Then use the second command. Omit the `Copias` line to save a catalog without authorizing export.
 

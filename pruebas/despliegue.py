@@ -110,7 +110,7 @@ def cotejar(raiz):
     # First validate the manifest against an independent pinned hash.
     p=d/"files/bin"
     normal(p,True)
-    f=base/"terceros/publicacion-1.0.1.sha256"
+    f=base/"terceros/publicacion-1.0.sha256"
     filas=f.read_text("ascii").splitlines()
     assert [s[66:] for s in filas]==["PenguinFrameSorter","componentes.sha256","SHA256SUMS"]
     for s in filas:
@@ -180,7 +180,7 @@ def paridad(raiz):
         assert real.keys()==esperado.keys()
         return real
     x=ver(a,"publicacion.sha256")
-    y=ver(b,"publicacion-1.0.1.sha256")
+    y=ver(b,"publicacion-1.0.sha256")
     assert len(x)==784 and len(y)==786 and x.keys() < y.keys()
     assert y.keys()-x.keys()=={"nucleo/app/estadisticas.py","nucleo/app/guardar_txt.py"}
     distintos={k for k in x if x[k]!=y[k]}
@@ -197,7 +197,7 @@ def paridad(raiz):
     for nombre in sorted(modelos):
         digest,n=x["modelos/"+nombre]
         print(nombre,n,digest)
-    print("Cambios de la edición 1.0.1 frente al portable de desarrollo",*sorted(distintos))
+    print("Cambios de la edición 1.0 frente al portable de desarrollo",*sorted(distintos))
     print("PARIDAD_OK")
 
 
@@ -205,7 +205,7 @@ def lugar():
     assert __debug__ and os.getuid()!=0 and Path.cwd()==base and laboratorio.resolve()==laboratorio
     sello=laboratorio/".ensayo-local"
     normal(sello,False)
-    assert sello.read_bytes()==b"PenguinFrameSorter-1.0.1\n"
+    assert sello.read_bytes()==b"PenguinFrameSorter-1.0\n"
     return laboratorio/"data/flatpak"
 
 

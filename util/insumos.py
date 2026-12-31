@@ -63,7 +63,7 @@ def filas(ruta):
 
 
 def plan():
-    tabla = base / "terceros/insumos-1.0.1.tsv"
+    tabla = base / "terceros/insumos-1.0.tsv"
     archivo(tabla)
     exigir(sha(tabla) == TABLA, "Inventario modificado / Inventory changed")
     aprobados = {k: (int(n), h, ref) for k, n, h, ref in filas(tabla)}

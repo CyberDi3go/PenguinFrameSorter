@@ -161,7 +161,7 @@ class Ventana(QMainWindow):
         self.tema=boton("",self.cambiar_tema,"preferencia")
         self.rotular_tema()
         lateral.setLayout(caja([(scroll,1),fila((self.idioma,1),(self.tema,1),espacio=6),linea(),
-            self.configurar,self.conexion,etiqueta(tr("1.0.1   ·   Sin conexión") if recinto.FLATPAK else tr("1.0-dev   ·   Validación"),"menor")],margen=15,espacio=8))
+            self.configurar,self.conexion,etiqueta(tr("1.0   ·   Sin conexión") if recinto.FLATPAK else tr("1.0-dev   ·   Validación"),"menor")],margen=15,espacio=8))
         self.ubicacion=etiqueta(tr("Archivo local"),"h3")
         self.ubicacion.setMinimumWidth(75)
         self.ubicacion.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)

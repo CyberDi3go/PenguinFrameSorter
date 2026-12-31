@@ -93,7 +93,7 @@ def texto(indices,ingles):
     idioma=int(ingles)
     def elegir(es,en):
         return en if ingles else es
-    lineas=["Penguin Frame Sorter 1.0.1  /  "+elegir("Resumen local","Local summary"),
+    lineas=["Penguin Frame Sorter 1.0  /  "+elegir("Resumen local","Local summary"),
             elegir("Intervalos aproximados","Approximate ranges")+(" · CPU" if recinto.FLATPAK else ""),
             MODOS[modo][idioma]+" · "+OPERACIONES[op][idioma]+" · "+ESTADOS[estado][idioma]]
     if muestra:

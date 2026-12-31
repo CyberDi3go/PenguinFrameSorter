@@ -292,7 +292,7 @@ def busqueda(w):
     def inspeccionar():
         d=QApplication.activeModalWidget()
         assert d and d.windowTitle()==tr("Resumen local")
-        texto=next(q.text() for q in d.findChildren(QLabel) if q.text().startswith("Penguin Frame Sorter 1.0.1"))
+        texto=next(q.text() for q in d.findChildren(QLabel) if q.text().startswith("Penguin Frame Sorter 1.0  /  "))
         assert ("Completed queries" if en_ingles() else "Consultas completadas")+" · 1–4" in texto
         assert b.frase.text() not in texto and w.origen not in texto
         guardar=next(q for q in d.findChildren(QPushButton) if q.property("qa")=="guardarResumen")
