@@ -102,6 +102,19 @@ Usa el mismo árbol recién reconstruido en un entorno desechable del constructo
 
 `preparar` crea la aplicación en `build/flatpak/individual/carga`, con las reglas Landlock, el menú y el icono. El perfil declara el socket local X11. No hay concesiones de carpetas. `cotejar` contrasta el menú, el icono, los permisos, los manifiestos y los componentes con las referencias del kit. `exportar` repite la auditoría y crea el repositorio OSTree y el único paquete. La exportación especifica el descriptor de Flathub para que el gestor del usuario pueda resolver `org.freedesktop.Platform/x86_64/26.08`. No descarga el entorno durante la construcción. Los procesos de Flatpak se ejecutan sin red, con un bus privado y solo la salida de su etapa como carpeta de trabajo escribible.
 
+### Cotejar el contenedor y la revisión
+
+`build-export` fija la fecha de la revisión. El generador del paquete también incluye una hora de creación en el delta estático de OSTree. En esta prueba los SHA-256 de los dos archivos fueron distintos. Consulta el [cotejo de la segunda construcción](RESULTADOS.md#segunda-construcción-del-flatpak). La suma de la descarga se verifica íntegra incluso si el contenido instalado coincide.
+
+Después de comprobar la descarga con `sha256sum`, puedes examinar el ejemplar situado bajo `dist/` desde las fuentes de esta revisión. La segunda orden es solo para comparar la salida de una compilación propia bajo `build/flatpak/individual/paquetes/`.
+
+```sh
+/usr/bin/python3 -I -B pruebas/huella_paquete.py --entrega
+/usr/bin/python3 -I -B pruebas/huella_paquete.py --reconstruccion
+```
+
+El comparador abre el archivo fijo en modo de lectura y comprueba su tamaño. Se basa en el segundo campo del GVariant `(a{sv}tayay(a{sv}aya(say)sstayay)aya(uayttay)a(yaytt))`, un entero de 64 bits en orden de red. La posición corresponde solo a estos registros. Al cambiar de versión vuelve a verificar la estructura completa con GLib. Ningún resultado de `--reconstruccion` autoriza a instalar o publicar un archivo.
+
 ### Entorno verificado para la prueba de instalación
 
 La verificación de instalación requiere una copia **de laboratorio**, obtenida por separado. Prepara una cuenta o una máquina virtual nueva, sin datos personales, con la clave y la dirección de Flathub comprobadas por un canal de confianza. Estas órdenes de aprovisionamiento usan red. Ejecútalas únicamente en ese entorno independiente si necesitas obtener la plataforma.

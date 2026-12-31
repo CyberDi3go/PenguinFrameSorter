@@ -1,0 +1,70 @@
+Instalación desde paquete · OSTree 9c9389839ee62809dc04b6ecfc1fb3659cf5867b627c54a1af78e7bce0000c98
+Instalación cotejada. Sonda de permisos separada del programa instalado.
+Máquina TCG sin NIC, monitor, portapapeles, carpetas ni discos del equipo
+Kernel invitado 7.3.11-arch1-2 x86_64
+Flatpak 1.16.6
+Application ID                              Branch
+local.pfsorter.PenguinFrameSorter           1.0-dev
+org.freedesktop.Platform                    26.08
+[Context]
+sockets=x11;
+Flatpak. Árbol externo ext4 de prueba, escritura permitida solo fuera del recinto en el invitado.
+Pantalla virtual X11 con credencial efímera
+Flatpak · caché de bibliotecas presente antes de ejecutar la aplicación.
+Flatpak. Accesos por función con 0 rutas · selector, lector y asignador verificados.
+Flatpak. Rutas de trabajo visibles 0 · resto ausentes y cambios de ruta denegados.
+Flatpak. Accesos por función con 1 rutas · selector, lector y asignador verificados.
+Flatpak. Rutas de trabajo visibles 1 · resto ausentes y cambios de ruta denegados.
+Flatpak. Accesos por función con 2 rutas · selector, lector y asignador verificados.
+Flatpak. Rutas de trabajo visibles 2 · resto ausentes y cambios de ruta denegados.
+Flatpak. NNP, seccomp, Landlock, tres montajes en el modo previsto, solo interfaz de bucle local.
+Ocho controles. 24 aperturas de sockets denegadas. Lecturas fuera del alcance rechazadas.
+Selector sin lectura de fotos. Lector de una subcarpeta sin acceso al padre ni a sus archivos.
+BARRERAS_FLATPAK_OK
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Flatpak. Red, escritura en el origen y acceso a otra carpeta rechazados.
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Inicio y cierre sin análisis con 0 rutas · cero eventos sobre nueve archivos · catálogo y destino vacíos.
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Inicio y cierre sin análisis con 1 rutas · cero eventos sobre nueve archivos · catálogo y destino vacíos.
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Inicio y cierre sin análisis con 2 rutas · cero eventos sobre nueve archivos · catálogo y destino vacíos.
+INICIOS_FLATPAK_OK
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Origen y catálogo seleccionados
+Ventana Penguin Frame Sorter 435 314
+Solicitud de análisis desde la interfaz, dos exclusiones
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Análisis concluido
+Ventana Penguin Frame Sorter  ·  Exportar copias 580 465
+Ventana Confirmación de copias 730 670
+Simulación sin escritura en el destino
+Ventana Penguin Frame Sorter 435 324
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Código de salida al cerrar 0
+Rutas en carpetas de fallo de análisis 4
+B · 7 medios, 4 principales, 3 adicionales. 7/7 nombres, tamaño, SHA-256, atime y mtime.
+Origen intacto. Exclusiones y documento con cero eventos.
+Flatpak · directorios de la plataforma 8 · caché de bibliotecas y enlace del gestor sin cambios · archivos añadidos por la aplicación 0
+Observación externa desde la ejecución del lanzador hasta el fin de todos los procesos.
+AF_INET 0
+AF_INET6 0
+AF_NETLINK 0
+AF_PACKET 0
+bind( 0
+listen( 0
+accept( 0
+accept4( 0
+Conexiones solo al socket UNIX de la pantalla local 2
+RED_FLATPAK_OK
+Sin restos en temporales. Cierre del ejecutable sin instrumentar.
+Gestor con permiso ficticio y sin aplicación · un directorio vacío añadido.
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Flatpak. Persistencia, política de bus de sesión y entorno adicionales rechazados.
+GESTOR_PERSISTENCIA_OK
+FIN_VM_PFSORTER=0 errno=0
+ARCH_VM_OK · imágenes externas intactas tras descartar las capas temporales 2

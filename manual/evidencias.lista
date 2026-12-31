@@ -84,6 +84,7 @@ exclusiones.txt
 fauna-ajuste.txt
 fauna.txt
 flatpak-actual.txt
+flatpak-arch-actual.txt
 flatpak-arch.txt
 flatpak-base-repetida.txt
 flatpak-bloqueo-actual.txt
@@ -91,6 +92,7 @@ flatpak-bloqueo.txt
 flatpak-cierre.txt
 flatpak-conjunto.txt
 flatpak-control-gestor.txt
+flatpak-debian-actual.txt
 flatpak-debian.txt
 flatpak-diagnostico.txt
 flatpak-local.txt
@@ -146,6 +148,7 @@ programas-ajuste.txt
 programas.txt
 rafagas.txt
 reconstruccion-actual.txt
+reconstruccion-flatpak-actual.txt
 reconstruccion.txt
 recorrido-en.txt
 recorrido.txt

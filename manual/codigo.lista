@@ -135,6 +135,7 @@ pruebas/glibc.py
 pruebas/grande.py
 pruebas/gui.py
 pruebas/huella_gestor.py
+pruebas/huella_paquete.py
 pruebas/idiomas.py
 pruebas/informe.py
 pruebas/inicio_flatpak.c

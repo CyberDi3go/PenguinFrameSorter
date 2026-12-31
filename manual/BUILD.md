@@ -71,6 +71,19 @@ Use the same freshly rebuilt tree in a disposable builder environment. Leave `--
 
 `preparar` stages the app in `build/flatpak/individual/carga` with Landlock rules, menu entry and icon. The profile requests the local X11 socket and no folder access. `cotejar` checks menu data, icon, permissions, manifests and components against the kit references. `exportar` repeats the audit and creates the OSTree repository and one application bundle. The export includes Flathub's descriptor URL so the end user's software manager can resolve `org.freedesktop.Platform/x86_64/26.08`. It does not fetch the runtime during packaging. Flatpak commands run with network isolation, a private bus and only their stage output as a writable work folder.
 
+### Compare the bundle and revision
+
+`build-export` fixes the revision date. The bundle tool also writes a creation time into the OSTree static delta. In this test, the two full-file hashes differed. See the [second build comparison](RESULTS.md#second-flatpak-build). Always verify the entire download, including when the installed content matches.
+
+After checking the downloaded file with `sha256sum`, you can inspect the copy in `dist/` from this revision’s source root. The second command is only for comparing local builder output under `build/flatpak/individual/paquetes/`.
+
+```sh
+/usr/bin/python3 -I -B pruebas/huella_paquete.py --entrega
+/usr/bin/python3 -I -B pruebas/huella_paquete.py --reconstruccion
+```
+
+The comparator reads the fixed file in read-only mode and checks its length. It relies on the second field of the GVariant `(a{sv}tayay(a{sv}aya(say)sstayay)aya(uayttay)a(yaytt))`, a 64-bit integer in network byte order. The offset is specific to these records. Recheck the full structure with GLib when changing versions. No `--reconstruccion` result authorizes installing or publishing a file.
+
 ### Verified runtime for the installation test
 
 The installation check needs a **lab-only** deployment provisioned separately. Prepare a clean disposable account or VM without personal data, and verify Flathub's key and URL against an independent trusted reference. The provisioning commands below use the network. Only run them in that separate environment if you need to obtain the platform.

@@ -423,6 +423,70 @@ def repeticion_qt(datos):
     print("Qt · doce series de ocho cierres, con las sumas actuales de Flatpak.")
 
 
+def invitado_actual(datos,nombre,nucleo,fallos,*,instrucciones=False,consulta=False,directa=False,perfiles=False,uml=False):
+    """Match the guest to the actual OSTree revision and both device checks."""
+    identificador,=re.findall(r"^Commit: ([a-f0-9]{64})$",datos["flatpak-actual"],re.M)
+    lineas=datos[nombre].splitlines()
+    origen="Despliegue directo de OSTree" if directa else "Instalación desde paquete"
+    assert lineas[:2]==[origen+" · OSTree "+identificador,
+                        "Instalación cotejada. Sonda de permisos separada del programa instalado."]
+    assert lineas.count("Control funcional con reloj de instrucciones TCG y una CPU virtual. Sin mediciones de duración.")==int(instrucciones)
+    assert not any(t.startswith(("filesystems=","Traceback","Señales fatales","Estados de hijos")) for t in lineas)
+    equipo="Invitado UM sin red externa, carpetas ni dispositivos del equipo" if uml else \
+           "Máquina TCG sin NIC, monitor, portapapeles, carpetas ni discos del equipo"
+    for marca in ("Kernel invitado "+nucleo+" x86_64","Flatpak 1.16.6","sockets=x11;",
+                  equipo,
+                  "Flatpak · caché de bibliotecas presente antes de ejecutar la aplicación.",
+                  "Flatpak. NNP, seccomp, Landlock, tres montajes en el modo previsto, solo interfaz de bucle local.",
+                  "Ocho controles. 24 aperturas de sockets denegadas. Lecturas fuera del alcance rechazadas.",
+                  "Selector sin lectura de fotos. Lector de una subcarpeta sin acceso al padre ni a sus archivos.",
+                  "BARRERAS_FLATPAK_OK","Flatpak. Red, escritura en el origen y acceso a otra carpeta rechazados.",
+                  "Flatpak. Persistencia, política de bus de sesión y entorno adicionales rechazados.",
+                  "Código de salida al cerrar 0","AF_INET 0","AF_INET6 0","AF_NETLINK 0","AF_PACKET 0",
+                  "bind( 0","listen( 0","accept( 0","accept4( 0","Conexiones solo al socket UNIX de la pantalla local 2",
+                  "RED_FLATPAK_OK","Sin restos en temporales. Cierre del ejecutable sin instrumentar.",
+                  "Gestor con permiso ficticio y sin aplicación · un directorio vacío añadido.",
+                  "GESTOR_PERSISTENCIA_OK",
+                  "FIN_VM_PFSORTER=0 errno=0"):
+        assert lineas.count(marca)==1,(nombre,marca)
+    assert lineas.index("GESTOR_PERSISTENCIA_OK")>lineas.index("Sin restos en temporales. Cierre del ejecutable sin instrumentar.")
+    if uml:
+        assert not instrucciones and not directa
+        assert lineas.count("Landlock ABI del invitado 6")==1
+        assert lineas[-1]=="UM_FLATPAK_OK"
+    else:
+        assert lineas[-1].startswith("ARCH_VM_OK · imágenes externas intactas tras descartar las capas temporales ")
+    assert lineas.count("Permiso adicional rechazado antes de autorizar ubicaciones.")==6
+    assert lineas.count("INICIOS_FLATPAK_OK")==int(perfiles)
+    for i in range(3):
+        assert lineas.count(f"Flatpak. Accesos por función con {i} rutas · selector, lector y asignador verificados.")==1
+        assert lineas.count(f"Flatpak. Rutas de trabajo visibles {i} · resto ausentes y cambios de ruta denegados.")==1
+        marca=f"Inicio y cierre sin análisis con {i} rutas · cero eventos sobre nueve archivos · catálogo y destino vacíos."
+        assert lineas.count(marca)==int(perfiles)
+    if consulta:
+        assert fallos is None and not any("Rutas en carpetas" in t for t in lineas)
+        assert not any("catálogo seleccionados" in t or "Simulación sin escritura" in t for t in lineas)
+        marcas=("Búsqueda en origen de solo lectura con dos exclusiones","Primer tema · siete tarjetas ocultas",
+                "Segundo tema · siete tarjetas ocultas","CONSULTA_FLATPAK_OK",
+                "Siete medios abiertos y leídos · cero eventos en exclusiones, documento, catálogo y destino.",
+                "Origen intacto. Memoria compartida vacía y archivos de la plataforma sin cambios.")
+    else:
+        assert "CONSULTA_FLATPAK_OK" not in lineas and isinstance(fallos,int)
+        marcas=("Origen y catálogo seleccionados","Solicitud de análisis desde la interfaz, dos exclusiones",
+                "Análisis concluido","Simulación sin escritura en el destino",
+                "B · 7 medios, 4 principales, 3 adicionales. 7/7 nombres, tamaño, SHA-256, atime y mtime.",
+                "Origen intacto. Exclusiones y documento con cero eventos.",
+                "Flatpak · directorios de la plataforma 8 · caché de bibliotecas y enlace del gestor sin cambios · archivos añadidos por la aplicación 0",
+                f"Rutas en carpetas de fallo de análisis {fallos}")
+    for marca in marcas:
+        assert lineas.count(marca)==1,(nombre,marca)
+    fila=f"{nucleo}` · `{nombre}.txt` | 7/7 | {fallos} | 0 | 0 |"
+    if not consulta:
+        for idioma in ("RESULTADOS","RESULTS"):
+            assert (base/("manual/"+idioma+".md")).read_text("utf-8").count(fila)==1
+    print("Flatpak instalado ·",nucleo,"· búsqueda" if consulta else "· copia 7/7, fallos visuales "+str(fallos))
+
+
 def control_gestor(datos):
     t=datos["flatpak-control-gestor"].splitlines()
     assert t[1]==datos["flatpak-actual"].splitlines()[-1]
@@ -515,6 +579,32 @@ def huellas_ensayo(datos):
                 assert sum("7/7 medios con nombre, SHA-256 y mtime correctos" in s for s in registro)==1
                 assert "Cero copias en ramas sin analizar o con fallo visual." in registro
     print("Entrega individual · cuatro sumas, dos aplicaciones, instalación, X11 y Xwayland cotejados.")
+
+
+def reconstruccion_flatpak(datos):
+    """Match the two OSTree records, preserve the two distinct outer hashes."""
+    from huella_paquete import NOMBRE,OSTREE,ENTREGA,REPETICION,INSTANTES,POSICION,TAMANO
+    a=datos["flatpak-actual"].splitlines()
+    b=datos["reconstruccion-flatpak-actual"].splitlines()
+    ident,=re.findall(r"^Commit: ([0-9a-f]{64})$",datos["flatpak-actual"],re.M)
+    assert ident==OSTREE and ENTREGA!=REPETICION
+    assert a[-1]==ENTREGA+"  "+NOMBRE
+    assert a[-1] in (base/"terceros/ensayo.sha256").read_text("ascii").splitlines()
+    assert REPETICION not in (base/"terceros/ensayo.sha256").read_text("ascii")
+    assert b[0]=="CARGA_FLATPAK_OK"
+    fin=a.index("PAQUETES_FLATPAK_OK")
+    assert b[1:fin-4]==a[6:fin+1]
+    assert b[fin-4:]==[
+        "OSTree "+ident,REPETICION+"  "+NOMBRE,"REPLICA_FLATPAK_OK",
+        "COMPARACIÓN POSTERIOR DE LOS DOS REGISTROS",
+        "SHA-256 "+ENTREGA+" "+NOMBRE,"OSTree "+ident,
+        f"GVariant · campo temporal {POSICION} longitud 8 valor {INSTANTES[0]}",
+        "Instantes de los dos controles "+" ".join(map(str,INSTANTES)),
+        "SHA-256 de la segunda construcción "+REPETICION,
+        f"Bytes distintos entre los dos registros 2 de {TAMANO}","COMPARACION_DELTA_OK",
+        "Cero bytes, enlace y hora alterada rechazados para la descarga.",
+        "Cambio fuera de la hora rechazado en los dos modos.","DELTA_CONTROLES_OK"]
+    print("Flatpak · misma revisión OSTree, dos bytes de la hora de empaquetado explican la diferencia.")
 
 
 def reconstruccion_actual(datos):
@@ -914,9 +1004,12 @@ if __name__=="__main__":
     huellas_anteriores(datos)
     huellas_ensayo(datos)
     control_gestor(datos)
+    invitado_actual(datos,"flatpak-debian-actual","6.12.122+deb13-amd64",4)
+    invitado_actual(datos,"flatpak-arch-actual","7.3.11-arch1-2",4,perfiles=True)
     bloqueo_actual(datos)
     repeticion_qt(datos)
     reconstruccion_actual(datos)
+    reconstruccion_flatpak(datos)
     cierre_y_permisos(datos)
     controles_actuales(datos)
     sistemas_actuales(datos)

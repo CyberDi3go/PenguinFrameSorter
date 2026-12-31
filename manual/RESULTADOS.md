@@ -87,6 +87,33 @@ Una sonda previa había solicitado a propósito `--persist=.personal` para compr
 
 Se conserva `flatpak-control-gestor.txt`. En el procedimiento revisado, las comprobaciones ordinarias deben pasar contra el perfil sin el permiso ficticio. Solo después se lanza el control de persistencia. Los ensayos se ejecutan en perfiles desechables independientes de los del usuario.
 
+### Flatpak instalado en máquinas virtuales
+
+**Objetivo.** Comprobar la aplicación instalada desde el único archivo de esta revisión al seleccionar dos exclusiones, analizar la muestra B, simular una exportación, confirmar las copias y cerrar. La aplicación se abrió con el lanzador original mediante `flatpak run --user` y tres permisos temporales. El laboratorio usó un sistema mínimo de Debian 13, pantalla virtual X11, Flatpak 1.16.6 y Freedesktop 26.08, sin tarjeta de red ni carpetas del equipo. Las pruebas TCG de esta tabla usan el reloj normal del invitado.
+
+| Núcleo y registro | Copias verificadas | Rutas en fallo de análisis | Eventos en exclusiones y documento | Salida del programa |
+|---|---:|---:|---:|---:|
+| Debian `6.12.122+deb13-amd64` · `flatpak-debian-actual.txt` | 7/7 | 4 | 0 | 0 |
+| Arch `7.3.11-arch1-2` · `flatpak-arch-actual.txt` | 7/7 | 4 | 0 | 0 |
+
+Con el núcleo de Arch se ensayaron además tres arranques independientes antes del análisis. La aplicación se abrió y cerró sin conceder carpetas, con solo lectura del origen y con origen más catálogo. Al aceptar el aviso de material desechable sin empezar a trabajar, se registraron cero eventos sobre nueve archivos en los tres casos. El perfil y los temporales coincidieron con la referencia, las dos carpetas de escritura siguieron vacías y los tres cierres devolvieron cero.
+
+La simulación dejó el destino vacío. Tras confirmar se obtuvieron cuatro principales y tres adicionales. El verificador independiente comparó nombres, tamaños, SHA-256, hora de acceso y hora de modificación. El árbol de origen coincidió con su estado inicial. Las rutas que acabaron en la categoría de fallo de análisis conservaron sus copias. **La verificación de una copia no acredita que el reconocimiento visual haya funcionado.** No se descartaron rutas para mejorar las cifras.
+
+La traza del lanzador y de sus descendientes registró dos conexiones al socket UNIX de la pantalla en cada recorrido. Hubo cero operaciones de escucha y cero sockets IPv4, IPv6, Netlink o de paquetes. Al cerrar, el perfil coincidió con la referencia de la plataforma, incluida su caché de bibliotecas. El programa no añadió archivos al perfil ni dejó cambios en los temporales vigilados. El catálogo y la exportación permanecieron en sus ubicaciones autorizadas. Se verificaron también las imágenes externas tras descartar los cambios de cada invitado.
+
+**Por qué se separan los resultados.** Antes de aceptar CLIP, `medios.probar_vision` exige un vector válido de una imagen uniforme de control. Ese proceso tiene un límite de CPU de 30 s, un límite duro de 31 s y una alarma a los 62 s. Si la comprobación falla, el motor se desactiva. La lentitud de la emulación es una posible explicación. El registro de carpetas por sí solo no identifica la causa exacta. En el portable con CPU nativa, X11 y Xwayland dieron cero rutas con fallo visual en la misma muestra. No amplíes los límites para hacer pasar una prueba y no uses el recuento de copias como medida de precisión.
+
+**Controles separados.** Las sondas de permisos se ejecutaron con un directorio de evaluación de laboratorio. Comprobaron los perfiles de cero a tres rutas, el rechazo de seis permisos extra, la separación de funciones y 24 denegaciones de creación de sockets. El control de persistencia se ejecutó al final. No se instalaron estas sondas dentro del paquete. Falta repetir con escritorios físicos y configuraciones de almacenamiento distintas.
+
+### Segunda construcción del Flatpak
+
+El primer intento se detuvo porque un montaje ocultaba al compilador una herramienta necesaria. Tras corregir los montajes de solo lectura del laboratorio, se repitió la construcción con los mismos insumos verificados, sin red y con salida en memoria temporal. Coincidieron la revisión OSTree, el lanzador y el inventario de la aplicación. **El SHA-256 del archivo de instalación fue distinto.**
+
+`reconstruccion-flatpak-actual.txt` conserva los dos registros. GLib validó el formato GVariant del original. Identificó la marca temporal del paquete OSTree en el desplazamiento 423.295.928. Con la primera hora (31 de diciembre de 2026 a las 04:42:57 UTC) se obtuvo la suma de la entrega. Con la segunda (06:38:01 UTC) se reprodujo la suma del otro ensayo. Solo hubo que variar dos bytes de ese campo de ocho en la entrada a SHA-256, en memoria. Los otros datos se tomaron del archivo entregado. Es un cotejo por sumas, sin comparación directa de dos archivos retenidos. La salida de la segunda ejecución desapareció al cerrar el entorno temporal.
+
+Este resultado describe una repetición local, con las mismas herramientas. `REPLICA_FLATPAK_OK` solo expresa que coincidió la revisión OSTree. Para comprobar la descarga usa siempre el SHA-256 exacto de `ensayo.sha256`. Un cambio limitado a la hora también invalida la descarga. El control rechazó un archivo vacío, un enlace, una hora alterada y un cambio fuera de ese campo. Faltan una reproducción independiente y una firma de distribución.
+
 ## Banco de pruebas
 
 - Constructor x86_64 con Debian 13, Linux 6.18.64, cuota equivalente a cuatro CPU, límite de memoria de 16 GiB y sin GPU física disponible para las pruebas. Los ensayos generan material artificial. En `ejemplos.txt` se emplean además archivos de prueba de tres paquetes fuente verificados. El ensayo `camaras.txt` usa ejemplos de dos paquetes fuente adicionales de Debian sin incluirlos en la distribución. La medición `escenas.txt` utiliza material de referencia de TorchVision y scikit-image reservado para evaluar las categorías. Los casos con almacenamiento en tmpfs no miden el rendimiento de discos físicos.

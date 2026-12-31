@@ -114,6 +114,8 @@ La biblioteca persistente conserva datos privados. Si eliges contraseña al crea
 
 **Antes de probar el paquete**, consulta [qué ocurrió al cerrar](CONTINUAR.md#incidencia-pendiente-de-diagnóstico) y los [controles de esta entrega](manual/RESULTADOS.md#comprobaciones-tras-restringir-las-carpetas). Una compilación anterior de Flatpak terminó de forma anómala después de exportar. Los cambios de cierre superaron [96 pruebas de ventana](manual/RESULTADOS.md#96-cierres-de-la-ventana-con-los-componentes-de-esta-revisión) y necesitan validación en escritorios reales.
 
+En los [dos ensayos del Flatpak instalado](manual/RESULTADOS.md#flatpak-instalado-en-máquinas-virtuales) se verificaron las siete copias de la muestra y el cierre fue correcto. **En cada prueba, cuatro rutas quedaron en fallo de análisis visual** con CPU emulada. El programa conservó esos archivos. La misma muestra con el portable y CPU nativa dio cero fallos visuales. Un recuento correcto de copias no mide la precisión temática.
+
 El [segundo cotejo de Debian](manual/RESULTADOS.md#segundo-cotejo-de-seguridad-del-31-de-diciembre) registró 337 avisos abiertos y uno sin determinar en 38 familias de paquetes fuente. Estas cifras actualizan la instantánea del día anterior que figura en las guías incluidas. Su aplicabilidad al programa sigue en revisión.
 
 **La precisión en una colección privada y la ausencia de vulnerabilidades no están acreditadas.** Quedan pendientes la revisión de avisos de seguridad, una auditoría independiente y pruebas en escritorios reales. Mantén una copia de seguridad independiente.

@@ -87,6 +87,33 @@ A previous probe had deliberately requested `--persist=.personal` to check rejec
 
 See `flatpak-control-gestor.txt`. In the revised procedure, normal checks must pass against the profile without the synthetic grant. Only then is the persistence control run. Tests use disposable profiles separate from user accounts.
 
+### Installed Flatpak in virtual machines
+
+**Goal.** Check the app installed from this revision’s single file when selecting two exclusions, analyzing sample B, simulating export, confirming copies and closing. The original launcher ran through `flatpak run --user` with three temporary grants. The lab used minimal Debian 13 user space, a virtual X11 display, Flatpak 1.16.6 and Freedesktop 26.08 with no network card or host directories. TCG tests in this table used the normal guest clock.
+
+| Kernel and record | Verified copies | Paths filed under analysis failure | Events in exclusions and document | App exit status |
+|---|---:|---:|---:|---:|
+| Debian `6.12.122+deb13-amd64` · `flatpak-debian-actual.txt` | 7/7 | 4 | 0 | 0 |
+| Arch `7.3.11-arch1-2` · `flatpak-arch-actual.txt` | 7/7 | 4 | 0 | 0 |
+
+The Arch kernel test included three separate launches before analysis. The app opened and closed with no folders, a read-only source, then source plus catalog. Acknowledging the disposable-material warning without starting work produced zero events on the nine monitored files each time. The profile and temporary directory matched the baseline, both output directories remained empty and all three exits returned status zero.
+
+The preview left the destination empty. Confirmation produced four main copies and three additional ones. An external verifier compared names, sizes, SHA-256, access and modification times. The source tree matched its initial state. All paths filed under analysis failure retained copies. **Successful copy verification does not establish successful visual recognition.** No paths were dropped to improve the figures.
+
+The launcher and descendant trace recorded two connections to the display’s UNIX socket per run. It showed zero listening operations and zero IPv4, IPv6, Netlink or packet sockets. At shutdown the profile matched the platform baseline, including the loader cache. The program added no profile files or changes to the monitored temporary directory. The catalog and export remained in their dedicated locations. The external disk images were also verified after discarding each guest’s changes.
+
+**Why results are reported separately.** Before accepting CLIP, `medios.probar_vision` requires a valid vector for a solid-color control image. Its process has a 30 s CPU limit, a hard limit of 31 s and a 62 s alarm. A failed check disables the engine. Slow emulation is one possible explanation. Output directories alone cannot establish the exact cause. On the native CPU, both X11 and Xwayland runs of the portable edition reported zero visual failures on the same sample. Keep the limits intact when testing. Copy counts cannot measure classification accuracy.
+
+**Separate controls.** Permission probes ran from a lab evaluation directory. These covered profiles with zero to three paths, rejection of six additional grants, role separation and 24 denied attempts to create sockets. The persistence control ran last. The bundle does not include these probes. Physical desktops and other storage configurations still need testing.
+
+### Second Flatpak build
+
+The first attempt stopped because a lab mount hid a required compiler tool. After correcting the read-only mounts, we repeated the offline build with the same verified inputs and temporary in-memory output. The OSTree revision, launcher and application inventory matched. **The installation file had a different SHA-256.**
+
+`reconstruccion-flatpak-actual.txt` preserves both records. GLib validated the original GVariant structure and located the OSTree delta timestamp at offset 423,295,928. The first timestamp (31 December 2026 at 04:42:57 UTC) gave the delivery checksum. The second (06:38:01 UTC) reproduced the other build’s checksum. This required changing two bytes of that eight-byte field in the in-memory input to SHA-256. The remaining bytes came from the delivered file. This is a digest comparison. The second artifact disappeared when the temporary environment closed, so there was no direct comparison of two retained files.
+
+This was a local repeat with the same toolchain. `REPLICA_FLATPAK_OK` only confirms that the OSTree revision matched. Always verify the exact download against `ensayo.sha256`. Even a change limited to the timestamp invalidates the download. The checks rejected an empty file, a symbolic link, an altered time and an unrelated byte change. Independent reproduction and a distribution signature remain outstanding.
+
 ## Test environment
 
 - Debian 13 on x86_64, Linux 6.18.64, a quota equivalent to four CPUs and a 16 GiB memory limit. No physical GPU was available. Test data consisted of synthetic fixtures and explicitly selected external test assets described below.
