@@ -68,37 +68,52 @@ def decidir(m):
 def cuadricula(m):
     m.sql("DELETE FROM grupos");m.sql("DELETE FROM etiquetas");m.sql("UPDATE rutas SET activo=0")
     azar=random.Random(7)
-    esperado={}
-    secretos=set()
+    esperado,dudas,secretos,sobran={},{},set(),0
     for i in range(1000,1600):
         k=azar.choice([12,221,14,231,6,4,7,10])
         v=azar.choice([.9,.8,.5,.2])
         privado=int(k in (4,7) or azar.random()<.25)
         estado="OK" if azar.random()>.05 else "ANALISIS"
-        g=alta(m,i,{k:[v,1]},1 if estado!="OK" else privado,estado,luz=azar.choice([10,120]),copias=azar.choice([1,1,2]))
+        copias=azar.choice([1,1,2])
+        sobran+=copias-1
+        g=alta(m,i,{k:[v,1]} if estado=="OK" else {},1 if estado!="OK" else privado,estado,luz=azar.choice([10,120]),copias=copias)
         if privado or estado!="OK":
             secretos.add(m.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)))
         if v>=.68 and estado=="OK":
-            esperado.setdefault(k,[0,0])[privado]+=1
+            esperado.setdefault(k,[0,0])[0]+=1
+            esperado[k][1]+=privado
+        elif v==.5 and estado=="OK":
+            dudas[k]=dudas.get(k,0)+1
+    m.sql("UPDATE rutas SET tam=7 WHERE activo=1")
     m.guardar("listo",True)
     m.guardar("epoca",m.cargar("epoca",0)+1)
     r=m.rejilla()
     hojas={h["k"]:h for c in r["carpetas"] for h in c["hojas"]}
     assert {k:[h["n"],h["protegidas"]] for k,h in hojas.items()}==esperado
+    assert {k:h["dudas"] for k,h in hojas.items() if h["dudas"]}==dudas
+    assert r["repetidas"]==sobran and r["repetidas_bytes"]==7*sobran
     for c in r["carpetas"]:
-        assert c["n"]==sum(h["n"] for h in c["hojas"]) and c["protegidas"]==sum(h["protegidas"] for h in c["hojas"])
-        assert m.consulta(dict(carpeta_tema=c["c"],publicas=True))["total"]==c["n"]
+        assert all(c[x]==sum(h[x] for h in c["hojas"]) for x in ("n","protegidas","dudas"))
+        assert m.consulta(dict(carpeta_tema=c["c"]))["total"]==c["n"]
         for h in c["hojas"]:
-            f=m.consulta(dict(k=h["k"],estado_tema="aceptadas",publicas=True))
-            assert f["total"]==h["n"] and not any(x["privado"] for x in f["filas"])
-    portadas={x["portada"] for x in (*r["carpetas"],*hojas.values(),*r["propias"],r) if x["portada"]}
-    assert portadas and not portadas&secretos
-    assert any(not c["portada"] and c["protegidas"] for c in r["carpetas"])
-    con_tema=sum(h["n"] for h in hojas.values())
-    assert con_tema+sum(r["revisar"].values())==r["total"]==600
-    for clave,vista in (("privadas","Revisión privada"),("dudosas","Por revisar"),("sin_tema","Sin clasificar"),("fallidas","No se pudo analizar")):
+            assert m.consulta(dict(k=h["k"],estado_tema="aceptadas"))["total"]==h["n"]
+            assert m.consulta(dict(k=h["k"],estado_tema="candidatas"))["total"]==h["dudas"]
+    for x in (*r["carpetas"],*hojas.values()):
+        assert x["portada"] and (not x["n"] or (x["portada"] in secretos)==(x["n"]==x["protegidas"]))
+    assert sum(h["n"] for h in hojas.values())+sum(r["revisar"].values())==r["total"]==600
+    for clave,vista in (("dudosas","Por revisar"),("sin_tema","Sin clasificar"),("fallidas","No se pudo analizar")):
         assert m.consulta(dict(vista=vista))["total"]==r["revisar"][clave]>0
-    print("Cuadrícula cotejada con las consultas. Ninguna portada privada. Con tema más las cuatro listas suman el total.")
+    # Lo sensible solo trae ruta si se pide de forma expresa y nunca su vista sin pedirla.
+    for revelar in (False,True):
+        filas=m.consulta(dict(k=7),revelar)["filas"]
+        assert filas and all(f["privado"] and ("ruta" in f)==revelar for f in filas)
+    try:
+        m.vista(dict(u=next(iter(secretos))))
+    except Fallo as e:
+        assert e.codigo=="PRIVADO"
+    else:
+        raise AssertionError("Vista sensible sin pedirla")
+    print("Cuadrícula cotejada con las consultas. Con tema más las tres listas suman el total. Portadas públicas primero.")
     # Mover deja un solo tema y se deshace entero.
     g=m.sql("SELECT gid FROM etiquetas WHERE k=12 AND aceptada=1 AND gid IN (SELECT gid FROM grupos WHERE privado=0)").fetchone()[0]
     manual=lambda: sorted(tuple(x) for x in m.sql("SELECT k,v FROM manual WHERE gid=?",(g,)))

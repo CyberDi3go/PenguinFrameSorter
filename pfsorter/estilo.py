@@ -6,19 +6,20 @@ import ctypes as C
 from PyQt5.QtCore import (Qt,QSize,QPoint,QPointF,QRectF,QRect,QTimer,QEvent,QObject,
     QThread,pyqtSignal,pyqtSlot,QEventLoop,QItemSelectionModel)
 from PyQt5.QtGui import (QColor,QFont,QPalette,QIcon,QPainter,QPen,QBrush,QPainterPath,
-    QPixmap,QImage,QPolygonF,QLinearGradient,QKeySequence,QFontMetrics)
+    QPixmap,QImage,QPolygonF,QKeySequence,QFontMetrics)
 from PyQt5.QtWidgets import (QApplication,QWidget,QLabel,QLineEdit,QPushButton,QToolButton,
     QVBoxLayout,QHBoxLayout,QGridLayout,QFormLayout,QFrame,QMainWindow,QScrollArea,
     QDialog,QMessageBox,QAbstractItemView,QSlider,QSplitter,QStackedWidget,
     QComboBox as _Combo,QCheckBox as _Casilla,QSpinBox as _Entero,QDoubleSpinBox as _Decimal,
     QStyleOptionButton,QStyleOptionSpinBox,QStyleOptionViewItem,QTreeWidget,QTreeWidgetItem,
-    QTableWidget,QTableWidgetItem,QHeaderView,QListWidget,QListWidgetItem,
+    QTableWidget,QTableWidgetItem,QGraphicsDropShadowEffect,QHeaderView,QListWidget,QListWidgetItem,
     QListView,QStyledItemDelegate,QStyle,QSizePolicy,QButtonGroup,QProgressBar,
     QShortcut,QAbstractButton,QPlainTextEdit,QLayout,QDialogButtonBox)
 from base import ERRORES,Fallo,codigo,mostrar,detalle_prueba,pedir
 from rutas import partes
 from idioma import tr,nombre_categoria,en_ingles,elegir_idioma,decimal
-from paleta import color as tinta,tema_claro,hoja
+from paleta import color,tema_claro,hoja
+from simbolos import pintar,icono as dibujo_icono
 from emblema import TRAZOS
 
 # These errors invalidate a page even when it came from an asynchronous
@@ -26,88 +27,113 @@ from emblema import TRAZOS
 REVOCAR_VISTA=frozenset(("CAMBIO","EXCLUSION_CAMBIADA","CERRADO","PROTECCION",
                         "EXCLUIDA","INTERCAMBIO","PERFIL","MONTAJE"))
 
-VERDE="#7ce3c2"
-FONDO="#101519"
 PAL="""
-QWidget { background-color: #11171c; color: #ebf1f3; font-family: "DejaVu Sans"; font-size: 13px; }
-QFrame, QLabel { background: transparent; border: 0; }
-QLabel { color: #e6edee; }
-QLabel#h1 { font-size: 26px; font-weight: bold; color: #f1f6f7; }
-QLabel#h2 { font-size: 17px; font-weight: bold; }
-QLabel#h3 { font-size: 14px; font-weight: bold; }
-QLabel#texto { color: #a7b5be; font-size: 13px; }
-QLabel#menor { color: #99aab5; font-size: 12px; }
-QLabel#verde { color: #7ce3c2; font-size: 12px; font-weight: bold; }
-QLabel#ambar { color: #f4bf83; font-size: 12px; }
-QLabel#ceja { color: #879ca9; font-size: 10px; font-weight: bold; letter-spacing: 1.5px; }
-QLabel#numero { color: #ecf7f6; font-size: 23px; font-weight: bold; }
-QLabel#sello { background: #19372f; border: 1px solid #285046; color: #8ee8cd; border-radius: 12px; padding: 5px 12px; font-size:12px; }
-QLabel#cuidado { background: #30291f; border: 1px solid #554531; color: #f4cb97; border-radius: 8px; padding: 9px 13px; font-size:12px; }
-QFrame#rail { background:#0d1216; border-right: 1px solid #263038; }
-QFrame#banda { background: #151d23; border-bottom:1px solid #29343b; }
-QFrame#panel { background: #192229; border: 1px solid #2b3842; border-radius: 14px; }
-QFrame#borde { background: #141d23; border: 1px solid #2c3941; border-radius: 9px; }
-QFrame#linea { background:#29353d; min-height:1px; max-height:1px; }
-QPushButton, QToolButton { background:#25313a; border: 1px solid #354550; border-radius:8px;
-     padding:8px 13px; font-weight:500; color:#e7f0f3; min-height:17px; }
-QPushButton:hover, QToolButton:hover { background:#30404a; border-color:#52706f; }
-QPushButton:pressed { background:#182528; }
-QPushButton:disabled { background:#1b2228; border-color:#252e34; color:#657781; }
-QPushButton#instante:disabled { background:#19372f; border-color:#285046; color:#8ee8cd; }
-QPushButton#primario { background:#79dfbd; color:#082b23; border:1px solid #83e2c6; font-weight:bold; padding:10px 18px; }
-QPushButton#primario:hover { background:#9defd2; }
-QPushButton#primario:disabled { background:#283d3a; color:#73948b; border-color:#324841; }
-QPushButton#liga { color:#80dabe; border:0; background:transparent; padding:5px 3px; }
-QPushButton#liga:hover { color:#bdffe9; }
-QPushButton#nav { background:transparent; border:0; color:#aab8c0; text-align:left; padding:9px 10px; border-radius:7px; }
-QPushButton#nav:disabled { color:#657582; }
-QPushButton#nav:hover { background:#19242c; color:#ebf6f5; }
-QPushButton#nav:checked { background:#16362f; color:#8eeace; font-weight:bold; }
-QPushButton#alerta { color:#ffc892; background:#392e22; border-color:#615038; }
-QPushButton:focus, QComboBox:focus, QLineEdit:focus, QListView:focus, QTreeWidget:focus { border-color:#71c5af; }
+* { font-family:"DejaVu Sans"; font-size:14px; color:@texto; outline:0; }
+QWidget { background:transparent; }
+QMainWindow, QWidget#fondo { background:@ventana; }
+QDialog { background:@dialogo; }
+QFrame, QLabel { border:0; }
+QLabel#h1 { font-size:25px; font-weight:bold; }
+QLabel#h2 { font-size:19px; font-weight:bold; }
+QLabel#h3 { font-size:14px; font-weight:bold; }
+QLabel#barra { font-size:16px; font-weight:bold; }
+QLabel#texto { color:@tenue; }
+QLabel#menor { color:@tenue; font-size:12px; }
+QLabel#verde { color:@exito; font-size:12px; font-weight:bold; }
+QLabel#ambar { color:@aviso; font-size:12px; }
+QLabel#ceja { color:@tenue; font-size:12px; font-weight:bold; }
+QLabel#numero { font-size:19px; font-weight:bold; }
+QLabel#cuidado { background:@banda_aviso; border-radius:9px; padding:9px 13px; font-size:12px; }
+QFrame#rail { background:@lateral; border-right:1px solid @borde; }
+QFrame#banda { background:@ventana; }
+QFrame#panel, QFrame#borde { background:@tarjeta; border:1px solid @borde; border-radius:12px; }
+QDialog QFrame#panel, QDialog QFrame#borde { background:@tarjeta_dialogo; }
+QFrame#menu, QFrame#flotante { background:@emergente; border:1px solid @borde; border-radius:15px; }
+QFrame#sugerencia { background:@banda_info; border-radius:12px; }
+QFrame#linea { background:@borde; min-height:1px; max-height:1px; }
+QPushButton { background:@control; border:2px solid transparent; border-radius:9px;
+     padding:5px 15px; min-height:20px; font-weight:bold; }
+QPushButton:hover { background:@control_encima; }
+QPushButton:pressed, QPushButton:checked { background:@control_pulsado; }
+QPushButton:focus { border-color:@foco; }
+QPushButton:disabled { color:@inactivo; }
+QPushButton#primario { background:@acento_fondo; color:@sobre_color; }
+QPushButton#primario:hover { background:@acento_encima; }
+QPushButton#primario:pressed { background:@acento_pulsado; }
+QPushButton#primario:disabled { background:@control; color:@inactivo; }
+QPushButton#pildora { background:@acento_fondo; color:@sobre_color; border-radius:22px; min-height:30px; padding:5px 34px; }
+QPushButton#pildora:hover { background:@acento_encima; }
+QPushButton#pildora:pressed { background:@acento_pulsado; }
+QPushButton#pildora:disabled { background:@control; color:@inactivo; }
+QPushButton#plano, QPushButton#liga { background:transparent; padding:5px 8px; }
+QPushButton#liga { color:@acento; }
+QPushButton#liga:disabled { color:@inactivo; }
+QPushButton#plano:hover, QPushButton#liga:hover { background:@encima; }
+QPushButton#plano:pressed, QPushButton#plano:checked, QPushButton#liga:pressed { background:@pulsado; }
+QPushButton#nav, QPushButton#fila { background:transparent; text-align:left; padding:7px 10px; font-weight:normal; }
+QPushButton#nav:hover, QPushButton#fila:hover { background:@encima; }
+QPushButton#nav:checked { background:@elegido; font-weight:bold; }
+QPushButton#nav:checked:hover { background:@elegido_encima; }
+QPushButton#nav:pressed, QPushButton#fila:pressed { background:@pulsado; }
+QPushButton#ficha { border-radius:17px; padding:4px 14px; font-weight:normal; }
+QPushButton#ficha:checked { background:@acento_fondo; color:@sobre_color; }
+QPushButton#alerta { background:@peligro_fondo; color:@sobre_color; }
+QPushButton#alerta:hover { background:@peligro_encima; }
 QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QPlainTextEdit {
-   background:#0f171c; border:1px solid #34444f; border-radius:7px;
-   selection-background-color:#336858; selection-color:white; padding:8px 10px; min-height:17px; }
-QLineEdit:disabled { color:#73848e; }
+   background:@control; border:2px solid transparent; border-radius:9px;
+   selection-background-color:@acento_fondo; selection-color:@sobre_color; padding:5px 9px; min-height:20px; }
+QPlainTextEdit { background:@vista; border:1px solid @borde; }
+QLineEdit:hover, QComboBox:hover { background:@control_encima; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QPlainTextEdit:focus { border-color:@foco; }
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled { color:@inactivo; }
 QComboBox::drop-down { border:0; width:22px; }
 QComboBox::down-arrow { image:none; width:0; height:0; }
+QComboBox QAbstractItemView { background:@emergente; border:1px solid @borde; border-radius:9px; padding:4px; }
 QSpinBox::up-button, QDoubleSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::down-button {
     background:transparent; width:20px; border:none; }
 QSpinBox::up-arrow, QDoubleSpinBox::up-arrow, QSpinBox::down-arrow, QDoubleSpinBox::down-arrow { image:none; width:0; height:0; }
-QCheckBox:disabled {color:#73848e;}
-QAbstractItemView { outline:0; border:1px solid #29373f; background:#11191e;
-   border-radius:8px; alternate-background-color:#172128; selection-background-color:#235046; selection-color:#effffb; padding:4px; }
-QListView::item, QTreeView::item { min-height:26px; padding:3px; }
+QAbstractItemView { border:1px solid @borde; background:@vista; border-radius:12px; alternate-background-color:@ventana;
+   selection-background-color:@marcado; selection-color:@texto; padding:4px; }
+QAbstractItemView:focus { border-color:@foco; }
+QListView::item, QTreeView::item { min-height:28px; padding:3px; border-radius:6px; }
+QListView::item:hover, QTreeView::item:hover { background:@encima; }
 QTreeWidget#arbol::indicator { width:16px; height:16px; }
-QTreeView::item:selected, QTableView::item:selected, QListView::item:selected { background:#235046; }
-QTableView { gridline-color:#283640; }
-QHeaderView::section { border:0; padding:8px; background:#222d35; color:#b9c9d1; font-weight:bold; }
-QCheckBox { background:transparent; spacing:8px; padding:2px; }
-QCheckBox::indicator { width:16px; height:16px; border-radius:4px; border:1px solid #5a727f; background:#11191e; }
-QCheckBox::indicator:checked { background:#76dfbc; border:1px solid #7ddfca; }
-QCheckBox::indicator:hover { border:1px solid #7decc7; }
-QCheckBox::indicator:disabled { border-color:#33434d; background:#1b272d; }
+QTreeView::item:selected, QTableView::item:selected, QListView::item:selected { background:@marcado; color:@texto; }
+QTableView { gridline-color:@borde; }
+QHeaderView { background:transparent; }
+QHeaderView::section { border:0; border-bottom:1px solid @borde; padding:8px; background:@vista; color:@tenue; font-weight:bold; font-size:12px; }
+QTableCornerButton::section { background:@vista; border:0; }
+QListWidget#miniaturas, QListWidget#carpetas { background:transparent; border:0; padding:0; border-radius:0; }
+QListWidget#miniaturas::item, QListWidget#carpetas::item { background:transparent; padding:0; }
+QCheckBox { spacing:10px; padding:2px; }
+QCheckBox:disabled { color:@inactivo; }
+QCheckBox::indicator { width:16px; height:16px; border:2px solid @borde_control; border-radius:6px; }
+QCheckBox::indicator:hover { border-color:@texto; }
+QCheckBox::indicator:checked { background:@acento_fondo; border-color:@acento_fondo; }
+QCheckBox::indicator:disabled { border-color:@borde; background:transparent; }
+QCheckBox::indicator:focus { border-color:@foco; }
 QScrollArea { background:transparent; border:0; }
+QScrollArea#visor { background:@visor; border-radius:12px; }
+QScrollArea#visor QLabel { color:@sobre_color; }
 QScrollBar { background:transparent; border:0; }
-QScrollBar:vertical { width:10px; margin:0; }
-QScrollBar:horizontal { height:10px; margin:0; }
-QScrollBar::handle { background:#354550; border-radius:4px; min-width:28px; min-height:28px; }
+QScrollBar:vertical { width:12px; margin:2px; }
+QScrollBar:horizontal { height:12px; margin:2px; }
+QScrollBar::handle { background:@borde_control; border-radius:4px; min-width:36px; min-height:36px; }
 QScrollBar::add-line, QScrollBar::sub-line { width:0;height:0; }
 QScrollBar::add-page, QScrollBar::sub-page { background:transparent; }
-QProgressBar { background:#0b141a; border-radius:4px; border:0; min-height:8px; max-height:8px; }
-QProgressBar::chunk { background:#78daba; border-radius:4px; }
-QSlider { min-height:18px; background:transparent; }
-QSlider::groove:horizontal { height:4px; border-radius:2px; background:#394e57; }
-QSlider::sub-page:horizontal { background:#75d8bb; border-radius:2px; }
-QSlider::handle:horizontal { background:#a1f2d5; width:14px; margin:-5px 0; border-radius:7px; }
-QToolTip { background:#1b292e; color:white; padding:6px; border:1px solid #37504f; }
-QSplitter::handle { background:#172128; }
-QListWidget#miniaturas {padding:0px;background:#11171c;border:none;}
-QPushButton#preferencia {padding:5px 9px;border-radius:7px;font-size:12px;}
-QLabel#conexion {color:#7ce3c2;font-size:12px;}
+QProgressBar { background:@carril; border:0; border-radius:4px; min-height:8px; max-height:8px; }
+QProgressBar::chunk { background:@acento_fondo; border-radius:4px; }
+QSlider { min-height:20px; }
+QSlider::groove:horizontal { height:4px; border-radius:2px; background:@carril; }
+QSlider::sub-page:horizontal { background:@acento_fondo; border-radius:2px; }
+QSlider::handle:horizontal { background:#ffffff; border:1px solid @borde_control; width:16px; margin:-7px 0; border-radius:9px; }
+QToolTip { background:@burbuja; color:@sobre_color; padding:6px 9px; border:0; border-radius:6px; }
 """
 
 MINIMO=(984,665)
+
+def tinta(nombre):
+    return QColor(*color(nombre))
 
 def aplicar_tema(claro):
     app=QApplication.instance()
@@ -115,19 +141,22 @@ def aplicar_tema(claro):
     paleta=app.style().standardPalette()
     # Fusion obtains input placeholders, disabled text and popup colors from
     # the palette. The same tone is used in the hand-painted gallery.
-    for rol,c in ((QPalette.Base,"#0f171c"),(QPalette.Window,"#11171c"),
-           (QPalette.Button,"#25313a"),(QPalette.WindowText,"#e6edee"),
-           (QPalette.Text,"#ebf1f3"),(QPalette.ButtonText,"#e7f0f3"),
-           (QPalette.Highlight,"#235046"),(QPalette.HighlightedText,"#effffb"),
-           (QPalette.PlaceholderText,"#99aab5"),(QPalette.AlternateBase,"#172128")):
-        paleta.setColor(rol,QColor(tinta(c)))
+    for rol,c in ((QPalette.Base,"vista"),(QPalette.Window,"ventana"),
+           (QPalette.Button,"emergente"),(QPalette.WindowText,"texto"),
+           (QPalette.Text,"texto"),(QPalette.ButtonText,"texto"),
+           (QPalette.Highlight,"acento_fondo"),(QPalette.HighlightedText,"sobre_color"),
+           (QPalette.PlaceholderText,"tenue"),(QPalette.AlternateBase,"ventana")):
+        paleta.setColor(rol,tinta(c))
     app.setPalette(paleta)
     app.setStyleSheet(estilo)
+    for w in app.allWidgets():
+        if isinstance(w,QPushButton) and w.property("simbolo"):
+            colorear(w)
 
 def _flecha(p,x,y,arriba=False):
     a=1 if arriba else -1
     p.setRenderHint(QPainter.Antialiasing)
-    p.setPen(QPen(QColor(tinta("#aec5ce")),1.8,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
+    p.setPen(QPen(tinta("tenue"),1.8,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
     p.drawPolyline(QPolygonF([QPointF(x-4,y+a*2),QPointF(x,y-a*2),QPointF(x+4,y+a*2)]))
 
 class QComboBox(_Combo):
@@ -147,7 +176,7 @@ class QCheckBox(_Casilla):
             x,y=r.center().x()+.5,r.center().y()+.5
             p=QPainter(self)
             p.setRenderHint(QPainter.Antialiasing)
-            p.setPen(QPen(QColor(tinta("#123c30" if self.isEnabled() else "#7d919e")),2.2,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
+            p.setPen(QPen(tinta("sobre_color" if self.isEnabled() else "inactivo"),2.2,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
             p.drawPolyline(QPolygonF([QPointF(x-4,y),QPointF(x-1,y+3),QPointF(x+5,y-4)]))
             p.end()
 
@@ -202,6 +231,20 @@ def etiqueta(texto="",estilo="texto",envolver=False):
     if envolver:
         q.setMinimumWidth(60)
     return q
+
+def colorear(b):
+    blanco=b.objectName() in ("primario","pildora","alerta")
+    b.setIcon(dibujo_icono(b.property("simbolo"),tinta("sobre_color" if blanco else "texto")))
+
+def simbolo(b,nombre,ayuda=""):
+    """Icono de un botón. The accessible name replaces the missing text."""
+    b.setProperty("simbolo",nombre)
+    b.setIconSize(QSize(16,16))
+    if ayuda:
+        b.setToolTip(ayuda)
+        b.setAccessibleName(ayuda)
+    colorear(b)
+    return b
 
 def boton(texto,funcion=None,estilo="",nombre=""):
     b=QPushButton(texto)
@@ -300,14 +343,14 @@ def mensaje(padre,titulo,texto,botones=None,seguro=False):
     d=QDialog(padre)
     d.setWindowTitle("Penguin Frame Sorter")
     d.setMinimumWidth(435)
-    d.setMaximumWidth(590)
+    d.setMaximumWidth(560)
     b=[]
     for i,s in enumerate(botones):
         b.append(boton(s,lambda i=i:d.done(i+1),"primario" if i==len(botones)-1 else ""))
     t=etiqueta(texto,"texto",True)
     t.setTextInteractionFlags(Qt.NoTextInteraction)
     acciones=fila(1,*b)
-    d.setLayout(caja([etiqueta(titulo,"h2",True),t,acciones],margen=22,espacio=19))
+    d.setLayout(caja([etiqueta(titulo,"h2",True),t,acciones],margen=24,espacio=16))
     if seguro:
         b[0].setFocus()
     return d.exec_()==len(botones)
@@ -358,64 +401,44 @@ def icono_ventanas():
         icono.addPixmap(icono_pfsorter(lado))
     return icono
 
-class VistaPortada(QWidget):
-    """Ilustración vectorial de bienvenida. No usa fotografías de ejemplo."""
-    def __init__(self,buscar=False):
+class Dibujo(QWidget):
+    """Símbolo grande de una página de estado."""
+    def __init__(self,nombre,lado=80,tono="tenue"):
         super().__init__()
-        self.buscar=buscar
-        self.setMinimumHeight(129)
-        self.setMaximumHeight(177)
-        self.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
-
+        self.nombre,self.tono=nombre,tono
+        self.setFixedSize(lado,lado)
     def paintEvent(self,e):
         p=QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        r=QRectF(self.rect())
-        forma=QPainterPath()
-        forma.addRoundedRect(r,16,16)
-        p.setClipPath(forma)
-        w,h=self.width(),self.height()
-        g=QLinearGradient(0,0,w,h)
-        g.setColorAt(0,QColor("#192b30"))
-        g.setColorAt(.65,QColor("#264b4a"))
-        g.setColorAt(1,QColor("#527568"))
-        p.fillRect(self.rect(),g)
-        p.setPen(Qt.NoPen)
-        p.setBrush(QColor("#f8c083"))
-        p.drawEllipse(QPointF(w-.81*h,.42*h),.24*h,.24*h)
-        for z,color in enumerate(("#557d72","#36635e","#224a47","#173736")):
-            pts=[(0,h)]
-            for j in range(25):
-                t=j/24
-                alto=.42+.12*z+.085*math.sin(17*t+z*2)+.06*math.cos(34*t-z*.7)
-                pts.append((w-3.1*h+t*3.1*h,h*alto))
-            pts.append((w,h))
-            p.setBrush(QColor(color))
-            p.drawPolygon(QPolygonF([QPointF(x,y) for x,y in pts]))
-        for z in range(17):
-            x=w-h*(.04+z*.156)
-            y=h*(.84+.07*math.sin(z*.7))
-            largo=h*(.07+.07*(1+math.sin(5.5*z)))
-            p.setBrush(QColor("#173736"))
-            for k in range(3):
-                dx=largo*(.125+.034*k)
-                dy=largo*(.25*k)
-                p.drawPolygon(QPolygonF([QPointF(x,y-largo+dy),QPointF(x-dx,y-.45*largo+dy),QPointF(x+dx,y-.45*largo+dy)]))
-        g=QLinearGradient(0,0,w,0)
-        g.setColorAt(0,QColor("#19302f"))
-        g.setColorAt(.37,QColor("#1b3435"))
-        g.setColorAt(.82,QColor(25,48,47,0))
-        p.fillRect(self.rect(),g)
-        p.setFont(tipografia(11,True))
-        p.setPen(QColor("#91e6c6"))
-        p.drawText(26,int(h*.5)-30,tr("BÚSQUEDA LOCAL") if self.buscar else tr("01    /    PREPARACIÓN"))
-        p.setFont(tipografia(26 if w>=735 else 22,True))
-        p.setPen(QColor("#f1f7f6"))
-        p.drawText(25,int(h*.5)+5,tr("Busca por tema") if self.buscar else tr("Prepara tu colección"))
-        p.setFont(tipografia(13))
-        p.setPen(QColor("#c1d5d3"))
-        p.drawText(26,int(h*.5)+32,tr("Encuentra fotos y momentos de vídeo.") if self.buscar else tr("Elige qué analizar y qué carpetas dejar fuera."))
+        pintar(p,self.nombre,self.rect(),tinta(self.tono),1.5 if self.width()<40 else 1)
         p.end()
+
+def renglon(titulo,detalle="",derecha=None,izquierda="",izq=None):
+    """Una línea de una lista, con explicación debajo y un control a la derecha."""
+    textos=[titulo if isinstance(titulo,QWidget) else etiqueta(titulo,"h3",True)]
+    if detalle!="":
+        textos.append(detalle if isinstance(detalle,QWidget) else etiqueta(detalle,"menor",True))
+    w=QWidget()
+    piezas=[Dibujo(izquierda,20,"texto") if izquierda else izq,(QWidget(),1),derecha]
+    piezas[1][0].setLayout(columna(*textos,espacio=2))
+    w.setLayout(caja(piezas,True,espacio=12))
+    w.layout().setContentsMargins(14,10,12,10)
+    return w
+
+def lista(*renglones,estilo="panel"):
+    """Tarjeta con renglones separados por una línea."""
+    piezas=[]
+    for r in renglones:
+        if r is not None:
+            piezas+=[linea(),r] if piezas else [r]
+    return panel(*piezas,estilo=estilo,margen=0,espacio=0)
+
+def centrado(*items,ancho=600,espacio=15):
+    """Columna estrecha en el centro de la página."""
+    w=QWidget()
+    w.setLayout(caja(items,espacio=espacio))
+    w.setMaximumWidth(ancho)
+    w.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Preferred)
+    return fila(1,(w,1000),1,espacio=0)
 
 class Canal(QObject):
     terminado=pyqtSignal(int,object)

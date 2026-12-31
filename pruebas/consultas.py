@@ -100,7 +100,7 @@ def probar(carpeta):
         m.guardar("muestra",muestra)
         for v in vistas:
             orden={"Repetidas":"r.gid,r.u","Similares y ráfagas":"g.similar,g.gid","Todas las rutas":"r.gid,r.u",
-                  "Biblioteca":"g.privado,g.estado,g.rowid"}.get(v,"g.rowid")
+                  "No se pudo analizar":"g.rowid"}.get(v,"g.fecha DESC,g.rowid")
             for f in filtros:
                 consulta=dict(f,vista=v)
                 clausula,args,reducida=m.predicado(consulta)

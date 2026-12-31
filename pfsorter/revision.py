@@ -16,12 +16,12 @@ DUDA=.35
 EJEMPLO,MARGEN_EJEMPLO,PENDIENTE_EJEMPLO=.69,.04,2.5
 _PROTEGEN=",".join(map(str,PROTEGEN))
 
-# Las cuatro listas no se solapan. Lo que no se abrió va primero y después lo privado.
+# Las tres listas no se solapan. Con lo que ya tiene tema suman el total.
+_CON="EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada=1)"
 VISTAS_REVISAR={
- "No se pudo analizar":"g.estado NOT IN ('OK','PENDIENTE')",
- "Revisión privada":"g.privado=1 AND g.estado='OK'",
- "Por revisar":"g.privado=0 AND g.estado='OK' AND EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada=0)",
- "Sin clasificar":"g.privado=0 AND g.estado='OK' AND NOT EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada>=0)",
+ "No se pudo analizar":"g.estado NOT IN ('OK','PENDIENTE') AND NOT "+_CON,
+ "Por revisar":"g.estado='OK' AND NOT "+_CON+" AND EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada=0)",
+ "Sin clasificar":"g.estado='OK' AND NOT EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada>=0)",
 }
 
 def simple(s):
@@ -121,51 +121,63 @@ class Revision:
                  (max((v for v,_,ok in etiquetas.values() if ok==1),default=0),g))
 
     def rejilla(self):
-        """Carpetas con sus fotos, una portada pública y lo que queda por revisar.
+        """Carpetas con sus fotos, una portada y lo que queda por revisar.
 
-        One pass over accepted labels. Counts are distinct contents. The reply
-        holds no path, name, date or text. A cover is only a hint: asking for
-        its preview checks privacy again.
+        One pass over the labels, in distinct contents. The reply holds no
+        path, name, date or text. A cover is only an identifier: asking for
+        its preview still needs an explicit reveal when the content is
+        sensitive. Public covers are preferred.
         """
         comprobar(self.cargar("listo",False),"REVISION")
         epoca=self.cargar("epoca")
         if self.rejilla_actual and self.rejilla_actual[0]==epoca:
             return self.rejilla_actual[1]
         hojas,carpetas={},{}
-        def sumar(donde,clave,gid,privado,mejor,u):
-            d=donde.setdefault(clave,dict(n=0,protegidas=0,portada="",mejor=None,ultimo=None))
-            if d["ultimo"]==gid:
-                return
-            d["ultimo"]=gid
-            d["protegidas" if privado else "n"]+=1
-            if not privado and mejor is not None and (d["mejor"] is None or mejor<d["mejor"]):
-                d.update(mejor=mejor,portada=u)
-        for gid,k,valor,privado,estado,u,marca,luz,nitidez in self.sql("""
-                SELECT e.gid,e.k,e.valor,g.privado,g.estado,g.primero,g.marca,g.luz,g.nitidez
-                FROM etiquetas e CROSS JOIN grupos g ON g.gid=e.gid WHERE e.aceptada=1 ORDER BY e.gid"""):
-            if k==11 or estado!="OK":
+        def ficha(donde,clave):
+            return donde.setdefault(clave,dict(n=0,protegidas=0,dudas=0,portada="",mejor=None,ultimo=None))
+        def sumar(d,gid,privado,mejor,u):
+            if d["ultimo"]!=gid:
+                d["ultimo"]=gid
+                d["n"]+=1
+                d["protegidas"]+=privado
+                if d["mejor"] is None or mejor<d["mejor"]:
+                    d.update(mejor=mejor,portada=u)
+        con_tema=set()
+        dudosas=[]
+        for gid,k,valor,ok,privado,u,marca,luz,nitidez in self.sql("""
+                SELECT e.gid,e.k,e.valor,e.aceptada,g.privado,g.primero,g.marca,g.luz,g.nitidez
+                FROM etiquetas e CROSS JOIN grupos g ON g.gid=e.gid
+                WHERE e.aceptada>=0 AND g.estado<>'PENDIENTE' ORDER BY e.gid,e.k"""):
+            if not ok:
+                dudosas.append((gid,k,u))
                 continue
+            con_tema.add(gid)
             clara=48<=luz<=235 and nitidez>=26
-            mejor=None if privado or marca<0 else (not clara,-valor,u)
-            sumar(hojas,k,gid,privado,mejor,u)
+            mejor=(marca<0,privado,not clara,-valor,u)
+            sumar(ficha(hojas,k),gid,privado,mejor,u)
             if k in TEMAS:
-                sumar(carpetas,TEMAS[k][0],gid,privado,mejor,u)
+                sumar(ficha(carpetas,TEMAS[k][0]),gid,privado,mejor,u)
+        for gid,k,u in dudosas:
+            if gid not in con_tema:
+                d=ficha(hojas,k)
+                d["dudas"]+=1
+                d["portada"]=d["portada"] or u
+                if k in TEMAS:
+                    ficha(carpetas,TEMAS[k][0])["dudas"]+=1
         def fila(d):
-            return dict(n=d["n"],protegidas=d["protegidas"],portada=d["portada"])
-        lista=[]
-        for clave,_,_ in CARPETAS:
-            if clave in carpetas:
-                lista.append(dict(fila(carpetas[clave]),c=clave,hojas=[dict(fila(hojas[k]),k=k)
-                    for k,t in TEMAS.items() if t[0]==clave and k in hojas]))
+            return {c:d[c] for c in ("n","protegidas","dudas","portada")}
         cuenta=lambda c: self.escalar("SELECT count(*) FROM grupos g WHERE "+VISTAS_REVISAR[c])
-        publicas=self.escalar("SELECT count(*) FROM grupos g WHERE g.privado=0 AND g.estado='OK'")
-        portada=self.escalar("""SELECT primero FROM grupos WHERE privado=0 AND estado='OK' AND marca>=0
-             ORDER BY luz BETWEEN 48 AND 235 AND nitidez>=26 DESC,rowid LIMIT 1""",defecto="")
-        r=dict(epoca=epoca,total=self.escalar("SELECT count(*) FROM grupos"),publicas=publicas,portada=portada,carpetas=lista,
+        portada=self.escalar("""SELECT primero FROM grupos WHERE estado='OK' AND marca>=0
+             ORDER BY privado,luz BETWEEN 48 AND 235 AND nitidez>=26 DESC,rowid LIMIT 1""",defecto="")
+        r=dict(epoca=epoca,total=self.escalar("SELECT count(*) FROM grupos"),portada=portada,
+               protegidas=self.escalar("SELECT count(*) FROM grupos WHERE privado=1 AND estado='OK'"),
+               carpetas=[dict(fila(carpetas[c]),c=c,hojas=[dict(fila(hojas[k]),k=k)
+                         for k,t in TEMAS.items() if t[0]==c and k in hojas]) for c,_,_ in CARPETAS if c in carpetas],
                propias=[dict(fila(hojas[k]),k=k) for k in sorted(hojas) if k not in TEMAS],
-               revisar={"privadas":cuenta("Revisión privada"),"dudosas":cuenta("Por revisar"),
-                        "sin_tema":cuenta("Sin clasificar"),"fallidas":cuenta("No se pudo analizar")},
+               revisar={"dudosas":cuenta("Por revisar"),"sin_tema":cuenta("Sin clasificar"),"fallidas":cuenta("No se pudo analizar")},
                repetidas=self.escalar("SELECT sum(n-1) FROM grupos"),
+               repetidas_bytes=self.escalar("""SELECT sum(r.tam) FROM grupos g CROSS JOIN rutas r ON r.gid=g.gid
+                    WHERE g.n>1 AND r.activo=1 AND r.u<>g.primero AND r.tipo IN ('foto','video')"""),
                parecidas=self.escalar("SELECT count(*) FROM grupos WHERE privado=0 AND similar<>''"))
         self.rejilla_actual=(epoca,r)
         return r
@@ -468,9 +480,8 @@ class Revision:
             c+=["r.u<>g.primero"]
         if vista in VISTAS_REVISAR:
             c+=[VISTAS_REVISAR[vista]]
-        if f.get("publicas"):
-            # Solo puede reducir el resultado, también en un lote completo.
-            c+=["g.privado=0"]
+        if vista=="Revisión privada":
+            c+=["g.privado=1"]
         if vista=="Similares y ráfagas":
             c+=["g.privado=0","g.similar<>''"]
         if vista=="Apartadas":
@@ -546,7 +557,7 @@ class Revision:
         carpeta_tema=f.get("carpeta_tema","")
         comprobar(carpeta_tema=="" or carpeta_tema in HOJAS and not tema,"SELECCION")
         if carpeta_tema:
-            grupo=[k for k,t in TEMAS.items() if t[0]==carpeta_tema and k!=11]
+            grupo=[k for k,t in TEMAS.items() if t[0]==carpeta_tema]
             c+=["g.gid IN (SELECT gid FROM etiquetas WHERE aceptada=1 AND k IN ("+",".join("?"*len(grupo))+"))"]
             args+=grupo
         if ks:
@@ -568,7 +579,7 @@ class Revision:
             inicio+=" WHERE "+" AND ".join("("+x+")" for x in c)
         return inicio,args,agrupada
 
-    def consulta(self,f):
+    def consulta(self,f,revelar=False):
         base,args,agrupada=self.predicado(f,True)
         limite=limite_entero(f.get("limite",48),1,120)
         pos=limite_entero(f.get("pos",0),0,10000000)
@@ -581,7 +592,7 @@ class Revision:
         else:
             n=self.escalar("SELECT count(*)"+base,args)
         orden={"Repetidas":"r.gid,r.u","Similares y ráfagas":"g.similar,g.gid","Todas las rutas":"r.gid,r.u",
-               "Biblioteca":"g.privado,g.estado,g.rowid"}.get(vista,"g.rowid")
+               "No se pudo analizar":"g.rowid"}.get(vista,"g.fecha DESC,g.rowid")
         if vista in ("Repetidas","Todas las rutas") and not f.get("carpeta") and not f.get("conjunto"):
             base=base.replace("JOIN rutas r ON","JOIN rutas r INDEXED BY r_grupo ON")
         # Paginar primero los identificadores. Una ordenación de cientos de miles de
@@ -599,7 +610,7 @@ class Revision:
             privado=bool(r["privado"]) or not listo
             d=dict(u=r["u"],gid=r["gid"],n=r["n"],marca=r["marca"],privado=privado,
                    principal=r["primero"]==r["u"],estado=r["estado"],compartido=json.loads(r["firma"])[6]>1)
-            if not privado:
+            if not privado or revelar and listo:
                 d.update(ruta=ruta_visible(self.leer(r["ruta"])),tipo=r["tipo"],formato=r["formato"],
                          conjunto=r["conjunto"],duda=r["duda"],tam=r["tam"],fecha=r["fecha"],
                          w=r["w"],h=r["h"],duracion=r["duracion"],similar=r["similar"],

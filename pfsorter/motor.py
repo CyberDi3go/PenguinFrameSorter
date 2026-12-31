@@ -212,7 +212,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
             raise Fallo("SOLO_RAM")
         comprobar(op not in ("nueva_frase","pagina_ia","vista_ia"),"NUEVA_BUSQUEDA")
         if op=="consulta":
-            return self.consulta(q["filtro"])
+            return self.consulta(q["filtro"],q.get("revelar") is True)
         if op=="valores":
             comprobar(not self.trabajo,"PENDIENTE")
             return self.valores(q)
