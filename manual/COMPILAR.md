@@ -1,6 +1,6 @@
 # Revisión y construcción sin conexión
 
-> Para la 1.0.1 empieza por [la guía desde GitHub](RECONSTRUIR.md) y [el registro de la edición](EDICION.md). Esta guía conserva las instrucciones históricas de desarrollo, las dependencias del constructor y la preparación de la plataforma. Los comandos antiguos del portable y los identificadores `1.0-dev` corresponden al árbol de desarrollo.
+> Para la 1.0 empieza por [la guía desde GitHub](RECONSTRUIR.md) y [el registro de la edición](EDICION.md). Esta guía conserva las instrucciones históricas de desarrollo, las dependencias del constructor y la preparación de la plataforma. Los comandos antiguos del portable y los identificadores `1.0-dev` corresponden al árbol de desarrollo.
 
 [Build instructions in English](BUILD.md) · [Independent verification](VERIFY.md)
 
@@ -275,6 +275,8 @@ Tras `util/paquetes.py probar`, el ensayo opcional para un constructor Debian 13
 ```sh
 /usr/bin/python3 -I -B pruebas/flatpak_nativo.py
 ```
+
+Añade `--buscar` para comprobar la búsqueda instalada con el origen en solo lectura. El hogar sintético está en `/home`. Bajo `/tmp`, Flatpak añade su propio montaje y la aplicación rechaza la ruta con `SOLAPA`.
 
 Para aislar los efectos del propio gestor, añade `--solo-gestor` al final en una pasada aparte. El control ejecuta únicamente `/usr/bin/true` dentro de Flatpak, repite el perfil normal y compara el cambio tras conceder un permiso ficticio de persistencia. Comprueba que se crea un único directorio vacío y que las ubicaciones vigiladas no reciben accesos. `GESTOR_SOLO_OK` solo acredita este control.
 

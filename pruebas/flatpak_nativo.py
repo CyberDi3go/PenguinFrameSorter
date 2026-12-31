@@ -9,6 +9,11 @@ import subprocess
 import sys
 import time
 
+# Flatpak mounts its own /tmp inside the application. A synthetic home below
+# /tmp would sit under that extra mount, which the app correctly refuses.
+# Use a disposable tmpfs at /home, as on an ordinary computer.
+HOGAR="/home/ensayo"
+
 
 def entorno():
     if not __debug__ or os.uname().machine!="x86_64" or os.getpid()!=1 or os.getuid()==0:
@@ -16,10 +21,10 @@ def entorno():
     u=str(os.getuid())
     assert os.getuid()==os.geteuid() and Path("/proc/self/uid_map").read_text().split()==[u,u,"1"]
     assert len(Path("/proc/net/dev").read_text().splitlines())==3
-    assert all(os.path.ismount(p) for p in ("/dev/shm","/tmp","/carga","/proc"))
+    assert all(os.path.ismount(p) for p in ("/dev/shm","/tmp","/home","/carga","/proc"))
     assert os.statvfs("/carga").f_flag&os.ST_RDONLY
-    assert Path.cwd()==Path("/tmp/PenguinFrameSorter") and os.environ["HOME"]=="/tmp/home"
-    assert not list(Path("/tmp/home").iterdir()) and os.environ["XDG_RUNTIME_DIR"]=="/run/build"
+    assert Path.cwd()==Path("/tmp/PenguinFrameSorter") and os.environ["HOME"]==HOGAR
+    assert not list(Path(HOGAR).iterdir()) and os.environ["XDG_RUNTIME_DIR"]=="/run/build"
     assert os.environ["FLATPAK_USER_DIR"]=="/tmp/data/flatpak"
     assert os.environ["FLATPAK_SYSTEM_DIR"]=="/tmp/system"
     assert not {"DISPLAY","XAUTHORITY","DBUS_SESSION_BUS_ADDRESS"}&os.environ.keys()
@@ -99,12 +104,13 @@ def verificar(solo_gestor=False,consulta=False):
     os.umask(0o077)
     laboratorio=Path("build")
     laboratorio.mkdir()
-    preparar(laboratorio)
     datos=Path.home()/"PenguinFrameSorter"
     datos.mkdir()
+    # Build the fixture on the same filesystem as its final location.
+    preparar(datos)
     origen=datos/"Originales"
     for a,b in (("origen","Originales"),("catalogo","Catalogos"),("copias","Copias")):
-        (laboratorio/a).rename(datos/b)
+        (datos/a).rename(datos/b)
     antes=mapa(origen)
     assert sum(1 for t in antes.values() if len(t)==12)==9
     vigilancia=[origen/p for p in ("Lote","Lote/Fondo","Lote/Fondo/A",
@@ -247,7 +253,7 @@ def ejecutar_banco():
     orden=["/usr/bin/bwrap","--unshare-all","--unshare-user","--as-pid-1","--die-with-parent",
            "--new-session","--ro-bind","/usr","/usr","--symlink","usr/lib","/lib",
            "--symlink","usr/lib64","/lib64","--symlink","usr/bin","/bin",
-           "--proc","/proc","--dev","/dev","--tmpfs","/dev/shm","--tmpfs","/tmp",
+           "--proc","/proc","--dev","/dev","--tmpfs","/dev/shm","--tmpfs","/tmp","--tmpfs","/home",
            "--tmpfs","/run","--tmpfs","/etc","--dir","/sys","--dir","/var",
            "--symlink","../tmp","/var/tmp","--clearenv","--ro-bind",datos,"/carga"]
     # Recreate only the trusted ImageMagick link and the distribution policy.
@@ -266,7 +272,7 @@ def ejecutar_banco():
         f=raiz/"pruebas"/nombre
         assert f.is_file() and f.resolve()==f
         orden+=["--ro-bind",f,base/"pruebas"/nombre]
-    variables={"HOME":"/tmp/home","PATH":"/usr/bin:/bin","LANG":"C.UTF-8","LC_ALL":"C.UTF-8",
+    variables={"HOME":HOGAR,"PATH":"/usr/bin:/bin","LANG":"C.UTF-8","LC_ALL":"C.UTF-8",
                "LD_LIBRARY_PATH":"/usr/lib/x86_64-linux-gnu/blas:/usr/lib/x86_64-linux-gnu/lapack",
                "XDG_DATA_HOME":"/tmp/data","XDG_RUNTIME_DIR":"/run/build","XDG_CONFIG_HOME":"/tmp/config",
                "XDG_CACHE_HOME":"/tmp/cache","FLATPAK_USER_DIR":"/tmp/data/flatpak",
@@ -279,7 +285,9 @@ def ejecutar_banco():
         variables["LD_LIBRARY_PATH"]="/usr/local/lib/x86_64-linux-gnu:"+variables["LD_LIBRARY_PATH"]
     for k,v in variables.items():
         orden+=["--setenv",k,v]
-    inicio=INICIO+"""
+    assert INICIO.count("::/tmp/home:")==1
+    inicio=INICIO.replace("::/tmp/home:","::"+HOGAR+":")+"""
+mkdir -m 700 "$HOME"
 import -version >/dev/null
 tesseract --version >/dev/null
 exec /usr/bin/unshare --user --map-current-user /usr/bin/python3 -I -B -u pruebas/flatpak_nativo.py --prueba

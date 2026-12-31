@@ -50,7 +50,7 @@ def permitidas():
             elif s not in (".gitignore",".gitattributes","AGENTS.md","CONTINUAR.md","COPYING","Makefile",
                             "NOTICE.md","README.md","README.en.md","SECURITY.md",*GRAFICOS,
                             "modelos/manifest.json") and not re.fullmatch(
-                    r"(?:pfsorter|seguridad|util|licencias|manual|pruebas|plataformas/(?:windows|flatpak)|terceros(?:/(?:portable|laboratorio))?)/"
+                    r"(?:pfsorter|seguridad|util|licencias|manual|pruebas|plataformas/(?:windows|flatpak)|terceros(?:/(?:portable|laboratorio|historico))?)/"
                     r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*\.(?:py|sh|c|h|map|comp|txt|conf|md|tsv|lista|sha256|json|sig|asc)",s):
                 raise ValueError("Ruta de código inesperada")
             yield s

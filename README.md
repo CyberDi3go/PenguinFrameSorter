@@ -9,11 +9,11 @@ Organiza copias por temas en carpetas que puedes abrir con tu gestor de archivos
 <p align="center"><strong>Español</strong> · <a href="README.en.md">English</a> · <a href="manual/USO.md">Flatpak</a> · <a href="manual/EDICION.md">Pruebas</a> · <a href="NOTICE.md">Licencias</a></p>
 
 > [!IMPORTANT]
-> **1.0.1 · Linux x86_64** · [Guía de la edición](manual/USO.md) · [Qué se ha comprobado](manual/EDICION.md) · [Sumas de verificación](terceros/flatpak-1.0.1.sha256)
+> **1.0 · Linux x86_64** · [Guía de la edición](manual/USO.md) · [Qué se ha comprobado](manual/EDICION.md) · [Sumas de verificación](terceros/flatpak-1.0.sha256)
 >
 > Usa una copia local con un respaldo independiente fuera del alcance del programa. La aplicación abre el origen en solo lectura y crea archivos nuevos en el destino que autorices. Las etiquetas pueden fallar. Revisa las dudas y el informe de copias.
 >
-> **Limitación conocida al buscar.** La primera consulta mostró siete resultados protegidos. En la máquina virtual, el verificador agotó su tiempo al buscar otro tema en la misma sesión. Si la página no se actualiza, cierra y vuelve a abrir con la misma carpeta en solo lectura y revisa otra vez las exclusiones. [Detalle del ensayo](manual/EDICION.md).
+> **Qué falta por probar.** La instalación, la búsqueda con cambio de tema, las exclusiones y las copias se han comprobado con datos sintéticos en un laboratorio con X11 virtual. No se ha probado en un escritorio físico. El análisis usa la CPU, también en equipos con GPU. [Detalle de los ensayos](manual/EDICION.md).
 
 ### En tres pasos
 
@@ -38,20 +38,27 @@ La interfaz empieza en español y modo oscuro. Puedes elegir inglés y tema clar
 
 ### Instalar y abrir en Linux
 
-**Actualización 1.0.1.** Incluye el [resumen local opcional](#un-informe-sin-adjuntar-la-colección). La rama de Flatpak sigue siendo `1.0`. Si tienes instalada la 1.0, cierra la aplicación antes de usar `flatpak install --user --reinstall --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. La [etiqueta original](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) conserva su propia suma.
+**Edición definitiva 1.0.** Sustituye a la primera 1.0 y a la 1.0.1 y conserva todas sus funciones, incluido el [resumen local opcional](#un-informe-sin-adjuntar-la-colección). El archivo se llama igual que el de la primera edición, así que guíate por la suma SHA-256 de esta página. Si tienes una compilación anterior, cierra la aplicación y añade `--reinstall` a la orden de instalación. La [etiqueta `v1.0`](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) apunta todavía al código de la primera edición. Las [sumas históricas](terceros/historico) se conservan.
 
-La edición 1.0.1 para x86_64 utiliza **un único archivo de aplicación**. Incluye modelos de IA, OCR, lectores de imágenes y vídeo, guía y licencias. Se necesita Flatpak de tu distribución, una sesión local de confianza con X11 o Xwayland, seccomp y Landlock ABI 5 o superior. El gestor puede descargar la plataforma compartida Freedesktop 26.08 desde Flathub durante la instalación. La aplicación trabaja sin red. [Instalación sin conexión y requisitos](manual/USO.md#antes-de-elegir-una-carpeta).
+La edición 1.0 para x86_64 utiliza **un único archivo de aplicación**. Incluye modelos de IA, OCR, lectores de imágenes y vídeo, guía y licencias. Se necesita Flatpak de tu distribución, una sesión local de confianza con X11 o Xwayland, seccomp y Landlock ABI 5 o superior. El gestor puede descargar la plataforma compartida Freedesktop 26.08 desde Flathub durante la instalación. La aplicación trabaja sin red. [Instalación sin conexión y requisitos](manual/USO.md#antes-de-elegir-una-carpeta).
 
 **Distribución.** Esta revisión del repositorio publica el código, la receta y las sumas. Los archivos automáticos de código fuente de GitHub no instalan el programa. Si tienes el Flatpak, comprueba su procedencia y la suma antes de instalarlo. El proyecto es independiente de las distribuciones y carece de firma de un editor acreditado. Si necesitas esa firma, detente.
 
 ```sh
-printf '%s\n' '1ec6591599d2edded104a47b704fc38db414d26d2afeef05cdef2f6e2824d534  PenguinFrameSorter-1.0.1-x86_64.flatpak' | sha256sum --check --strict -
+printf '%s\n' '8687bf44f4f0b6e3a792d8a45fa55112e5fbe1c9e617dbcfe616d3370615b60d  PenguinFrameSorter-1.0-x86_64.flatpak' | sha256sum --check --strict -
+```
+
+En Arch Linux instala primero Flatpak y añade Flathub para tu usuario. Solo se usa para descargar la plataforma compartida.
+
+```sh
+sudo pacman -S --needed flatpak
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 ```
 
 Cuando la verificación sea correcta, instala para tu usuario y comprueba los permisos.
 
 ```sh
-flatpak install --user --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak
+flatpak install --user --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
@@ -138,7 +145,7 @@ En el [ensayo de 200.000 rutas](manual/RESULTADOS.md#prueba-de-200000-rutas-en-l
 
 ### Construcción, comprobaciones y colaboración
 
-- [Construcción y verificación de Flatpak 1.0.1](manual/EDICION.md) · [Procedencia de los componentes](manual/PROCEDENCIA.md) · [Inventario SPDX](terceros/flatpak-1.0.1.spdx.json)
+- [Construcción y verificación de Flatpak 1.0](manual/EDICION.md) · [Procedencia de los componentes](manual/PROCEDENCIA.md) · [Inventario SPDX](terceros/flatpak-1.0.spdx.json)
 - [Informes anteriores de desarrollo](manual/RESULTADOS.md) · [Avisos de dependencias](manual/AVISOS.md) · [Estado histórico](manual/ESTADO.md)
 - [Revisión del historial Git](manual/GIT.md) · [Comunicar un problema de seguridad](SECURITY.md)
 
@@ -150,7 +157,7 @@ El programa no incorpora telemetría ni descarga modelos. El lanzador limita los
 
 La biblioteca persistente conserva datos privados. Si eliges contraseña al crearla, se cifran campos como las rutas y los vectores. Otros datos como tamaños, recuentos y números de categoría quedan visibles. Consulta [qué campos se protegen](manual/SEGURIDAD.md). Las copias conservan los metadatos de origen, incluida la ubicación si existe, y quedan sin cifrar. Flatpak conserva su instalación y puede mantener datos de su entorno. El modo en memoria es la opción para probar sin guardar una biblioteca.
 
-Consulta el [alcance de las pruebas de la 1.0.1](manual/EDICION.md). Se mantiene el registro de la [incidencia de cierre anterior](CONTINUAR.md#incidencia-pendiente-de-diagnóstico). En emulación lenta, la edición anterior llegó a terminar copias sin análisis visual. El nuevo Flatpak comprueba la inferencia con una imagen sintética antes de enumerar los medios.
+Consulta el [alcance de las pruebas de la 1.0](manual/EDICION.md). Se mantiene el registro de la [incidencia de cierre anterior](CONTINUAR.md#incidencia-pendiente-de-diagnóstico). En emulación lenta, la edición anterior llegó a terminar copias sin análisis visual. El nuevo Flatpak comprueba la inferencia con una imagen sintética antes de enumerar los medios.
 
 El [trabajo en Windows](plataformas/windows/README.md) es exploratorio. Reserva las antiguas compilaciones de desarrollo y el portable para pruebas desechables. No se han certificado todas las distribuciones, códecs, unidades o combinaciones de escritorio.
 

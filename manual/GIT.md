@@ -4,7 +4,7 @@
 
 ## Español
 
-El proyecto de **CyberDi3go** publica código en desarrollo en `main`. La etiqueta `v1.0` identifica la primera edición de Linux. `1.0-dev` identifica el trabajo de desarrollo. Ni el nombre de una rama ni el hecho de estar en GitHub acreditan la seguridad de un ejecutable.
+El proyecto de **CyberDi3go** publica código en desarrollo en `main`. La etiqueta `v1.0` identifica la primera edición de Linux, sustituida después por la 1.0 definitiva construida desde `main`. `1.0-dev` identifica el trabajo de desarrollo. Ni el nombre de una rama ni el hecho de estar en GitHub acreditan la seguridad de un ejecutable.
 
 ### Revisar una copia sin red
 
@@ -35,7 +35,7 @@ El verificador revisa listas explícitas, tamaños, modos, texto UTF-8 y varias 
 
 ## English
 
-**CyberDi3go** publishes work in progress on `main`. The `v1.0` tag identifies the first Linux edition. `1.0-dev` is a development identifier. A branch name or a GitHub listing conveys no security assurance about a binary.
+**CyberDi3go** publishes work in progress on `main`. The `v1.0` tag identifies the first Linux edition, later superseded by the definitive 1.0 built from `main`. `1.0-dev` is a development identifier. A branch name or a GitHub listing conveys no security assurance about a binary.
 
 ### Review a copy offline
 

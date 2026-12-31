@@ -1,6 +1,6 @@
 # Offline build and packaging · Penguin Frame Sorter 1.0-dev
 
-> For 1.0.1 start with [the GitHub build guide](RECONSTRUIR.md#english) and [the release record](EDICION.md#english). This guide retains the historical instructions, builder dependencies and test runtime preparation. Earlier portable commands and `1.0-dev` identifiers refer to the development tree.
+> For 1.0 start with [the GitHub build guide](RECONSTRUIR.md#english) and [the release record](EDICION.md#english). This guide retains the historical instructions, builder dependencies and test runtime preparation. Earlier portable commands and `1.0-dev` identifiers refer to the development tree.
 
 [Español](COMPILAR.md) · [Independent checks](VERIFY.md) · [Provenance](PROVENANCE.md) · [Status](STATUS.md) · [Testing](RESULTS.md)
 
@@ -158,6 +158,8 @@ After `util/paquetes.py probar`, this optional Debian 13 x86_64 builder test use
 ```sh
 /usr/bin/python3 -I -B pruebas/flatpak_nativo.py
 ```
+
+Add `--buscar` to check installed search with the read-only source. The synthetic home lives under `/home`. Below `/tmp`, Flatpak adds a mount of its own and the app refuses the path with `SOLAPA`.
 
 To isolate effects of the package manager, append `--solo-gestor` in a separate run. This control only executes `/usr/bin/true` inside Flatpak, repeats the normal profile, then measures the change after a synthetic persistence grant. It checks for exactly one empty directory and no events in the watched locations. `GESTOR_SOLO_OK` covers only this control.
 

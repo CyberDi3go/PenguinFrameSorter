@@ -1,26 +1,26 @@
-# Penguin Frame Sorter 1.0.1 · Desde GitHub / From GitHub
+# Penguin Frame Sorter 1.0 · Desde GitHub / From GitHub
 
 [Español](#español) · [English](#english) · [A](#a) · [B](#b) · [C](#c) · [D](#d) · [Contexto / Handoff](../CONTINUAR.md)
 
 ## Español
 
-**Para quien compila la aplicación.** Empieza con un clon limpio de `main`. La etiqueta `v1.0` identifica la edición anterior. La rama de instalación de Flatpak sigue siendo `1.0`. El código de la aplicación 1.0.1 está en [e0eb4a4](https://github.com/CyberDi3go/PenguinFrameSorter/commit/e0eb4a45f10499a50444ea8e9e63e63e404e8067). La preparación desde Git requiere también esta guía, `util/insumos.py` y su tabla. Conserva el identificador de la revisión que realmente uses.
+**Para quien compila la aplicación.** Empieza con un clon limpio de `main`. No uses la etiqueta `v1.0`, que apunta a la primera edición. La rama de instalación de Flatpak es `1.0`. Conserva el identificador de la revisión que realmente uses.
 
-**Entorno.** Usa una máquina desechable Debian 13 amd64 sin colecciones ni credenciales. Necesitas una cuenta sin privilegios, una ruta sencilla sin espacios, Bash, Git, curl, el [constructor de referencia](../terceros/constructor.tsv), el llavero oficial de Debian, Flatpak 1.16.6, OSTree, Bubblewrap, dbus-daemon y desktop-file-utils. Reserva varios GiB libres. Consulta los [requisitos detallados](COMPILAR.md#entorno-del-constructor). El empaquetado usa espacios de nombres de usuario incluso dentro de un contenedor. Si el entorno los bloquea, cambia a una máquina de laboratorio compatible. Mantén las protecciones. La máquina de compilación y el equipo que instala la aplicación pueden usar distribuciones diferentes.
+**Entorno.** Usa una máquina desechable Debian 13 amd64 sin colecciones ni credenciales. Necesitas una cuenta sin privilegios, una ruta sencilla sin espacios, Bash, Git, curl, el [constructor de referencia](../terceros/constructor.tsv), el llavero oficial de Debian, Flatpak 1.16.6, OSTree, Bubblewrap, dbus-daemon y desktop-file-utils. `librsvg2-common` es imprescindible para exportar el icono y `libjsoncpp26` para el CMake fijado. Clona con `umask 077`. Reserva varios GiB libres. Consulta los [requisitos detallados](COMPILAR.md#entorno-del-constructor). El empaquetado usa espacios de nombres de usuario incluso dentro de un contenedor. Si el entorno los bloquea, cambia a una máquina de laboratorio compatible. Mantén las protecciones. La máquina de compilación y el equipo que instala la aplicación pueden usar distribuciones diferentes.
 
 **A y B usan la red** solo para obtener el código y los archivos públicos del constructor. Revisa antes el repositorio y las direcciones. El comando de preparación en Python trabaja solo con archivos locales. El programa instalado no incluye este proceso ni descarga modelos. Si ya tienes la caché verificada, copia el directorio `build/insumos` en el clon nuevo y pasa a C.
 
-**C y D se hacen sin red.** El resultado de C es un único archivo `PenguinFrameSorter-1.0.1-x86_64.flatpak` con los modelos incorporados. D requiere además una copia de laboratorio de Freedesktop 26.08. Es una dependencia compartida del gestor. Al instalar en otro equipo, Flatpak puede solicitar la plataforma si falta. Sin D, informa de que falta probar la instalación.
+**C y D se hacen sin red.** El resultado de C es un único archivo `PenguinFrameSorter-1.0-x86_64.flatpak` con los modelos incorporados. D requiere además una copia de laboratorio de Freedesktop 26.08. Es una dependencia compartida del gestor. Al instalar en otro equipo, Flatpak puede solicitar la plataforma si falta. Sin D, informa de que falta probar la instalación.
 
 ## English
 
-**For application builders.** Start with a clean checkout of `main`. The `v1.0` tag identifies the earlier release. The Flatpak installation branch remains `1.0`. The 1.0.1 application sources are in [e0eb4a4](https://github.com/CyberDi3go/PenguinFrameSorter/commit/e0eb4a45f10499a50444ea8e9e63e63e404e8067). The Git preparation route also needs this guide, `util/insumos.py` and its table. Record the revision you actually build.
+**For application builders.** Start with a clean checkout of `main`. Avoid the `v1.0` tag, which points to the first edition. The Flatpak installation branch is `1.0`. Record the revision you actually build.
 
-**Environment.** Use disposable Debian 13 amd64 with no collections or credentials, an unprivileged user, a simple path without spaces, Bash, Git, curl, the [reference toolchain](../terceros/constructor.tsv), the official Debian keyring, Flatpak 1.16.6, OSTree, Bubblewrap, dbus-daemon and desktop-file-utils. Allow several GiB of free space. See the [builder requirements](BUILD.md). Packaging needs user namespaces even in a container. If blocked, use a compatible test machine and preserve the safeguards. The build host and the installation target can use different distributions.
+**Environment.** Use disposable Debian 13 amd64 with no collections or credentials, an unprivileged user, a simple path without spaces, Bash, Git, curl, the [reference toolchain](../terceros/constructor.tsv), the official Debian keyring, Flatpak 1.16.6, OSTree, Bubblewrap, dbus-daemon and desktop-file-utils. `librsvg2-common` is required to export the icon and `libjsoncpp26` by the pinned CMake. Clone with `umask 077`. Allow several GiB of free space. See the [builder requirements](BUILD.md). Packaging needs user namespaces even in a container. If blocked, use a compatible test machine and preserve the safeguards. The build host and the installation target can use different distributions.
 
 **A and B use the network** only to retrieve public sources and build inputs. Review the repository and addresses first. The Python staging tool is offline. The installed application contains no staging code or model downloader. If you have the verified cache, copy `build/insumos` into the fresh checkout and skip to C.
 
-**Run C and D offline.** C produces a single `PenguinFrameSorter-1.0.1-x86_64.flatpak` with embedded models. D also requires a laboratory copy of Freedesktop 26.08. The platform is a shared dependency. On another machine Flatpak may request it if it is missing. Without D, report the installation test as pending.
+**Run C and D offline.** C produces a single `PenguinFrameSorter-1.0-x86_64.flatpak` with embedded models. D also requires a laboratory copy of Freedesktop 26.08. The platform is a shared dependency. On another machine Flatpak may request it if it is missing. Without D, report the installation test as pending.
 
 ## A
 
@@ -37,7 +37,7 @@ git rev-parse HEAD
 git fsck --full --strict
 ```
 
-[CONTINUAR.md](../CONTINUAR.md) · [AGENTS.md](../AGENTS.md) · [Código / Source](../util/insumos.py) · [Inventario / Inventory](../terceros/insumos-1.0.1.tsv)
+[CONTINUAR.md](../CONTINUAR.md) · [AGENTS.md](../AGENTS.md) · [Código / Source](../util/insumos.py) · [Inventario / Inventory](../terceros/insumos-1.0.tsv)
 
 ```bash
 set -euo pipefail
@@ -112,14 +112,14 @@ umask 077
     cd build/flatpak/actualizacion/paquetes
     sha256sum --strict --check SHA256SUMS
     ostree --repo=repositorio rev-parse app/local.pfsorter.PenguinFrameSorter/x86_64/1.0 |
-        grep -Fx f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54
-    sha256sum PenguinFrameSorter-1.0.1-x86_64.flatpak
+        grep -Fx fd1db152daac2b27a94f9dc8d33aa2500121ccb762c63261cf9efea8db03bb1d
+    sha256sum PenguinFrameSorter-1.0-x86_64.flatpak
 )
 ```
 
-**ES** La salida está en `build/flatpak/actualizacion/paquetes/`. El empaquetador de Debian comprime con XZ. La [referencia publicada](../terceros/flatpak-1.0.1.sha256) corresponde a la representación sin compresión interna. Es normal que el contenedor estándar tenga otra suma. Exige coincidencia del identificador OSTree anterior, del [inventario interno](../terceros/publicacion-1.0.1.sha256) y de las comprobaciones de instalación. Calcula la suma del archivo que entregues. El archivo carece de firma de editor. Consulta [cómo se generó la referencia](EDICION.md).
+**ES** La salida está en `build/flatpak/actualizacion/paquetes/`. El archivo publicado usa el empaquetador de Debian sin modificar, que comprime con XZ. Su suma está en la [referencia publicada](../terceros/flatpak-1.0.sha256). El contenedor registra la hora del empaquetado, así que una repetición puede tener otra suma externa. Exige coincidencia del identificador OSTree anterior, del [inventario interno](../terceros/publicacion-1.0.sha256) y de las comprobaciones de instalación. Calcula la suma del archivo que entregues. El archivo carece de firma de editor. Si cambias el programa, usa `util/renovar.py` para comparar la carga con la anterior antes de renovar huellas. Consulta el [registro de la edición](EDICION.md).
 
-**EN** Output is under `build/flatpak/actualizacion/paquetes/`. Debian’s default packager uses XZ. The [recorded checksum](../terceros/flatpak-1.0.1.sha256) is for an internally uncompressed bundle. Expect a different outer checksum for a standard build. Require the OSTree ID above, [internal hashes](../terceros/publicacion-1.0.1.sha256) and installation checks to match. Calculate the checksum of the file actually delivered. The bundle lacks a publisher signature. See [how the reference was produced](EDICION.md#english).
+**EN** Output is under `build/flatpak/actualizacion/paquetes/`. The published file uses Debian’s unmodified packager, which compresses with XZ. Its checksum is in the [recorded reference](../terceros/flatpak-1.0.sha256). The container records the packaging time, so a repeated build can have a different outer checksum. Require the OSTree ID above, [internal hashes](../terceros/publicacion-1.0.sha256) and installation checks to match. Calculate the checksum of the file actually delivered. The bundle lacks a publisher signature. If you change the program, use `util/renovar.py` to compare the payload with the previous one before renewing hashes. See the [edition record](EDICION.md#english).
 
 ## D
 

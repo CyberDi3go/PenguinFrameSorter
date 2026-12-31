@@ -1,4 +1,4 @@
-# Penguin Frame Sorter 1.0.1 · Linux x86_64
+# Penguin Frame Sorter 1.0 · Linux x86_64
 
 [Español](#español) · [English](#english) · [CyberDi3go](https://github.com/CyberDi3go/PenguinFrameSorter)
 
@@ -6,14 +6,31 @@
 
 ### Identidad y alcance
 
-- [Uso y requisitos](USO.md) · [Suma SHA-256 del archivo](../terceros/flatpak-1.0.1.sha256) · [Inventario SPDX](../terceros/flatpak-1.0.1.spdx.json) · [Huellas internas](../terceros/publicacion-1.0.1.sha256).
-- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
+- [Uso y requisitos](USO.md) · [Suma SHA-256 del archivo](../terceros/flatpak-1.0.sha256) · [Inventario SPDX](../terceros/flatpak-1.0.spdx.json) · [Huellas internas](../terceros/publicacion-1.0.sha256).
+- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `fd1db152daac2b27a94f9dc8d33aa2500121ccb762c63261cf9efea8db03bb1d`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
 - El instalador para Linux reúne el programa, los modelos, los lectores, la guía y las licencias. La plataforma Freedesktop 26.08 es una dependencia compartida de Flatpak. Se necesita para ejecutar esta edición. El programa utiliza CPU y no descarga modelos.
 - El origen se debe conceder con `:ro`. Para buscar basta esa carpeta. Para organizar hacen falta dos áreas de escritura privadas y separadas. Un catálogo existente y las carpetas exportadas contienen información personal. Las exclusiones del programa filtran el recorrido dentro del origen. No son permisos del núcleo para subcarpetas individuales. Para separar datos sensibles con el límite más estricto, colócalos fuera de todo el árbol concedido.
 
-### Pruebas de la 1.0.1
+### Pruebas de la 1.0 definitiva
 
-Esta actualización añade el resumen voluntario con `Ctrl+I`. La [guía](USO.md#guardar-un-resumen-local-opcional) explica las dos opciones de acceso. La interfaz no transmite consultas, imágenes o rutas al escritor del informe. Los intervalos ofrecen una aproximación y pueden decir algo sobre la sesión. La revisión del texto antes de compartir sigue siendo importante.
+Esta edición sale del código de `main` y conserva todas las funciones de la 1.0.1. Cambian la versión mostrada, la guía incorporada y las herramientas de construcción. Los resultados siguientes corresponden al paquete identificado arriba o a su compilación instrumentada, en un laboratorio Debian 13 x86_64 con Linux 6.18, Landlock ABI 7, Flatpak 1.16.6, X11 virtual y datos sintéticos. No se ha usado un escritorio físico ni una colección privada.
+
+| Comprobación | Resultado observado |
+|---|---|
+| Entradas | 160 de 160 archivos externos coinciden en tamaño y SHA-256. |
+| Reproducción de la 1.0.1 | Un clon limpio sin cambios produjo la misma carga y la misma revisión OSTree `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. |
+| Comparación con la 1.0.1 | 942 de 948 archivos idénticos. Cambian la guía, tres módulos con el texto de versión, el lanzador y la lista de componentes. Modelos, lectores y bibliotecas nativas no cambian. |
+| Instalación sin red | Archivo instalado en un perfil desechable. Coinciden 951 archivos con sus metadatos, la revisión OSTree y Freedesktop 26.08. El único permiso permanente es `x11`. |
+| Organizar con el paquete instalado | 7/7 copias con nombre, SHA-256 y fecha de modificación correctos, 4 principales y 3 repetidas. Origen intacto, exclusiones sin accesos, resumen voluntario con modo 0600, cierre 0. Solo hubo conexiones a la pantalla local. |
+| Buscar con el paquete instalado | Solo con el origen en lectura y dos exclusiones. Dos temas consecutivos en la misma sesión, ambos terminados, con 5 fotos y 2 vídeos. Sin escrituras ni red, cierre 0. Resuelve la duda que quedó abierta en la primera 1.0. |
+| Laboratorio instrumentado | Superados `basicas`, `flatpak` y `privacidad`, y por separado `exclusiones`, `buscador`, `privacidad_busqueda`, `selector`, `idiomas` y los recorridos de ventana de búsqueda en español e inglés, muestra, memoria, sonda e interrupción. |
+| Pendiente | Escritorio físico con su compositor, GPU física, otras distribuciones, colecciones grandes con esta compilación, grupos `pantallas`, `etiquetas`, `escenas` y `escala`, y auditoría independiente. |
+
+La compilación desde cero descubrió dos dependencias del constructor que no estaban declaradas, `libjsoncpp26` y `librsvg2-common`. Ya figuran en [constructor.tsv](../terceros/constructor.tsv).
+
+### Registro de la 1.0.1
+
+Esa revisión añadió el resumen voluntario con `Ctrl+I`. La [guía](USO.md#guardar-un-resumen-local-opcional) explica las dos opciones de acceso. La interfaz no transmite consultas, imágenes o rutas al escritor del informe. Los intervalos ofrecen una aproximación y pueden decir algo sobre la sesión. La revisión del texto antes de compartir sigue siendo importante.
 
 | Comprobación | Resultado observado |
 |---|---|
@@ -32,9 +49,11 @@ La compilación de Flatpak usa CPU. La versión de escritorio experimental prepa
 
 En un ensayo separado con Mesa lavapipe sobre CPU y carga simultánea, el límite de cuatro segundos de una espera Vulkan hizo que el motor volviera a CPU. La prueba exigía Vulkan activo y falló. No se probó rendimiento en una GPU física. Antes de ofrecer una opción de GPU hacen falta un proceso aislado sin acceso a los medios, verificación de resultados con la CPU, pruebas de pérdida de dispositivo, comprobaciones de aislamiento y mediciones de extremo a extremo con hardware real.
 
-### Antecedentes de la 1.0
+**Medición de referencia.** En un servidor x86_64 compartido y con un solo hilo, una foto JPEG sintética de 12 MP necesitó unos 55 ms para decodificar, 85 ms para reducir, 241 ms de OCR, 25 ms de detección facial y 146 ms de CLIP. Una GPU solo aceleraría esa última parte. Aunque fuera instantánea, el análisis completo ganaría como máximo alrededor de un 35 % y la búsqueda directa, sin OCR ni caras, alrededor del doble. No predice los tiempos de otro equipo. El diseño propuesto está en [CONTINUAR.md](../CONTINUAR.md#motor-de-gpu-aislado-como-siguiente-paso).
 
-Los siguientes resultados y la incidencia de búsqueda corresponden a la [edición original](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0), con [su propia suma](../terceros/flatpak-1.0.sha256). No sustituyen a las pruebas de la actualización.
+### Antecedentes de la 1.0 inicial
+
+Los siguientes resultados y la incidencia de búsqueda corresponden a la [edición original](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0), con [su propia suma](../terceros/historico/flatpak-1.0-inicial.sha256). No sustituyen a las pruebas de la actualización.
 
 Pruebas con archivos generados, códigos de salida y verificadores externos. No se usaron colecciones privadas. No extrapoles un ensayo pequeño a todas las combinaciones de archivos, discos, controladores o escritorios.
 
@@ -51,7 +70,7 @@ Pruebas con archivos generados, códigos de salida y verificadores externos. No 
 
 El ensayo de instalación compara el contenido y los metadatos de los 949 archivos de la aplicación con el árbol auditado. La prueba gráfica usa esa misma revisión instalada directamente desde el repositorio local en una máquina virtual Linux 6.12.123, Landlock ABI 6, Flatpak 1.16.6 y Freedesktop 26.08. Es una prueba independiente de la instalación del archivo. Los ensayos de fallos usan una compilación instrumentada aparte, sin distribución al usuario.
 
-### Limitación de la búsqueda instalada
+### Limitación de la búsqueda instalada en la primera 1.0
 
 La primera consulta sobre el origen de solo lectura con dos exclusiones mostró siete tarjetas protegidas. Al cambiar de tema, el verificador de la máquina virtual agotó 600 segundos sin confirmar a la vez las siete tarjetas y el indicador de fin. El recorrido terminó antes de sus comprobaciones posteriores al cierre. La causa queda pendiente de diagnóstico. No se puede concluir si falló la detección visual del ensayo o la aplicación.
 
@@ -73,7 +92,7 @@ umask 077
 /usr/bin/python3 -B util/paquetes.py probar
 ```
 
-La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfil desechable y la plataforma verificada. La compilación de referencia fija la fecha de exportación. El archivo indicado en la suma utiliza partes internas de tipo 0, sin compresión. Para obtener esa representación se usó `flatpak build-bundle` 1.16.6 con una compilación aislada de libostree 2025.2. El SHA-256 del archivo fuente de libostree se cotejó con el índice de Debian firmado, `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. La única modificación en el código de la herramienta afecta a la serialización de `finish_part` en `src/libostree/ostree-repo-static-delta-compilation.c`. Los bytes de `delta_part_content` se guardan directamente con identificador 0 y se calculan las sumas habituales. Véase el fragmento de construcción al final. El empaquetador predeterminado emplea XZ y genera otra suma externa. Compara entonces la revisión y las sumas instaladas. La instalación de prueba utiliza las herramientas de Debian sin modificaciones. La biblioteca de construcción queda fuera de la aplicación. Las operaciones de construcción no forman parte del programa instalado.
+La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfil desechable y la plataforma verificada. La compilación de referencia fija la fecha de exportación. El archivo 1.0 definitivo usa el empaquetador de Debian 13 sin modificar, con XZ. Los archivos históricos 1.0 inicial y 1.0.1 utilizan partes internas de tipo 0, sin compresión. Para obtener esa representación se usó `flatpak build-bundle` 1.16.6 con una compilación aislada de libostree 2025.2. El SHA-256 del archivo fuente de libostree se cotejó con el índice de Debian firmado, `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. La única modificación en el código de la herramienta afecta a la serialización de `finish_part` en `src/libostree/ostree-repo-static-delta-compilation.c`. Los bytes de `delta_part_content` se guardan directamente con identificador 0 y se calculan las sumas habituales. Véase el fragmento de construcción al final. El empaquetador predeterminado emplea XZ y genera otra suma externa. Compara entonces la revisión y las sumas instaladas. La instalación de prueba utiliza las herramientas de Debian sin modificaciones. La biblioteca de construcción queda fuera de la aplicación. Las operaciones de construcción no forman parte del programa instalado.
 
 ### Límites y decisiones pendientes
 
@@ -86,14 +105,31 @@ La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfi
 
 ### Identity and scope
 
-- [Usage and requirements](USO.md#english) · [Bundle SHA-256](../terceros/flatpak-1.0.1.sha256) · [SPDX inventory](../terceros/flatpak-1.0.1.spdx.json) · [Internal checksums](../terceros/publicacion-1.0.1.sha256).
-- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
+- [Usage and requirements](USO.md#english) · [Bundle SHA-256](../terceros/flatpak-1.0.sha256) · [SPDX inventory](../terceros/flatpak-1.0.spdx.json) · [Internal checksums](../terceros/publicacion-1.0.sha256).
+- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `fd1db152daac2b27a94f9dc8d33aa2500121ccb762c63261cf9efea8db03bb1d`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
 - The Linux application includes the program, models, readers, guide and licenses. The shared Freedesktop 26.08 Flatpak runtime is required. The program runs on the CPU and never downloads models.
 - Grant the source with `:ro`. This single folder is sufficient for search. Organizing also requires two private and separate writable areas. Existing catalogs and exported directories contain private information. Exclusions filter traversal within the source and operate at the application level. For kernel-level separation keep sensitive folders outside the entire granted tree.
 
-### Checks for 1.0.1
+### Checks for the definitive 1.0
 
-This update adds the optional `Ctrl+I` summary. The [guide](USO.md#save-an-optional-local-summary) explains the two access choices. The UI sends no queries, images or paths to the report writer. Ranges give approximate figures that can still say something about the session. Review the text before sharing.
+This edition is built from `main` and keeps every 1.0.1 feature. The displayed version, the bundled guide and the build tools changed. The results below apply to the package identified above or to its instrumented build, in a Debian 13 x86_64 lab with Linux 6.18, Landlock ABI 7, Flatpak 1.16.6, virtual X11 and synthetic data. No physical desktop or private collection was used.
+
+| Check | Observed result |
+|---|---|
+| Inputs | 160 of 160 external files match in size and SHA-256. |
+| Reproducing 1.0.1 | An unmodified clean clone produced the same payload and the same OSTree commit `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. |
+| Comparison with 1.0.1 | 942 of 948 files are identical. The guide, three modules holding the version text, the launcher and the component list changed. Models, readers and native libraries did not. |
+| Offline installation | Bundle installed in a disposable profile. All 951 files and their metadata, the OSTree commit and Freedesktop 26.08 match. The only permanent permission is `x11`. |
+| Organizing with the installed package | 7/7 copies with correct names, SHA-256 and modification times, 4 primary and 3 duplicates. Source intact, no access to exclusions, optional summary with mode 0600, exit 0. Only local display connections. |
+| Searching with the installed package | Only the read-only source and two exclusions. Two consecutive topics in the same session, both completed, with 5 photos and 2 videos. No writes or network, exit 0. This settles the question left open in the first 1.0. |
+| Instrumented lab | Passed `basicas`, `flatpak` and `privacidad`, plus separate runs of `exclusiones`, `buscador`, `privacidad_busqueda`, `selector`, `idiomas` and the window tests for search in Spanish and English, sample, memory, probe and interruption. |
+| Pending | A physical desktop with its compositor, a physical GPU, other distributions, large collections with this build, the `pantallas`, `etiquetas`, `escenas` and `escala` groups, and an independent audit. |
+
+The build from scratch exposed two undeclared builder dependencies, `libjsoncpp26` and `librsvg2-common`. Both are now listed in [constructor.tsv](../terceros/constructor.tsv).
+
+### Record for 1.0.1
+
+That revision added the optional `Ctrl+I` summary. The [guide](USO.md#save-an-optional-local-summary) explains the two access choices. The UI sends no queries, images or paths to the report writer. Ranges give approximate figures that can still say something about the session. Review the text before sharing.
 
 | Check | Observed result |
 |---|---|
@@ -112,9 +148,11 @@ The Flatpak uses the CPU. The experimental desktop implementation sets up an AMD
 
 In a separate test under concurrent load, a four-second Vulkan fence timeout with Mesa lavapipe on the CPU triggered CPU fallback. The test required active Vulkan and failed. No physical GPU performance was measured. An optional GPU path needs an isolated process without media access, CPU parity checks, device loss tests, containment checks and end-to-end measurements on real hardware.
 
-### Historical results for 1.0
+**Reference measurement.** On a shared x86_64 server with a single thread, a synthetic 12 MP JPEG took about 55 ms to decode, 85 ms to resize, 241 ms for OCR, 25 ms for face detection and 146 ms for CLIP. A GPU would only speed up that last part. Even if it were instant, full analysis would gain about 35% at most, and direct search, which skips OCR and faces, about twofold. This does not predict times on other machines. The proposed design is in [CONTINUAR.md](../CONTINUAR.md#isolated-gpu-engine-as-the-next-step).
 
-The following results and search incident apply to the [original edition](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) with [its own checksum](../terceros/flatpak-1.0.sha256). The update has its own checks above.
+### Historical results for the first 1.0
+
+The following results and search incident apply to the [original edition](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) with [its own checksum](../terceros/historico/flatpak-1.0-inicial.sha256). The update has its own checks above.
 
 The checks used generated files, exit codes and independent readers. No personal collections were used. A small fixture cannot cover every combination of files, storage devices, drivers or desktops.
 
@@ -131,7 +169,7 @@ The checks used generated files, exit codes and independent readers. No personal
 
 The installation check compares the 949 application files and their metadata with the audited tree. The GUI test uses that same commit installed directly from the local repository in a Linux 6.12.123 virtual machine with Landlock ABI 6, Flatpak 1.16.6 and Freedesktop 26.08. This is separate from the bundle installation test. Fault injection uses an instrumented build that is kept out of the application.
 
-### Installed search limitation
+### Installed search limitation in the first 1.0
 
 The first query on the read-only source with two exclusions displayed seven masked cards. When switching topics the virtual machine checker waited 600 seconds without confirming both seven cards and the completion indicator. That run ended before its post-exit checks. The cause is unresolved. The evidence cannot distinguish between a visual test detection issue and an application issue.
 
@@ -153,7 +191,7 @@ umask 077
 /usr/bin/python3 -B util/paquetes.py probar
 ```
 
-Outputs go to `build/flatpak/actualizacion/paquetes`. The `probar` subcommand uses a disposable profile and a verified runtime. The reference build fixes the export date. The checksummed file uses standard uncompressed inline parts of type 0. To obtain this representation, `flatpak build-bundle` 1.16.6 used an isolated build of libostree 2025.2. The libostree source archive SHA-256 verified against the signed Debian index was `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. The only tool source change affects serialization in `finish_part` in `src/libostree/ostree-repo-static-delta-compilation.c`. The bytes of `delta_part_content` are stored directly with identifier 0 and checksummed as usual. See the build snippet below. The default packager uses XZ and produces a different bundle checksum. Compare the commit and installed file checksums in that case. The installation test uses unmodified Debian tools. The build library stays outside the application. The installed application does not run build operations.
+Outputs go to `build/flatpak/actualizacion/paquetes`. The `probar` subcommand uses a disposable profile and a verified runtime. The reference build fixes the export date. The definitive 1.0 file uses the unmodified Debian 13 packager, with XZ. The historical first 1.0 and 1.0.1 files use standard uncompressed inline parts of type 0. To obtain that representation, `flatpak build-bundle` 1.16.6 used an isolated build of libostree 2025.2. The libostree source archive SHA-256 verified against the signed Debian index was `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. The only tool source change affects serialization in `finish_part` in `src/libostree/ostree-repo-static-delta-compilation.c`. The bytes of `delta_part_content` are stored directly with identifier 0 and checksummed as usual. See the build snippet below. The default packager uses XZ and produces a different bundle checksum. Compare the commit and installed file checksums in that case. The installation test uses unmodified Debian tools. The build library stays outside the application. The installed application does not run build operations.
 
 ### Limitations and remaining work
 
