@@ -552,6 +552,52 @@ def comprobar_red(ruta):
     print("Conexiones solo al socket UNIX de la pantalla local",conexiones)
     print("RED_FLATPAK_OK")
 
+def perfil_intacto():
+    """Never allow QA controls or the program to change the normal baseline."""
+    actual=huella_gestor(hogar)
+    temporal=temp()
+    if actual!=sin_programa or temporal!=inicial:
+        for etiqueta,base,final in (("gestor",sin_programa,actual),("temporales",inicial,temporal)):
+            print("Diferencias en",etiqueta,"· nuevos",len(final.keys()-base.keys()),
+                  "· ausentes",len(base.keys()-final.keys()),
+                  "· alterados",sum(base[k]!=final[k] for k in base.keys()&final.keys()),flush=True)
+    assert actual==sin_programa and temporal==inicial
+
+def persistencia_sintetica(principal,sonda,nombre,antes):
+    """Flatpak itself materializes --persist before any executable runs.
+    Isolate this negative control AFTER every normal-profile assertion.
+    El permiso ficticio se prueba al final, sin modificar la referencia.
+    """
+    perfil_intacto()
+    flag="--persist=.personal"
+    assert ".personal" not in sin_programa
+    destinos=(mapa(catalogos),mapa(copias))
+    alerta=lib.inotify_init1(os.O_NONBLOCK|os.O_CLOEXEC)
+    assert alerta>=0
+    try:
+        n=0
+        for ruta,t in antes.items():
+            if stat.S_ISREG(t[0]) or ruta in ("Lote","Lote/Fondo","Lote/Fondo/A","Reserva"):
+                assert lib.inotify_add_watch(alerta,os.fsencode(origen/ruta),0xfff|0x02000000)>=0
+                n+=1
+        assert n==13
+        pre=lanzar(principal+[flag,"--command=/usr/bin/true",nombre])
+        assert os.waitpid(pre,0)[1]==0
+        gestor=huella_gestor(hogar)
+        tipo,modo=gestor[".personal"]
+        assert tipo=="D" and stat.S_ISDIR(modo) and stat.S_IMODE(modo) in (0o700,0o750,0o755)
+        assert gestor=={**sin_programa,".personal":(tipo,modo)} and temp()==inicial
+        print("Gestor con permiso ficticio y sin aplicación · un directorio vacío añadido.",flush=True)
+        pre=lanzar(sonda+[flag,nombre,"negativo"])
+        assert os.waitpid(pre,0)[1]==0
+        assert huella_gestor(hogar)==gestor and temp()==inicial
+        assert not select.select([alerta],[],[],0)[0]
+    finally:
+        os.close(alerta)
+    assert mapa(origen)==antes and destinos==(mapa(catalogos),mapa(copias))
+    print("Flatpak. Persistencia, política de bus de sesión y entorno adicionales rechazados.")
+    print("GESTOR_PERSISTENCIA_OK")
+
 def inicios_sin_analisis(d,principal,permisos,nombre,antes):
     """Cold entry, read-only and catalog grants. No analysis, no selected library."""
     assert plano and len(permisos)==3
@@ -578,7 +624,7 @@ def inicios_sin_analisis(d,principal,permisos,nombre,antes):
             assert p.salida()==0
             assert not select.select([alerta],[],[],0)[0]
             assert not list(catalogos.iterdir()) and not list(copias.iterdir())
-            assert huella_gestor(hogar)==sin_programa and temp()==inicial
+            perfil_intacto()
             print("Inicio y cierre sin análisis con",cantidad,
                   "rutas · cero eventos sobre nueve archivos · catálogo y destino vacíos.",flush=True)
         finally:
@@ -614,11 +660,11 @@ if plano:
     pre=lanzar(sonda+[nombre])
     assert os.waitpid(pre,0)[1]==0
     for extra in ("--share=network","--filesystem=~/Muestra local/Álbum de ensayo:rw","--filesystem=~/Extra:ro",
-                  "--persist=.personal","--talk-name=org.example.Prueba","--env=ESCENARIO=desechable"):
+                  "--talk-name=org.example.Prueba","--env=ESCENARIO=desechable"):
         pre=lanzar(sonda+[extra,nombre,"negativo"])
         assert os.waitpid(pre,0)[1]==0
     print("Flatpak. Red, escritura en el origen y acceso a otra carpeta rechazados.")
-    print("Flatpak. Persistencia, política de bus de sesión y entorno adicionales rechazados.")
+    perfil_intacto()
     if Path("/ensayo/inicios-sin-analisis").is_file():
         inicios_sin_analisis(d,principal,permisos,nombre,antes)
     # No --command or --app-path. Network unavailable to the entire guest.
@@ -666,6 +712,8 @@ if observar:
 assert inicial==temp()
 assert estado_salida==0,estado_salida
 print("Sin restos en temporales. Cierre del ejecutable sin instrumentar.")
+if plano:
+    persistencia_sintetica(principal,sonda,nombre,antes)
 X.XCloseDisplay(d)
 os.kill(x,signal.SIGTERM)
 os.waitpid(x,0)

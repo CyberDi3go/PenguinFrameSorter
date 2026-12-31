@@ -87,6 +87,8 @@ Las siete fotos de equipos que quedaron sin etiqueta automática estaban entre l
 
 Haz el primer ensayo con un lote pequeño. **Solo en memoria** tiene un límite de 5.000 entradas y 128 MiB de catálogo. Un catálogo persistente permite retomar el trabajo. Antes de exportar, reserva espacio para las copias, las repeticiones y los archivos asociados. El tiempo depende de los contenidos únicos, el disco, la resolución, la duración de los vídeos y el procesador. Los ensayos de recuento o de búsqueda sobre vectores ya preparados no miden cuánto tardará la primera clasificación.
 
+En el [ensayo de 200.000 rutas](manual/RESULTADOS.md#prueba-de-200000-rutas-en-la-interfaz-actual) se comprobó el árbol completo al cerrar y al reanudar. Las dos carpetas excluidas no registraron accesos. Las rutas correspondían a ocho imágenes repetidas. Para estimar el tiempo de tu primera clasificación, usa una muestra desechable con imágenes y vídeos distintos.
+
 ### Revisar el código
 
 | Componente | Dónde empezar |
@@ -110,7 +112,7 @@ El programa no incorpora telemetría ni descarga modelos. El lanzador limita los
 
 La biblioteca persistente conserva datos privados. Si eliges contraseña al crearla, se cifran campos como las rutas y los vectores. Otros datos como tamaños, recuentos y números de categoría quedan visibles. Consulta [qué campos se protegen](manual/SEGURIDAD.md). Las copias conservan los metadatos de origen, incluida la ubicación si existe, y quedan sin cifrar. Flatpak conserva su instalación y puede mantener datos de su entorno. El modo en memoria es la opción para probar sin guardar una biblioteca.
 
-**Antes de probar el paquete**, consulta [qué ocurrió al cerrar](CONTINUAR.md#incidencia-pendiente-de-diagnóstico) y los [controles de esta entrega](manual/RESULTADOS.md#comprobaciones-tras-restringir-las-carpetas). Una compilación anterior de Flatpak terminó de forma anómala después de exportar. Los cambios de cierre necesitan validación en escritorios reales.
+**Antes de probar el paquete**, consulta [qué ocurrió al cerrar](CONTINUAR.md#incidencia-pendiente-de-diagnóstico) y los [controles de esta entrega](manual/RESULTADOS.md#comprobaciones-tras-restringir-las-carpetas). Una compilación anterior de Flatpak terminó de forma anómala después de exportar. Los cambios de cierre superaron [96 pruebas de ventana](manual/RESULTADOS.md#96-cierres-de-la-ventana-con-los-componentes-de-esta-revisión) y necesitan validación en escritorios reales.
 
 El [segundo cotejo de Debian](manual/RESULTADOS.md#segundo-cotejo-de-seguridad-del-31-de-diciembre) registró 337 avisos abiertos y uno sin determinar en 38 familias de paquetes fuente. Estas cifras actualizan la instantánea del día anterior que figura en las guías incluidas. Su aplicabilidad al programa sigue en revisión.
 

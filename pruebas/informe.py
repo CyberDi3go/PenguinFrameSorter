@@ -205,6 +205,13 @@ def paneles(datos,informe):
 def recursos(datos,informe):
     from tablas import tabla_archivos,tabla_gui,numero,en_ingles
     en=(base/"manual/RESULTS.md").read_text("utf-8")
+    actual=datos["escala-actual"]
+    assert actual.endswith("ESCALA_INTEGRIDAD_OK\n")
+    assert actual.count("Árbol íntegro, dos exclusiones sin sucesos y destino vacío.")==2
+    assert actual.count("['modo', 0]")==actual.count("['modo', 2]")==1
+    tabla,tamanos=tabla_gui(actual)
+    assert informe.count(tabla)==1 and all(n in informe for n in tamanos)
+    assert en.count(en_ingles(tabla))==1 and all(n.replace(".",",") in en for n in tamanos)
     tabla,tamanos=tabla_gui(datos["escala-conservacion"])
     assert informe.count(tabla)==1 and all(n in informe for n in tamanos)
     assert en.count(en_ingles(tabla))==1
@@ -405,6 +412,30 @@ def cierre_y_permisos(datos):
     assert datos["contexto-exacto"].startswith("CONTEXTO_FLATPAK_OK · 14 perfiles previstos y 105 rechazos previos al acceso.\n")
     assert "PAQUETES_LOCAL_OK · 18 rechazos" in datos["paquete-local-unico"]
     print("Cierres anómalos previos, controles de cierre y permisos de la nueva aplicación cotejados.")
+
+
+def repeticion_qt(datos):
+    t=datos["cierres-qt-actual"]
+    esperado=(base/"terceros/publicacion-flatpak.sha256").read_text("ascii")
+    for vuelta in range(1,13):
+        esperado+=f"Vuelta {vuelta} de 12\n"+datos["cierre-qt"]
+    assert t==esperado+"CIERRES_QT_OK\n"
+    print("Qt · doce series de ocho cierres, con las sumas actuales de Flatpak.")
+
+
+def control_gestor(datos):
+    t=datos["flatpak-control-gestor"].splitlines()
+    assert t[1]==datos["flatpak-actual"].splitlines()[-1]
+    assert t[2]=="Kernel invitado 7.3.11-arch1-2 x86_64"
+    assert t[8:11]==["assert huella_gestor(hogar)==sin_programa and temp()==inicial",
+                     "Fallo de aserción del verificador","FIN_VM_PFSORTER=81 errno=0"]
+    assert t[11]=="Recorrido interrumpido en el primer perfil. Sin resultado global."
+    assert t.count("Flatpak 1.16.6")==2 and t.count("sockets=x11;")==2
+    assert t[-5:]==["GESTOR_SOLO · Plataforma sin aplicación ni archivos de la muestra.",
+                    "Ensayo del gestor 0 nuevos 0 cambios 0 sólo permiso ficticio False",
+                    "Ensayo del gestor 1 nuevos 1 cambios 0 sólo permiso ficticio True",
+                    "Directorio sintético vacío · modo 0o40755","GESTOR_SOLO_OK"]
+    print("Flatpak · primer control interrumpido y efecto del permiso de persistencia reproducido por separado.")
 
 
 def bloqueo_actual(datos):
@@ -882,7 +913,9 @@ if __name__=="__main__":
     paquetes(datos)
     huellas_anteriores(datos)
     huellas_ensayo(datos)
+    control_gestor(datos)
     bloqueo_actual(datos)
+    repeticion_qt(datos)
     reconstruccion_actual(datos)
     cierre_y_permisos(datos)
     controles_actuales(datos)

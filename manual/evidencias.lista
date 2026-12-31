@@ -45,6 +45,7 @@ canal.txt
 catalogo.txt
 cien-mil.txt
 cierre-qt.txt
+cierres-qt-actual.txt
 cierres.txt
 codigos.txt
 color.txt
@@ -70,6 +71,7 @@ diversidad.txt
 duracion.txt
 ejemplos.txt
 equipos.txt
+escala-actual.txt
 escala-conservacion.txt
 escenas.txt
 estatico.txt
@@ -88,6 +90,7 @@ flatpak-bloqueo-actual.txt
 flatpak-bloqueo.txt
 flatpak-cierre.txt
 flatpak-conjunto.txt
+flatpak-control-gestor.txt
 flatpak-debian.txt
 flatpak-diagnostico.txt
 flatpak-local.txt

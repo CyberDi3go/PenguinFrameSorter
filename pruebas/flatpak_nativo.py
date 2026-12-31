@@ -74,7 +74,7 @@ def pantalla_activa(q):
     raise TimeoutError("Comprobación de inicio")
 
 
-def verificar():
+def verificar(solo_gestor=False):
     aceptar=entorno()
     sys.path.insert(0,str(Path.cwd()/"pruebas"))
     # Pre-launch a private session bus with no service activation directories.
@@ -108,7 +108,7 @@ def verificar():
     assert sum(1 for t in antes.values() if len(t)==12)==9
     vigilancia=[origen/p for p in ("Lote","Lote/Fondo","Lote/Fondo/A",
                   "Lote/Fondo/A/oculta.JPG","Reserva","notas.txt")]
-    if not aceptar:
+    if not aceptar or solo_gestor:
         vigilancia=[origen/k for k in antes]+[datos/"Catalogos",datos/"Copias"]
     # Preserve OSTree's hard links and modes on the private tmpfs.
     subprocess.run(["cp","-a","--no-preserve=ownership","/carga","/tmp/data/flatpak"],check=True)
@@ -130,6 +130,24 @@ def verificar():
                        env=valores,stdin=subprocess.DEVNULL,check=True)
         sin_programa=huella_gestor(Path.home())
         print("Flatpak · caché de bibliotecas presente antes de ejecutar la aplicación.")
+        if solo_gestor:
+            # Control the observer itself. No app entry point is called.
+            print("GESTOR_SOLO · Plataforma sin aplicación ni archivos de la muestra.")
+            assert ".personal" not in sin_programa
+            for n,extra in enumerate(([],["--persist=.personal"])):
+                subprocess.run([flatpak,"run","--user",*extra,"--command=/usr/bin/true",idapp],
+                               env=valores,stdin=subprocess.DEVNULL,check=True)
+                otro=huella_gestor(Path.home())
+                nuevos=otro.keys()-sin_programa.keys()
+                cambios=sum(otro.get(k)!=v for k,v in sin_programa.items())
+                print("Ensayo del gestor",n,"nuevos",len(nuevos),"cambios",cambios,
+                      "sólo permiso ficticio",nuevos=={".personal"},flush=True)
+                assert not cambios and (not nuevos if not n else nuevos=={".personal"})
+                if n:
+                    assert otro[".personal"][0]=="D"
+                    print("Directorio sintético vacío · modo",oct(otro[".personal"][1]),flush=True)
+                    assert not list((Path.home()/".var/app/local.pfsorter.PenguinFrameSorter/.personal").iterdir())
+            return
         registro=laboratorio/"control"
         orden=["/usr/bin/strace","--kill-on-exit","-f","-qq","-s","0","-e","signal=none",
                "-e","trace=execve,execveat,socket,connect,bind,listen,accept,accept4","-o",str(registro),
@@ -194,7 +212,13 @@ def comprobar_red(ruta,display):
 def ejecutar_banco():
     """Only trusted, local tools and a marked disposable deployment enter the test."""
     raiz=Path(__file__).resolve().parents[1]
-    if not __debug__ or raiz!=Path.cwd() or os.getuid()!=os.geteuid() or os.getuid()==0 or sys.argv[1:] not in ([],["--prefijo-local"]):
+    if not __debug__ or raiz!=Path.cwd() or os.getuid()!=os.geteuid() or os.getuid()==0:
+        raise SystemExit(1)
+    args=sys.argv[1:]
+    solo_gestor=args[-1:]==["--solo-gestor"]
+    if solo_gestor:
+        args=args[:-1]
+    if args not in ([],["--prefijo-local"]):
         raise SystemExit(1)
     sys.path[:0]=[str(raiz/d) for d in ("pruebas","util")]
     from despliegue import cotejar,lugar
@@ -203,7 +227,7 @@ def ejecutar_banco():
     cotejar(datos)
     # The host must provide Flatpak. Do not mount normal homes, desktop services,
     # personal bus addresses, /sys, physical devices or a display from outside.
-    local=sys.argv[1:]==["--prefijo-local"]
+    local=args==["--prefijo-local"]
     assert Path("/usr/local/bin/flatpak" if local else "/usr/bin/flatpak").is_file()
     base=Path("/tmp/PenguinFrameSorter")
     orden=["/usr/bin/bwrap","--unshare-all","--unshare-user","--as-pid-1","--die-with-parent",
@@ -246,13 +270,18 @@ import -version >/dev/null
 tesseract --version >/dev/null
 exec /usr/bin/unshare --user --map-current-user /usr/bin/python3 -I -B -u pruebas/flatpak_nativo.py --prueba
 """
+    if solo_gestor:
+        inicio=inicio.removesuffix("\n")+" --solo-gestor\n"
     orden+=["--chdir",base,"--","/bin/bash","--noprofile","--norc","-c",inicio]
     subprocess.run(orden,check=True,env={"PATH":"/usr/bin:/bin","LC_ALL":"C.UTF-8","HOME":"/inexistente"},
                    stdin=subprocess.DEVNULL,timeout=1400)
 
 
 if __name__=="__main__":
-    if sys.argv[1:]==["--prueba"]:
-        verificar()
+    if sys.argv[1:] in (["--prueba"],["--prueba","--solo-gestor"]):
+        solo=sys.argv[-1]=="--solo-gestor"
+        verificar(solo)
+        if solo:
+            print("GESTOR_SOLO_OK")
     else:
         ejecutar_banco()

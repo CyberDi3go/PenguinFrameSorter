@@ -261,6 +261,8 @@ Tras `util/paquetes.py probar`, el ensayo opcional para un constructor Debian 13
 /usr/bin/python3 -I -B pruebas/flatpak_nativo.py
 ```
 
+Para aislar los efectos del propio gestor, añade `--solo-gestor` al final en una pasada aparte. El control ejecuta únicamente `/usr/bin/true` dentro de Flatpak, repite el perfil normal y compara el cambio tras conceder un permiso ficticio de persistencia. Comprueba que se crea un único directorio vacío y que las ubicaciones vigiladas no reciben accesos. `GESTOR_SOLO_OK` solo acredita este control.
+
 El programa de prueba prepara la instalación, dos buses privados y una pantalla dentro de un recinto sin red y con almacenamiento temporal. `--prefijo-local` está reservado a constructores con una copia oficial de las herramientas previamente cotejada y montada en `/usr/local`. El banco no busca ni instala dependencias. Si Landlock no está disponible o su ABI es inferior a 5, espera `BLOQUEO_FLATPAK_OK`. En una CPU nativa con las protecciones requeridas, espera `FLATPAK_NATIVO_OK` tras analizar y exportar siete medios. Ningún estado cuenta como prueba del otro. No desactives protecciones para forzar ninguna de las dos ramas.
 
 ### Dos invitados de Flatpak

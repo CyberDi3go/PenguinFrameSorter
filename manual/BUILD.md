@@ -144,6 +144,8 @@ After `util/paquetes.py probar`, this optional Debian 13 x86_64 builder test use
 /usr/bin/python3 -I -B pruebas/flatpak_nativo.py
 ```
 
+To isolate effects of the package manager, append `--solo-gestor` in a separate run. This control only executes `/usr/bin/true` inside Flatpak, repeats the normal profile, then measures the change after a synthetic persistence grant. It checks for exactly one empty directory and no events in the watched locations. `GESTOR_SOLO_OK` covers only this control.
+
 The test stages the installation, two private buses and a display inside a temporary sandbox with no network. Use `--prefijo-local` only with an already verified copy of official tools mounted at `/usr/local`. It never searches for or installs dependencies. If Landlock is missing or its ABI is below 5, expect `BLOQUEO_FLATPAK_OK`. On a native machine with all protections, expect `FLATPAK_NATIVO_OK` after analyzing and copying seven items. Each result only covers the corresponding branch. Keep system protections enabled.
 
 ### Two Flatpak guests

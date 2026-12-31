@@ -1,0 +1,25 @@
+Resumen del primer control del perfil · instalación desde el paquete de ensayo
+f16f3c7766ecf407c0f3992d3a9390c1616634535a7bc59a9330f4d70a406535  PenguinFrameSorter-1.0-dev-x86_64.flatpak
+Kernel invitado 7.3.11-arch1-2 x86_64
+Flatpak 1.16.6
+sockets=x11;
+BARRERAS_FLATPAK_OK
+Flatpak. Persistencia, política de bus de sesión y entorno adicionales rechazados.
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+assert huella_gestor(hogar)==sin_programa and temp()==inicial
+Fallo de aserción del verificador
+FIN_VM_PFSORTER=81 errno=0
+Recorrido interrumpido en el primer perfil. Sin resultado global.
+Control separado del gestor · dos ejecuciones con el mismo resultado
+Freedesktop 26.08 · 13797 archivos con metadatos, 1949 directorios, 2520 enlaces sin seguir
+local.pfsorter.PenguinFrameSorter 964 archivos y metadatos de instalación cotejados
+Flatpak 1.16.6
+Landlock ABI no disponible
+[Context]
+sockets=x11;
+Flatpak · caché de bibliotecas presente antes de ejecutar la aplicación.
+GESTOR_SOLO · Plataforma sin aplicación ni archivos de la muestra.
+Ensayo del gestor 0 nuevos 0 cambios 0 sólo permiso ficticio False
+Ensayo del gestor 1 nuevos 1 cambios 0 sólo permiso ficticio True
+Directorio sintético vacío · modo 0o40755
+GESTOR_SOLO_OK

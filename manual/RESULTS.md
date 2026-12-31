@@ -64,6 +64,29 @@ The Freedesktop 26.08 x86_64 preflight and post-install comparison covered 13,79
 
 If the kernel does not allow Landlock, access must stop before a collection is opened. The native test of the installed package confirmed the refusal notice in both Spanish and English. The independent observer found nine unchanged entries and zero events in the source, catalog and destination. The only two connections used UNIX sockets to the test display. The package manager had created a library cache and a symlink before application startup. Neither changed, and the application added no files in the monitored locations. See `flatpak-bloqueo-actual.txt`. This checks refusal. A full workflow with Landlock requires another kernel.
 
+### 96 window shutdowns with the current components
+
+`cierres-qt-actual.txt` ties twelve runs of `pruebas/cierre_qt.py` to the Flatpak inventory. Each run exercised eight shutdowns, two per scenario. The real Qt window ran on an isolated display with a synthetic peer answering for the engine and no media open. Scenarios covered ordinary shutdown, a pending request, leaving the Qt event loop and an invalid final response. The second set of four switched language and theme. Each of the 96 sessions sent a single finish message. The test detected injected errors and discarded late replies. These trials did not reproduce termination by signal. The earlier post-export incident also requires testing the installed executable.
+
+### Current interface test with 200,000 paths
+
+This revision’s scale test required opening the library, paging, searching, closing and resuming with an encrypted catalog. For each run, the external verifier compared the full tree by SHA-256, names and attributes. It monitored two excluded branches with subfolders and canary files, six watch points in total. Both tree comparisons matched, all watches recorded zero events and the destination remained empty. The interface counted eight distinct items and 199,992 duplicates. Reopening reused all eight analyses.
+
+| Operation | Process time | Peak summed RSS | Page | Search | Search and page |
+|---|---:|---:|---:|---:|---:|
+| First scan | 1,655.051 s | 1,388,124 KiB | 0.6382 s | 0.5277 s | 1.0618 s |
+| Revalidate and resume | 1,760.745 s | 1,007,476 KiB | 0.3931 s | 0.2994 s | 0.4477 s |
+
+The catalog used 176,066,560 bytes and then 191,508,480. The aggregate RSS sampled every 0.25 s may count shared memory more than once. Timings include contention with other lab processes. `escala-actual.txt` used eight 96 × 96 PNGs with 25,000 hard links per image in the selection. Search in this table means a catalog filter. The lab build instruments the interface and uses tmpfs. Do not extrapolate these timings to 200,000 distinct files or to Flatpak.
+
+### Separating package manager and application activity
+
+The first partial-startup test on the installed bundle with the Arch kernel reached the window with no folders, exited with status 0 and caused no events on the nine monitored files. The combined profile and temporary-file comparison failed. The **verifier** exited with status 81. This interrupted the test before the other profiles and media analysis.
+
+A previous probe had deliberately requested `--persist=.personal` to check rejection of extra permissions. In two separate controls with Flatpak 1.16.6, the only command run inside the platform was `/usr/bin/true` with a fresh profile. A normal repeat added nothing. With the synthetic grant the package manager itself created one empty directory before any project code ran inside the sandbox. This accounts for an expected difference in the original comparison. Other differences during that attempt cannot be ruled out.
+
+See `flatpak-control-gestor.txt`. In the revised procedure, normal checks must pass against the profile without the synthetic grant. Only then is the persistence control run. Tests use disposable profiles separate from user accounts.
+
 ## Test environment
 
 - Debian 13 on x86_64, Linux 6.18.64, a quota equivalent to four CPUs and a 16 GiB memory limit. No physical GPU was available. Test data consisted of synthetic fixtures and explicitly selected external test assets described below.

@@ -87,6 +87,8 @@ All seven equipment photographs missing the automatic label appeared among the t
 
 Start with a small test batch. **Memory only** is capped at 5,000 entries and a 128 MiB catalog. A saved catalog supports resuming. Before export, allow room for all copies, repetitions and associated files. Time depends on unique content, storage, resolution, clip duration and processor. File counting and search over precomputed vectors do not measure first-pass classification time.
 
+The [200,000-path test](manual/RESULTS.md#current-interface-test-with-200000-paths) checked the whole tree after closing and resuming. Neither excluded folder recorded access. The paths represented eight repeated images. To estimate the time for a first classification, use a disposable sample of different images and videos.
+
 ### Explore the code
 
 | Component | Where to start |
@@ -110,7 +112,7 @@ The app has no telemetry and never downloads models. Its launcher confines proce
 
 A persistent library retains private data. If you choose a password at creation, fields such as paths and embeddings are encrypted. Other fields, including file sizes, counts and category numbers, remain visible. Review [which fields are protected](manual/SAFETY.md). Copies keep embedded metadata, including location where present, and remain unencrypted. Flatpak retains its installation and can keep runtime data. Use the in-memory mode for a trial without a saved library.
 
-**Before testing the package**, review [the exit incident](CONTINUAR.md#exit-status-still-under-investigation) and [the checks for this build](manual/RESULTS.md#checks-after-restricting-folder-access). An earlier Flatpak build terminated unexpectedly after export. Changes to the shutdown path need validation on real desktops.
+**Before testing the package**, review [the exit incident](CONTINUAR.md#exit-status-still-under-investigation) and [the checks for this build](manual/RESULTS.md#checks-after-restricting-folder-access). An earlier Flatpak build terminated unexpectedly after export. The shutdown changes passed [96 window tests](manual/RESULTS.md#96-window-shutdowns-with-the-current-components) and need validation on real desktops.
 
 The [second Debian check](manual/RESULTS.md#second-security-check-on-31-december) found 337 open advisories and one undetermined record across 38 source package families. These figures update the previous day’s snapshot in the bundled guides. Applicability to the application remains under review.
 

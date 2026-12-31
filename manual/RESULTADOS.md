@@ -64,6 +64,29 @@ El control previo de Freedesktop 26.08 para x86_64 y el cotejo posterior abarcar
 
 Cuando el núcleo no permite utilizar Landlock se espera detener el acceso antes de abrir una colección. En la prueba nativa de la instalación se confirmó el aviso de bloqueo en español e inglés. El verificador independiente observó nueve entradas intactas y cero eventos en origen, catálogo y destino. Solo aparecieron dos conexiones UNIX a la pantalla de prueba. El gestor había creado una caché de bibliotecas y un enlace antes de ejecutar el programa. Ambos quedaron sin cambios y la aplicación no añadió archivos en los lugares vigilados. Véase `flatpak-bloqueo-actual.txt`. Es una prueba del bloqueo. El recorrido con Landlock activo requiere otro núcleo.
 
+### 96 cierres de la ventana con los componentes de esta revisión
+
+`cierres-qt-actual.txt` vincula al inventario del Flatpak doce pasadas de `pruebas/cierre_qt.py`. Cada pasada realizó ocho cierres, dos por escenario. Se utilizó la ventana de Qt en una pantalla aislada, con un interlocutor de prueba que respondía en lugar del motor y sin abrir medios. El ensayo incluyó la salida ordinaria, una petición aún pendiente, la salida del bucle de Qt y una respuesta final inválida. El segundo grupo de cuatro cambió de idioma y tema. En los 96 casos se observó un único mensaje de fin por sesión. La prueba detectó los errores inducidos y descartó las respuestas tardías. No se reprodujo una terminación por señal en estos ensayos. La incidencia tras una exportación completa exige verificar también el ejecutable instalado.
+
+### Prueba de 200.000 rutas en la interfaz actual
+
+La prueba de escala de esta revisión requería abrir la biblioteca, paginar y buscar, cerrar y reanudar con el catálogo cifrado. En cada apertura el verificador externo comparó el árbol completo mediante SHA-256, nombres y atributos. Vigiló dos ramas excluidas con subcarpetas y archivos testigo, seis puntos en total. Las dos veces el árbol coincidió, los puntos vigilados registraron cero eventos y el destino siguió vacío. La interfaz contó ocho contenidos principales y 199.992 repeticiones. La reapertura reutilizó los ocho análisis.
+
+| Operación | Tiempo del proceso | Máx. suma RSS | Página | Búsqueda | Búsqueda y página |
+|---|---:|---:|---:|---:|---:|
+| Primera apertura y análisis | 1.655,051 s | 1.388.124 KiB | 0,6382 s | 0,5277 s | 1,0618 s |
+| Revalidación y reanudación | 1.760,745 s | 1.007.476 KiB | 0,3931 s | 0,2994 s | 0,4477 s |
+
+El catálogo ocupó 176.066.560 bytes y después 191.508.480. La suma de RSS observada cada 0,25 s puede contar memoria compartida más de una vez. Los tiempos incluyen la competencia con otros procesos de prueba. En `escala-actual.txt` se emplearon ocho PNG de 96 × 96 píxeles con 25.000 enlaces físicos por imagen en la selección. La búsqueda de la tabla es un filtro del catálogo. La compilación de laboratorio instrumenta la interfaz y usa tmpfs. No extrapoles estos tiempos a 200.000 archivos distintos ni al Flatpak.
+
+### Separar la actividad del gestor de la aplicación
+
+En el primer ensayo de arranques parciales con la instalación real y el núcleo de Arch, la aplicación abrió la ventana sin carpetas, cerró con estado 0 y no provocó eventos en los nueve archivos vigilados. Falló la comprobación conjunta del perfil y los temporales. El **verificador** terminó con estado 81. Ese ensayo quedó interrumpido antes de los demás perfiles y del análisis.
+
+Una sonda previa había solicitado a propósito `--persist=.personal` para comprobar que la aplicación rechaza permisos adicionales. En dos controles externos con Flatpak 1.16.6 se ejecutó únicamente `/usr/bin/true` dentro de la plataforma, con un perfil nuevo. La repetición normal no añadió nada. El permiso ficticio hizo que el propio gestor creara un directorio vacío, antes de que hubiera código del proyecto ejecutándose en el recinto. Esto explica una diferencia esperable en la comparación antigua. No permite excluir otras diferencias en aquel intento.
+
+Se conserva `flatpak-control-gestor.txt`. En el procedimiento revisado, las comprobaciones ordinarias deben pasar contra el perfil sin el permiso ficticio. Solo después se lanza el control de persistencia. Los ensayos se ejecutan en perfiles desechables independientes de los del usuario.
+
 ## Banco de pruebas
 
 - Constructor x86_64 con Debian 13, Linux 6.18.64, cuota equivalente a cuatro CPU, límite de memoria de 16 GiB y sin GPU física disponible para las pruebas. Los ensayos generan material artificial. En `ejemplos.txt` se emplean además archivos de prueba de tres paquetes fuente verificados. El ensayo `camaras.txt` usa ejemplos de dos paquetes fuente adicionales de Debian sin incluirlos en la distribución. La medición `escenas.txt` utiliza material de referencia de TorchVision y scikit-image reservado para evaluar las categorías. Los casos con almacenamiento en tmpfs no miden el rendimiento de discos físicos.
