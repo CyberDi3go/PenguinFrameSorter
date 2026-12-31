@@ -218,8 +218,8 @@ def packages():
         para(x+14, 406, body, w-28, 4, 11.6, 15.3)
     steps(518,[
         (xlate("Usa solo la muestra desechable", "Use the disposable sample only"),
-         xlate("Extrae Muestra-PenguinFrameSorter.tar.zst en privado. No incluyas recuerdos personales, carpetas sincronizadas ni ubicaciones compartidas.",
-               "Extract Muestra-PenguinFrameSorter.tar.zst in a private location. Keep personal photos, synced folders and shared locations outside this test.")),
+         xlate("PFS-Flatpak ya incluye la muestra. Para el portable, extrae Muestra-PenguinFrameSorter.tar.zst en privado. Evita carpetas compartidas o sincronizadas.",
+               "PFS-Flatpak includes the sample. For the portable build, extract Muestra-PenguinFrameSorter.tar.zst privately. Avoid shared or synced folders.")),
         (xlate("Verifica antes de abrir o instalar", "Check before opening or installing"),
          xlate("Lee SEGURIDAD.md y AVISOS.md. Coteja SHA-256 con una referencia de confianza. Una suma suministrada junto al archivo no prueba por sí sola quién lo publicó.",
                "Read SAFETY.md and AVISOS.md. Compare SHA-256 with a trusted reference. A checksum delivered with a file cannot by itself establish the publisher.")),

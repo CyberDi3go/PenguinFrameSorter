@@ -12,7 +12,7 @@ Un proyecto de <strong>CyberDi3go</strong> · Código propio creado íntegrament
 > [!WARNING]
 > **En desarrollo · Solo para pruebas con archivos desechables.** La primera versión estable prevista es **1.0**. Todavía no hay un lanzamiento. Se están validando el aislamiento, las copias y la clasificación.
 >
-> El informe conserva ensayos de diferentes etapas. Quedan en curso las comprobaciones del archivo comprimido, la reconstrucción y el recorrido de Flatpak. El cotejo integral de las evidencias requiere completar estos registros.
+> El portable de Arch completó las pruebas de búsqueda, exclusiones y copias con datos sintéticos. En Flatpak hubo [dos cierres anómalos en emulación](manual/RESULTADOS.md#cierres-en-el-invitado-debian), uno con código 107. Aún se investiga la causa. Lee la [última revisión de dependencias](manual/RESULTADOS.md#segundo-cotejo-de-seguridad-del-31-de-diciembre) antes de probar.
 
 [Probar en Linux](#probar-en-linux) · [Buscar](#buscar-en-una-carpeta-al-momento) · [Mediciones](#qué-encontró-en-las-pruebas) · [Seguridad](manual/SEGURIDAD.md) · [Desarrollo](CONTINUAR.md)
 
@@ -48,7 +48,7 @@ Esta rama contiene código en desarrollo. GitHub no distribuye una versión inst
 | [Portable x86_64](manual/EMPEZAR.md) | Sin instalación. Permite indicar carpetas locales independientes. Necesita las funciones de aislamiento descritas en la guía. Se ha probado en entornos de laboratorio de Arch, Debian 13 y Ubuntu 24.04 |
 | [Windows](plataformas/windows/README.md) | Investigación de aislamiento y rutas. No existe todavía una aplicación para instalar en Windows |
 
-**Prueba de Flatpak sin descargas.** Sigue primero la [guía de verificación](manual/COMPROBAR.md) y comprueba la procedencia de ambos archivos y sus sumas por un canal de confianza. Si la protección falla, detente. Los paquetes de desarrollo carecen de firma de un editor reconocido y no se publican en Flathub.
+**Prueba de Flatpak sin descargas.** Sigue primero la [guía de verificación](manual/COMPROBAR.md) y comprueba la procedencia de ambos archivos y sus sumas por un canal de confianza. Si la protección falla, detente. Los paquetes de desarrollo carecen de firma de un editor reconocido y no se publican en Flathub. Las [sumas de ensayo](terceros/ensayo.sha256) permiten contrastar las descargas con esta revisión. La [guía del archivo conjunto](manual/LEEME-FLATPAK.txt) explica cómo probar ambos paquetes y la muestra con una sola descarga.
 
 ```sh
 flatpak install --user --bundle --no-related --no-deps ./PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak
@@ -65,7 +65,7 @@ Flatpak expone tres directorios dedicados **antes** de que se elija una subcarpe
 └── Copias/           ← vacío al empezar
 ```
 
-Abre la aplicación desde el menú. Comprueba el aislamiento. En la prueba de recuento excluye `Familia` y `Privado` y deja incluida `Familia antigua`. Deben aparecer siete rutas, cuatro contenidos principales y tres copias exactas adicionales. **Simular** no inicia la exportación. Si confirmas las copias de esta muestra, comprueba los siete resultados. La [guía de Flatpak](manual/FLATPAK.md) explica los permisos, las limitaciones y la desinstalación.
+Abre la aplicación desde el menú. Comprueba el aislamiento. En la prueba de recuento excluye `Familia` y `Privado` y deja incluida `Familia antigua`. Deben aparecer siete rutas, cuatro contenidos principales y tres copias exactas adicionales. **Simular** no inicia la exportación. Si confirmas las copias de esta muestra, [comprueba los siete nombres, tamaños y sumas](manual/RESULTADOS.md#verificar-las-siete-copias-de-la-muestra). La [guía de Flatpak](manual/FLATPAK.md) explica los permisos, las limitaciones y la desinstalación.
 
 ### Buscar en una carpeta al momento
 
@@ -103,9 +103,21 @@ En [81 imágenes](pruebas/evidencia/buscar-equipos.txt), «capturas de pantalla�
 
 En concreto, el clasificador acertó con 21 de las 28 fotos nuevas de aparatos y propuso revisar las otras siete. Dos fotos recibieron además una etiqueta incorrecta de videojuego. Son ensayos pequeños. Consulta el [informe completo](manual/RESULTADOS.md) y [cómo se mide el buscador](manual/BUSCAR.md#qué-encontró-la-búsqueda-directa) antes de extrapolar los resultados.
 
+**¿Qué cambia al usar la biblioteca?** Probamos las dos funciones con las [mismas 70 imágenes](pruebas/evidencia/juegos.txt) del primer ensayo de búsqueda. Un juego cuenta también como captura. FP significa falsos positivos. Las dudas requieren revisión antes de aceptar la etiqueta.
+
+| Tema | Aciertos de búsqueda | FP de búsqueda | Aciertos automáticos | FP automáticos | Positivas en duda | Dudas totales |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Capturas | 29/30 | 6 | 28/30 | 0 | 2 | 3 |
+| Equipos | 20/28 | 1 | 21/28 | 0 | 7 | 10 |
+| Juegos | 16/20 | 1 | 13/20 | 2 | 3 | 12 |
+
+Para encontrar la captura de una partida, empieza por **Buscar con IA**. En este lote, el buscador encontró tres juegos más que el etiquetado automático. Al revisar las doce dudas de la biblioteca se podían recuperar tres aciertos. Cuatro juegos quedaron fuera de ese filtro incluso contando las dudas. Si falta un resultado, prueba otra descripción o amplía la lista del buscador.
+
 ### Encontrar una escena en un vídeo
 
 Al filtrar por un tema, el visor puede abrir el vídeo en la primera muestra que coincide con ese tema, una vez que autorizas la vista. En [16 clips de prueba](pruebas/evidencia/cortes-fauna.txt), el motor muestreó los 48 tramos y las 16 vistas coincidieron con la consulta directa por tiempo. Los clips se construyeron con fotos. El muestreo puede omitir escenas breves y confundir temas.
+
+En otra [prueba con apariciones de medio segundo](pruebas/evidencia/breves.txt), el buscador llegó a muestrear la escena buscada en **4/8** vídeos positivos con el perfil Equilibrado y en **6/8** con Máxima precisión. Que la escena esté en una muestra no garantiza que la IA la reconozca.
 
 ### Revisar el código
 

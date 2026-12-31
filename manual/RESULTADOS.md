@@ -29,9 +29,24 @@ Se esperaba que los 32 módulos Python examinados entre las dos variantes de la 
 
 En el cotejo del rastreador público de Debian se esperaban versiones al menos iguales a las reparaciones registradas para trixie y un recuento separado de casos sin cerrar. Se comprobaron 2.160 registros resueltos sin observar una versión de referencia anterior a la corrección. Había 334 registros abiertos y uno sin determinar en los paquetes fuente relacionados. La aplicabilidad de cada uno al código incluido requiere análisis adicional. Véanse `AVISOS.md` y `avisos.txt`. En `pendientes.txt` figuran los 335 identificadores únicos asociados a 37 familias de fuentes. Son 329 referencias CVE y seis provisionales de Debian. No se asigna a PenguinFrameSorter una cifra de vulnerabilidades a partir de esos datos.
 
+El verificador de resultados enlaza cada aviso con su familia, versión de referencia y recuento de archivos directos en el inventario de 125 paquetes. Comprueba también las distribuciones de estado y urgencia. Conservar cero archivos directos no descarta el uso del código. Por ejemplo, se recompilan Tesseract y ZBar y se enlazan componentes de glibc. Antes de una publicación estable se debe determinar qué avisos afectan a lo que se ejecuta y actualizar o mitigar lo necesario. Consulta [la revisión y sus límites](AVISOS.md).
+
 El inventario de procedencia se regeneró a partir de las referencias fijadas. Se esperaba reproducir el JSON y contrastar su forma con el esquema del proyecto SPDX para la versión 2.3. Se comprobaron 137 entradas con SHA-256 y 137 relaciones alcanzables desde el documento. Se verificó la sintaxis de 135 ubicaciones con HTTPS sin consultarlas. Al retirar un campo obligatorio y al romper una relación en dos copias en memoria, los verificadores rechazaron ambas. `inventario.txt` y `spdx.txt` se refieren a esta comprobación. La licencia declarada de cada componente no queda acreditada por el formato del inventario.
 
 El constructor verifica también cada archivo ELF con `readelf`. Con prioridad de ejecución baja y otros trabajos en curso, la consulta de símbolos de LLVM superó el límite de 20 segundos de pared. El control interrumpió la inspección. Se repitió completo con prioridad ordinaria y se amplió a 120 segundos el límite por archivo de la herramienta de construcción, manteniendo las comprobaciones y los límites de la aplicación.
+
+### Segundo cotejo de seguridad del 31 de diciembre
+
+A las 01:25 UTC del 31 de diciembre de 2026 se contrastó el [inventario del portable](../terceros/portable/componentes.tsv) con una [segunda consulta de los índices firmados](../pruebas/evidencia/cotejo-debian.txt) de Debian. Se comprobaron la firma con `sqv`, la rama, la vigencia, la fecha y las sumas del índice. Las versiones, las arquitecturas, el origen y los SHA-256 de los **125 paquetes** coincidieron con los candidatos disponibles. De ellos, 115 procedían de trixie y 10 de trixie-security. Se rechazaron cinco discrepancias simuladas. El cotejo cubre los componentes Debian indicados, sin instalar actualizaciones.
+
+El [rastreador de seguridad](https://security-tracker.debian.org/tracker/data/json) obtenido por HTTPS indicó una última modificación a las 00:44:29 UTC. Su tamaño fue de 106.010.528 bytes y su SHA-256 fue `bf640769c8c5ddf591e707b48f02fefe47fad0eac60173b9452b54c39d785c9d`. Este JSON se obtuvo por separado. La firma de los índices no lo autentica. El [resumen](../pruebas/evidencia/avisos-recientes.txt) y el [detalle](../pruebas/evidencia/pendientes-recientes.txt) actualizan la fotografía de [AVISOS.md](AVISOS.md). Quedaban **337 registros abiertos y uno sin determinar** en 38 familias. Ninguna de las 2.160 correcciones registradas como resueltas por Debian exigió otra versión de las referencias correspondientes. El programa de escritorio no hace estas consultas.
+
+Hay tres identificadores adicionales respecto al cotejo anterior. La revisión de uso en el proyecto distingue estas rutas.
+
+- `CVE-2026-137063` pertenece a Leptonica. El flujo normal de OCR de `pfsorter/privacidad.py` envía a Tesseract los píxeles en escala de grises y sus dimensiones mediante `SetImage`. El descriptor del archivo original permanece fuera de ese proceso. Hace falta revisar también las vías internas de las bibliotecas.
+- `CVE-2026-162442` y `CVE-2026-162672` corresponden a SQLite. La instantánea consultada carecía de una descripción suficiente para descartar su alcance. `almacen.restringir` activa el modo defensivo y deshabilita la carga de extensiones, las vistas, los disparadores, la confianza en el esquema y las bases adjuntas. El proyecto exige un catálogo propio. Nunca abras catálogos de terceros.
+
+Los registros de familia no establecen que una ruta concreta esté afectada. Tampoco una versión al día demuestra que sea segura. La revisión de aplicabilidad, las dependencias ajenas a Debian y una evaluación independiente siguen pendientes. Usa solo las pruebas artificiales.
 
 ### Matrices y memoria nativa
 
@@ -42,6 +57,61 @@ Se compararon 80 productos de matrices con referencias de doble precisión. Tamb
 El comprobador aceptó dos contextos previstos y rechazó 31 alteraciones. Flatpak 1.16.6 generó por separado nueve perfiles reales. Pasó el perfil esperado y se rechazaron los ocho con red, IPC compartido, escritura en originales, otra ubicación, persistencia, permisos en uno de los dos buses o variables de entorno adicionales. La evaluación de un perfil es previa a abrir una colección. Véanse `contexto-flatpak.txt` y `permisos-reales.txt`.
 
 Tres exportaciones locales de la base mínima con la misma fecha fijada produjeron el mismo identificador de contenido OSTree. Los archivos de paquete variaron en ocho bytes que codifican la hora de empaquetado. Las sumas se comprueban para cada entrega concreta. El preparador rechazó 18 entradas manipuladas o incoherentes en un perfil desechable. Véanse `flatpak-base-repetida.txt`, `paquetes-local.txt` y la [guía de Flatpak](FLATPAK.md).
+
+#### Bloqueo cuando falta Landlock
+
+El entorno de construcción x86_64 devolvió `ENOSYS` al consultar la versión de Landlock. Se esperaba que el Flatpak real no abriese una colección ni escribiese en la carpeta de catálogo o copias. `flatpak-bloqueo.txt` registra el despliegue de prueba sobre memoria temporal, los permisos y el diálogo bilingüe de bloqueo, reconocido por un verificador externo. Las nueve entradas artificiales y sus atributos quedaron intactos. Se observaron cero eventos en las tres carpetas vigiladas y sus elementos de prueba. Desde la ejecución del lanzador hubo dos conexiones al socket UNIX de la pantalla sintética y ningún uso observado de las familias de red examinadas. **No ejecutada** la ruta positiva con Landlock en CPU nativa. El portable utiliza otro aislamiento.
+
+En el desarrollo del banco faltaron enlaces de utilidades del sistema, un proceso auxiliar de D-Bus sobrevivió al cierre y una enumeración del propio verificador cambió la hora de acceso de los directorios. La repetición usó herramientas verificadas en un prefijo privado, dos buses desechables independientes e instaló la vigilancia con el inventario obtenido sin actualizar la hora de acceso. Se comprobó el estado justo antes de iniciar el programa y nuevamente después de cerrarlo. La aplicación se mantuvo sin instrumentación.
+
+#### Reconstrucción del portable
+
+Se esperaba reproducir el archivo comprimido a partir de una extracción limpia, sin acceso a la red. Se usó un segundo árbol del kit de construcción en el mismo equipo y el mismo conjunto de herramientas. Se verificaron los paquetes y modelos, se recompilaron los componentes propios y las bibliotecas previstas por la receta y se regeneraron las anclas de texto. La [comprobación de reconstrucción](../pruebas/evidencia/reconstruccion.txt) compara el lanzador, el inventario del núcleo y la lista completa con [los tres valores de referencia](../terceros/publicacion.sha256). También se comparó el archivo comprimido entero byte por byte con el ensayado en Arch.
+
+Después se actualizaron las pruebas, las instrucciones de desarrollo y la preparación del archivo de muestra conjunta. El kit final conserva los mismos insumos de compilación, código ejecutado y dieciséis guías del programa. La comparación cubre una reconstrucción con el mismo constructor. Repetirla en una máquina independiente y cotejar la identidad de quien distribuye los binarios sigue pendiente.
+
+#### Cierres en el invitado Debian
+
+En [un intento con traza externa](../pruebas/evidencia/flatpak-cierre.txt), la interfaz completó la simulación sin escribir en el destino y volvió de la exportación. Al pedir el cierre, el estado devuelto por `waitpid` para el proceso observado fue distinto de cero. El código 81 que figura en el registro es el del banco del invitado. El observador no conservó el estado numérico de la aplicación ni llegó al cotejo externo de las siete copias, la red y los temporales. Ese intento queda **sin validar**.
+
+El observador se modificó para registrar el código de salida, conservar los cotejos independientes tras un cierre anómalo y mantener el rechazo de todo estado distinto de cero. En la [primera repetición](../pruebas/evidencia/flatpak-debian.txt) el proceso devolvió 0. En una [segunda ejecución con las mismas imágenes de arranque](../pruebas/evidencia/flatpak-salida.txt) devolvió **107**. El supervisor utiliza ese código cuando la interfaz no sale correctamente o se corta la comunicación mientras se responde. El registro por sí solo no distingue ambas posibilidades.
+
+En la ejecución que devolvió 107 se comprobaron por separado los siete contenidos, nombres y tiempos de acceso y modificación. El origen permaneció intacto, sin accesos a las dos ramas excluidas ni al documento de control. Hubo cuatro rutas con fallo de análisis visual y ninguna conexión de red observada. El verificador rechazó el cierre. La ejecución con código cero no invalida este resultado.
+
+Para comparar los cierres, se repitió el recorrido completo en dos entornos de ejecución del portable con la misma muestra B y la CPU nativa del laboratorio. Tanto en Arch como en Debian 13, el [observador de cierre](../pruebas/evidencia/cierres.txt) registró estado cero, siete medios verificados, ninguna ruta en carpetas de fallo visual y cero eventos en las exclusiones. Los dos usos de X11 terminaron sin restos en las zonas vigiladas. Estos controles usan el aislamiento del portable. El caso de Flatpak en emulación sigue separado.
+
+#### Instalación local y recorrido de Flatpak
+
+El objetivo era contrastar los paquetes, bloquear cambios de permisos antes del acceso y completar la prueba B con la aplicación de distribución. Se exportaron la base y la aplicación con Flatpak 1.16.6. Se probaron dos instalaciones desechables independientes. Una usó la base empaquetada y la aplicación desde el repositorio local OSTree. La otra instaló sin conexión ambos archivos `.flatpak` de esta entrega. Las dos dieron las mismas referencias y revisiones, metadatos de instalación, rutas, contenidos y permisos de ejecución. Se cotejaron 16 archivos de la base y 964 de la aplicación. Véanse [el despliegue](../pruebas/evidencia/despliegue.txt), [la comparación](../pruebas/evidencia/flatpak-local.txt) y [las sumas de ensayo](../terceros/ensayo.sha256).
+
+Los dos invitados arrancaron con copias verificadas del primer despliegue. Usaron el mismo entorno mínimo de Debian 13 con dos núcleos distintos, CPU emulada con QEMU TCG y pantalla X11 sintética. Carecían de tarjeta de red, carpetas compartidas y portapapeles del anfitrión. Las sondas de ocho funciones de aislamiento denegaron 24 intentos de abrir sockets por invitado. El selector no pudo leer las fotos. El lector de una subcarpeta no pudo leer su carpeta superior. En cada núcleo se rechazaron seis cambios de permisos antes de autorizar ubicaciones. Se ensayaron red, escritura sobre el origen, otra carpeta, persistencia, acceso extra al bus de sesión y una variable de entorno.
+
+| Núcleo | Copias verificadas | Rutas en carpetas de fallo de análisis | Conexiones a pantalla local | Directorios de plataforma al cerrar | Archivos en la carpeta privada de la aplicación |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [6.12.122+deb13-amd64](../pruebas/evidencia/flatpak-debian.txt) | 7/7 | 4 | 2 | 8 | 0 |
+| [7.3.11-arch1-2](../pruebas/evidencia/flatpak-arch.txt) | 7/7 | 4 | 2 | 8 | 0 |
+
+Se vigiló por separado el inicio ordinario desde la ejecución del lanzador, incluidos los hijos. Todas las conexiones observadas fueron al socket UNIX de la pantalla. No se observaron sockets de red ni escuchas. Se marcó un par de exclusiones. La simulación dejó vacío el destino. Tras la autorización se conservaron los originales y se verificaron los siete nombres, tamaños, sumas SHA-256 y tiempos de acceso y modificación. Las tres copias adicionales quedaron en `Repetidas`. Las ramas excluidas y el documento de control no registraron eventos. No quedaron restos en los temporales del ensayo. La instalación, el catálogo elegido y las copias sí persisten.
+
+La columna de fallos cuenta rutas de salida, incluidas las limitaciones de tiempo de la visión bajo emulación. El recorrido comprueba el tratamiento del fallo y la integridad. Para comprobar la inferencia se usaron los ensayos nativos del portable. Quedan sin validar la inferencia satisfactoria dentro del Flatpak en una CPU física con Landlock y el comportamiento en escritorios completos con la política de cada distribución.
+
+Dos intentos iniciales agotaron la espera de 1.200 segundos del observador de arranque. Se amplió a 3.000 segundos solo la espera externa. Un arranque del invitado Debian se detuvo durante la inicialización de su reloj virtual y se repitió con la misma imagen. Se descartó otro ensayo anterior con reloj por instrucciones que no completó la sesión. Los resultados de la tabla proceden de los recorridos completos. Los tiempos de la emulación no sirven como previsiones de uso.
+
+En el [archivo de descarga conjunta](../pruebas/evidencia/flatpak-conjunto.txt) se comprobaron 63 archivos y 23 directorios. La extracción por separado con los entornos regionales `C` y `C.UTF-8` de Arch reprodujo ambos paquetes y la muestra, con sus nombres y fechas, sin archivos con permiso de ejecución en el árbol extraído. La instalación de los paquetes es un paso voluntario adicional.
+
+#### Búsqueda con el portable de Arch extraído
+
+Con [X11](../pruebas/evidencia/buscar-arch-x11.txt) y [Xwayland](../pruebas/evidencia/buscar-arch-xwayland.txt) se verificaron y extrajeron de nuevo el portable y la muestra en Arch. El ejecutable de distribución no lleva órdenes de ensayo. El observador externo manejó cada interfaz con una pantalla de laboratorio. Seleccionó la carpeta de la prueba B, marcó dos exclusiones, comprobó sus dos casillas y confirmó la búsqueda. Se esperaban dos consultas por sesión, en total cuatro, sin abrir las ramas excluidas ni crear bases o copias. Se verificó el recuento al incluir también las coincidencias débiles. Esta comprobación mide disponibilidad y privacidad. El acierto del orden se mide por separado.
+
+En ambos entornos se completaron las consultas «playa» y «perro» sin cambiar de origen. Se observaron cinco fotos, dos vídeos y siete tarjetas ocultas en cada una. El titular de las selecciones X11 no cambió. Cero eventos en las exclusiones, catálogo y destino. Se conservaron todos los bytes y atributos vigilados. La única comunicación observada por conexión usó la pantalla local UNIX. Sin archivos nuevos en la carpeta personal, los temporales y la memoria compartida vigilados. Ambos procesos terminaron con código cero.
+
+El primer intento del observador usó la altura de un botón de la biblioteca en la pantalla de búsqueda. Se detuvo antes de confirmar el perfil. Se corrigió el observador para esperar primero las filas seleccionadas y después las casillas efectivamente marcadas. Un lector externo de pantalla comprobó los rótulos del ejemplo sintético. No se modificó el ejecutable.
+
+#### Qué cambió en las pruebas gráficas
+
+La máquina de construcción estaba compartida por varias pruebas. El observador del caso C agotó su espera de 180 segundos y una comprobación gráfica usó un temporizador mientras Qt seguía procesando eventos previos. En Xwayland también se llegó a medir una ventana durante su apertura. En el menú, el punto de pulsación correspondía a una distribución anterior. Estos intentos quedaron sin resultado válido.
+
+El banco de pruebas pasó a esperar hasta 480 segundos en el caso C. Ahora comprueba que el diálogo solicitado esté abierto y que la geometría se haya estabilizado antes de pulsar los controles. Se amplió la espera de la demostración, se corrigieron las coordenadas del banco y se repitieron los recorridos. Se conservaron los límites de la aplicación y las comprobaciones del contenido, los atributos y las ramas excluidas. Los registros `alcance.txt`, `recorrido.txt`, `recorrido-en.txt`, `arch-menu.txt`, `arch-x11.txt` y `arch-xwayland.txt` recogen las repeticiones.
 
 ### Revisión del código y de los paquetes de texto
 
@@ -59,6 +129,23 @@ En `git-local.txt` se esperaban rechazos incluso con un último commit correcto 
 En el ensayo de detención el criterio exigía que terminasen los lectores activos antes de dar por cancelado el trabajo. Se lanzó el análisis de dos vídeos distintos. Los dos decodificadores estaban activos al pedir la cancelación y habían terminado cuando se confirmó. Tras excluir la rama y reanudar, se observaron cero lecturas en ella y ningún medio visible. La prueba gráfica también comprobó que al cambiar de perfil se retiran los resultados, filtros, rutas y miniaturas de la sesión anterior. Evidencia en `detencion.txt` y `gui.txt`.
 
 El verificador registra su propia referencia del material sintético antes de instalar los vigilantes, los retira al terminar la ejecución y vuelve a comprobar los datos sin actualizar la hora de acceso. La aplicación puede comprobar la **identidad de la raíz** de una exclusión. Inotify vigila aperturas, lecturas y modificaciones de los objetos observados. Una consulta de atributos mediante `stat` no genera por sí misma un evento de lectura. Se complementa el control con la comprobación de rutas y la denegación del lector a cualquier descendiente excluido. Para las rutas vetadas no se informa de un recuento obtenido entrando en ellas.
+
+### Verificar las siete copias de la muestra
+
+Usa solo `1 Recuento` de la muestra artificial. Excluye `Familia` y `Privado` y conserva `Familia antigua`. Si has autorizado todas las copias de prueba, incluidas las protegidas, puedes comprobar el resultado sin entregar ningún dato a otra persona.
+
+1. Busca los siete nombres en la carpeta nueva de la exportación. Hay cuatro copias principales y tres adicionales en `Repetidas`. Las siete suman **251.920 bytes** de contenido. Deja aparte el manifiesto. El nombre `ü 3` lleva un espacio y no tiene extensión.
+2. En las propiedades de cada copia, consulta el tamaño exacto en bytes. Si tu gestor de archivos ofrece SHA-256 local, compara el valor completo con su fila. Como alternativa, abre una terminal en la carpeta que contiene la copia y usa `sha256sum -- 'ü 3'` para ese nombre. Los tres archivos de la primera fila coinciden entre sí y los dos de la segunda también.
+3. En una comparación de bytes, `cmp` de GNU diffutils devuelve estado 0 para dos archivos iguales. Ni el tamaño ni las sumas acreditan por sí solos que se hayan leído únicamente los directorios permitidos. El control de accesos es otra prueba. Si algo difiere, conserva la muestra y el resultado y detén el ensayo.
+
+| Archivos en la exportación de prueba | Bytes por archivo | SHA-256 por archivo |
+| --- | ---: | --- |
+| `a.jpeg`, `z.JpG`, `ü 3` | 13185 | `f5ffaf1a92afbdf82518156ac342f75871e675874d37e5acd0e4ff7392081395` |
+| `a.mov`, `b.mov` | 97454 | `dfab0277457657cede3c5859304918e95127fb538ccf490d3d66216b67dc8655` |
+| `edicion.png` | 13760 | `431a73319510f7be6e09bd95a0facc5661299e864247d1bae806613955110c67` |
+| `sol.png` | 3697 | `deb48fad8bc0235f3a924d19db3068809815ec02bb4e962a56b4c7fa0b0404a0` |
+
+`oculta.JPG` tiene los mismos bytes que las tres primeras copias. Debe permanecer en la rama excluida y no aparecer como copia. `origen/notas.txt` tampoco forma parte de la exportación. En el origen siguen existiendo los ocho medios y el documento. Los tamaños de la tabla son lógicos. El espacio ocupado en disco puede ser mayor.
 
 ### Cambios de carpeta con la aplicación abierta
 
@@ -174,6 +261,63 @@ Se usaron consultas en español, sin OCR ni reconocimiento de personas. El orden
 - Para un segundo ensayo se fijaron [60 ejemplos de Debian](../terceros/juegos.tsv) de [60 paquetes fuente distintos](../terceros/juegos-debian.tsv), con 20 juegos y diez aplicaciones por grupo de ajuste o reserva. A los 30 de reserva se añadieron 28 fotos de aparatos y doce controles de fauna ya empleados en el ensayo anterior. Se obtuvieron [16 aciertos entre 17 coincidencias](../pruebas/evidencia/buscar-juegos.txt), cuatro omisiones y una precisión media de recuperación de 0,9161. La precisión de la lista fue 94,1 % y la exhaustividad 80,0 %. Las dos muestras comparten 40 controles. No se combinan sus resultados.
 
 La [tabla de búsqueda](BUSCAR.md#qué-encontró-la-búsqueda-directa) incluye también los ensayos con fotos y con vídeos de prueba. Pueden surgir errores con partidas filmadas en monitores, pantallas antiguas, interfaces desconocidas o escenas que no aparecen en los fotogramas elegidos.
+
+### Búsqueda y etiquetas sobre las mismas 70 imágenes
+
+Repetimos la [búsqueda](../pruebas/evidencia/buscar-juegos.txt) y contrastamos sus resultados con la [clasificación](../pruebas/evidencia/juegos.txt). El verificador carga en el mismo orden las mismas fuentes identificadas por SHA-256. Los 20 juegos son también capturas de pantalla. Una de las 28 fotos de aparatos tiene una estructura de varias imágenes que solo se leyó parcialmente. Se protegió y permaneció en el denominador. Los recuentos de esas 28 fotos coinciden con los del lote de 81.
+
+Las dos columnas de búsqueda corresponden a la lista de coincidencias cercanas. Las dos de etiquetado cuentan solo decisiones automáticas. «Positivas en duda» indica cuántas sugerencias pendientes se acertarían al revisarlas correctamente.
+
+| Tema | Aciertos de búsqueda | FP de búsqueda | Aciertos automáticos | FP automáticos | Positivas en duda | Dudas totales |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Capturas | 29/30 | 6 | 28/30 | 0 | 2 | 3 |
+| Equipos | 20/28 | 1 | 21/28 | 0 | 7 | 10 |
+| Juegos | 16/20 | 1 | 13/20 | 2 | 3 | 12 |
+
+Para juegos quedaron 4 de los 20 ejemplos fuera del filtro de biblioteca incluso incluyendo dudas. Al ampliar la lista del buscador se pueden revisar las 70 imágenes ordenadas por parecido. Esta posibilidad no cambia el recuento de coincidencias cercanas. El siguiente desglose corresponde solo a las etiquetas automáticas y su cola de revisión.
+
+| Lote | Tema | VP | FP | FN | Precisión | Exhaustividad | Dudas | Dudas % | Positivas en duda | Fuera del filtro |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| juegos · 70 | Capturas | 28 | 0 | 2 | 100 % | 93,3 % | 3 | 4,3 % | 2 | 0 |
+| juegos · 70 | Equipos | 21 | 0 | 7 | 100 % | 75 % | 10 | 14,3 % | 7 | 0 |
+| juegos · 70 | Juegos | 13 | 2 | 7 | 86,7 % | 65 % | 12 | 17,1 % | 3 | 4 |
+
+### Tamaño y compresión en la búsqueda y la biblioteca
+
+Al reducir el lado mayor de 320 a 128 píxeles en PNG, el buscador perdió cinco de las veinte capturas de juegos que se esperaban. El etiquetado automático pasó de 13 a 9 aciertos sobre 20. Conviene conservar las imágenes a su resolución original y revisar las dudas. Las imágenes pequeñas pueden aparecer en posiciones distintas aunque el recuento final coincida. Por ejemplo, al buscar equipos se perdieron dos fotos y se recuperaron otras dos.
+
+Se repitieron exactamente las mismas 70 escenas, con las etiquetas de referencia anteriores. En 69 imágenes se respetó la orientación, se tomaron los canales RGB sin metadatos ni transparencia y se limitó el lado mayor sin ampliar, con Lanczos. El JPEG usa calidad 45 y submuestreo 4:2:0. El caso MPF parcial se mantuvo sin convertir como control en los tres ensayos. La columna «Reducidas» indica cuántas de esas 69 cambiaron de tamaño. El cambio entre PNG y JPEG de 320 estudia la compresión, mientras que los dos PNG comparan tamaños.
+
+En el [buscador](../pruebas/evidencia/resoluciones-buscar.txt), «Perdidos» y «Ganados» indican aciertos que salieron o entraron en los resultados cercanos respecto al PNG de 320. AP es la media de la precisión acumulada en cada posición con un resultado correcto, incluyendo las coincidencias débiles. FP son falsos positivos. Las dudas del [clasificador](../pruebas/evidencia/resoluciones-etiquetar.txt) se cuentan aparte.
+
+| Entrada | Reducidas | Tema | Aciertos de búsqueda | FP de búsqueda | Perdidos | Ganados | AP | Etiquetas correctas | FP de etiquetas | Dudas |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PNG 320 | 68 | Capturas | 29/30 | 6 | — | — | 0,9782 | 28/30 | 1 | 2 |
+| PNG 320 | 68 | Equipos | 20/28 | 2 | — | — | 0,9409 | 20/28 | 0 | 10 |
+| PNG 320 | 68 | Juegos | 16/20 | 3 | — | — | 0,9357 | 13/20 | 2 | 12 |
+| JPEG 320 | 68 | Capturas | 29/30 | 5 | 0 | 0 | 0,9767 | 26/30 | 1 | 6 |
+| JPEG 320 | 68 | Equipos | 21/28 | 2 | 0 | 1 | 0,9406 | 22/28 | 1 | 9 |
+| JPEG 320 | 68 | Juegos | 17/20 | 4 | 0 | 1 | 0,9007 | 13/20 | 3 | 17 |
+| PNG 128 | 69 | Capturas | 28/30 | 5 | 1 | 0 | 0,9478 | 21/30 | 1 | 8 |
+| PNG 128 | 69 | Equipos | 20/28 | 2 | 2 | 2 | 0,9506 | 20/28 | 0 | 13 |
+| PNG 128 | 69 | Juegos | 11/20 | 0 | 5 | 0 | 0,8334 | 9/20 | 1 | 17 |
+
+Las entradas de ambos métodos se cotejaron mediante una huella por lote. En la primera preparación Pillow avisó sobre la transparencia de una paleta. Se hizo explícita la conversión a RGB y se volvieron a generar los tres lotes por separado. Sus tres huellas coincidieron con las de ambas pruebas. El verificador calcula los recuentos y AP a partir de las nueve listas ordenadas y coteja los subtotales de clasificación por grupo. Este ensayo mide sensibilidad a transformaciones artificiales. No representa 210 escenas independientes ni predice el rendimiento de una cámara concreta.
+
+### Escenas de medio segundo
+
+En [12 clips H.264 sintéticos](../pruebas/evidencia/breves.txt) se intercalaron cuatro fotogramas de una segunda imagen entre 48 fotogramas totales. Cada vídeo dura seis segundos a ocho fotogramas por segundo y mide 320 × 240. Ocho contienen una breve aparición de un perro y los otros cuatro muestran un ave como control. Son 24 imágenes reutilizadas de la reserva de fauna, sin movimiento natural. Las posiciones se fijaron antes de medir. Se buscó «perro» en los mismos vídeos con dos perfiles. No se usaron estos resultados para ajustar la aplicación.
+
+El verificador pidió todas las muestras distintas con autorización y comprobó los cambios visibles frente a los instantes de montaje. El denominador de ocho es el mismo en ambos perfiles. «Mejor muestra» se refiere a lo que se abre primero al revisar todos los resultados. «VP de búsqueda» cuenta los vídeos positivos en la lista de cercanos. La columna siguiente indica cuántos de esos aciertos abren justo en la escena buscada.
+
+| Perfil | Muestras | Instantes distintos | Perros muestreados | Mejor muestra con perro | VP de búsqueda | VP con perro al abrir | FP de búsqueda | Omitidos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Equilibrado | 84 | 84 | 4/8 | 4/8 | 5/8 | 4 | 0 | 3 |
+| Máxima precisión | 168 | 168 | 6/8 | 6/8 | 8/8 | 6 | 1 | 0 |
+
+Con Equilibrado se recuperaron cinco de los ocho vídeos con perro. Solo cuatro tenían una muestra de la aparición y los cuatro se abrieron en ella. El quinto acertó el archivo sin haber muestreado esa escena. Con Máxima precisión hubo ocho vídeos correctos y un falso positivo. Seis de los ocho mostraron la aparición al abrirlos. Los otros dos son otro ejemplo de que un acierto por archivo puede deberse al parecido del fondo.
+
+Si el tema aparece entre dos muestras puede quedar fuera de la búsqueda. Incluso un vídeo recuperado correctamente puede abrirse en otro momento. Es una prueba de cobertura temporal sobre escenas insertadas. La duración real, los cortes, el movimiento, los códecs y el contenido de otros vídeos pueden cambiar el resultado.
 
 ### Fotos y capturas externas con grupos separados
 
@@ -316,7 +460,7 @@ Se esperaba mantener los 16 originales y evitar que el documento sensible aparec
 | Presentación | Aciertos | Falsos positivos | Positivos omitidos |
 |---|---:|---:|---:|
 | Original de la reserva | 12 | 4 | 7 |
-| Recorte del 10 % por borde | 11 | 4 | 8 |
+| Recorte del 10 % por borde | 10 | 4 | 9 |
 | Reducción a 320 × 216 | 12 | 3 | 7 |
 | JPEG, calidad 50 | 13 | 4 | 6 |
 | JPEG, calidad 91 y orientación EXIF 6 | 12 | 3 | 7 |
@@ -416,7 +560,7 @@ Se esperaba conservar los resultados al paginar y reabrir el catálogo cifrado, 
 | Persona por nombre | 79 contenidos | 0,0493 s |
 | Marca en lote | 79 contenidos | 0,3158 s |
 
-También se deshizo la marca. Se comprobaron por separado 1.254 páginas cotejadas con la consulta completa. Cero discrepancias de selección, orden o cantidad en `consultas.txt`. Se cotejaron las listas de cámaras, meses y carpetas con el número de rutas públicas. El perfil invalidado dejó de ofrecer estas listas. No se utilizan estos tiempos para estimar la duración de analizar fotos y vídeos.
+También se deshizo la marca. Se comprobaron por separado 1.452 páginas cotejadas con la consulta completa. Cero discrepancias de selección, orden o cantidad en `consultas.txt`. Se cotejaron las listas de cámaras, meses y carpetas con el número de rutas públicas. El perfil invalidado dejó de ofrecer estas listas. No se utilizan estos tiempos para estimar la duración de analizar fotos y vídeos.
 
 ### Doscientos mil archivos de fotos y vídeos
 

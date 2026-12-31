@@ -29,7 +29,22 @@ The Python inspection covered 32 modules and 66 distinct imports across the two 
 
 The Debian tracker snapshot covered 2,160 resolved records without detecting a pinned version older than the listed fix for trixie. There were 334 open records and one undetermined record in 37 related source families. The 335 identifiers comprise 329 CVE references and six provisional Debian IDs. Applicability to the included code and configuration needs further review. See [the advisory notes](AVISOS.md), `avisos.txt` and `pendientes.txt`.
 
+The report checker matches each advisory to its family, reference version and count of direct files in the 125-package inventory. It also checks the status and urgency totals. Zero direct files cannot exclude use of the code. For example, the build recompiles Tesseract and ZBar and links components of glibc. Before a stable release, assess which advisories apply to the code that runs and update or mitigate where needed. See the [review and its limitations](AVISOS.md#english-summary).
+
 The build checks ELF files with `readelf`. One LLVM symbol inspection exceeded a 20-second wall limit under reduced scheduling priority and heavy load. The inspection was repeated at ordinary priority with a 120-second per-file build-tool limit. Product checks and timeouts remained enabled.
+
+### Second security check on 31 December
+
+At 01:25 UTC on 31 December 2026 the [portable inventory](../terceros/portable/componentes.tsv) was matched against a [fresh set of signed Debian indices](../pruebas/evidencia/cotejo-debian.txt). Checks covered the signature using `sqv`, codename, validity, date and index checksums. All **125 packages** matched the available candidates by version, architecture, source and SHA-256. Of these, 115 came from trixie and 10 from trixie-security. Five simulated discrepancies were rejected. This covered the listed Debian components and installed nothing.
+
+The [security tracker](https://security-tracker.debian.org/tracker/data/json) retrieved over HTTPS reported a last modification at 00:44:29 UTC. It contained 106,010,528 bytes with SHA-256 `bf640769c8c5ddf591e707b48f02fefe47fad0eac60173b9452b54c39d785c9d`. Debian’s index signature does not authenticate this separate JSON file. The [summary](../pruebas/evidencia/avisos-recientes.txt) and [list](../pruebas/evidencia/pendientes-recientes.txt) update the [initial review](AVISOS.md#english-summary). **337 open entries and one undetermined entry** remained across 38 source families. None of the 2,160 fixes marked resolved by Debian required a newer version of the corresponding reference. The desktop app makes no such requests.
+
+Three additional identifiers appeared since the earlier check. The initial review covered the following uses.
+
+- `CVE-2026-137063` is associated with Leptonica. The normal OCR path in `pfsorter/privacidad.py` supplies grayscale pixels and dimensions to Tesseract through `SetImage`. The process does not retain the original file descriptor. Internal library paths still need review.
+- `CVE-2026-162442` and `CVE-2026-162672` are associated with SQLite. The snapshot lacked enough detail to rule out applicability. `almacen.restringir` enables defensive mode and disables extension loading, views, triggers, trusted schemas and attached databases. Use only a catalog that you created yourself. Never open catalogs from other sources.
+
+These counts describe package families. Confirming applicability, checking non-Debian components and obtaining an independent assessment remain open work. Up-to-date software can still contain vulnerabilities. Use synthetic fixtures only.
 
 ### Native buffers
 
@@ -40,6 +55,61 @@ The lab compared 80 matrix products with double precision references. It expecte
 The context parser accepted two expected profiles and refused 31 alterations. Flatpak 1.16.6 separately produced nine real profiles. The standard context passed. Eight extras failed, covering network access, shared IPC, writable originals, an additional location, persistence, either message bus and extra environment variables. This check precedes access to media. See `contexto-flatpak.txt` and `permisos-reales.txt`.
 
 Three local exports of the minimal base with a fixed export date gave the same OSTree content identifier. The bundles differed in eight bytes encoding the packaging time. Check each concrete bundle against its own published digest. The preparer test also rejected 18 malformed or inconsistent inputs in a private environment without installing software on the host. See `flatpak-base-repetida.txt`, `paquetes-local.txt` and the [Flatpak guide](FLATPAK.md#english).
+
+#### Refusal when Landlock is missing
+
+The x86_64 builder returned `ENOSYS` when asked for the Landlock version. The installed Flatpak was expected to refuse to open a collection and leave the catalog and copy folders empty. `flatpak-bloqueo.txt` records the deployment on a RAM filesystem, its permissions and the bilingual refusal independently recognized on screen. All nine synthetic entries and their attributes stayed intact. The verifier observed zero events in all three monitored folders and their test items. From launcher execution onward, there were two connections to the synthetic display’s UNIX socket and no observed use of the network families checked. **Not run** on native hardware with Landlock support. The portable uses a separate isolation mechanism.
+
+During test development, some tool links were missing, a D-Bus helper outlived the application and the verifier’s own enumeration changed directory access times. The rerun used verified tools in a private prefix, two separate temporary buses and watches derived from the inventory taken without updating access times. It compared the original state immediately before launch and after exit. The application was uninstrumented throughout.
+
+#### Portable rebuild
+
+The test expected a fresh extraction and offline rebuild to reproduce the compressed archive. It used a second build tree on the same machine and the same toolchain. The build rechecked packages and models, recompiled the application and libraries specified by the recipe, and regenerated the text anchors. The [rebuild record](../pruebas/evidencia/reconstruccion.txt) checks the launcher, core inventory and full manifest against [three reference values](../terceros/publicacion.sha256). We also compared the complete compressed archive byte for byte with the one tested on Arch.
+
+The tests, developer instructions and packaging of the combined trial were updated afterwards. The final source kit retains the same build inputs, runtime code and sixteen user guides. This comparison covers a second build on the same builder. Reproduction on an independent machine and publisher authentication remain pending.
+
+#### Abnormal exit in the Debian guest
+
+In [one externally traced run](../pruebas/evidencia/flatpak-cierre.txt), the GUI completed simulation without writing to the destination and returned from export. On close, `waitpid` reported a nonzero status for the observed process. The recorded code 81 belongs to the guest harness. The observer did not retain the app’s numeric exit status or reach the external checks of the seven copies, network activity and temporary files. This attempt remains **unvalidated**.
+
+The observer now records the exit code, preserves independent checks after an abnormal exit and still rejects every nonzero status. The [first rerun](../pruebas/evidencia/flatpak-debian.txt) returned 0. A [further trial with the same boot images](../pruebas/evidencia/flatpak-salida.txt) returned **107**. The supervisor uses this code when the GUI exits abnormally or when a reply loses its recipient. This record cannot distinguish the two conditions.
+
+In the run that returned 107, the observer independently checked all seven contents, names, access times and modification times. The source remained intact. The two excluded branches and control document showed no access. Four paths reported visual analysis failures. No network connection was observed. The verifier rejected the exit. A successful run does not override this result.
+
+For comparison, we repeated the full portable walkthrough with the same case B fixture and the laboratory’s native CPU. With both Arch and Debian 13 runtime files, the [exit observer](../pruebas/evidencia/cierres.txt) recorded status zero, seven verified media files, none under visual failure folders and no events in excluded branches. Both X11 runs ended without residual files in the monitored areas. These tests use portable isolation. The emulated Flatpak case remains separate.
+
+#### Offline installation and Flatpak walkthrough
+
+The goal was to check package contents, refuse permission changes before access and run case B on the distribution build. Flatpak 1.16.6 exported both runtime and app. We tested two independent disposable deployments. One installed the bundled runtime and the app from the local OSTree repository. The other installed both delivered `.flatpak` files offline. They agreed on refs and commits, deployment metadata, paths, contents and execute bits. We checked 16 runtime files and 964 app files. See [the deployment](../pruebas/evidencia/despliegue.txt), [comparison](../pruebas/evidencia/flatpak-local.txt) and [trial checksums](../terceros/ensayo.sha256).
+
+The two guests booted with verified copies of the first deployment. They ran the same minimal Debian 13 userspace with different kernels, QEMU TCG CPU emulation and synthetic X11. They had no network card, host folders or shared clipboard. Probes across eight isolation roles blocked 24 socket attempts per guest. The selector could not read photos. A subfolder reader could not read its parent. Each kernel rejected six permission changes before location access. The changes granted network, source writes, another directory, persistence, additional session bus access or an environment variable.
+
+| Kernel | Verified copies | Paths under analysis-failure folders | Local display connections | Platform directories after exit | Files in the private app folder |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [6.12.122+deb13-amd64](../pruebas/evidencia/flatpak-debian.txt) | 7/7 | 4 | 2 | 8 | 0 |
+| [7.3.11-arch1-2](../pruebas/evidencia/flatpak-arch.txt) | 7/7 | 4 | 2 | 8 | 0 |
+
+Ordinary startup was observed separately from launcher execution through child exit. Every observed connection targeted the UNIX display socket. No network sockets or listening calls were observed. Two exclusions were selected. Simulation left the destination empty. After authorization all originals remained unchanged. We verified seven names, sizes, SHA-256 hashes, access and modification times. The three extra copies went into `Repetidas`. Neither the excluded branches nor the control document produced events. No temporary files remained in the test area. The installation, selected catalog and copies do persist.
+
+Analysis failures count output paths and can reflect vision timeouts under emulation. This run checks failure handling and integrity. Native portable tests covered successful inference. Successful inference inside Flatpak on physical hardware with Landlock and behavior on full desktops with distribution policies still require validation.
+
+Two earlier attempts exceeded the startup observer’s 1,200-second wait. Only the external wait increased to 3,000 seconds. One Debian guest boot stopped during virtual clock initialization and was retried with the same image. We also discarded an earlier instruction-clock run that did not complete. The table uses completed walkthroughs. Emulated times cannot predict normal use.
+
+The [combined download](../pruebas/evidencia/flatpak-conjunto.txt) had 63 files and 23 directories. Separate extractions with Arch tools under `C` and `C.UTF-8` reproduced both bundles and the sample, including names and timestamps, with no executable files in the extracted tree. Installing the bundles is a separate, optional step.
+
+#### Search in the extracted Arch portable
+
+Both [X11](../pruebas/evidencia/buscar-arch-x11.txt) and [Xwayland](../pruebas/evidencia/buscar-arch-xwayland.txt) trials verified and unpacked the portable and the sample again in Arch. The distribution build contains no test commands. An external observer drove each GUI on a test display. It selected the case B source, chose two exclusions, verified both check marks and confirmed the search. We expected two queries per session, four in total, without opening excluded branches or creating a catalog or copies. The count includes weak matches. This verifies availability and privacy. Ranking accuracy is measured separately.
+
+Both environments finished the queries “playa” and “perro” without switching source. For each query, the observer confirmed five photos, two videos and seven masked cards. X11 selection owners remained unchanged. No events occurred in the exclusions, catalog or destination. Monitored bytes and attributes stayed unchanged. The only observed connections were to the local UNIX display socket. No new files remained in the monitored home, temporary and shared memory locations. Both processes exited with status zero.
+
+The first observer trial used the height of a library button on the search screen. It stopped before confirming the profile. The corrected observer waits for highlighted rows and then for actual check marks. An external screen reader verified synthetic labels. The executable remained unchanged.
+
+#### Changes to the graphical test harness
+
+Several tests shared the builder. The case C observer reached its 180-second wait limit and a GUI timer fired while Qt was still dispatching earlier events. Xwayland also reported a window while it was opening. A menu click was aimed at a previous layout. These attempts gave no valid result.
+
+The case C harness now allows up to 480 seconds. The GUI checks wait for the requested dialog and stable geometry before clicking. The demo observer was given more time and the menu coordinates were updated. The application limits and checks of content, attributes and excluded branches were unchanged. See the reruns in `alcance.txt`, `recorrido.txt`, `recorrido-en.txt`, `arch-menu.txt`, `arch-x11.txt` and `arch-xwayland.txt`.
 
 ### Code review and text kits
 
@@ -57,6 +127,23 @@ The Git history test had to detect a prohibited file, a synthetic credential, a 
 Two active readers had to terminate before cancellation was acknowledged. Both stopped. After exclusion and resume, no media remained visible and there were no reads in the excluded branch or new copies. See `detencion.txt`.
 
 An exclusion is checked by its root identity. Inotify reports opens, reads and changes on watched objects. It does not show all metadata-only lookups. The reader also checks exact components and blocks traversal through a forbidden identity. The count shown is the number of excluded roots. Counting their contents would require entering the excluded folders.
+
+### Check the seven sample copies
+
+Use the synthetic `1 Recuento` set. Exclude `Familia` and `Privado` and keep `Familia antigua`. Once you have authorized the entire test export, including protected files, you can check the output locally.
+
+1. Look for the seven names in the new export folder. You should have four primary files and three extra copies under the duplicates branch. The seven files total **251,920 bytes**. Leave the manifest out of the count. The name `ü 3` includes a space and has no extension.
+2. Check the exact byte size in the properties of each copy. If your file manager offers local SHA-256, compare the entire digest with its row. Alternatively, open a terminal in the folder containing the copy and run `sha256sum -- 'ü 3'` for that name. The three files in the first row match each other. The pair in the second row also matches.
+3. For a byte comparison, `cmp` from GNU diffutils returns status 0 for equal files. Neither sizes nor hashes prove which folders were visited. Access monitoring is a separate test. If anything differs, keep both the sample and the output and stop the trial.
+
+| Files in the trial export | Bytes each | SHA-256 of each file |
+| --- | ---: | --- |
+| `a.jpeg`, `z.JpG`, `ü 3` | 13185 | `f5ffaf1a92afbdf82518156ac342f75871e675874d37e5acd0e4ff7392081395` |
+| `a.mov`, `b.mov` | 97454 | `dfab0277457657cede3c5859304918e95127fb538ccf490d3d66216b67dc8655` |
+| `edicion.png` | 13760 | `431a73319510f7be6e09bd95a0facc5661299e864247d1bae806613955110c67` |
+| `sol.png` | 3697 | `deb48fad8bc0235f3a924d19db3068809815ec02bb4e962a56b4c7fa0b0404a0` |
+
+`oculta.JPG` has the same bytes as the first three files. It must remain in the excluded branch and should have no copy. `origen/notas.txt` also stays out of the export. All eight media files and the document remain in the source. These are logical sizes. Actual disk usage may be higher.
 
 ### Folders changed while the app was open
 
@@ -158,6 +245,63 @@ The queries were in Spanish. This test used no OCR or face recognition. Ranking,
 - A second experiment fixed [60 Debian examples](../terceros/juegos.tsv) from [60 distinct source packages](../terceros/juegos-debian.tsv), with 20 games and ten other applications in each of the development and evaluation splits. We combined the 30 held-out examples with 28 device photos and twelve wildlife controls from the previous test. There were [16 correct results in 17 close matches](../pruebas/evidencia/buscar-juegos.txt), four omissions and an average precision of 0.9161. Precision of the close match list was 94.1% and recall was 80.0%. The two sets share 40 controls. Their results cannot be pooled.
 
 The [search table](BUSCAR.md#what-direct-search-found) also covers photos and test videos. Filming gameplay on a monitor, older displays, unfamiliar interfaces and events outside sampled frames can all lead to errors.
+
+### Search and tagging on the same 70 images
+
+We repeated [live search](../pruebas/evidencia/buscar-juegos.txt) and compared it with [automatic tagging](../pruebas/evidencia/juegos.txt). The verifier loads the same inputs in the same order, checked by SHA-256. All 20 games are also screenshots. One of the 28 device photos has a partially readable multi-image structure. It stayed protected and counted in the denominator. The totals on those 28 photos match the group of 81.
+
+Both search columns describe the close matches. Both tagging columns count automatic decisions alone. True pending counts the correct suggestions that could be recovered by reviewing the queue.
+
+| Topic | Search hits | Search FP | Correct automatic tags | Tag FP | True pending | Review queue |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Screenshots | 29/30 | 6 | 28/30 | 0 | 2 | 3 |
+| Hardware | 20/28 | 1 | 21/28 | 0 | 7 | 10 |
+| Games | 16/20 | 1 | 13/20 | 2 | 3 | 12 |
+
+For games, 4 of the 20 examples remained outside the library filter even when including pending tags. Expanding the search list allows reviewing all 70 images by similarity. Expansion does not change the close-match counts. The detailed table below refers to automated tags and their review queue only.
+
+| Set | Topic | TP | FP | FN | Precision | Recall | Pending | Pending % | True pending | Missed by filter |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| juegos · 70 | Screenshots | 28 | 0 | 2 | 100 % | 93.3 % | 3 | 4.3 % | 2 | 0 |
+| juegos · 70 | Hardware | 21 | 0 | 7 | 100 % | 75 % | 10 | 14.3 % | 7 | 0 |
+| juegos · 70 | Games | 13 | 2 | 7 | 86.7 % | 65 % | 12 | 17.1 % | 3 | 4 |
+
+### Size and compression in search and automatic tagging
+
+Reducing the PNG long side from 320 to 128 pixels cost five search hits out of twenty expected game screenshots. Automatic hits dropped from 13 to 9 out of 20. Keep images at their original resolution and review uncertain results. Equal totals can hide different results. For hardware, two previously returned photos dropped out and two others entered.
+
+All trials used the same 70 scenes and the same reference labels. We applied orientation, took RGB channels without metadata or alpha and resized 69 inputs using Lanczos without enlarging them. JPEG used quality 45 and 4:2:0 subsampling. The partial MPF input stayed unchanged as a control in all three trials. The “Resized” column counts how many of the 69 changed size. The two 320-pixel rows per topic compare encodings. The two PNG variants compare sizes.
+
+For [search](../pruebas/evidencia/resoluciones-buscar.txt), “Lost” and “Gained” count correct matches that moved out of or into the close results relative to PNG 320. AP averages cumulative precision at every correct result’s rank, including weak matches. FP means false positives. [Automatic tag](../pruebas/evidencia/resoluciones-etiquetar.txt) suggestions awaiting review have a separate count.
+
+| Input | Resized | Topic | Search hits | Search FP | Lost | Gained | AP | Correct tags | Tag FP | Pending |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PNG 320 | 68 | Screenshots | 29/30 | 6 | — | — | 0.9782 | 28/30 | 1 | 2 |
+| PNG 320 | 68 | Hardware | 20/28 | 2 | — | — | 0.9409 | 20/28 | 0 | 10 |
+| PNG 320 | 68 | Games | 16/20 | 3 | — | — | 0.9357 | 13/20 | 2 | 12 |
+| JPEG 320 | 68 | Screenshots | 29/30 | 5 | 0 | 0 | 0.9767 | 26/30 | 1 | 6 |
+| JPEG 320 | 68 | Hardware | 21/28 | 2 | 0 | 1 | 0.9406 | 22/28 | 1 | 9 |
+| JPEG 320 | 68 | Games | 17/20 | 4 | 0 | 1 | 0.9007 | 13/20 | 3 | 17 |
+| PNG 128 | 69 | Screenshots | 28/30 | 5 | 1 | 0 | 0.9478 | 21/30 | 1 | 8 |
+| PNG 128 | 69 | Hardware | 20/28 | 2 | 2 | 2 | 0.9506 | 20/28 | 0 | 13 |
+| PNG 128 | 69 | Games | 11/20 | 0 | 5 | 0 | 0.8334 | 9/20 | 1 | 17 |
+
+We matched the input digests of both methods by batch. Pillow reported palette transparency during the initial preparation. We made the RGB conversion explicit and regenerated all three sets independently. All three digests matched both trials. The verifier derives counts and AP from nine full rankings and checks classification subtotals by group. The trials measure sensitivity to artificial changes and do not represent 210 independent scenes or predict a particular camera’s performance.
+
+### Half-second scenes
+
+For [12 synthetic H.264 clips](../pruebas/evidencia/breves.txt), four of the 48 frames show a second image. Each video lasts six seconds at eight frames per second and measures 320 × 240. Eight show a dog briefly and four show a bird as a control. The 24 images are reused animal holdouts without natural movement. The edit points were fixed before measurement. We searched for “perro” (dog) in the same videos using two profiles. These results were not used to tune the app.
+
+The verifier requested every distinct sample with explicit viewing permission and compared the visible changes with the edit list. The denominator of eight is shared by both profiles. The best sample is the one shown first when opening a result in the expanded list. Search TP counts positive videos in the close matches. The next column counts how many of those hits opened on the right scene.
+
+| Profile | Samples | Distinct instants | Dogs sampled | Best sample shows dog | Search TP | TP showing dog on opening | Search FP | Missed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Balanced | 84 | 84 | 4/8 | 4/8 | 5/8 | 4 | 0 | 3 |
+| High accuracy | 168 | 168 | 6/8 | 6/8 | 8/8 | 6 | 1 | 0 |
+
+Balanced retrieved five of the eight videos containing a dog. Only four had a sample of the dog and all four opened on it. The fifth matched the right file without sampling that event. High accuracy retrieved all eight videos plus one false positive. Six of those eight opened on the event. The other two show again that a file can match because its background looks similar.
+
+A subject that appears between samples may be missed. Even a correctly retrieved clip may open at a different moment. This test measures temporal coverage on inserted scenes. Duration, cuts, movement, codecs and content may change the result on other videos.
 
 ### External photos and screenshots with separate splits
 
@@ -292,7 +436,7 @@ The aim was to preserve every original and keep the sensitive document out of th
 | Input | Correct | False positives | Missed positives |
 |---|---:|---:|---:|
 | Original holdout | 12 | 4 | 7 |
-| 10 % crop per edge | 11 | 4 | 8 |
+| 10 % crop per edge | 10 | 4 | 9 |
 | Resized to 320 × 216 | 12 | 3 | 7 |
 | JPEG quality 50 | 13 | 4 | 6 |
 | JPEG quality 91 with EXIF orientation 6 | 12 | 3 | 7 |
@@ -394,7 +538,7 @@ The harness in `volumen.txt` populated 200,000 distinct groups, 40,000 private, 
 | Person by name | 79 contents | 0.0493 s |
 | Batch mark | 79 contents | 0.3158 s |
 
-The batch mark was also undone. In `consultas.txt` 1,254 pages matched the complete query in selection, order and count. Lists of cameras, months and directories matched the public path counts and were unavailable once the profile was invalidated.
+The batch mark was also undone. In `consultas.txt` 1,452 pages matched the complete query in selection, order and count. Lists of cameras, months and directories matched the public path counts and were unavailable once the profile was invalidated.
 
 ### 200,000 independent photo and video files
 

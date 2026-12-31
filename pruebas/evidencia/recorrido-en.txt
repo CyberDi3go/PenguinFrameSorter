@@ -4,6 +4,22 @@ claro-en
 IDIOMA_TEMA_OK · sin cambios de rutas, umbrales, identidad ni consentimiento
 prueba-seleccion
 ['trabajo', 'Checking local engines']
+['trabajo', 'Checking local engines']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
+['trabajo', 'Privacy and classification']
 ['trabajo', 'Privacy and classification']
 ['trabajo', 'Privacy and classification']
 ['trabajo', 'Privacy and classification']
@@ -26,7 +42,9 @@ prueba-seleccion
 ['trabajo', 'Privacy and classification']
 ['trabajo', 'Privacy and classification']
 ['trabajo', 'Similar items and people']
-['galeria', 28, 26, 2, 12, 3]
+['trabajo', 'Similar items and people']
+['trabajo', 'Similar items and people']
+['galeria', 28, 26, 2, 13, 3]
 biblioteca
 carpetas
 ELECCION_CARPETA_OK
@@ -42,6 +60,8 @@ REPRODUCCION_OK
 rendimiento
 previa-copias
 arbol
+['trabajo', 'Preparing…']
+['trabajo', 'Copying and verifying']
 ['trabajo', 'Copying and verifying']
 resultado-copias
 informe

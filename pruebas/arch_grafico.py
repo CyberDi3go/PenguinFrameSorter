@@ -61,7 +61,8 @@ def cerrar(env,vid):
     os.environ.clear()
     os.environ.update(old)
 
-def test(carpeta,completo,wayland=False,denegar=False,menu=False,memoria=False,paquete=False):
+def test(carpeta,completo,wayland=False,denegar=False,menu=False,memoria=False,paquete=False,buscar=False):
+    assert not buscar or paquete
     assert sum((denegar,menu,memoria,paquete))<=1
     completo=completo or denegar or menu or memoria or paquete
     # Se exige la separación previa aun para el programa de verificación.
@@ -99,7 +100,7 @@ def test(carpeta,completo,wayland=False,denegar=False,menu=False,memoria=False,p
         vigilante=no_acceso([fuente/x for x in ("Familia","Familia/Fondo","Familia/Fondo/A","Familia/Fondo/A/oculta.JPG","Privado")])
         if denegar:
             vigilante=no_acceso([fuente,*fuente.rglob("*")])
-        elif memoria:
+        elif memoria or buscar:
             datos=raiz/"datos"
             vigilante=no_acceso([fuente/x for x in ("Familia","Familia/Fondo","Familia/Fondo/A",
                       "Familia/Fondo/A/oculta.JPG","Privado")]+[datos/"catalogo",datos/"copias"])
@@ -171,8 +172,15 @@ def test(carpeta,completo,wayland=False,denegar=False,menu=False,memoria=False,p
             limite=time.monotonic()+80
             while time.monotonic()<limite:
                 time.sleep(.8)
-                captura=subprocess.run(["import","-window",hex(vid),str(base/nombre)],env=env)
+                # A window title can be registered before the server maps it.
+                # Wait until it is visible before requesting the first capture.
+                inf=subprocess.run(["xwininfo","-id",hex(vid)],env=env,capture_output=True,timeout=5)
+                if (inf.returncode or b"Map State: IsViewable" not in inf.stdout) and p.poll() is None:
+                    continue
+                captura=subprocess.run(["import","-window",hex(vid),str(base/nombre)],env=env,
+                                       stderr=subprocess.PIPE,timeout=15)
                 if captura.returncode!=0 and p.poll() is None:
+                    print("Reintento de captura del laboratorio antes de comprobar el rótulo.",flush=True)
                     continue
                 captura.check_returncode()
                 with Image.open(base/nombre) as im:
@@ -198,12 +206,17 @@ def test(carpeta,completo,wayland=False,denegar=False,menu=False,memoria=False,p
                 print("Se denegó unshare al programa. Solo se abrió el diálogo de bloqueo.",flush=True)
             elif menu:
                 menu_usuario(env,vid,raiz,base/"build")
+            elif buscar:
+                from recorrido import buscar_en_arch
+                buscar_en_arch(env,vid,base/"build")
             elif completo:
                 navegar(env,vid,raiz,base/"build",memoria)
             cerrar(env,vid)
-            if memoria:
+            if memoria or buscar:
                 aceptar_salida(env,vid,base/"build")
-            assert p.wait(timeout=20)==0
+            estado_salida=p.wait(timeout=20)
+            print("Código de salida al cerrar",estado_salida,flush=True)
+            assert estado_salida==0,estado_salida
             print("Cierre limpio",flush=True)
             traza=salida.read_text()
             for s in ("AF_INET","AF_INET6","AF_PACKET","AF_NETLINK","bind(","listen(","accept(","accept4("):
@@ -235,9 +248,11 @@ def test(carpeta,completo,wayland=False,denegar=False,menu=False,memoria=False,p
         elif menu:
             assert estado_datos==mapa(datos)
             print("Sin accesos ni cambios en catálogo, originales y copias sintéticos durante el ensayo del menú.")
-        elif memoria:
+        elif memoria or buscar:
             assert estado_datos==mapa(datos)
             print("Solo en memoria. Sin accesos a catálogo ni copias. Árbol idéntico al inicial.")
+            if buscar:
+                print("BUSQUEDA_ARCH_OK")
         else:
             assert not [x for x in (raiz/"datos/catalogo").rglob("*") if x.is_file() and x.name!="memoria.sqlite"]
             comprobar(raiz/"datos")
@@ -248,4 +263,4 @@ if __name__=="__main__":
         entrar()
     else:
         test(Path(sys.argv[1]),"--recorrido" in sys.argv,"--wayland" in sys.argv,
-             "--denegar" in sys.argv,"--menu" in sys.argv,"--memoria" in sys.argv,"--paquete" in sys.argv)
+             "--denegar" in sys.argv,"--menu" in sys.argv,"--memoria" in sys.argv,"--paquete" in sys.argv,"--buscar" in sys.argv)

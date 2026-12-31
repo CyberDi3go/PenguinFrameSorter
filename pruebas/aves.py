@@ -118,6 +118,13 @@ def medir(lanzador,fotos,caso,clases):
         assert len(filtros)==len(clases)
         print("Categoría, resultados del filtro, VP automáticos, positivos en duda, negativos en duda, positivos sin localizar")
         print(*filtros,sep="\n")
+        if caso=="juegos_reserva":
+            assert "PRINCIPAL_PROTEGIDA_OK" in filas
+            print("Una imagen con lectura parcial, protegida y mantenida en el lote.")
+            print("Grupo, N y pares de etiquetas automáticas y pendientes para capturas, equipos y juegos.")
+            for nombre in ("fisicos","juegos","otras_apps","fauna"):
+                fila,=[s for s in filas if re.fullmatch(r"\['"+nombre+r"'(?:, [0-9]{1,2}){7}\]",s)]
+                print(fila)
         if caso in ("monitores_ajuste","monitores_reserva"):
             fisicas=[x for x in filas if re.fullmatch(r"\['(?:pantallas|aparatos)'(?:, [0-9]{1,2}){7}\]",x)]
             assert len(fisicas)==2 and "PRINCIPAL_PROTEGIDA_OK" in filas

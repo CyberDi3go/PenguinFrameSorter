@@ -1,5 +1,24 @@
 prueba-seleccion
 ['trabajo', 'Comprobando motores locales']
+['trabajo', 'Comprobando motores locales']
+['trabajo', 'Comprobando motores locales']
+['trabajo', 'Comprobando motores locales']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
+['trabajo', 'Privacidad y clasificación']
 ['trabajo', 'Privacidad y clasificación']
 ['trabajo', 'Privacidad y clasificación']
 ['trabajo', 'Privacidad y clasificación']
@@ -20,7 +39,8 @@ prueba-seleccion
 ['trabajo', 'Privacidad y clasificación']
 ['trabajo', 'Similares y personas']
 ['trabajo', 'Similares y personas']
-['galeria', 28, 26, 2, 12, 3]
+['trabajo', 'Similares y personas']
+['galeria', 28, 26, 2, 13, 3]
 biblioteca
 carpetas
 ELECCION_CARPETA_OK
@@ -34,8 +54,10 @@ privadas
 VIDEOS
 REPRODUCCION_OK
 rendimiento
+['trabajo', 'Preparando…']
 previa-copias
 arbol
+['trabajo', 'Copias y verificación']
 ['trabajo', 'Copias y verificación']
 resultado-copias
 informe

@@ -15,16 +15,20 @@ conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso
      "debian":["arch_grafico --debian"],"ubuntu":["arch_grafico --ubuntu"],
      "ejemplos":["ejemplos"],"camaras":["camaras"],"escenas":["escenas"],"aves":["aves","aves --visibles","aves --equipos"],
      "fauna":["animales","fauna --ajuste","fauna"],
-     "monitores":["cotidianas --ajuste","cotidianas"],
+     "monitores":["cotidianas --ajuste","cotidianas"],"juegos":["cotidianas --juegos"],
      "programas":["programas --ajuste","programas"],"clips":["cortes_fauna"],"git":["git_local"],
      "flatpak":["contexto_flatpak","paquetes_local"],"movimiento":["movimiento"],
      "busqueda":["vocabulario","busqueda_ram","exclusiones","buscador","privacidad_busqueda","gui --buscar","gui --buscar --ingles"],
+     "breves":["breves"],
+     "resoluciones":["resoluciones","resoluciones --etiquetas"],
+     "cierres":["arch_grafico","arch_grafico --debian"],
      "recuperacion":["busqueda_calidad","busqueda_calidad --videos","busqueda_calidad --equipos","busqueda_calidad --juegos"],
      "etiquetas":["gui --etiquetas","gui --etiquetas --ingles",
                   "gui --etiquetas --memoria","gui --etiquetas --memoria --ingles"],
      "estimacion":["medidas --estimacion"],"historico":["archivo_historico"],"vigencia":["vigencia"],"temas":["temas"],"agrupaciones":["agrupaciones"],
      "mixto":["cien_mil --mixto"],"mixto-corto":["cien_mil --mixto --corto"],
      "paquetes":["arch_grafico --paquete","arch_grafico --paquete --wayland"],
+     "busqueda_arch":["arch_grafico --paquete --buscar","arch_grafico --paquete --buscar --wayland"],
      "wayland":["arch_grafico --wayland"]}
 
 def prueba(entrada):

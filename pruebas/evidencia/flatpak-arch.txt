@@ -1,0 +1,52 @@
+Máquina TCG sin NIC, monitor, portapapeles, carpetas ni discos del equipo
+Kernel invitado 7.3.11-arch1-2 x86_64
+Flatpak 1.16.6
+Application ID                              Branch
+local.pfsorter.Base                         1.0-dev
+local.pfsorter.PenguinFrameSorter           1.0-dev
+[Context]
+sockets=x11;
+filesystems=~/PenguinFrameSorter/Originales:ro;~/PenguinFrameSorter/Catalogos;~/PenguinFrameSorter/Copias;
+Flatpak. Árbol externo ext4 de prueba, escritura permitida solo fuera del recinto en el invitado.
+Pantalla virtual X11 con credencial efímera
+Flatpak. NNP, seccomp, Landlock, tres montajes en el modo previsto, solo interfaz de bucle local.
+Ocho controles. 24 aperturas de sockets denegadas. Lecturas fuera del alcance rechazadas.
+Selector sin lectura de fotos. Lector de una subcarpeta sin acceso al padre ni a sus archivos.
+BARRERAS_FLATPAK_OK
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Permiso adicional rechazado antes de autorizar ubicaciones.
+Flatpak. Red, escritura en el origen y acceso a otra carpeta rechazados.
+Flatpak. Persistencia, política de bus de sesión y entorno adicionales rechazados.
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Origen y catálogo seleccionados
+Ventana Penguin Frame Sorter 435 314
+Solicitud de análisis desde la interfaz, dos exclusiones
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Análisis concluido
+Ventana Penguin Frame Sorter  ·  Exportar copias 580 465
+Ventana Confirmación de copias 730 670
+Simulación sin escritura en el destino
+Ventana Penguin Frame Sorter 435 419
+Ventana Penguin Frame Sorter  ·  Archivo local 1340 855
+Rutas en carpetas de fallo de análisis 4
+B · 7 medios, 4 principales, 3 adicionales. 7/7 nombres, tamaño, SHA-256, atime y mtime.
+Origen intacto. Exclusiones y documento con cero eventos.
+Flatpak · directorios de la plataforma 8 · archivos en la carpeta privada al cerrar 0
+Observación externa desde la ejecución del lanzador hasta el fin de todos los procesos.
+AF_INET 0
+AF_INET6 0
+AF_NETLINK 0
+AF_PACKET 0
+bind( 0
+listen( 0
+accept( 0
+accept4( 0
+Conexiones solo al socket UNIX de la pantalla local 2
+RED_FLATPAK_OK
+Sin restos en temporales. Cierre del ejecutable sin instrumentar.
+FIN_VM_PFSORTER=0 errno=0
+ARCH_VM_OK · imágenes externas intactas tras descartar las capas temporales 2

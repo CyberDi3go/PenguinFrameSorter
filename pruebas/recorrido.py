@@ -43,16 +43,26 @@ class Pantalla:
                 if time.monotonic()-t>timeout:
                     raise AssertionError("El diálogo anterior sigue ocupando el foco")
                 time.sleep(.15)
+        # XWayland puede publicar una ventana provisional antes del diseño final.
+        estable=None
         while True:
+            visible=None
             tree=subprocess.check_output(["xwininfo","-root","-tree"],env=self.env).decode()
             for v,tit,w,h,x,y in re.findall(r'(0x[0-9a-f]+) "([^"]+)"[^\n]*?\s(\d+)x(\d+)[+-]\d+[+-]\d+\s+([+-]\d+)([+-]\d+)',tree):
                 if (int(v,16)==self.vid if nombre is None else tit==nombre) and int(w)>100:
-                    r=subprocess.check_output(["xwininfo","-id",v],env=self.env)
-                    if b"Map State: IsViewable" in r:
+                    r=subprocess.run(["xwininfo","-id",v],env=self.env,
+                                     stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=5)
+                    if r.returncode or b"Map State: IsViewable" not in r.stdout:
+                        continue
+                    if nombre=="Penguin Frame Sorter  ·  Exportar copias" and (int(w)<450 or int(h)<350):
+                        continue
+                    visible=(v,tit,w,h,x,y)
+                    if estable==visible:
                         self.x.XSetInputFocus(self.d,int(v,16),2,0)
                         self.x.XSync(self.d,0)
                         self.a,self.b,self.w,self.h,self.v=int(x),int(y),int(w),int(h),v
                         return
+            estable=visible
             if time.monotonic()-t>timeout:
                 self.grabar("error",raiz=True)
                 print(tree[-800:])
@@ -141,24 +151,27 @@ class Pantalla:
         self.propiedad()
         print("Sin cambios de titular en PRIMARY ni CLIPBOARD al seleccionar por teclado, arrastrar o intentar copiar.",flush=True)
 
-def navegar(env,vid,raiz,lugar,memoria=False):
+def navegar(env,vid,raiz,lugar,memoria=False,*,plano=False):
+    assert not (memoria and plano)
     p=Pantalla(env,vid,lugar)
     try:
         if memoria:
             p.marcador()
-        # Se prueba el selector local y la escritura directa de la otra ruta.
-        p.pulsar(779,371)
-        p.ventana("Penguin Frame Sorter  ·  Elegir carpeta de origen")
-        p.editar(212,76,"/datos/origen")
-        p.pulsar(-55,76)
-        p.grabar("selector")
-        p.pulsar(-66,-41)
-        p.ventana()
-        if memoria:
-            p.comprobar_campo()
-            p.pulsar(704,435)
-        else:
-            p.editar(393,469,"/datos/catalogo")
+        # Las tres ubicaciones de Flatpak ya están propuestas por el programa.
+        if not plano:
+            # Se prueba el selector local y la escritura directa de la otra ruta.
+            p.pulsar(779,371)
+            p.ventana("Penguin Frame Sorter  ·  Elegir carpeta de origen")
+            p.editar(212,76,"/datos/origen")
+            p.pulsar(-55,76)
+            p.grabar("selector")
+            p.pulsar(-66,-41)
+            p.ventana()
+            if memoria:
+                p.comprobar_campo()
+                p.pulsar(704,435)
+            else:
+                p.editar(393,469,"/datos/catalogo")
         p.pulsar(250,-41)
         p.pagina_preparada("ram" if memoria else "ubicaciones")
         p.pulsar(-80,-41)
@@ -206,13 +219,14 @@ def navegar(env,vid,raiz,lugar,memoria=False):
         p.pulsar(-87,27)
         p.ventana("Penguin Frame Sorter  ·  Exportar copias")
         p.grabar("copias")
-        p.editar(157,152,"/datos/copias")
+        if not plano:
+            p.editar(157,152,"/datos/copias")
         p.pulsar(33,278)
         p.grabar("destino")
         p.pulsar(-62,-42)
         p.ventana("Confirmación de copias",timeout=45)
         p.grabar("simulacion")
-        assert not list((raiz/"datos/copias").iterdir())
+        assert not list((raiz/("Copias" if plano else "datos/copias")).iterdir())
         p.pulsar(31,-85)
         p.pulsar(-71,-42)
         p.ventana("Penguin Frame Sorter",timeout=100)
@@ -221,6 +235,95 @@ def navegar(env,vid,raiz,lugar,memoria=False):
         p.ventana()
     finally:
         p.cierre()
+
+def buscar_en_arch(env,vid,lugar):
+    """Drive the shipped binary on a virtual display. Only synthetic case B."""
+    from PIL import ImageOps
+    import io
+    p=Pantalla(env,vid,lugar)
+    def palabra(x,y,valor):
+        assert valor in ("playa","perro")
+        p.pulsar(x,y)
+        p.tecla("Control_L",[1])
+        p.tecla("a")
+        p.tecla("Control_L",[0])
+        for c in valor:
+            p.tecla(c)
+    def leer(im,rect,cifras=False):
+        # The external verifier reads only public, synthetic UI controls.
+        # Never pass file names or the desktop to OCR. Do not log its output.
+        q=ImageOps.invert(im.crop(rect).convert("L"))
+        buf=io.BytesIO()
+        q.resize((q.width*3,q.height*3)).save(buf,format="PNG")
+        opciones=["-c","tessedit_char_whitelist=0123456789"] if cifras else []
+        return subprocess.check_output(["/usr/bin/tesseract","stdin","stdout","-l","eng","--psm","7",*opciones],
+            input=buf.getvalue(),timeout=30,stderr=subprocess.DEVNULL,
+            env={"OMP_THREAD_LIMIT":"1","HOME":"/inexistente","LC_ALL":"C.UTF-8"}).decode().lower().strip()
+    def estado(n,lista):
+        limite=time.monotonic()+(300 if n==1 and not lista else 90)
+        while time.monotonic()<limite:
+            with Image.open(p.grabar(f"busqueda-{n}")) as anterior:
+                im=anterior.convert("RGB")
+            assert im.size==(1340,855)
+            # All seven candidates stay masked, including weak matches.
+            if lista:
+                cajas=[im.getpixel((x,y)) for x in (259,532,804,1078) for y in (263,530)]
+                if cajas.count((37,49,58))!=7:
+                    time.sleep(.65)
+                    continue
+            if "finalizado" in leer(im,(232,176,535,210)):
+                assert leer(im,(232,176,535,210),True)=="52"
+                if lista:
+                    assert leer(im,(232,772,319,813),True)=="177"
+                    assert ("playa" if n==1 else "perro") in leer(im,(241,130,378,165))
+                    p.propiedad()
+                    print("Tema",n,"· estado finalizado · 5 fotos y 2 vídeos · 7 tarjetas ocultas",flush=True)
+                return
+            time.sleep(2.5)
+        raise TimeoutError("No concluyó la búsqueda del caso B en la pantalla de pruebas")
+    try:
+        p.marcador()
+        p.pulsar(115,139)
+        palabra(364,343,"playa")
+        p.editar(368,480,"/datos/origen")
+        p.pulsar(250,-41)
+        p.pagina_preparada("busqueda-origen")
+        p.pulsar(-80,-41)
+        p.pagina_preparada("busqueda-carpetas",carpetas=True)
+        p.pulsar(375,295)
+        p.tecla("Control_L",[1])
+        p.pulsar(376,358)
+        p.tecla("Control_L",[0])
+        # The search tree has a different button height from the library.
+        # Check both the highlighted rows and the effective check marks.
+        for x,rgb,nombre in ((800,(35,80,70),"seleccion"),(309,(118,223,188),"exclusiones")):
+            if nombre=="exclusiones":
+                p.pulsar(330,548)
+            limite=time.monotonic()+26
+            while time.monotonic()<limite:
+                with Image.open(p.grabar("busqueda-"+nombre)) as vista:
+                    im=vista.convert("RGB")
+                if [im.getpixel((x,y))==rgb for y in (296,328,360)]==[True,False,True]:
+                    break
+                time.sleep(.4)
+            else:
+                raise TimeoutError("Perfil de búsqueda no confirmado en pantalla")
+        p.pulsar(-80,-41)
+        p.ventana("Penguin Frame Sorter")
+        p.grabar("busqueda-confirmar")
+        p.pulsar(-61,-42)
+        p.ventana()
+        print("Búsqueda en origen de solo lectura con dos exclusiones",flush=True)
+        estado(1,False)
+        p.pulsar(1030,195)
+        estado(1,True)
+        palabra(343,148,"perro")
+        p.pulsar(-65,148)
+        estado(2,True)
+        print("Consulta cambiada en la misma sesión, sin tomar PRIMARY ni CLIPBOARD",flush=True)
+    finally:
+        p.cierre()
+
 
 def aceptar_salida(env,vid,lugar):
     p=Pantalla(env,vid,lugar)
@@ -231,16 +334,19 @@ def aceptar_salida(env,vid,lugar):
     finally:
         p.cierre()
 
-def comprobar(base):
-    salidas=[p for p in (base/"copias").rglob("*") if p.is_file() and p.suffix!=".jsonl"]
+def comprobar(base,*,plano=False):
+    copias=base/("Copias" if plano else "copias")
+    catalogo=base/("Catalogos" if plano else "catalogo")
+    origen=base/("Originales" if plano else "origen")
+    salidas=[p for p in copias.rglob("*") if p.is_file() and p.suffix!=".jsonl"]
     assert len(salidas)==7 and sum("Repetidas" in p.parts for p in salidas)==3
     assert all("Privadas" in p.parts for p in salidas if p.suffix==".mov")
     assert not any("No se pudo analizar" in p.parts or "Sin analizar" in p.parts for p in salidas)
-    assert len(list((base/"copias").rglob("*.jsonl")))==1
-    assert (base/"catalogo/Catalogo PenguinFrameSorter/memoria.sqlite").is_file()
+    assert len(list(copias.rglob("*.jsonl")))==1
+    assert (catalogo/"Catalogo PenguinFrameSorter/memoria.sqlite").is_file()
     def huellas(archivos):
         return sorted((p.name,datos(p)[-1],datos(p)[3]) for p in archivos)
-    incluidos=[p for p in (base/"origen").rglob("*") if p.is_file() and p.suffix!=".txt" and "Familia" not in p.parts]
+    incluidos=[p for p in origen.rglob("*") if p.is_file() and p.suffix!=".txt" and "Familia" not in p.parts]
     assert huellas(incluidos)==huellas(salidas)
     print("B mediante X11 · 7/7 medios con nombre, SHA-256 y mtime correctos, 4 principales y 3 repetidas.")
     print("Cero copias en ramas sin analizar o con fallo visual.")

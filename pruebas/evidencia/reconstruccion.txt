@@ -1,0 +1,6 @@
+RECONSTRUCCION_OK · Extracción nueva, comprobación de modelos y compilación local con red aislada
+c57fd34486da85b9973b4b378d0128f2ed3e3866340c04387778e9e66c0d3204  PenguinFrameSorter
+efc16311520af566ffa2394cffa42ff5de6b983fea60198455a166665b8b0ecd  componentes.sha256
+ace92bc9c0cd88e4312ea5037873c3f78ccb60d02e14e4f6d67a23a8d0ffed85  SHA256SUMS
+aab701001d64377a7e9f55cf87833ff1d07fef6c4785089791bd2d82e22fc7f7  PenguinFrameSorter-1.0-dev-arch-x86_64.tar.zst
+Mismos bytes en lanzador, inventario interno, inventario completo y archivo comprimido.

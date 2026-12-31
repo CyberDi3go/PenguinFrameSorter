@@ -1194,6 +1194,11 @@ class Cliente:
                 total,n,m,s,j,h=81,28,13,32,4,9
             positivos={4:set(range(n,n+s)),6:set(range(n+s-j,n+s)),
                        5:set(range(n))|set(range(n+s,n+s+h))}
+        elif self.op=="juegos_reserva":
+            # Keep the same 70 ordered images used for live search. Each game
+            # is a screenshot too. The 28 physical devices are separate.
+            total=70
+            positivos={4:set(range(28,58)),6:set(range(28,48)),5:set(range(28))}
         elif self.op=="programas_ajuste":
             total=46
             positivos={4:set(range(26)),6:set(range(23,26)),5:set(range(26,34))}
@@ -1213,7 +1218,7 @@ class Cliente:
         assert r["rutas"]==r["principales"]==total and not r["personas"] and not r["pendientes"]
         # Known MPF metadata in two unmodified fixtures. Keep them in their
         # original splits and score the available primary picture.
-        mpf={"monitores_ajuste":22,"monitores_reserva":2}.get(self.op)
+        mpf={"monitores_ajuste":22,"monitores_reserva":2,"juegos_reserva":2}.get(self.op)
         if mpf is not None:
             assert r["rendimiento"]["parciales"]==1
         video=self.op=="cortes_fauna"
@@ -1232,7 +1237,7 @@ class Cliente:
                 assert datos["grupo"]["estado"]=="OK" and indice not in ids
                 if indice==mpf:
                     assert fila["privado"] and datos["meta"]["solo_previa"]
-                    assert bool(datos["meta"].get("muestras_omitidas"))==(self.op=="monitores_reserva")
+                    assert bool(datos["meta"].get("muestras_omitidas"))==(self.op in ("monitores_reserva","juegos_reserva"))
                     contar("PRINCIPAL_PROTEGIDA_OK")
                 if video:
                     assert fila["privado"] and not fila.get("ruta") and datos["tipo"]=="video"
@@ -1273,6 +1278,11 @@ class Cliente:
             for grupo,indices in (("pantallas",range(m)),("aparatos",range(m,n))):
                 contar([grupo,len(indices),*(sum(predicciones[i].get(k)==v for i in indices)
                                              for k in (5,4,6) for v in (1,0))])
+        if self.op=="juegos_reserva":
+            for grupo,indices in (("fisicos",range(28)),("juegos",range(28,48)),
+                                  ("otras_apps",range(48,58)),("fauna",range(58,70))):
+                contar([grupo,len(indices),*(sum(predicciones[i].get(k)==v for i in indices)
+                                             for k in (4,5,6) for v in (1,0))])
         if 1 in positivos:
             consulta=self.p("consulta",filtro={"buscar":"personas"})["filas"]
             encontradas={v["gid"] for v in consulta}
@@ -1784,6 +1794,46 @@ class Cliente:
         self.rechazo("ORIGEN","pagina_ia")
         contar("BUSQUEDA_AISLADA_OK")
 
+    def instantes_breves(self):
+        # Only known synthetic clips. The outer verifier owns the edit list.
+        # Return frame numbers and an aggregate change indicator, never pixels.
+        perfil="Equilibrado" if self.op=="breves_base" else "Máxima precisión"
+        self.p("abrir",origen=self.origen,trabajo="",memoria=True,buscar=True)
+        opciones=dict(PERFIL,ocr=False,perfil=perfil,procesos=2)
+        self.p("iniciar",modo="busqueda",ramas=["Excluida"],opciones=opciones,
+               frase="perro",confirmado=True,revisado=True)
+        x=self.esperar(tope=1800)
+        assert not x["progreso"]["incidencias"] and x["progreso"]["rutas"]==12
+        assert x["busqueda"]["disponibles"]==12 and not x["busqueda"]["parciales"]
+        z=self.p("pagina_ia",tipo="video",ampliar=True)
+        assert z["total"]==len(z["filas"])==12
+        contar(["cercanos",z["cercanos"],x["progreso"]["fotogramas"]])
+        for fila in z["filas"]:
+            datos=dict(pase=z["pase"],i=fila["i"],lado=600,revelar=True)
+            d=self.p("vista_ia",**datos)
+            assert d["tipo"]=="video" and not d["parcial"]
+            assert re.fullmatch(r"[0-9]{3}\.dat",d["ruta"])
+            assert 0<=d["mejor"]==d["muestra"]<d["muestras"]<=14
+            cuadros=[]
+            cambios=[]
+            for j in range(d["muestras"]):
+                v=self.p("vista_ia",muestra=j,**datos)
+                assert v["ruta"]==d["ruta"] and v["muestra"]==j and v["mejor"]==d["mejor"]
+                assert v["muestras"]==d["muestras"] and (v["w"],v["h"])==(320,240)
+                assert 0<=8*v["t"]<48 and 8*v["t"]==int(8*v["t"])
+                if j==d["mejor"]:
+                    assert v["t"]==d["t"] and v["_bin"]==d["_bin"]
+                cuadros.append(int(8*v["t"]))
+                rgb=v["_bin"][::67]
+                if not j:
+                    inicial=rgb
+                delta=sum(abs(a-b) for a,b in zip(inicial,rgb,strict=True))/len(rgb)
+                cambios.append(int(delta>8))
+            assert cuadros[0]==0 and cuadros==sorted(set(cuadros))
+            contar(["vistas",int(d["ruta"][:3]),d["mejor"],cuadros,cambios])
+        self.p("nuevo")
+        contar("INSTANTES_OK")
+
     def medir_busqueda(self):
         # Reveal one synthetic/public result at a time in this sealed client.
         # The outer verifier gets only fixed indices and the sampled segment.
@@ -1835,7 +1885,9 @@ class Cliente:
         contar("MEDIR_BUSQUEDA_OK")
 
     def ejecutar(self):
-        if self.op in ("buscar_fauna","buscar_tramos","buscar_equipos","buscar_juegos"):
+        if self.op in ("breves_base","breves_maximo"):
+            self.instantes_breves()
+        elif self.op in ("buscar_fauna","buscar_tramos","buscar_equipos","buscar_juegos"):
             self.medir_busqueda()
         elif self.op in ("cambia_raiz","cambia_frase","cambia_muestra","cambia_vista",
                         "cambia_detalle","cambia_salida","cambia_plan"):
@@ -1852,7 +1904,7 @@ class Cliente:
             self.camaras()
         elif self.op in ("escenas","aves","equipos","visibles","fauna_ajuste","fauna_reserva",
                          "programas_ajuste","programas_reserva","cortes_fauna",
-                         "monitores_ajuste","monitores_reserva"):
+                         "monitores_ajuste","monitores_reserva","juegos_reserva"):
             self.escenas_publicas()
         elif self.op=="grande":
             self.archivo_grande()

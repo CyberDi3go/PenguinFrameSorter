@@ -28,6 +28,7 @@ manual/FLATPAK.md
 manual/FORMATOS.md
 manual/FORMATS.md
 manual/GIT.md
+manual/LEEME-FLATPAK.txt
 manual/PROCEDENCIA.md
 manual/PROVENANCE.md
 manual/RESULTADOS.md
@@ -91,6 +92,7 @@ pruebas/archivo_historico.py
 pruebas/arte.py
 pruebas/av1.py
 pruebas/aves.py
+pruebas/breves.py
 pruebas/buscador.py
 pruebas/busqueda_calidad.py
 pruebas/busqueda_medidas.py
@@ -111,6 +113,7 @@ pruebas/contraste.py
 pruebas/corte_vm.py
 pruebas/cortes.py
 pruebas/cortes_fauna.py
+pruebas/cotejo_debian.py
 pruebas/cotidianas.py
 pruebas/demora.py
 pruebas/despliegue.py
@@ -124,6 +127,7 @@ pruebas/escenas.py
 pruebas/estatico.py
 pruebas/exclusiones.py
 pruebas/fauna.py
+pruebas/flatpak_nativo.py
 pruebas/geometria.py
 pruebas/git_local.py
 pruebas/glibc.py
@@ -167,6 +171,7 @@ pruebas/programas.py
 pruebas/rafagas.py
 pruebas/recorrido.py
 pruebas/reserva.py
+pruebas/resoluciones.py
 pruebas/rostros.py
 pruebas/selector.py
 pruebas/serie.py
@@ -207,6 +212,7 @@ terceros/btrfs-progs-7.3-1-x86_64.pkg.tar.zst.sig
 terceros/camaras.tsv
 terceros/constructor.tsv
 terceros/discos.tsv
+terceros/ensayo.sha256
 terceros/equipos-fotos.tsv
 terceros/equipos.tsv
 terceros/escenas.tsv
@@ -246,6 +252,7 @@ terceros/xfsprogs-7.3.0-1-x86_64.pkg.tar.zst.sig
 util/anclas.py
 util/auditar.py
 util/avisos.py
+util/conjunto.py
 util/crear_muestra.py
 util/debs.py
 util/discos.py

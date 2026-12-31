@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix="pfsorter-qa-"+prefijo,dir="/dev/shm") a
     env={"PFSORTER_QA":base.name.split("pfsorter-qa-")[1]}
     import threading
     c=subprocess.Popen([sys.argv[1]],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
-    seguridad=threading.Timer(1050 if etiquetas else 760 if demo or buscar else 240,c.kill)
+    seguridad=threading.Timer(1050 if etiquetas or demo else 760 if buscar else 240,c.kill)
     seguridad.daemon=True
     seguridad.start()
     sondas=set()

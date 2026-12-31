@@ -1,0 +1,10 @@
+12 vídeos sintéticos H.264, 6 s a 8 fps. Escena de 4 fotogramas. Misma reserva de fauna.
+breves_base OK
+Muestras analizadas 84 · instantes únicos comprobados 84
+Perros · presentes 8 · muestreados 4 · mejor instante correcto 4
+Cercanos · aciertos 5 · con escena visible al abrir 4 · falsos positivos 0 · omitidos 3
+breves_maximo OK
+Muestras analizadas 168 · instantes únicos comprobados 168
+Perros · presentes 8 · muestreados 6 · mejor instante correcto 6
+Cercanos · aciertos 8 · con escena visible al abrir 6 · falsos positivos 1 · omitidos 0
+BREVES_OK · Exclusión sin actividad, originales intactos, sin catálogo ni copias.

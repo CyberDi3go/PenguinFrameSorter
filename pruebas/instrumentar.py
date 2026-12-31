@@ -69,7 +69,7 @@ from control import ejecutar''')
                 os._exit(47)''')
     # Solo indicadores binarios para los ensayos de imágenes fijadas.
     # No extraer cadenas, recuentos de caracteres, píxeles, nombres ni vectores.
-    cambiar("medios","    return etiquetas,vector,privado,usar_ocr",'''    if os.environ.get("PFSORTER_QA","").startswith(("escenas__","aves__","equipos__","visibles__","fauna_ajuste__","fauna_reserva__","programas_ajuste__","programas_reserva__","monitores_ajuste__","monitores_reserva__","cotidianas_ajuste__","cotidianas_reserva__")):
+    cambiar("medios","    return etiquetas,vector,privado,usar_ocr",'''    if os.environ.get("PFSORTER_QA","").startswith(("escenas__","aves__","equipos__","visibles__","fauna_ajuste__","fauna_reserva__","programas_ajuste__","programas_reserva__","monitores_ajuste__","monitores_reserva__","juegos_reserva__","cotidianas_ajuste__","cotidianas_reserva__")):
         factores=(not usar_ocr,sensible,legible,extenso,etiquetas.get(11,[0])[0]>=.28,
                   etiquetas.get(7,[0])[0]>=.42,etiquetas.get(4,[0])[0]>=.55,
                   etiquetas.get(4,[0,0])[1]==9,meta.get("movimiento"),meta.get("solo_previa"),privado)

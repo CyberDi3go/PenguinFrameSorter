@@ -1,0 +1,350 @@
+Debian trixie · SHA-256 del listado público bf640769c8c5ddf591e707b48f02fefe47fad0eac60173b9452b54c39d785c9d
+Fuente	Versión de referencia	Aviso	Estado en Debian	Urgencia	Anotación nodsa
+bzip2	1.0.8-6	CVE-2026-42250	open	not yet assigned	sí
+dbus	1.16.6-0+deb13u1	TEMP-1153844-83400A	open	not yet assigned	sí
+elfutils	0.192-4	CVE-2024-25260	open	unimportant	—
+elfutils	0.192-4	CVE-2025-1352	open	unimportant	—
+elfutils	0.192-4	CVE-2025-1365	open	unimportant	—
+elfutils	0.192-4	CVE-2025-1371	open	unimportant	—
+elfutils	0.192-4	CVE-2025-1372	open	unimportant	—
+elfutils	0.192-4	CVE-2025-1376	open	unimportant	—
+elfutils	0.192-4	CVE-2025-1377	open	unimportant	—
+expat	2.9.0-1~deb13u1	CVE-2025-66382	open	not yet assigned	sí
+expat	2.9.0-1~deb13u1	CVE-2026-113351	open	not yet assigned	sí
+expat	2.9.0-1~deb13u1	CVE-2026-115506	open	not yet assigned	sí
+expat	2.9.0-1~deb13u1	CVE-2026-117610	open	not yet assigned	—
+expat	2.9.0-1~deb13u1	CVE-2026-118370	open	not yet assigned	—
+expat	2.9.0-1~deb13u1	CVE-2026-124317	open	not yet assigned	—
+expat	2.9.0-1~deb13u1	CVE-2026-128241	open	not yet assigned	—
+expat	2.9.0-1~deb13u1	CVE-2026-134703	open	not yet assigned	—
+expat	2.9.0-1~deb13u1	CVE-2026-137951	open	not yet assigned	—
+expat	2.9.0-1~deb13u1	CVE-2026-137992	open	not yet assigned	—
+expat	2.9.0-1~deb13u1	CVE-2026-139881	open	not yet assigned	—
+expat	2.9.0-1~deb13u1	CVE-2026-141595	open	not yet assigned	—
+expat	2.9.0-1~deb13u1	CVE-2026-141596	open	not yet assigned	—
+gcc-14	14.2.0-19	CVE-2026-102010	open	not yet assigned	sí
+gcc-14	14.2.0-19	CVE-2026-114690	open	not yet assigned	sí
+gcc-14	14.2.0-19	CVE-2026-114691	open	not yet assigned	sí
+gcc-14	14.2.0-19	CVE-2026-115455	open	not yet assigned	sí
+gcc-14	14.2.0-19	CVE-2026-115456	open	not yet assigned	sí
+gcc-14	14.2.0-19	CVE-2026-125709	open	not yet assigned	sí
+gcc-14	14.2.0-19	CVE-2026-95619	open	not yet assigned	sí
+giflib	5.2.2-1+deb13u1	CVE-2023-39742	open	unimportant	—
+giflib	5.2.2-1+deb13u1	CVE-2024-45993	open	unimportant	—
+giflib	5.2.2-1+deb13u1	CVE-2025-31344	open	unimportant	—
+glib2.0	2.84.4-3~deb13u5	CVE-2012-0039	open	unimportant	—
+glib2.0	2.84.4-3~deb13u5	CVE-2026-113626	open	not yet assigned	sí
+glib2.0	2.84.4-3~deb13u5	CVE-2026-139844	open	not yet assigned	sí
+glib2.0	2.84.4-3~deb13u5	CVE-2026-140063	open	not yet assigned	sí
+glib2.0	2.84.4-3~deb13u5	CVE-2026-140124	open	not yet assigned	sí
+glib2.0	2.84.4-3~deb13u5	CVE-2026-86469	open	not yet assigned	sí
+glibc	2.41-12+deb13u6	CVE-2010-4756	open	unimportant	—
+glibc	2.41-12+deb13u6	CVE-2018-20796	open	unimportant	—
+glibc	2.41-12+deb13u6	CVE-2019-1010022	open	unimportant	—
+glibc	2.41-12+deb13u6	CVE-2019-1010023	open	unimportant	—
+glibc	2.41-12+deb13u6	CVE-2019-1010024	open	unimportant	—
+glibc	2.41-12+deb13u6	CVE-2019-1010025	open	unimportant	—
+glibc	2.41-12+deb13u6	CVE-2019-9192	open	unimportant	—
+glibc	2.41-12+deb13u6	CVE-2026-145112	open	not yet assigned	sí
+glibc	2.41-12+deb13u6	CVE-2026-146837	open	not yet assigned	sí
+glibc	2.41-12+deb13u6	CVE-2026-146838	open	not yet assigned	sí
+glibc	2.41-12+deb13u6	CVE-2026-148716	open	not yet assigned	sí
+icu	76.1-4	CVE-2026-137326	open	not yet assigned	sí
+jbigkit	2.1-6.1	CVE-2017-9937	open	unimportant	—
+jpeg-xl	0.11.2-0.1~deb13u3	CVE-2021-36691	open	unimportant	—
+jpeg-xl	0.11.2-0.1~deb13u3	CVE-2026-82522	open	not yet assigned	sí
+lcms2	2.16-2+deb13u2	CVE-2025-29070	open	unimportant	—
+leptonlib	1.84.1-4	CVE-2026-137063	open	not yet assigned	—
+libglvnd	1.7.0-1	CVE-2023-45924	open	unimportant	—
+libheif	1.23.7-2~deb13u1	TEMP-0000000-153207	open	not yet assigned	sí
+libpng1.6	1.6.48-1+deb13u6	CVE-2021-4214	open	unimportant	—
+libpng1.6	1.6.48-1+deb13u6	CVE-2026-3713	open	unimportant	—
+libraw	0.21.4-2+deb13u1	CVE-2020-24890	open	unimportant	—
+libraw	0.21.4-2+deb13u1	CVE-2026-135177	open	not yet assigned	sí
+libraw	0.21.4-2+deb13u1	CVE-2026-150694	open	not yet assigned	—
+libraw	0.21.4-2+deb13u1	CVE-2026-150718	open	not yet assigned	—
+libraw	0.21.4-2+deb13u1	CVE-2026-88387	open	unimportant	—
+libx11	2:1.8.12-1	CVE-2026-88806	open	not yet assigned	sí
+libx11	2:1.8.12-1	CVE-2026-94283	open	not yet assigned	sí
+libx11	2:1.8.12-1	CVE-2026-94284	open	not yet assigned	sí
+libx11	2:1.8.12-1	CVE-2026-94285	open	not yet assigned	sí
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-11979	open	unimportant	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-137067	open	not yet assigned	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-137068	open	not yet assigned	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-137069	open	not yet assigned	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-137072	open	not yet assigned	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-137073	open	unimportant	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-137074	open	unimportant	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-137075	open	not yet assigned	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-137082	open	not yet assigned	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-156182	open	not yet assigned	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-6653	open	not yet assigned	sí
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-74860	open	not yet assigned	sí
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-76781	open	not yet assigned	sí
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-86138	open	not yet assigned	sí
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-86140	open	not yet assigned	sí
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-86141	open	not yet assigned	—
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-86142	open	not yet assigned	sí
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-86143	open	not yet assigned	sí
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	CVE-2026-86144	open	not yet assigned	sí
+libxrender	1:0.9.12-1	CVE-2026-88807	open	not yet assigned	sí
+llvm-toolchain-19	1:19.1.7-3	CVE-2024-7883	open	not yet assigned	sí
+llvm-toolchain-19	1:19.1.7-3	CVE-2026-13573	open	unimportant	—
+llvm-toolchain-19	1:19.1.7-3	CVE-2026-13574	open	unimportant	—
+mesa	25.0.7-2+deb13u1	CVE-2023-45913	open	unimportant	—
+mesa	25.0.7-2+deb13u1	CVE-2023-45919	open	unimportant	—
+mesa	25.0.7-2+deb13u1	CVE-2023-45922	open	unimportant	—
+mesa	25.0.7-2+deb13u1	CVE-2023-45931	open	unimportant	—
+ncurses	6.5+20250216-2	CVE-2025-6141	open	not yet assigned	sí
+ncurses	6.5+20250216-2	CVE-2025-69720	open	not yet assigned	sí
+numpy	1:2.2.4+ds-1	CVE-2021-34141	open	unimportant	—
+numpy	1:2.2.4+ds-1	CVE-2021-41495	open	unimportant	—
+numpy	1:2.2.4+ds-1	CVE-2021-41496	open	unimportant	—
+onnx	1.17.0-3	CVE-2026-115919	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-115920	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-115921	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-115922	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-14647	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-27489	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-28500	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-34445	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-34446	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-34447	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-44512	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-49114	open	not yet assigned	sí
+onnx	1.17.0-3	CVE-2026-63632	open	not yet assigned	sí
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2016-10505	open	unimportant	—
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2016-9113	open	unimportant	—
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2016-9114	open	unimportant	—
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2016-9115	open	unimportant	—
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2016-9116	open	unimportant	—
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2016-9117	open	unimportant	—
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2016-9580	open	unimportant	—
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2016-9581	open	unimportant	—
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2018-16376	open	unimportant	—
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2019-6988	open	low	sí
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2023-39327	open	not yet assigned	sí
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2023-39328	open	not yet assigned	sí
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2023-39329	open	not yet assigned	sí
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2026-107080	open	not yet assigned	—
+openjpeg2	2.5.3-2.1~deb13u2	CVE-2026-147812	undetermined	not yet assigned	—
+openjpeg2	2.5.3-2.1~deb13u2	TEMP-1153269-522F63	open	not yet assigned	—
+openssl	3.5.10-1~deb13u1	CVE-2026-107495	open	not yet assigned	sí
+openssl	3.5.10-1~deb13u1	CVE-2026-120664	open	not yet assigned	sí
+openssl	3.5.10-1~deb13u1	CVE-2026-121481	open	not yet assigned	sí
+openssl	3.5.10-1~deb13u1	CVE-2026-133887	open	not yet assigned	sí
+openssl	3.5.10-1~deb13u1	CVE-2026-136763	open	not yet assigned	sí
+openssl	3.5.10-1~deb13u1	CVE-2026-72896	open	not yet assigned	sí
+openssl	3.5.10-1~deb13u1	CVE-2026-95690	open	not yet assigned	sí
+pillow	11.1.0-5+deb13u4	CVE-2026-112390	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112391	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112392	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112393	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112394	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112395	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112396	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112397	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112398	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112399	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112400	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112401	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112402	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112403	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112404	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112406	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112891	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112892	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112893	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112894	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112895	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112896	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112897	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112898	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112899	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112900	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112901	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-112902	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-114501	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-137940	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-54058	open	not yet assigned	sí
+pillow	11.1.0-5+deb13u4	CVE-2026-54059	open	not yet assigned	sí
+pillow	11.1.0-5+deb13u4	CVE-2026-54060	open	not yet assigned	sí
+pillow	11.1.0-5+deb13u4	CVE-2026-55379	open	not yet assigned	sí
+pillow	11.1.0-5+deb13u4	CVE-2026-55380	open	not yet assigned	sí
+pillow	11.1.0-5+deb13u4	CVE-2026-59197	open	not yet assigned	sí
+pillow	11.1.0-5+deb13u4	CVE-2026-59198	open	not yet assigned	sí
+pillow	11.1.0-5+deb13u4	CVE-2026-59199	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-59200	open	not yet assigned	sí
+pillow	11.1.0-5+deb13u4	CVE-2026-59204	open	not yet assigned	sí
+pillow	11.1.0-5+deb13u4	CVE-2026-59205	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-96636	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-96637	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-96638	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-96639	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-96640	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-96641	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-96642	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-96643	open	not yet assigned	—
+pillow	11.1.0-5+deb13u4	CVE-2026-96778	open	not yet assigned	—
+protobuf	3.21.12-11+deb13u1	CVE-2015-5237	open	unimportant	—
+python3.13	3.13.5-2+deb13u5	CVE-2025-12781	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2025-15366	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2025-15367	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-103995	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-114583	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-115557	open	unimportant	—
+python3.13	3.13.5-2+deb13u5	CVE-2026-115559	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-115791	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-116566	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-12003	open	unimportant	—
+python3.13	3.13.5-2+deb13u5	CVE-2026-12345	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-124249	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-147483	open	not yet assigned	—
+python3.13	3.13.5-2+deb13u5	CVE-2026-15308	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-15310	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-15806	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-16052	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-17084	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-18503	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-19445	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-19552	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-19553	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-19672	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-3479	open	unimportant	—
+python3.13	3.13.5-2+deb13u5	CVE-2026-7210	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-82049	open	not yet assigned	sí
+python3.13	3.13.5-2+deb13u5	CVE-2026-87910	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2023-45935	open	unimportant	—
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-101201	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-103645	open	not yet assigned	—
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-105923	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-105924	open	not yet assigned	—
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-105925	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-107157	open	not yet assigned	—
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-107472	open	not yet assigned	—
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-107479	open	not yet assigned	—
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-107590	open	not yet assigned	—
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-11573	open	unimportant	—
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-116337	open	not yet assigned	—
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-131915	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-15037	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-16762	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-19248	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-78253	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-82292	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-9499	open	not yet assigned	sí
+qtbase-opensource-src	5.15.15+dfsg-6+deb13u1	CVE-2026-97845	open	not yet assigned	—
+sqlite3	3.46.1-7+deb13u2	CVE-2021-45346	open	unimportant	—
+sqlite3	3.46.1-7+deb13u2	CVE-2025-70873	open	unimportant	—
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119371	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119372	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119373	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119374	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119375	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119376	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119377	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119378	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119379	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119586	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-119591	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-145576	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-145577	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-152923	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-154739	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-154740	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-154741	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-154742	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-156327	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-156328	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-156329	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-156330	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-156331	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-156332	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-156333	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-156334	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-156335	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159445	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159446	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159447	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159448	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159449	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159450	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159451	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159452	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159453	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159454	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159455	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159456	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159457	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159458	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159459	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159460	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159502	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159503	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-159504	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-161338	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-161339	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-162305	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-162306	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-162307	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-162312	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-162442	open	not yet assigned	—
+sqlite3	3.46.1-7+deb13u2	CVE-2026-162672	open	not yet assigned	—
+sqlite3	3.46.1-7+deb13u2	CVE-2026-50812	open	not yet assigned	sí
+sqlite3	3.46.1-7+deb13u2	CVE-2026-50813	open	not yet assigned	sí
+systemd	257.13-1~deb13u1	CVE-2013-4392	open	unimportant	—
+systemd	257.13-1~deb13u1	CVE-2023-31437	open	unimportant	—
+systemd	257.13-1~deb13u1	CVE-2023-31438	open	unimportant	—
+systemd	257.13-1~deb13u1	CVE-2023-31439	open	unimportant	—
+systemd	257.13-1~deb13u1	CVE-2026-15059	open	not yet assigned	sí
+systemd	257.13-1~deb13u1	CVE-2026-16742	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-119338	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-119339	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-119340	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-119341	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-73066	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-73067	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-88047	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-88048	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-88049	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-88050	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-88051	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-88052	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-88053	open	not yet assigned	sí
+tesseract	5.5.0-1	CVE-2026-88054	open	not yet assigned	sí
+tiff	4.7.0-3+deb13u3	CVE-2017-16232	open	unimportant	—
+tiff	4.7.0-3+deb13u3	CVE-2018-10126	open	unimportant	—
+tiff	4.7.0-3+deb13u3	CVE-2022-1210	open	unimportant	—
+tiff	4.7.0-3+deb13u3	CVE-2025-61143	open	unimportant	—
+tiff	4.7.0-3+deb13u3	CVE-2025-61144	open	unimportant	—
+tiff	4.7.0-3+deb13u3	CVE-2025-61145	open	unimportant	—
+tiff	4.7.0-3+deb13u3	CVE-2025-8176	open	unimportant	—
+tiff	4.7.0-3+deb13u3	CVE-2025-8177	open	unimportant	—
+tiff	4.7.0-3+deb13u3	CVE-2025-8534	open	unimportant	—
+tiff	4.7.0-3+deb13u3	CVE-2026-18495	open	not yet assigned	sí
+tiff	4.7.0-3+deb13u3	CVE-2026-36849	open	not yet assigned	sí
+tiff	4.7.0-3+deb13u3	CVE-2026-52490	open	not yet assigned	sí
+tiff	4.7.0-3+deb13u3	CVE-2026-52491	open	unimportant	—
+tiff	4.7.0-3+deb13u3	CVE-2026-52492	open	unimportant	—
+util-linux	2.41.5-0+deb13u1	CVE-2022-0563	open	unimportant	—
+util-linux	2.41.5-0+deb13u1	CVE-2026-3184	open	not yet assigned	sí
+util-linux	2.41.5-0+deb13u1	CVE-2026-76642	open	not yet assigned	sí
+util-linux	2.41.5-0+deb13u1	CVE-2026-78408	open	not yet assigned	sí
+util-linux	2.41.5-0+deb13u1	CVE-2026-78409	open	not yet assigned	sí
+util-linux	2.41.5-0+deb13u1	CVE-2026-78410	open	not yet assigned	sí
+xz-utils	5.8.1-1+deb13u2	TEMP-0000000-071C74	open	not yet assigned	—
+xz-utils	5.8.1-1+deb13u2	TEMP-0000000-6EAC3E	open	not yet assigned	—
+xz-utils	5.8.1-1+deb13u2	TEMP-0000000-BA0480	open	not yet assigned	—
+zbar	0.23.93-8	CVE-2026-121942	open	not yet assigned	sí
+zbar	0.23.93-8	CVE-2026-88371	open	unimportant	—
+zbar	0.23.93-8	CVE-2026-95516	open	not yet assigned	sí
+Asociaciones 338 · identificadores únicos 338 · familias de fuentes 38
+Referencias fuente 89 · sin datos para la rama 26
+Abiertos 337 · sin determinar 1 · sin DSA prevista 187
+De ellos, en paquetes que aportan archivos o se compilan/enlazan 338
+Resueltos según Debian 2160 · requieren comprobar versión 0
+Versiones que necesitan cotejo adicional 0
+low 1
+not yet assigned 265
+unimportant 72
+Solo asociación a la familia de fuentes. No acredita aplicación, mitigación ni ausencia de fallos.

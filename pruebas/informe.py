@@ -81,6 +81,11 @@ def cargar():
     en=(base/"manual/RESULTS.md").read_text("utf-8")
     for nombre in re.findall(r"[\x60]([a-z0-9_-]+)\.txt[\x60]",informe+"\n"+en):
         assert nombre in datos,nombre
+    n=re.findall(r"^(\d+) páginas cotejadas con la consulta completa\.",datos["consultas"],re.M)
+    assert len(n)==1
+    paginas=f"{int(n[0]):,}"
+    assert (paginas.replace(",",".")+" páginas cotejadas") in informe
+    assert (paginas+" pages matched") in en
     return datos,informe
 
 
@@ -327,6 +332,292 @@ def busqueda(datos):
     print("Búsqueda en memoria · identidad de raíces, dos interfaces, aislamiento y recuperación.")
 
 
+def instantes_breves(datos,english=False):
+    """Distinguish temporal coverage, the first displayed sample and retrieval."""
+    s=datos["breves"].splitlines()
+    assert len(s)==10 and s[0].startswith("12 vídeos sintéticos H.264, 6 s a 8 fps. Escena de 4 fotogramas.")
+    assert s[-1]=="BREVES_OK · Exclusión sin actividad, originales intactos, sin catálogo ni copias."
+    encabezados=("Profile","Samples","Distinct instants","Dogs sampled","Best sample shows dog","Search TP",
+                 "TP showing dog on opening","Search FP","Missed") if english else (
+                 "Perfil","Muestras","Instantes distintos","Perros muestreados","Mejor muestra con perro",
+                 "VP de búsqueda","VP con perro al abrir","FP de búsqueda","Omitidos")
+    def fila(valores):
+        return "| "+" | ".join(map(str,valores))+" |"
+    res=[fila(encabezados),fila(["---"]+["---:"]*(len(encabezados)-1))]
+    for j,(op,nom,n) in enumerate((("breves_base",("Equilibrado","Balanced"),7),
+                                   ("breves_maximo",("Máxima precisión","High accuracy"),14))):
+        k=4*j+1
+        assert s[k]==op+" OK"
+        def leer(patron,f):
+            return map(int,re.fullmatch(patron,s[k+f]).groups())
+        m,u=leer(r"Muestras analizadas (\d+) · instantes únicos comprobados (\d+)",1)
+        p,vis,bien=leer(r"Perros · presentes (\d+) · muestreados (\d+) · mejor instante correcto (\d+)",2)
+        v,primero,f,o=leer(r"Cercanos · aciertos (\d+) · con escena visible al abrir (\d+) · falsos positivos (\d+) · omitidos (\d+)",3)
+        assert 12<=u<=m==12*n and p==8 and v+o==p and f<=12-p
+        assert 0<=primero<=bien<=vis<=p and primero<=v and bien-primero<=o
+        res.append(fila([nom[int(english)],m,u,f"{vis}/{p}",f"{bien}/{p}",f"{v}/{p}",primero,f,o]))
+    return "\n".join(res)
+
+
+def comprobar_breves(datos):
+    for idioma,nombre in ((False,"RESULTADOS"),(True,"RESULTS")):
+        doc=(base/"manual"/(nombre+".md")).read_text("utf-8")
+        assert doc.count(instantes_breves(datos,idioma))==1
+    print("Escenas breves · cobertura, vistas y aciertos cotejados con ambos informes.")
+
+
+def tabla_recuento(lineas,english=False):
+    """Rebuild the four rows from actual byte counts after independent unpacking."""
+    encabezado=("Files in the trial export","Bytes each","SHA-256 of each file") if english else (
+                 "Archivos en la exportación de prueba","Bytes por archivo","SHA-256 por archivo")
+    etiquetas=(("a.jpeg","z.JpG","ü 3"),("a.mov","b.mov"),("edicion.png",),("sol.png",))
+    datos=[re.fullmatch(r"Muestra B · ([1-3]) × ([1-9][0-9]{0,7}) · ([0-9a-f]{64})",s).groups()
+           for s in lineas if s.startswith("Muestra B · ")]
+    assert len(datos)==len({h for _,_,h in datos})==4
+    assert sum(int(n)*int(t) for n,t,_ in datos)==251920
+    tabla=["| "+" | ".join(encabezado)+" |","| --- | ---: | --- |"]
+    for nombres,(n,t,h) in zip(etiquetas,datos,strict=True):
+        assert len(nombres)==int(n)
+        archivos=", ".join(f"`{nombre}`" for nombre in nombres)
+        tabla.append(f"| {archivos} | {t} | `{h}` |")
+    return "\n".join(tabla)
+
+
+def huellas_ensayo(datos):
+    """Prove agreement between reviewed records, never publisher identity."""
+    import hashlib
+    x11=("arch-x11","arch-xwayland")
+    nombres={
+        "Muestra-PenguinFrameSorter.tar.zst":x11,
+        "PenguinFrameSorter-1.0-dev-arch-x86_64.tar.zst":(*x11,"reconstruccion"),
+        "PenguinFrameSorter-1.0-dev-flatpak-x86_64.tar.zst":("flatpak-conjunto",),
+        "PenguinFrameSorter-1.0-dev-x86_64.flatpak":("flatpak-local",),
+        "PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak":("flatpak-local",),
+        "PenguinFrameSorter-1.0-dev.spdx.json":(),
+    }
+    raiz=base/"terceros"
+    lineas=(raiz/"ensayo.sha256").read_text("ascii").splitlines()
+    assert [s[66:] for s in lineas]==sorted(nombres)
+    assert len({s[:64] for s in lineas})==len(nombres)
+    for s in lineas:
+        assert re.fullmatch(r"[a-f0-9]{64}  [a-zA-Z0-9_.-]+",s)
+        for prueba in nombres[s[66:]]:
+            assert datos[prueba].splitlines().count(s)==1,prueba
+        if not nombres[s[66:]]:
+            assert hashlib.sha256((raiz/"inventario.spdx.json").read_bytes()).hexdigest()==s[:64]
+    a=datos["flatpak-conjunto"].splitlines()
+    for idioma,nombre in ((False,"RESULTADOS"),(True,"RESULTS")):
+        doc=(base/"manual"/(nombre+".md")).read_text("utf-8")
+        assert doc.count(tabla_recuento(a,idioma))==1
+    assert a.count("Cotejados 63 archivos y 23 directorios")==1 and a[-1]=="CONJUNTO_ARCH_OK"
+    for locale in ("C","C.UTF-8"):
+        assert a.count(locale+" · ambos Flatpak idénticos, muestra sin cambios, cero ficheros ejecutables")==1
+    print("Seis sumas de ensayo cotejadas con los registros o el inventario.")
+
+
+def busqueda_arch(datos):
+    for entorno in ("x11","xwayland"):
+        s=datos["buscar-arch-"+entorno].splitlines()
+        assert s[:2]==datos["arch-"+entorno].splitlines()[:2]
+        assert s.count('NAME="Arch Linux"')==1
+        assert any("Weston headless" in x for x in s)==(entorno=="xwayland")
+        for t in (1,2):
+            assert s.count(f"Tema {t} · estado finalizado · 5 fotos y 2 vídeos · 7 tarjetas ocultas")==1
+        for t in ("Búsqueda en origen de solo lectura con dos exclusiones",
+                  "Consulta cambiada en la misma sesión, sin tomar PRIMARY ni CLIPBOARD",
+                  "Solo en memoria. Sin accesos a catálogo ni copias. Árbol idéntico al inicial.",
+                  "Origen montado de solo lectura intacto. Exclusiones sin aperturas, lecturas ni cambios.",
+                  "Código de salida al cerrar 0","BUSQUEDA_ARCH_OK","Cierre limpio","Archivos en HOME al terminar 0",
+                  "Todas las conexiones son al socket UNIX del servidor gráfico local 2",
+                  "Restos en HOME, temporales de la aplicación y memoria compartida del laboratorio · 0",
+                  "AF_INET 0","AF_INET6 0","AF_NETLINK 0","AF_PACKET 0","bind( 0","listen( 0","accept( 0","accept4( 0"):
+            assert s.count(t)==1
+    print("Búsqueda en Arch · las dos sesiones gráficas corresponden a los archivos comprimidos comprobados.")
+
+
+def segunda_salida(datos):
+    r=datos["flatpak-salida"].splitlines()
+    assert len(r)==24 and r.count("Código de salida al cerrar 107")==1
+    assert "Códigos de procesos del ensayo [(0, 21), (1, 3), (107, 3)]" in r
+    assert r[-2]=="FIN_VM_PFSORTER=81 errno=2"
+    assert "Rutas en carpetas de fallo de análisis 4" in r
+    for s in ("BARRERAS_FLATPAK_OK","Simulación sin escritura en el destino",
+              "B · 7 medios, 4 principales, 3 adicionales. 7/7 nombres, tamaño, SHA-256, atime y mtime.",
+              "Origen intacto. Exclusiones y documento con cero eventos.",
+              "AF_INET 0","AF_INET6 0","AF_NETLINK 0","AF_PACKET 0","bind( 0","listen( 0",
+              "accept( 0","accept4( 0","RED_FLATPAK_OK"):
+        assert s in r and s in datos["flatpak-debian"].splitlines()
+    assert "Código de salida al cerrar 0" not in r
+    print("Flatpak en emulación · incidencia de cierre 107 registrada por separado.")
+
+
+def cotejar_cierres(datos):
+    """Two independent, ordinary portable launches following the guest anomaly."""
+    a=datos["cierres"]
+    marca="Archivos de la pantalla en el tmpfs de pruebas antes del arranque "
+    cabecera,arch,debian=a.split(marca)
+    assert not cabecera
+    assert 'NAME="Arch Linux"' in arch and "Debian 13 · glibc " in debian
+    for entorno in (arch,debian):
+        lineas=entorno.splitlines()
+        assert "Traceback" not in entorno and "AssertionError" not in entorno
+        for paso in ("Ventana X11 nativa abierta","Análisis por interfaz finalizado",
+                     "Código de salida al cerrar 0","Cierre limpio",
+                     "B mediante X11 · 7/7 medios con nombre, SHA-256 y mtime correctos, 4 principales y 3 repetidas.",
+                     "Cero copias en ramas sin analizar o con fallo visual.",
+                     "Origen montado de solo lectura intacto. Exclusiones sin aperturas, lecturas ni cambios.",
+                     "Restos en HOME, temporales de la aplicación y memoria compartida del laboratorio · 0"):
+            assert lineas.count(paso)==1
+        for op in ("AF_INET","AF_INET6","AF_NETLINK","AF_PACKET","bind(","listen(","accept(","accept4("):
+            assert [s for s in lineas if s.startswith(op+" ")]==[op+" 0"]
+    print("Cierres del portable · controles independientes en Arch y Debian.")
+
+
+def paquetes(datos):
+    """Cotejar las identidades registradas, el alcance y las pruebas de cada núcleo.
+
+    This checks the published transcript against independent records. It cannot
+    inspect a user's machine, authenticate a binary or replace a new test.
+    """
+    s=datos["despliegue"].splitlines()
+    assert len(s)==3 and s[-1]=="DESPLIEGUE_OK"
+    assert s[0].startswith("local.pfsorter.Base 16 archivos")
+    assert s[1].startswith("local.pfsorter.PenguinFrameSorter 964 archivos")
+    rutas="filesystems=~/PenguinFrameSorter/Originales:ro;~/PenguinFrameSorter/Catalogos;~/PenguinFrameSorter/Copias;"
+    for nombre in ("arch-ram","arch-ram-xwayland"):
+        assert "Vista de Repetidas activa en memoria" in datos[nombre]
+    for nombre in ("arch-x11","arch-xwayland"):
+        t=datos[nombre]
+        assert "59 ficheros con 16 guías verificadas" in t
+        assert "Paquete y muestra extraídos con las herramientas de Arch Linux" in t
+        assert "7/7 medios con nombre, SHA-256 y mtime correctos" in t
+    b=datos["flatpak-bloqueo"].splitlines()
+    for marca in ("Landlock ABI no disponible","Flatpak 1.16.6",rutas,"sockets=x11;",
+                  "Aviso de bloqueo en español e inglés confirmado antes de abrir una colección.",
+                  "Las nueve entradas de prueba siguen intactas. Sin eventos de acceso en origen, catálogo y destino.",
+                  "Catálogo y destino sin archivos.","RED_FLATPAK_OK","BLOQUEO_FLATPAK_OK"):
+        assert b.count(marca)==1,marca
+    for op in ("AF_INET","AF_INET6","AF_NETLINK","AF_PACKET","bind(","listen(","accept(","accept4("):
+        assert [s for s in b if s.startswith(op+" ")]==[op+" 0"]
+    cierre=datos["flatpak-cierre"].splitlines()
+    assert cierre.count("assert os.waitpid(self.pid,0)[1]==0")==1
+    assert cierre.count("Resultado del banco del invitado · FIN_VM_PFSORTER=81 errno=2")==1
+    assert "Simulación sin escritura en el destino" in cierre and "RED_FLATPAK_OK" not in cierre
+    tabla=datos["flatpak-local"].splitlines()
+    assert tabla.count(rutas)==tabla.count("sockets=x11;")==1
+    assert "PAQUETES_FLATPAK_OK" in tabla and "DESPLIEGUE_OK" in tabla
+    assert "MISMO_DESPLIEGUE_OK" in tabla
+    for nombre in ("PenguinFrameSorter-Base","PenguinFrameSorter"):
+        patron=r"[0-9a-f]{64}  "+nombre+r"-1\.0-dev-x86_64\.flatpak"
+        assert sum(bool(re.fullmatch(patron,s)) for s in tabla)==1
+    for nombre in ("runtime/local.pfsorter.Base","app/local.pfsorter.PenguinFrameSorter"):
+        patron=re.escape(nombre)+r"/x86_64/1\.0-dev [0-9a-f]{64}"
+        assert sum(bool(re.fullmatch(patron,s)) for s in tabla)==1
+    p=base/"terceros/publicacion-flatpak.sha256"
+    sellos=p.read_text("ascii").splitlines()
+    assert [s[66:] for s in sellos]==["PenguinFrameSorter","componentes.sha256","SHA256SUMS"]
+    assert all(s in tabla for s in sellos)
+    assert sellos[0][:64] in datos["auditoria-flatpak"]
+    assert datos["auditoria-flatpak"].endswith("COTEJO_FLATPAK_OK\n")
+    for nombre,kernel in (("flatpak-debian","6.12.122+deb13-amd64"),("flatpak-arch","7.3.11-arch1-2")):
+        v=datos[nombre].splitlines()
+        if nombre=="flatpak-debian":
+            assert v.count("Código de salida al cerrar 0")==1
+        for op in ("AF_INET","AF_INET6","AF_NETLINK","AF_PACKET","bind(","listen(","accept(","accept4("):
+            assert [s for s in v if s.startswith(op+" ")]==[op+" 0"],(nombre,op)
+        assert v.count("Permiso adicional rechazado antes de autorizar ubicaciones.")==6
+        for marca in ("Kernel invitado "+kernel+" x86_64","Flatpak 1.16.6","sockets=x11;",rutas,
+                      "Ocho controles. 24 aperturas de sockets denegadas. Lecturas fuera del alcance rechazadas.",
+                      "BARRERAS_FLATPAK_OK","Simulación sin escritura en el destino",
+                      "B · 7 medios, 4 principales, 3 adicionales. 7/7 nombres, tamaño, SHA-256, atime y mtime.",
+                      "Origen intacto. Exclusiones y documento con cero eventos.",
+                      "RED_FLATPAK_OK","Sin restos en temporales. Cierre del ejecutable sin instrumentar.",
+                      "FIN_VM_PFSORTER=0 errno=0"):
+            assert v.count(marca)==1,(nombre,marca)
+        assert any(s.startswith("ARCH_VM_OK") for s in v)
+        assert sum("archivos en la carpeta privada al cerrar 0" in s for s in v)==1
+        assert sum("Rutas en carpetas de fallo de análisis" in s for s in v)==1
+        assert v.index("BARRERAS_FLATPAK_OK")<v.index("RED_FLATPAK_OK")<v.index("FIN_VM_PFSORTER=0 errno=0")
+    print("Flatpak · dos máquinas, seis rechazos por núcleo, verificación de copias, aislamiento y huellas.")
+
+
+def contrastar_avisos(datos,pendientes,*,reciente=False):
+    """Match tracker summaries to pinned package families and direct files.
+
+    A count of zero direct files cannot clear an advisory. Some code is
+    recompiled, statically linked or supplied by the host environment.
+    """
+    from collections import Counter
+    p=base/"terceros/portable"
+    paquetes={}
+    fuentes={}
+    for s in (p/"componentes.tsv").read_text("utf-8").splitlines()[1:]:
+        nombre,_,_,fuente,v,*_=s.split("\t")
+        assert nombre not in paquetes and fuentes.get(fuente,v)==v
+        paquetes[nombre]=fuente
+        fuentes[fuente]=v
+    assert len(paquetes)==125 and len(fuentes)==89
+    entradas=(p/"archivos.tsv").read_text("utf-8").splitlines()[1:]
+    directos=Counter(paquetes[s.split("\t")[2]] for s in entradas)
+    resumen=datos["avisos"].splitlines()
+    assert resumen[0]==datos["pendientes"].splitlines()[0]
+    vistos=set()
+    resueltos=sin_datos=0
+    por_estado=Counter()
+    for nombre,v,registro,estado,urgencia,nodsa in pendientes:
+        assert fuentes[nombre]==v and estado in ("open","undetermined")
+        assert nodsa in ("sí","—") and re.fullmatch(r"(?:CVE-[0-9]{4}-[0-9]{4,}|TEMP-[0-9]+-[0-9A-F]{6})",registro)
+        por_estado[nombre,estado]+=1
+    for linea in resumen[2:]:
+        if "\t" not in linea:
+            continue
+        nombre,v,n,a,u,r,nota=linea.split("\t")
+        assert nombre not in vistos and fuentes[nombre]==v
+        vistos.add(nombre)
+        assert directos[nombre]==int(n)
+        assert por_estado[nombre,"open"]==int(a)
+        assert por_estado[nombre,"undetermined"]==int(u)
+        resueltos+=int(r)
+        sin_datos+=nota=="sin datos"
+    assert vistos==set(fuentes) and resueltos==2160 and sin_datos==26
+    assert Counter(f[4] for f in pendientes)=={"not yet assigned":265 if reciente else 262,"low":1,"unimportant":72}
+    assert sum(f[5]=="sí" for f in pendientes)==(187 if reciente else 175)
+    print("Cotejadas 89 familias y",len(pendientes),"referencias pendientes. El alcance en ejecución requiere evaluación aparte.")
+
+
+def segunda_revision(datos):
+    """Match both snapshots. Preserve the initial build's historical results."""
+    d=datos["cotejo-debian"].splitlines()
+    assert len(d)==9 and d[-1]=="COTEJO_DEBIAN_OK"
+    assert d[3:7]==["Paquetes contrastados 125","trixie 115","trixie-updates 0","trixie-security 10"]
+    assert d[7].endswith("5 discrepancias de control rechazadas")
+    for s,k in zip(d[:3],("trixie","trixie-updates","trixie-security"),strict=True):
+        assert re.fullmatch(k+r" 2026-[0-9-]{5}T[0-9:]{8}Z [0-9a-f]{64} [0-9a-f]{64}",s)
+    nuevos={s:datos[s+"-recientes"] for s in ("avisos","pendientes")}
+    sello="bf640769c8c5ddf591e707b48f02fefe47fad0eac60173b9452b54c39d785c9d"
+    for texto in nuevos.values():
+        assert texto.splitlines()[0].endswith(sello)
+        assert "Abiertos 337 · sin determinar 1 · sin DSA prevista 187" in texto
+        assert "Resueltos según Debian 2160 · requieren comprobar versión 0" in texto
+        assert "Versiones que necesitan cotejo adicional 0" in texto
+    def entradas(texto):
+        v=[s.split("\t") for s in texto.splitlines() if s.count("\t")==5][1:]
+        assert len(v)==len({t[2] for t in v})
+        return {t[2]:t for t in v}
+    actuales=entradas(nuevos["pendientes"])
+    historico=entradas(datos["pendientes"])
+    assert len(actuales)==338 and len({t[0] for t in actuales.values()})==38
+    assert sum(t[3]=="open" for t in actuales.values())==337
+    assert set(historico)<=set(actuales)
+    assert all(t[:4]==actuales[k][:4] for k,t in historico.items())
+    a={k:t[0] for k,t in actuales.items() if k not in historico}
+    assert a=={"CVE-2026-137063":"leptonlib","CVE-2026-162442":"sqlite3","CVE-2026-162672":"sqlite3"}
+    contrastar_avisos(nuevos,list(actuales.values()),reciente=True)
+    for nombre in ("RESULTADOS","RESULTS"):
+        doc=(base/"manual"/(nombre+".md")).read_text()
+        assert all(k in doc for k in (*a,sello))
+
+
 def entrega(datos):
     assert "CONTEXTO_FLATPAK_OK" in datos["contexto-flatpak"] and "31 rechazos" in datos["contexto-flatpak"]
     assert "BASE_REPETIDA_OK" in datos["flatpak-base-repetida"]
@@ -351,6 +642,8 @@ def entrega(datos):
     assert len(pendientes)==len({f[2] for f in pendientes})==335
     assert len({f[0] for f in pendientes})==37 and sum(f[3]=="open" for f in pendientes)==334
     assert sum(f[3]=="undetermined" for f in pendientes)==1
+    contrastar_avisos(datos,pendientes)
+    segunda_revision(datos)
     assert "requieren comprobar versión 0" in datos["avisos"]
     assert "Verificados 308 pendientes 0" in datos["paquetes-fuente"]
     assert "137 entradas con SHA-256" in datos["inventario"]
@@ -375,5 +668,13 @@ if __name__=="__main__":
     privacidad(datos)
     integridad(datos)
     busqueda(datos)
+    comprobar_breves(datos)
+    from mediciones import comprobar_resoluciones
+    comprobar_resoluciones(datos)
     entrega(datos)
+    cotejar_cierres(datos)
+    segunda_salida(datos)
+    busqueda_arch(datos)
+    paquetes(datos)
+    huellas_ensayo(datos)
     print("INFORME_OK ·",len(datos),"evidencias. Coherencia interna sin acreditar origen ni seguridad.")

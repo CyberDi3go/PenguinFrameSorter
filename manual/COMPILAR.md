@@ -9,6 +9,7 @@ Este manual se dirige a quien vaya a **auditar o reconstruir** el programa. La a
 | Archivo | Contenido |
 |---|---|
 | `PenguinFrameSorter-1.0-dev-arch-x86_64.tar.zst` | Directorio `PenguinFrameSorter 1.0-dev` con el lanzador, dependencias, pesos, avisos legales y documentación |
+| `PenguinFrameSorter-1.0-dev-flatpak-x86_64.tar.zst` | Una descarga con ambos Flatpak, instrucciones y las dos muestras listas para probar |
 | `PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak` | Entorno de ejecución mínimo local |
 | `PenguinFrameSorter-1.0-dev-x86_64.flatpak` | Aplicación para ese entorno. Se necesitan los dos paquetes |
 | `Muestra-PenguinFrameSorter.tar.zst` | Directorio `Prueba PenguinFrameSorter`, dos árboles sintéticos y guía de uso |
@@ -22,6 +23,14 @@ Este manual se dirige a quien vaya a **auditar o reconstruir** el programa. La a
 El kit de fuentes utiliza los pesos de la carpeta portable. El complemento de terceros permite inspeccionar o reconstruir dependencias de distribución. No se necesita ese complemento para recompilar PenguinFrameSorter a partir de las bibliotecas verificadas que ya incluye el kit. No redistribuimos un sistema operativo, el compilador del anfitrión o un disco de máquina virtual.
 
 ## Cotejo de los archivos
+
+[Las sumas de ensayo](../terceros/ensayo.sha256) cubren el portable, la muestra, los dos Flatpak, su archivo conjunto y el inventario SPDX de esta compilación. Si dispones de una copia independiente y verificada de esa lista, guárdala como `ensayo.sha256` y ejecuta el siguiente comando en el directorio privado de descargas **antes de extraer nada**.
+
+```sh
+sha256sum --strict --check --ignore-missing ensayo.sha256
+```
+
+Exige una confirmación explícita de **cada** archivo que vayas a utilizar. El comando admite ausencias. Una lista sin firma no autentica a quien la publica. Las sumas de Flatpak corresponden a estas exportaciones concretas. En otras exportaciones pueden cambiar las fechas y los metadatos de OSTree. Compara también los contenidos instalados.
 
 Haz este primer control con herramientas de confianza. Si la suma publicada no coincide, no abras el programa ni ejecutes sus scripts. Desde la carpeta donde están las descargas, en un directorio de trabajo vacío y privado, estos comandos corresponden a una extracción completa.
 
@@ -103,6 +112,17 @@ Cada invocación a Flatpak funciona en un recinto nuevo de Bubblewrap, con otro 
 
 La comparación necesita referencias independientes. Regenerar las huellas en el mismo paso que se quiere verificar anularía esa comprobación. Al cambiar una biblioteca, el lanzador, el código, la ayuda integrada o los pesos, revisa el cambio en otro árbol, repite el banco y actualiza expresamente las referencias antes de compartir el kit.
 
+### Una descarga de prueba de Flatpak
+
+Después de `probar`, si ya tienes los requisitos de generación de la muestra (FFmpeg con libx264 y libx265, Python, Pillow, DejaVu Sans normal y negrita, GNU tar y Zstandard), puedes reunir los dos paquetes exactos, una guía bilingüe y los dos conjuntos de ensayo en un único archivo. Se necesita espacio adicional para una copia de los paquetes y el archivo final. No contiene un instalador externo. La instalación sigue siendo por usuario, en dos pasos, con revisión de permisos.
+
+```sh
+/usr/bin/python3 -B util/conjunto.py
+/usr/bin/python3 -B util/distribuir.py build/flatpak/conjunto/PFS-Flatpak dist/PenguinFrameSorter-1.0-dev-flatpak-x86_64.tar.zst --fechas --solo-cotejo
+```
+
+El programa de empaquetado valida la instalación desechable y las sumas de la exportación, genera una muestra nueva, vuelve a leer el archivo y comprueba contenido, estructura, modos y fechas de los ficheros. Espera 63 archivos y 23 directorios. Ejecuta `sha256sum --check SHA256SUMS` desde la carpeta `PFS-Flatpak` recién extraída y de procedencia conocida. La comparación detecta daños de transporte. La autenticidad depende de una referencia externa de confianza. Las fechas de exportación de OSTree pueden variar al reconstruir.
+
 ## Contrastar el complemento de código fuente
 
 En el directorio `PenguinFrameSorter`, con el complemento extraído junto al kit, se puede contrastar la relación completa de fuentes con las firmas de los índices y verificar cada archivo.
@@ -183,11 +203,21 @@ Los conjuntos de prueba externos son opcionales para compilar. El laboratorio so
 ```sh
 /usr/bin/python3 -B pruebas/serie.py busqueda recuperacion
 /usr/bin/python3 -B pruebas/serie.py fauna programas clips
+/usr/bin/python3 -B pruebas/serie.py monitores juegos
+/usr/bin/python3 -B pruebas/serie.py breves
 ```
+
+El grupo `breves` compara dos perfiles de búsqueda con escenas de medio segundo en 12 vídeos sintéticos de la reserva de fauna. El verificador externo contrasta los cambios de imagen del visor con la secuencia de montaje, fijada en `pruebas/breves.py`.
+
+Para repetir el experimento de tamaño y compresión usa `/usr/bin/python3 -B pruebas/serie.py resoluciones` con los mismos datos que en `juegos`. Se preparan lotes efímeros para el buscador y el clasificador. Compara los SHA-256 de lote y verifica que todas las filas «Ranking» sean permutaciones de los índices 0 a 69. Los casos con lectura parcial se conservan.
+
+El grupo `juegos` mide las etiquetas automáticas y las dudas en las mismas 70 imágenes que `recuperacion` usa para `buscar-juegos`. Conserva el orden de las 28 fotos, las 30 capturas de programas y los 12 controles de fauna. La verificación mediante `pruebas/informe.py` comprueba también que las clasificaciones de esas 28 fotos coinciden con las de `monitores`.
 
 El grupo `programas` necesita también las muestras de paquetes de Debian descritas en `terceros/pantallas.tsv` y `terceros/pantallas-debian.tsv`. Usa `movimiento` solo con las entradas íntegras verificadas contra `terceros/movimiento.tsv` y `terceros/movimiento-debian.tsv`.
 
 ## Pruebas externas con Arch
+
+Después de preparar la raíz de Arch y con la referencia de Debian verificada, el grupo `/usr/bin/python3 -B pruebas/serie.py cierres` recorre la exportación en esos dos entornos de forma consecutiva. Usa el portable sin instrumentación y la pantalla X11 de laboratorio. Comprueba el código de salida, las copias, el acceso a las exclusiones y la ausencia de restos en las zonas vigiladas. Un cierre limpio del portable no determina la causa de un error en otro entorno.
 
 En la máquina de prueba, `pruebas/verificador_vm.c` inicia únicamente el guion fijo de control del invitado. El programa de escritorio no admite ese guion como argumento. El verificador se compila aparte y solo se añade a la máquina sintética.
 
@@ -215,6 +245,45 @@ unshare -cmfinp --mount-proc --keep-caps --propagation private /usr/bin/python3 
 /usr/bin/python3 -B pruebas/maquina.py crear-sin-modelos vm-3 "dist/PenguinFrameSorter 1.0-dev" build/arch
 unshare -cmfinp --mount-proc --keep-caps --propagation private /usr/bin/python3 -B pruebas/maquina.py probar vm-3
 ```
+
+El grupo `/usr/bin/python3 -B pruebas/serie.py busqueda_arch` recorre el portable extraído, primero en X11 y después en Xwayland. Requiere también `/usr/bin/tesseract` y sus datos `eng` en el laboratorio para comprobar los rótulos sintéticos de la interfaz. Usa el caso B, dos frases y las dos exclusiones. La aplicación no ejecuta el OCR de biblioteca en la búsqueda.
+
+### Comprobar la descarga única con las herramientas de Arch
+
+Si ya preparaste el entorno de Arch, genera también la muestra independiente mediante `/usr/bin/python3 -B util/crear_muestra.py` si aún no existe. Las dos muestras deben proceder del mismo entorno de generación. Tras `util/conjunto.py`, este control coteja el archivo y lo extrae en una memoria temporal de un recinto sin red usando las herramientas de Arch en dos configuraciones regionales. No instala nada.
+
+```sh
+unshare -cmfinp --mount-proc --keep-caps --propagation private /usr/bin/python3 -B pruebas/archivo_arch.py --conjunto
+```
+
+### Control de Flatpak en la CPU del constructor
+
+Tras `util/paquetes.py probar`, el ensayo opcional para un constructor Debian 13 x86_64 usa el despliegue desechable ya cotejado. Requiere Flatpak, Bubblewrap, util-linux, strace, D-Bus, servidor Xorg con controlador dummy, xauth, xwininfo, ImageMagick, Python con Pillow, FFmpeg con libx264 y Tesseract con inglés del sistema. Ejecútalo en un laboratorio aislado desde la raíz del proyecto. Ningún comando usa tu pantalla ni tus datos.
+
+```sh
+/usr/bin/python3 -I -B pruebas/flatpak_nativo.py
+```
+
+El programa de prueba prepara la instalación, dos buses privados y una pantalla dentro de un recinto sin red y con almacenamiento temporal. `--prefijo-local` está reservado a constructores con una copia oficial de las herramientas previamente cotejada y montada en `/usr/local`. El banco no busca ni instala dependencias. Si Landlock no está disponible o su ABI es inferior a 5, espera `BLOQUEO_FLATPAK_OK`. En una CPU nativa con las protecciones requeridas, espera `FLATPAK_NATIVO_OK` tras analizar y exportar siete medios. Ningún estado cuenta como prueba del otro. No desactives protecciones para forzar ninguna de las dos ramas.
+
+### Dos invitados de Flatpak
+
+Estas pruebas opcionales requieren un entorno de laboratorio aislado y la instalación desechable de `util/paquetes.py probar` en `build/flatpak/verificacion`. El comprobador solo acepta esa ubicación. No copies el perfil de Flatpak de un usuario real.
+
+1. Prepara las herramientas verificadas de QEMU, SeaBIOS y Xvfb descritas en esta sección con `util/virtualizacion.py`. Usa una cuenta normal de prueba con UID 1000. Se necesitan GCC, `mke2fs`, espacio para dos imágenes ext4 nuevas por invitado y sus copias temporales. Los nombres de las máquinas deben estar libres.
+2. Añade a `build/debian/debs` los archivos de [flatpak-laboratorio.tsv](../terceros/flatpak-laboratorio.tsv) y [nucleo-debian.tsv](../terceros/nucleo-debian.tsv) con el nombre `<sha256>.deb`. Son entradas adicionales de laboratorio. Verifica los índices firmados de origen. El constructor coteja estos inventarios con los índices locales antes de extraer archivos concretos. Los ensayos no descargan paquetes.
+3. Para el segundo arranque se usa el núcleo de Arch verificado. La ruta de laboratorio es `build/autenticado2/vmlinuz`. Se puede generar con `/usr/bin/python3 -B util/preparar_arch.py --kernel --extraer --destino build/autenticado2` en una carpeta nueva. El resto del invitado utiliza el mismo conjunto mínimo de herramientas de Debian.
+
+```sh
+/usr/bin/python3 -B -I pruebas/despliegue.py
+/usr/bin/python3 -B -I pruebas/linux_debian.py
+/usr/bin/python3 -B -I pruebas/maquina_flatpak.py vm-66 --debian --traza
+/usr/bin/python3 -B -I pruebas/maquina_flatpak.py vm-65 --traza
+unshare -cmfinp --mount-proc --keep-caps --propagation private /usr/bin/python3 -B pruebas/maquina.py probar vm-66
+unshare -cmfinp --mount-proc --keep-caps --propagation private /usr/bin/python3 -B pruebas/maquina.py probar vm-65
+```
+
+La sonda de [permisos](../pruebas/cercas_flatpak.py) se coloca en otra carpeta dentro del invitado. El [recorrido final](../pruebas/invitado.py) usa la instalación original con `flatpak run --user`. La observación de red empieza en el lanzamiento de la aplicación. La máquina carece de interfaz externa. El ensayo no mide el rendimiento de un escritorio instalado. Si faltan los insumos o la emulación agota el tiempo, conserva el resultado como pendiente o fallo de análisis. No desactives las protecciones para completar el ensayo.
 
 ### Interrupción del invitado durante una escritura
 
@@ -257,6 +326,12 @@ Con el entorno de Xorg del constructor y ambos árboles de aplicación preparado
 ### Windows
 
 La descripción, la preparación de herramientas y las pruebas de la compilación cruzada están en `plataformas/windows/README.md` del kit. No se incluye un ejecutable de Windows. La compilación de pruebas no forma parte del objetivo Linux.
+
+## Comparar con índices más recientes sin cambiar la compilación
+
+El control opcional `/usr/bin/python3 -B pruebas/cotejo_debian.py` necesita las tres parejas de índices de Debian descargadas aparte en `build/indices-actuales`. En cada pareja utiliza `RAMA.InRelease` y `RAMA.Packages.xz` para `main/binary-amd64`. Las ramas son `trixie`, `trixie-updates` y `trixie-security`. Conserva los índices de construcción aparte en `build/debian`. No ejecutes el control como administrador. Si falta una firma, un índice temporal ha caducado o surge un cambio, revisa la diferencia y reconstruye en un árbol nuevo antes de sustituir paquetes.
+
+El informe usa también `/usr/bin/python3 -B util/avisos.py --otra-instantanea build/indices-actuales/tracker.json` y el mismo comando con `--pendientes` para cotejar una copia local separada del rastreador público de Debian. Las fechas y huellas están en [Resultados](RESULTADOS.md#segundo-cotejo-de-seguridad-del-31-de-diciembre). Los comparadores funcionan sin red. No envíes inventarios a ningún servicio.
 
 ## Contrastar el informe de resultados
 

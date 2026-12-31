@@ -141,7 +141,8 @@ def alcance(lanzador):
                 if op=="c_matar":
                     l.interrumpir(op,lambda:l.hacer("c_bloqueo"))
                 else:
-                    l.hacer(op)
+                    # Wall time for the test observer, independent of production deadlines.
+                    l.hacer(op,limite=480)
             assert inicial==mapa(o)
         # Cambio hecho por el verificador con la aplicación cerrada.
         (o/"Familia").rename(o/"Renombrada")

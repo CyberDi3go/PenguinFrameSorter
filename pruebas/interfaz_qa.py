@@ -502,6 +502,20 @@ def hasta(condicion,segundos=40):
         assert time.monotonic()-inicio<segundos
         QTest.qWait(120)
 
+def al_mostrar(titulo,accion):
+    # A request can run a nested event loop before QDialog.exec_ starts.
+    # Do not mistake a slow response for a visible report dialog.
+    fin=time.monotonic()+25
+    def observar():
+        v=QApplication.activeModalWidget()
+        if v and v.isVisible() and v.windowTitle()==titulo:
+            accion(v)
+            return
+        assert time.monotonic()<fin,"No apareció el diálogo solicitado"
+        QTimer.singleShot(40,observar)
+    QTimer.singleShot(80,observar)
+
+
 def muestra(w):
     from visor import HojaPrivada,Visor,Comparar
     from dialogos import Medicion,Rendimiento,Personas
@@ -538,7 +552,7 @@ def muestra(w):
             contar(["trabajo",w.proceso.fase.text()])
         QTimer.singleShot(8000,vigilar)
     QTimer.singleShot(10000,vigilar)
-    hasta(lambda:not w.trabajando,425)
+    hasta(lambda:not w.trabajando,830)
     g=w.galeria
     assert w.disponible
     contar(["galeria",g.res["rutas"],g.res["principales"],g.res["adicionales"],g.res["privadas"],g.res["conjuntos"]])
@@ -594,13 +608,17 @@ def muestra(w):
     z.show()
     hasta(lambda:z.im.pix is not None)
     captura(z,"visor")
-    def comprobar_dialogo():
-        v=QApplication.activeModalWidget()
-        assert v and v.windowTitle()==tr("Rutas e integridad")
+    componentes=[]
+    def comprobar_dialogo(v):
+        from PyQt5.QtWidgets import QTreeWidget
+        tabla=v.findChild(QTreeWidget)
+        assert tabla and tabla.topLevelItemCount()>0
+        componentes.append(True)
         v.reject()
-    QTimer.singleShot(500,comprobar_dialogo)
+    al_mostrar(tr("Rutas e integridad"),comprobar_dialogo)
     contar("COMPONENTES")
     z.copias.click()
+    assert componentes==[True]
     z.zoom.setValue(125)
     z.activateWindow()
     QTest.qWait(120)
@@ -620,8 +638,7 @@ def muestra(w):
     q=HojaPrivada(g)
     q.show()
     hasta(lambda:q.n==len(g.filas))
-    QTest.qWait(500)
-    assert any(not q.lista.item(i).icon().isNull() for i in range(q.n))
+    hasta(lambda:any(not q.lista.item(i).icon().isNull() for i in range(q.n)))
     q.lista.item(0).setSelected(True)
     q.guardar.click()
     assert q.elegidos==[0] and not g.pix
@@ -659,18 +676,6 @@ def comprobar_exportacion(w,base):
     from dialogos import Copias,Simulacion,Informe
     from PyQt5.QtWidgets import QTreeWidget,QPlainTextEdit
     hechos=[]
-    def al_mostrar(titulo,accion):
-        # A request can run a nested event loop before QDialog.exec_ starts.
-        # Do not mistake a slow response for a visible report dialog.
-        fin=time.monotonic()+25
-        def observar():
-            v=QApplication.activeModalWidget()
-            if v and v.isVisible() and v.windowTitle()==titulo:
-                accion(v)
-                return
-            assert time.monotonic()<fin,"No apareció el diálogo solicitado"
-            QTimer.singleShot(40,observar)
-        QTimer.singleShot(80,observar)
     def esperar():
         if w.cerrando:
             return

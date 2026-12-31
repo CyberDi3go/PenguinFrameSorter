@@ -1,0 +1,9 @@
+trixie 2026-11-21T09:15:44Z bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870 be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412
+trixie-updates 2026-12-30T20:32:51Z d5460846587d6febb4dd762f36d8f9e1da8a938041620f74195b3d4f9b2cf666 eea860c5dea11680e64299adb2736c2367c4235763a66f2b70ca61ce1b51978a
+trixie-security 2026-12-30T23:53:42Z 32b172a24c11398596dfd8541f8555728f98d0b91a50242bee18d4886fcc10bf 4c1604d07b9ff1957b0672751c237f1ebc3aec29e0a51422b17f109c20277520
+Paquetes contrastados 125
+trixie 115
+trixie-updates 0
+trixie-security 10
+Índices firmados · versiones, arquitectura, fuentes y SHA-256 coincidentes · 5 discrepancias de control rechazadas
+COTEJO_DEBIAN_OK

@@ -138,6 +138,7 @@ class Panel:
         return r
     def ventana(self,k=None,limite=150):
         ini=time.monotonic()
+        aviso=180
         while True:
             activo(self.pid)
             estados=self.estados()
@@ -156,6 +157,9 @@ class Panel:
                     "Access blocked" in s or s=="Penguin Frame Sorter" for s,v,z in estados):
                 print("Tamaños de vistas aún presentes",[(z.w,z.h) for s,v,z in estados])
                 raise RuntimeError("Diálogo persistente en el paquete")
+            if plano and not k and time.monotonic()-ini>aviso:
+                print("Esperando ventana en CPU emulada",int(time.monotonic()-ini),"s")
+                aviso+=180
             if time.monotonic()-ini>limite:
                 print("Se esperó",k,"· vistas",[(s,z.w,z.h) for s,v,z in estados])
                 raise TimeoutError("Ventana")
@@ -269,9 +273,14 @@ class Panel:
         m.datos[0]=X.XInternAtom(self.d,b"WM_DELETE_WINDOW",0)
         assert X.XSendEvent(self.d,self.vid,0,0,ref(m))
         X.XFlush(self.d)
-        assert os.waitpid(self.pid,0)[1]==0
+        # Observe exit separately from the copy and network checks. Preserve
+        # both findings even if one of the checks fails. A failed exit is fatal.
+        _,estado=os.waitpid(self.pid,0)
+        return os.waitstatus_to_exitcode(estado)
     def actuar(self):
-        self.ventana(limite=1200 if plano else 900)
+        # A software CPU under concurrent rebuilds can take over 20 minutes
+        # to verify the runtime. Only the external startup observer waits.
+        self.ventana(limite=3000 if plano else 900)
         inicio=time.monotonic()
         while self.pixel(self.z.w-211,27)!=(25,55,47):
             activo(self.pid)
@@ -338,7 +347,7 @@ class Panel:
         self.esperar_accion()
         self.clic(-65,-42)
         self.ventana()
-        self.salida()
+        return self.salida()
 
 def comprobar(fd,antes):
     assert not select.select([fd],[],[],0)[0]
@@ -422,13 +431,39 @@ if plano:
         registro=Path("/datos/run/traza-de-prueba")
         assert not registro.exists() and not registro.is_symlink()
         orden=["/usr/bin/strace","--kill-on-exit","-f","-qq","-s","0","-e","signal=none",
-               "-e","trace=execve,execveat,socket,connect,bind,listen,accept,accept4","-o",str(registro)]+orden
+               "-e","trace=execve,execveat,socket,connect,bind,listen,accept,accept4,exit_group,exit,wait4,waitid,kill,tgkill","-o",str(registro)]+orden
 p=Panel(d,lanzar(orden))
-p.actuar()
+estado_salida=p.actuar()
+print("Código de salida al cerrar",estado_salida,flush=True)
+if estado_salida and observar:
+    # Only numeric exit statuses of the disposable process tree. Never
+    # include strace text, process arguments, paths or media contents.
+    assert 0<registro.stat().st_size<1<<20
+    codigos=re.findall(r"exit_group\((-?[0-9]{1,10})\)",registro.read_text("utf-8"))
+    print("Códigos de procesos del ensayo",sorted((int(n),codigos.count(n)) for n in set(codigos)),flush=True)
+    # Summarize the return codes reaped by the core only. Never copy syscall
+    # arguments or records from the guest. Also include signal numbers.
+    lineas=registro.read_text("utf-8").splitlines()
+    principal,=[s.split()[0] for s in lineas if 'execve("nucleo/bin/pfsorter-core",' in s]
+    assert principal.isdecimal()
+    fallos=[]
+    for linea in lineas:
+        if not linea.startswith(principal+" "):
+            continue
+        if "WEXITSTATUS(s)" in linea:
+            st,=re.findall(r"WEXITSTATUS\(s\) == (\d{1,5})",linea)
+            fallos.append(int(st))
+        elif "WTERMSIG(s)" in linea:
+            sig,=re.findall(r"WTERMSIG\(s\) == (SIG[A-Z0-9]{2,9})",linea)
+            fallos.append(-int(getattr(signal,sig)))
+    print("Estados de hijos recogidos por el supervisor",fallos[-16:],flush=True)
+    fatales=re.findall(r"killed by (SIG[A-Z0-9]{2,9})","\n".join(lineas))
+    print("Señales fatales observadas",sorted(-int(getattr(signal,s)) for s in fatales)[-24:],flush=True)
 comprobar(fd,antes)
 if observar:
     comprobar_red(registro)
 assert inicial==temp()
+assert estado_salida==0,estado_salida
 print("Sin restos en temporales. Cierre del ejecutable sin instrumentar.")
 X.XCloseDisplay(d)
 os.kill(x,signal.SIGTERM)

@@ -8,14 +8,13 @@ from ensayo import Laboratorio,mapa,no_acceso
 from cortes_fauna import clip,TRIOS
 from fauna import casos,esperadas
 
-def ensayo(lanzador,videos,equipos,juegos):
+def ensayo(lanzador,videos,equipos,juegos,*,lote_juegos=None):
+    if lote_juegos is not None:
+        assert juegos and not videos and not equipos and len(set(lote_juegos))==len(lote_juegos)==70
     if equipos or juegos:
         import cotidianas
         if juegos:
-            from programas import imagenes,controles
-            fotos=list(cotidianas.fotos("equipos-fotos","reserva"))
-            fotos+=imagenes("reserva",True)+controles("reserva")
-            assert len(set(fotos))==len(fotos)==70
+            fotos=cotidianas.juegos_reserva() if lote_juegos is None else lote_juegos
             lista=[5]*28+[6]*20+[4]*10+[0]*12
         else:
             fotos,n=cotidianas.equipos("reserva")
@@ -56,6 +55,10 @@ def ensayo(lanzador,videos,equipos,juegos):
             assert sorted(orden)==list(range(len(indices))) and 0<=m<=len(orden) and k not in medidos
             assert len(tramos)==(len(indices) if videos else 0)
             medidos.add(k)
+            if lote_juegos is not None:
+                # Fixed, non-identifying public fixture indices. Let the independent
+                # report recompute threshold counts, rank metrics and omissions.
+                print("Ranking",k,m,*orden)
             nombre,tags=list(temas.items())[k]
             positivos={i for i,t in enumerate(indices) if any(lista[c] in tags for c in t)}
             aciertos=set(orden[:m])&positivos

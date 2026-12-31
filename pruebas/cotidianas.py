@@ -58,14 +58,29 @@ def equipos(grupo):
     return lote,n
 
 
+def juegos_reserva():
+    # Fixed order shared by both methods. No new development images here.
+    lote=list(fotos("equipos-fotos","reserva"))
+    assert len(lote)==28
+    lote+=imagenes("reserva",True)+controles("reserva")
+    assert len(set(lote))==len(lote)==70
+    return lote
+
+
 def ensayo():
     if (not __debug__ or os.getuid()==0 or os.getpid()!=1
             or len(Path("/proc/net/dev").read_text().splitlines())!=3):
         raise SystemExit("Requiere el banco aislado, sin red")
     parser=argparse.ArgumentParser()
     parser.add_argument("lanzador")
-    parser.add_argument("--ajuste",action="store_true")
+    grupo=parser.add_mutually_exclusive_group()
+    grupo.add_argument("--ajuste",action="store_true")
+    grupo.add_argument("--juegos",action="store_true")
     args=parser.parse_args()
+    if args.juegos:
+        print("Clasificación en las mismas 70 imágenes de buscar-juegos. 30 capturas de programas y 40 controles.",flush=True)
+        medir(args.lanzador,juegos_reserva(),"juegos_reserva",(4,5,6))
+        return
     grupo="ajuste" if args.ajuste else "reserva"
     lote,n=equipos(grupo)
     print("Escenas de",grupo,"·",n,"fotos de aparatos físicos y",len(lote)-n,

@@ -12,7 +12,7 @@ A project by <strong>CyberDi3go</strong> · Original project code written entire
 > [!WARNING]
 > **In development · Disposable test files only.** The first planned stable version is **1.0**. There is no release yet. Isolation, copying and classification are under validation.
 >
-> The report covers several development stages. Archive, rebuild and Flatpak end-to-end checks are still running. The complete evidence check requires those records.
+> The Arch portable build passed the search, exclusions and copy tests on synthetic fixtures. Two emulated Flatpak runs had an [abnormal exit after export](manual/RESULTS.md#abnormal-exit-in-the-debian-guest), one with status 107. The cause is still under investigation. Read the [latest dependency review](manual/RESULTS.md#second-security-check-on-31-december) before testing.
 
 [Try on Linux](#try-on-linux) · [Search](#search-a-folder-on-demand) · [Measurements](#what-the-tests-found) · [Safety](manual/SAFETY.md) · [Development](CONTINUAR.md#continue-development)
 
@@ -48,7 +48,7 @@ This branch is for development. There is no installer on GitHub. The [build guid
 | [Portable x86_64](manual/START.md) | No installation. Select separate local folders. Requires the isolation features described in the guide. Lab environments included Arch, Debian 13 and Ubuntu 24.04 |
 | [Windows](plataformas/windows/README.md) | Isolation and path research only. No Windows application is ready to install |
 
-**Offline Flatpak trial.** First read the [verification guide](manual/VERIFY.md) and authenticate both files and their checksums through a trusted channel. Stop if any protection fails. Development packages have no trusted publisher signature and are not on Flathub.
+**Offline Flatpak trial.** First read the [verification guide](manual/VERIFY.md) and authenticate both files and their checksums through a trusted channel. Stop if any protection fails. Development packages have no trusted publisher signature and are not on Flathub. Compare downloads against this revision’s [trial checksums](terceros/ensayo.sha256). The [combined archive guide](manual/LEEME-FLATPAK.txt) covers both packages and sample data in one download.
 
 ```sh
 flatpak install --user --bundle --no-related --no-deps ./PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak
@@ -65,7 +65,7 @@ Flatpak makes three dedicated folders available **before** you select a subfolde
 └── Copias/           ← initially empty
 ```
 
-Open the app from the menu. Check isolation. In the counting test exclude `Familia` and `Privado` and keep `Familia antigua` included. Expect seven paths, four primary items and three extra exact copies. **Preview** leaves the destination untouched. If you confirm this sample export, verify all seven results. The [Flatpak guide](manual/FLATPAK.md#english) covers permissions, limitations and uninstallation.
+Open the app from the menu. Check isolation. In the counting test exclude `Familia` and `Privado` and keep `Familia antigua` included. Expect seven paths, four primary items and three extra exact copies. **Preview** leaves the destination untouched. If you confirm this sample export, [check all seven names, sizes and hashes](manual/RESULTS.md#check-the-seven-sample-copies). The [Flatpak guide](manual/FLATPAK.md#english) covers permissions, limitations and uninstallation.
 
 ### Search a folder on demand
 
@@ -103,9 +103,21 @@ On [81 images](pruebas/evidencia/buscar-equipos.txt), “capturas de pantalla”
 
 For example, the classifier recognized 21 of the 28 new hardware photos and suggested the other seven for review. It also tagged two hardware photos as games by mistake. The sets are small. See the [full report](manual/RESULTS.md) and [search measurements](manual/BUSCAR.md#what-direct-search-found) before drawing conclusions about your own collection.
 
+**What changes in the library?** We tried both features on the [same 70 images](pruebas/evidencia/juegos.txt) as the first search test. Games also count as screenshots. FP means false positives. Check pending suggestions before accepting them.
+
+| Topic | Search hits | Search FP | Correct automatic tags | Tag FP | True pending | Review queue |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Screenshots | 29/30 | 6 | 28/30 | 0 | 2 | 3 |
+| Hardware | 20/28 | 1 | 21/28 | 0 | 7 | 10 |
+| Games | 16/20 | 1 | 13/20 | 2 | 3 | 12 |
+
+To find a screenshot from a game, start with **AI search**. On this set, search found three more games than automatic tagging. Reviewing the twelve pending game suggestions in the library could recover three correct tags. Four games remained outside that filter even with pending tags included. If something is missing, try another description or expand the search list.
+
 ### Finding a scene in a video
 
 When filtering by topic, the viewer can open a video at the first matching sample once you allow viewing. In [16 test clips](pruebas/evidencia/cortes-fauna.txt), the engine sampled all 48 segments and all 16 previews matched direct time queries. The clips were made from still images. Sampling can miss brief events and assign incorrect topics.
+
+In a separate [test of half-second appearances](pruebas/evidencia/breves.txt), search sampled the target scene in **4/8** positive videos on Balanced and **6/8** on High accuracy. Sampling a scene does not guarantee the AI recognizes it.
 
 ### Explore the code
 

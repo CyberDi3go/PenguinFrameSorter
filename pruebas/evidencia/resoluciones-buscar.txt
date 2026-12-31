@@ -1,0 +1,52 @@
+Perfil png320
+Lote 1d7f0f2298bded140dc9535bbf92e304109aa446560350c36e9091d208e48edd
+Reducidas 68 de 69 · máximo 320 · control MPF intacto 1
+buscar_juegos OK
+Juegos, aplicaciones y controles 70 · muestras 70
+Ranking 0 35 53 39 33 52 51 40 48 45 57 47 46 31 49 30 36 38 55 29 28 42 41 43 35 37 2 44 0 50 34 10 56 54 17 7 4 61 19 12 27 8 18 32 14 26 63 5 3 21 23 24 20 16 9 11 25 60 65 69 66 1 22 6 68 59 15 13 67 64 62 58
+capturas de pantalla · conocidos 30 · cercanos 35 · aciertos 29 · falsos positivos 6 · omitidos 1
+Aciertos en los primeros 30 · 27 · precisión media de recuperación 0.9782
+Ranking 1 22 7 2 0 3 10 16 19 20 21 1 9 25 11 12 4 5 27 48 24 13 17 57 34 39 8 55 14 23 6 18 22 28 15 49 35 37 38 47 42 26 52 53 50 31 40 51 30 41 44 56 33 54 46 43 69 45 36 32 61 60 29 63 66 59 68 65 67 62 64 58
+equipos informáticos · conocidos 28 · cercanos 22 · aciertos 20 · falsos positivos 2 · omitidos 8
+Aciertos en los primeros 28 · 23 · precisión media de recuperación 0.9409
+Ranking 2 19 46 30 36 41 44 29 35 47 40 45 42 43 28 32 37 34 48 49 18 31 54 8 39 4 7 5 55 17 38 0 63 57 20 12 10 51 61 66 1 14 16 24 9 60 23 53 33 67 3 21 59 56 68 25 62 50 64 11 65 69 52 6 26 19 2 58 15 27 22 13
+videojuegos · conocidos 20 · cercanos 19 · aciertos 16 · falsos positivos 3 · omitidos 4
+Aciertos en los primeros 20 · 17 · precisión media de recuperación 0.9357
+ORDEN_IA_OK · Una lectura de análisis, dos cambios de tema y una exclusión sin actividad.
+Sin catálogo en disco, sin exportación y originales sin cambios. 30 programas nuevos y 40 controles compartidos.
+Fin png320
+Perfil jpeg320
+Lote 6a82846c870b5c34ae5b332a70edeae9b8350cf1f0dfc21923ffe12697b944b7
+Reducidas 68 de 69 · máximo 320 · control MPF intacto 1
+buscar_juegos OK
+Juegos, aplicaciones y controles 70 · muestras 70
+Ranking 0 34 33 53 40 39 52 51 48 31 36 57 45 49 46 42 30 29 28 55 47 38 50 35 0 2 44 43 34 41 37 56 17 54 4 12 18 32 7 10 19 8 5 14 63 61 27 26 9 24 23 21 3 20 16 6 11 25 66 1 60 69 22 65 59 13 68 64 15 58 67 62
+capturas de pantalla · conocidos 30 · cercanos 34 · aciertos 29 · falsos positivos 5 · omitidos 1
+Aciertos en los primeros 30 · 28 · precisión media de recuperación 0.9767
+Ranking 1 23 0 7 2 3 20 10 1 19 21 9 25 16 11 5 12 4 27 48 24 57 17 13 6 8 55 14 34 39 35 23 18 28 22 49 53 15 37 38 26 31 42 47 52 50 44 30 33 51 40 45 56 32 43 54 41 61 46 36 69 66 63 60 29 59 65 68 67 64 62 58
+equipos informáticos · conocidos 28 · cercanos 23 · aciertos 21 · falsos positivos 2 · omitidos 7
+Aciertos en los primeros 28 · 23 · precisión media de recuperación 0.9406
+Ranking 2 21 46 36 44 29 41 30 45 35 42 32 40 47 48 28 34 18 39 37 5 57 43 54 49 17 4 7 0 31 24 8 20 63 14 55 66 38 12 1 53 9 21 25 67 10 23 68 6 51 60 33 50 61 56 15 3 19 11 59 64 26 16 52 22 65 69 27 2 62 13 58
+videojuegos · conocidos 20 · cercanos 21 · aciertos 17 · falsos positivos 4 · omitidos 3
+Aciertos en los primeros 20 · 16 · precisión media de recuperación 0.9007
+ORDEN_IA_OK · Una lectura de análisis, dos cambios de tema y una exclusión sin actividad.
+Sin catálogo en disco, sin exportación y originales sin cambios. 30 programas nuevos y 40 controles compartidos.
+Fin jpeg320
+Perfil png128
+Lote a3332744e3dbf52f40d37d503c827d913e367b92620661cff26c165ce65c601b
+Reducidas 69 de 69 · máximo 128 · control MPF intacto 1
+buscar_juegos OK
+Juegos, aplicaciones y controles 70 · muestras 70
+Ranking 0 33 53 52 48 40 39 33 46 57 51 36 55 47 42 29 38 2 49 0 31 30 41 44 50 43 45 28 35 54 37 10 17 34 61 56 27 18 4 12 5 19 7 14 32 3 63 21 26 8 16 24 23 20 9 69 1 25 11 65 60 6 68 66 22 59 64 67 62 13 15 58
+capturas de pantalla · conocidos 30 · cercanos 33 · aciertos 28 · falsos positivos 5 · omitidos 2
+Aciertos en los primeros 30 · 27 · precisión media de recuperación 0.9478
+Ranking 1 22 2 7 0 3 16 10 19 1 20 9 21 11 25 5 27 12 24 4 48 6 18 57 8 17 13 39 34 23 42 14 37 22 55 15 28 52 49 35 50 47 53 26 30 31 40 56 32 33 45 38 51 43 41 60 46 61 69 44 54 36 63 59 66 65 68 29 67 62 64 58
+equipos informáticos · conocidos 28 · cercanos 22 · aciertos 20 · falsos positivos 2 · omitidos 8
+Aciertos en los primeros 28 · 24 · precisión media de recuperación 0.9506
+Ranking 2 11 46 41 44 29 36 45 35 43 47 30 37 48 61 5 40 34 32 18 54 17 7 8 28 57 42 31 0 53 1 39 63 20 24 52 66 16 51 9 49 68 4 14 23 67 55 60 21 56 6 62 38 10 59 25 69 3 19 12 15 64 26 65 2 33 50 27 58 11 22 13
+videojuegos · conocidos 20 · cercanos 11 · aciertos 11 · falsos positivos 0 · omitidos 9
+Aciertos en los primeros 20 · 14 · precisión media de recuperación 0.8334
+ORDEN_IA_OK · Una lectura de análisis, dos cambios de tema y una exclusión sin actividad.
+Sin catálogo en disco, sin exportación y originales sin cambios. 30 programas nuevos y 40 controles compartidos.
+Fin png128
+RESOLUCIONES_OK

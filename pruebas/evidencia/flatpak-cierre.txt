@@ -1,0 +1,13 @@
+Observación anterior de cierre · recorrido incompleto.
+Kernel invitado 6.12.122+deb13-amd64 x86_64
+Flatpak 1.16.6
+BARRERAS_FLATPAK_OK
+Análisis concluido
+Ventana Confirmación de copias 730 670
+Simulación sin escritura en el destino
+Ventana Penguin Frame Sorter 435 419
+Falló la condición del verificador en Panel.salida
+assert os.waitpid(self.pid,0)[1]==0
+No se registró el estado numérico del proceso observado en este intento.
+Las comprobaciones posteriores de copias, actividad de red y temporales no llegaron a ejecutarse.
+Resultado del banco del invitado · FIN_VM_PFSORTER=81 errno=2

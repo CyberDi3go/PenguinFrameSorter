@@ -17,12 +17,12 @@ GRUPOS={
 }
 
 
-def medidas(grupo,previo=False):
+def medidas(grupo,previo=False,*,contenido=None):
     assert not previo or grupo=="equipos"
     video=grupo=="tramos"
     tipo,cantidad,muestras,nombres,totales,_=GRUPOS[grupo]
     p=base/"pruebas/evidencia"/("buscar-"+grupo+("-previo" if previo else "")+".txt")
-    lineas=p.read_text("utf-8").splitlines()
+    lineas=(p.read_text("utf-8") if contenido is None else contenido).splitlines()
     assert len(lineas)==4+len(nombres)*(3 if video else 2) and lineas[0]=="buscar_"+grupo+" OK"
     assert lineas[-2].startswith("ORDEN_IA_OK") and "originales sin cambios" in lineas[-1]
     assert lineas[1]==f"{tipo} {cantidad} · muestras {muestras}"

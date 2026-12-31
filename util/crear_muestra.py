@@ -8,11 +8,12 @@ sys.path.insert(0,str(base/"pruebas"))
 from caso_b import preparar
 from muestra import galeria
 
-def crear():
+def crear(*,conjunto=False):
     if os.getuid()==0 or not __debug__:
         raise SystemExit(1)
     os.umask(0o077)
-    d=base/"build/guiada/Prueba PenguinFrameSorter"
+    raiz=base/("build/flatpak/conjunto/PFS-Flatpak" if conjunto else "build/guiada")
+    d=raiz/"Prueba PenguinFrameSorter"
     if d.resolve()!=d:
         raise ValueError("Se necesita una carpeta nueva en build")
     d.mkdir(parents=True)

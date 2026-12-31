@@ -16,7 +16,7 @@ Una incidencia de integridad, acceso a exclusiones, fuga de datos, conectividad,
 
 ## English
 
-**1.0-dev is an experimental build undergoing validation. Use disposable files only.** No version is certified or independently audited. A distribution signature on a dependency does not authenticate the complete application. See [Safety](manual/SAFETY.md), [Advisories](manual/AVISOS.md), [Status](manual/ESTADO.md) and [Results](manual/RESULTADOS.md).
+**1.0-dev is an experimental build undergoing validation. Use disposable files only.** No version is certified or independently audited. A distribution signature on a dependency does not authenticate the complete application. See [Safety](manual/SAFETY.md), [Advisories](manual/AVISOS.md), [Status](manual/STATUS.md) and [Results](manual/RESULTS.md).
 
 If containment fails or a source file appears to have changed, stop testing. Leave originals, catalogs and copies in place. Keep system protections enabled. Do not run as an administrator or resume inside a shared location. The application has no telemetry or crash reporting service.
 
