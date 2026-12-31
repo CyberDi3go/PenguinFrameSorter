@@ -23,8 +23,9 @@ Esta edición sale del código de `main` y conserva todas las funciones de la 1.
 | Instalación sin red | Archivo instalado en un perfil desechable. Coinciden 951 archivos con sus metadatos, la revisión OSTree y Freedesktop 26.08. El único permiso permanente es `x11`. |
 | Organizar con el paquete instalado | 7/7 copias con nombre, SHA-256 y fecha de modificación correctos, 4 principales y 3 repetidas. Origen intacto, exclusiones sin accesos, resumen voluntario con modo 0600, cierre 0. Solo hubo conexiones a la pantalla local. |
 | Buscar con el paquete instalado | Solo con el origen en lectura y dos exclusiones. Dos temas consecutivos en la misma sesión, ambos terminados, con 5 fotos y 2 vídeos. Sin escrituras ni red, cierre 0. Resuelve la duda que quedó abierta en la primera 1.0. |
-| Laboratorio instrumentado | Superados `basicas`, `flatpak` y `privacidad`, y por separado `exclusiones`, `buscador`, `privacidad_busqueda`, `selector`, `idiomas` y los recorridos de ventana de búsqueda en español e inglés, muestra, memoria, sonda e interrupción. |
-| Pendiente | Escritorio físico con su compositor, GPU física, otras distribuciones, colecciones grandes con esta compilación, grupos `pantallas`, `etiquetas`, `escenas` y `escala`, y auditoría independiente. |
+| Arch Linux | Los mismos tres ensayos, instalación, organizar y buscar, superados con el sistema de usuario de Arch y su Flatpak 1.18.6 sobre el mismo núcleo y X11 virtual. No equivale a un escritorio Arch físico. |
+| Laboratorio instrumentado | Superados los grupos `basicas`, `flatpak`, `privacidad`, `busqueda`, `contenidos`, `interfaz`, `ingles` y `etiquetas`, además de `tecnologia`, `geometria`, `superficies` y `superficies --nuevo`. |
+| Pendiente | Escritorio físico con su compositor, GPU física, otras distribuciones, colecciones grandes con esta compilación, grupos `escenas` y `escala`, y auditoría independiente. `superficies --ajuste` y `--pequenas` no arrancan porque el banco pide una escena `familia` que `pruebas/arte.py` no define. Es un defecto de la prueba, anterior a esta edición. |
 
 La compilación desde cero descubrió dos dependencias del constructor que no estaban declaradas, `libjsoncpp26` y `librsvg2-common`. Ya figuran en [constructor.tsv](../terceros/constructor.tsv).
 
@@ -122,8 +123,9 @@ This edition is built from `main` and keeps every 1.0.1 feature. The displayed v
 | Offline installation | Bundle installed in a disposable profile. All 951 files and their metadata, the OSTree commit and Freedesktop 26.08 match. The only permanent permission is `x11`. |
 | Organizing with the installed package | 7/7 copies with correct names, SHA-256 and modification times, 4 primary and 3 duplicates. Source intact, no access to exclusions, optional summary with mode 0600, exit 0. Only local display connections. |
 | Searching with the installed package | Only the read-only source and two exclusions. Two consecutive topics in the same session, both completed, with 5 photos and 2 videos. No writes or network, exit 0. This settles the question left open in the first 1.0. |
-| Instrumented lab | Passed `basicas`, `flatpak` and `privacidad`, plus separate runs of `exclusiones`, `buscador`, `privacidad_busqueda`, `selector`, `idiomas` and the window tests for search in Spanish and English, sample, memory, probe and interruption. |
-| Pending | A physical desktop with its compositor, a physical GPU, other distributions, large collections with this build, the `pantallas`, `etiquetas`, `escenas` and `escala` groups, and an independent audit. |
+| Arch Linux | The same three checks, installation, organizing and searching, passed with Arch user space and its Flatpak 1.18.6 on the same kernel and virtual X11. This is not a physical Arch desktop. |
+| Instrumented lab | Passed the `basicas`, `flatpak`, `privacidad`, `busqueda`, `contenidos`, `interfaz`, `ingles` and `etiquetas` groups, plus `tecnologia`, `geometria`, `superficies` and `superficies --nuevo`. |
+| Pending | A physical desktop with its compositor, a physical GPU, other distributions, large collections with this build, the `escenas` and `escala` groups, and an independent audit. `superficies --ajuste` and `--pequenas` do not start because the bench requests a `familia` scene that `pruebas/arte.py` does not define. This test defect predates the edition. |
 
 The build from scratch exposed two undeclared builder dependencies, `libjsoncpp26` and `librsvg2-common`. Both are now listed in [constructor.tsv](../terceros/constructor.tsv).
 

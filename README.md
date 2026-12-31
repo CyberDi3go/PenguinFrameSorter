@@ -13,7 +13,7 @@ Organiza copias por temas en carpetas que puedes abrir con tu gestor de archivos
 >
 > Usa una copia local con un respaldo independiente fuera del alcance del programa. La aplicación abre el origen en solo lectura y crea archivos nuevos en el destino que autorices. Las etiquetas pueden fallar. Revisa las dudas y el informe de copias.
 >
-> **Qué falta por probar.** La instalación, la búsqueda con cambio de tema, las exclusiones y las copias se han comprobado con datos sintéticos en un laboratorio con X11 virtual. No se ha probado en un escritorio físico. El análisis usa la CPU, también en equipos con GPU. [Detalle de los ensayos](manual/EDICION.md).
+> **Qué falta por probar.** La instalación, la búsqueda con cambio de tema, las exclusiones y las copias se han comprobado con datos sintéticos en laboratorios Debian 13 y Arch Linux con X11 virtual. No se ha probado en un escritorio físico. El análisis usa la CPU, también en equipos con GPU. [Detalle de los ensayos](manual/EDICION.md).
 
 ### En tres pasos
 

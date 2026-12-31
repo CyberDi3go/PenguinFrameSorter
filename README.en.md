@@ -13,7 +13,7 @@ Organize copies by topic in folders you can open in your file manager.</p>
 >
 > Work on a local copy with an independent backup outside the app’s reach. The source opens read-only. Exports create new files in the destination you authorize. Review uncertain predictions and check the copy report.
 >
-> **Still untested.** Installation, search with a topic change, exclusions and copies were verified with synthetic data in a lab with virtual X11. No physical desktop was tested. Analysis runs on the CPU, including on machines with a GPU. [Test details](manual/EDICION.md#english).
+> **Still untested.** Installation, search with a topic change, exclusions and copies were verified with synthetic data in Debian 13 and Arch Linux labs with virtual X11. No physical desktop was tested. Analysis runs on the CPU, including on machines with a GPU. [Test details](manual/EDICION.md#english).
 
 ### Three steps
 

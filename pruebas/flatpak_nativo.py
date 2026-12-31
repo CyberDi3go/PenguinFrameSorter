@@ -259,7 +259,8 @@ def ejecutar_banco():
     # Recreate only the trusted ImageMagick link and the distribution policy.
     programa=Path("/usr/bin/import").resolve(strict=True)
     assert programa.is_relative_to("/usr/bin")
-    if Path("/usr/bin/import").is_symlink():
+    # Debian goes through alternatives. Arch links straight to magick.
+    if Path("/usr/bin/import").is_symlink() and os.readlink("/usr/bin/import")!="magick":
         assert os.readlink("/usr/bin/import")=="/etc/alternatives/import"
         orden+=["--symlink",programa,"/etc/alternatives/import"]
     for nombre in ("ImageMagick-6","ImageMagick-7"):
