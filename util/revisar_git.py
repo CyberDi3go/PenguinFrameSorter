@@ -56,6 +56,12 @@ def firmas():
     return huellas
 
 
+# Names used before the definitive 1.0. They may only appear in earlier
+# commits, never at the tip. Their contents get the same text review.
+RETIRADOS=frozenset("terceros/"+n for n in ("flatpak-1.0.1.sha256","flatpak-1.0.1.spdx.json",
+                                         "insumos-1.0.1.tsv","publicacion-1.0.1.sha256"))
+
+
 def revisar(repo,estricto=False):
     if (repo/".git/shallow").exists() or git(repo,"rev-parse","--is-shallow-repository")!=b"false\n":
         raise ValueError("Se necesita el historial completo")
@@ -89,7 +95,7 @@ def revisar(repo,estricto=False):
             detalle,sep,ruta=entrada.partition(b"\t")
             modo,tipo,obj,peso=detalle.split()
             k=ruta.decode("ascii")
-            if (not sep or k in vistos or k not in admisibles or tipo!=b"blob"
+            if (not sep or k in vistos or not (k in admisibles or pos and k in RETIRADOS) or tipo!=b"blob"
                     or modo not in (b"100644",b"100755") or modo==b"100755" and k not in EJECUTABLES
                     or not peso.isdigit() or int(peso)>512*1024):
                 raise ValueError("Revisar rutas, modos y tamaños en "+rev[:12])
