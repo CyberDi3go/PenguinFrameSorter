@@ -500,7 +500,7 @@ def comprobar(fd,antes):
     destino=[p for p in copias.rglob("*") if p.is_file()]
     assert len([p for p in destino if p.suffix==".jsonl"])==1
     salidas=[p for p in destino if p.suffix!=".jsonl"]
-    assert len(salidas)==7 and sum("Repetidas" in p.parts for p in salidas)==3
+    assert len(salidas)==7 and sum("Repetidas apartadas" in p.parts for p in salidas)==3
     assert all("Privadas" in p.parts for p in salidas if p.suffix==".mov")
     print("Rutas en carpetas de fallo de análisis",sum("No se pudo analizar" in p.parts for p in salidas))
     if not plano and not Path("/PenguinFrameSorter 1.0-dev/modelos").exists():

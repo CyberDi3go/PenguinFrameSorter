@@ -107,11 +107,11 @@ def run(lanzador):
             assert not any(s.isdecimal() or s=="Fecha desconocida" for s in partes)
             if p.name.startswith("clip-") or p.name=="adicional.3GP":
                 assert partes[0]=="Privadas"
-                if partes[1]!="Repetidas":
-                    assert partes[1:]==("Organizadas","Ocio interactivo")
+                if partes[1]!="Repetidas apartadas":
+                    assert partes[1:]==("Organizadas","Videojuegos","Juegos")
             if p.name.startswith("foto-11."):
                 assert partes==("Privadas","Organizadas","No se pudo analizar")
-        assert sum("Repetidas" in p.parts for p in publicados)==1
+        assert sum("Repetidas apartadas" in p.parts for p in publicados)==1
         manifiestos=list(l.salida.rglob("*.jsonl"))
         assert len(manifiestos)==1
         filas=[json.loads(s) for s in manifiestos[0].read_bytes().splitlines()]

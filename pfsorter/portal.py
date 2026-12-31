@@ -146,6 +146,8 @@ class Bus:
         self.s.connect(BUS)
         self.s.sendall(b"\0AUTH EXTERNAL "+str(os.getuid()).encode().hex().encode()+b"\r\n")
         comprobar(self.linea().startswith(b"OK "),"VENTANA")
+        self.s.sendall(b"NEGOTIATE_UNIX_FD\r\n")
+        self.adjuntos=self.linea()==b"AGREE_UNIX_FD"
         self.s.sendall(b"BEGIN\r\n")
         self.n=0
         self.avisos=[]
@@ -182,7 +184,7 @@ class Bus:
     def valores(h,cuerpo):
         return tuple(cuerpo.quitar(g) for g in tipos(h.get(8,"")))
 
-    def llamar(self,destino,ruta,interfaz,metodo,firma="",*args):
+    def llamar(self,destino,ruta,interfaz,metodo,firma="",*args,fd=None):
         self.n+=1
         c=bytearray()
         for g,x in zip(tipos(firma),args,strict=True):
@@ -190,10 +192,16 @@ class Bus:
         h={1:Variante("o",ruta),2:Variante("s",interfaz),3:Variante("s",metodo),6:Variante("s",destino)}
         if firma:
             h[8]=Variante("g",firma)
+        if fd is not None:
+            comprobar(self.adjuntos,"VENTANA")
+            h[9]=Variante("u",1)
         b=bytearray(struct.pack("<cBBBII",b"l",1,0,1,len(c),self.n))
         poner(b,"a{yv}",h)
         rellenar(b,8)
-        self.s.sendall(bytes(b+c))
+        datos=bytes(b+c)
+        if fd is not None:
+            datos=datos[self.s.sendmsg([datos],[(socket.SOL_SOCKET,socket.SCM_RIGHTS,array.array("i",[fd]))]):]
+        self.s.sendall(datos)
         while True:
             t,h,cuerpo=self.mensaje()
             if t==4:
@@ -241,6 +249,14 @@ class Bus:
                   uris[0].startswith("file:///"),"VENTANA")
         return {"ruta":os.fsdecode(descifrar(uris[0][7:]))}
 
+    def mostrar(self,fd,ventana):
+        """Show one fixed folder of this app in the file manager. Nothing is read."""
+        self.s.settimeout(30)
+        self.avisos=[]
+        self.llamar(SERVICIO,OBJETO,"org.freedesktop.portal.OpenURI","OpenDirectory","sha{sv}",
+                    "x11:%x"%ventana,0,{},fd=fd)
+        return {}
+
 def servidor(sock):
     try:
         bus=Bus()
@@ -256,6 +272,13 @@ def servidor(sock):
         nonlocal bus
         if q["op"]=="fin":
             return {}
+        if q["op"]=="mostrar":
+            comprobar(set(q)=={"op","ventana","_fd"} and type(q["ventana"]) is int and 0<q["ventana"]<1<<32,"SELECCION")
+            comprobar(bus is not None,"VENTANA")
+            try:
+                return bus.mostrar(q["_fd"],q["ventana"])
+            except (OSError,ValueError,LookupError,TypeError,struct.error):
+                comprobar(False,"VENTANA")
         comprobar(q["op"]=="carpeta" and set(q)=={"op","i","ingles","ventana"} and type(q["i"]) is int and
                   q["i"] in (0,2) and type(q["ingles"]) is bool and type(q["ventana"]) is int and
                   0<q["ventana"]<1<<32,"SELECCION")

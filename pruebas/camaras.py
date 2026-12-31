@@ -158,7 +158,7 @@ def prueba(lanzador):
         assert mapa(l.fotos)==antes
         archivos=[p for p in l.salida.rglob("*") if p.is_file() and p.suffix!=".jsonl"]
         assert collections.Counter(p.name for p in archivos)==collections.Counter(entradas.keys())
-        assert sum("Repetidas" in p.parts for p in archivos)==3
+        assert sum("Repetidas apartadas" in p.parts for p in archivos)==3
         assert sum("Privadas" in p.parts for p in archivos)==next(x[4] for x in registros if x[0]=="camaras")
         for p in archivos:
             b,(acceso,modificacion)=entradas[p.name]

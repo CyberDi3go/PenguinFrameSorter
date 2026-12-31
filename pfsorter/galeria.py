@@ -101,6 +101,11 @@ class Tarjeta(QStyledItemDelegate):
 
 class Mosaico(QListWidget):
     """El círculo de la esquina elige una foto sin perder las demás."""
+    medido=pyqtSignal()
+    def resizeEvent(self,ev):
+        super().resizeEvent(ev)
+        if ev.size().width()!=ev.oldSize().width():
+            self.medido.emit()
     def mousePressEvent(self,ev):
         q=self.itemAt(ev.pos())
         if q and ev.button()==Qt.LeftButton and Tarjeta.circulo(QRectF(self.visualItemRect(q))).adjusted(-6,-6,6,6).contains(QPointF(ev.pos())):
@@ -311,6 +316,7 @@ class Galeria(QWidget):
         self.tam.setAccessibleName(self.tam.toolTip())
         self.tam.valueChanged.connect(self.redimensionar)
         self.lista=Mosaico()
+        self.lista.medido.connect(lambda:QTimer.singleShot(0,self.redimensionar))
         self.lista.setViewMode(QListWidget.IconMode)
         self.lista.setResizeMode(QListWidget.Adjust)
         self.lista.setMovement(QListWidget.Static)
@@ -442,7 +448,7 @@ class Galeria(QWidget):
         """Carpetas a las que se puede mover, con su carpeta madre delante."""
         r=[]
         for clave,_,_ in CARPETAS:
-            propias=[k for k,t in TEMAS.items() if t[0]==clave and k in self.nombres]
+            propias=[k for k,t in TEMAS.items() if t[0]==clave and t[3]!="ref" and k in self.nombres]
             for k in propias:
                 madre=nombre_carpeta(clave)
                 r.append((k,self.nombres[k] if self.nombres[k]==madre else madre+"  ›  "+self.nombres[k]))

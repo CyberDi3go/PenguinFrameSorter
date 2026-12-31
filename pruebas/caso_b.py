@@ -67,7 +67,7 @@ if __name__=="__main__":
         assert b"INTEGRACION_OK" in c.stderr
         destino=list((base/"copias").rglob("*"))
         salidas=[p for p in destino if p.is_file() and p.suffix!=".jsonl"]
-        assert len(salidas)==7 and sum("Repetidas" in p.parts for p in salidas)==3
+        assert len(salidas)==7 and sum("Repetidas apartadas" in p.parts for p in salidas)==3
         # Check each path, including duplicates. Bytes and dates must belong
         # to that path even when another representative has identical bytes.
         originales={Path(k).name:v for k,v in antes.items() if len(v)>5

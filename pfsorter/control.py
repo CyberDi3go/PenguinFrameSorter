@@ -466,7 +466,7 @@ class Control:
                    modo=q["modo"],opciones=q["opciones"],**extra)
 
     def simular(self,q):
-        comprobar(all(type(q.get(k,False)) is bool for k in ("privados","fecha","temas_privados","carpetas_en")),"SELECCION")
+        comprobar(all(type(q.get(k,False)) is bool for k in ("privados","fecha","temas_privados","carpetas_en","juntas")),"SELECCION")
         comprobar(not q.get("temas_privados") or q.get("privados") is True,"PRIVADO")
         p=q["destino"]
         if recinto.FLATPAK:
@@ -491,7 +491,8 @@ class Control:
         self.salida=p
         d=dict(ruta=recinto.visible(p) if recinto.FLATPAK else p,sello=r["disco"],fs=ident[2],id=ident)
         return pedir(self.cliente,"simular",destino=d,privados=q["privados"],fecha=q["fecha"],
-                     temas_privados=q.get("temas_privados",False),carpetas_en=q.get("carpetas_en",False))
+                     temas_privados=q.get("temas_privados",False),carpetas_en=q.get("carpetas_en",False),
+                     juntas=q.get("juntas",False))
 
     def cifras(self,q):
         # The GUI can request a preview and then commit that exact snapshot
@@ -573,6 +574,12 @@ class Control:
             return dict(self.info,inicio=self.hogar or "/",menu=self.menu)
         if op=="fin":
             return {}
+        if op=="ajustes":
+            comprobar(recinto.FLATPAK and set(q)=={"op","valores"},"SELECCION")
+            return pedir(self.supervisor,"ajustes",valores=q["valores"])
+        if op=="mostrar":
+            comprobar(recinto.FLATPAK and set(q)=={"op","ventana"} and self.info["ventanas"],"SELECCION")
+            return pedir(self.supervisor,"mostrar",ventana=q["ventana"])
         if op=="elegir":
             return self.elegir(q)
         if self.buscar:
@@ -647,7 +654,7 @@ class Control:
         comprobar("_fd" not in d)
         return d
 
-def gui(sock,autoridad,fallo):
+def gui(sock,autoridad,fallo,ajustes=None):
     credencial=None
     if recinto.FLATPAK:
         recinto.interfaz(autoridad,fallo)
@@ -688,7 +695,7 @@ def gui(sock,autoridad,fallo):
     comprobar(not B.cerrar_privilegios())
     with cerrar(credencial):
         from interfaz import mostrar_interfaz
-        mostrar_interfaz(sock,fallo)
+        mostrar_interfaz(sock,fallo,ajustes or {})
 
 def servir(s_gui,control):
     """Attend the window until it closes or a new source needs new roles."""
@@ -738,7 +745,21 @@ def supervisar(s_gui,analista,datos,auth,ventanas,vigiladas):
                 try:
                     if q["op"]=="catalogo":
                         recinto.preparar_catalogo()
+                        antes=recinto.heredado()
+                        if antes:
+                            sub,pid=hijo(recinto.mudanza,antes,recinto.CARPETAS[1])
+                            try:
+                                # Un catálogo grande puede tardar. Un fallo no lo da por perdido.
+                                comprobar(inicio_hijo(sub).get("hecho"),"CATALOGO")
+                            finally:
+                                terminar(sub,pid)
                         r={}
+                    elif q["op"]=="ajustes":
+                        recinto.guardar_ajustes(q["valores"])
+                        r={}
+                    elif q["op"]=="mostrar":
+                        with cerrar(recinto.carpeta_progreso()) as fd:
+                            r=pedir(ventanas,"mostrar",fd=fd,ventana=q["ventana"])
                     else:
                         comprobar(q["op"]=="elegir" and q["i"] in (0,2),"SELECCION")
                         r=pedir(ventanas,"carpeta",i=q["i"],ingles=q["ingles"],ventana=q["ventana"])
@@ -788,7 +809,9 @@ def ejecutar():
         return
     basicas=[C.CDLL(n) for n in ("libresolv.so.2","librt.so.1","libpthread.so.0","libdl.so.2","libmvec.so.1","libutil.so.1")]
     datos=recursos()
-    s_gui,p_gui=hijo(gui,auth,None)
+    datos["ajustes"]=recinto.leer_ajustes() if recinto.FLATPAK else {}
+    datos["progreso"]=recinto.sitio_progreso() if recinto.FLATPAK else ""
+    s_gui,p_gui=hijo(gui,auth,None,datos["ajustes"])
     ventanas=p_ventanas=None
     if recinto.FLATPAK:
         # The only role that ever talks to the desktop. No file access at all.

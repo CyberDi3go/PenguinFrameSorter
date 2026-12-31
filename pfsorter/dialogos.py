@@ -57,6 +57,9 @@ class Copias(QDialog):
             self.autorizar()
             self.destino.setReadOnly(True)
             self.destino.setPlaceholderText(tr("Elige una carpeta vacía"))
+        self.sub=QCheckBox()
+        self.sub.setAccessibleName(tr("Usar subcarpetas"))
+        self.sub.setChecked(owner.preferencias.get("subcarpetas",True))
         self.anio=QCheckBox()
         self.anio.setAccessibleName(tr("Separar por año y mes"))
         self.priv=QCheckBox()
@@ -69,10 +72,11 @@ class Copias(QDialog):
         sensibles=None
         if r["privadas"]:
             sensibles=renglon(tr("Incluir los documentos, vídeos y otro contenido sensible"),
-                tr("Son {0}. Irán dentro de «{1}», también por temas y sin cifrar.",formato(r["privadas"]),ramas_copias(en_ingles())[0]),self.priv)
+                tr("Son {0}. Irán en su tema, sin cifrar.",formato(r["privadas"])),self.priv)
         self.setLayout(caja([fila(etiqueta(tr("Crear copias ordenadas"),"h2"),1,etiqueta(tr("Paso 1 de 2"),"menor")),
             etiqueta(tr("Se crea una carpeta nueva con tus fotos por temas. Los originales no se mueven, no se cambian y no se borran."),"texto",True),
             lista(renglon(tr("Guardar en"),self.destino,boton(tr("Elegir…"),self.elegir,nombre="copias"),"carpeta"),
+                  renglon(tr("Usar subcarpetas"),tr("Animales / Perros. Sin marcar, todos los animales van juntos en Animales."),self.sub),
                   renglon(tr("Separar por año y mes"),tr("Dentro de cada tema, según la fecha de la foto."),self.anio),
                   sensibles),
             etiqueta(tr("Las {0} copias repetidas irán a «{1}» y en cada tema quedará una sola. Si algún día quieres liberar espacio, bastará con borrar esa carpeta.",
@@ -99,8 +103,10 @@ class Copias(QDialog):
         self.owner.destino=self.destino.text().rstrip("/")
         self.accept()
         privadas=self.priv.isChecked()
+        juntas=not self.sub.isChecked()
+        self.owner.recordar(subcarpetas=not juntas)
         QTimer.singleShot(0,lambda:self.owner.ejecutar("simular",destino=self.owner.destino,
-             fecha=self.anio.isChecked(),privados=privadas,temas_privados=privadas,carpetas_en=en_ingles()))
+             fecha=self.anio.isChecked(),privados=privadas,temas_privados=privadas,carpetas_en=en_ingles(),juntas=juntas))
 
 class Simulacion(QDialog):
     """Paso 2. The exact plan, checked without writing, and its consent."""
@@ -209,7 +215,8 @@ class Simulacion(QDialog):
     def iniciar(self):
         d=self.d
         continuar=self.continuar.isChecked()
-        ruta=d["destino"]+"/PenguinFrameSorter-"+(d["reanudar"] if continuar else d["id"])+"/"+ramas_copias(d["carpetas_en"])[0]
+        ruta=d["destino"]+"/PenguinFrameSorter-"+(d["reanudar"] if continuar else d["id"])+(
+            "" if d["temas_privados"] else "/"+ramas_copias(d["carpetas_en"])[0])
         permiso=ruta if self.permiso.isChecked() else ""
         self.accept()
         QTimer.singleShot(0,lambda:self.owner.ejecutar("exportar",id=d["id"],confirmar=True,

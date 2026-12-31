@@ -16,7 +16,7 @@ def agregar(raiz):
 from control import ejecutar''')
     cambiar("base","    inicio=3\n","    inicio=4\n")
     cambiar("base","def detalle_prueba(e):\n","def detalle_prueba(e):\n    __import__('inspector').incidencia(e)\n")
-    cambiar("control","def gui(sock,autoridad,fallo):",'''def gui(sock,autoridad,fallo):
+    cambiar("control","def gui(sock,autoridad,fallo,ajustes=None):",'''def gui(sock,autoridad,fallo):
     if os.environ.get("PFSORTER_QA","").startswith("gui_rotura_"):
         # Obligar al supervisor a contestar por un canal que ya no recibe.
         sock.shutdown(socket.SHUT_RD)

@@ -49,7 +49,7 @@ def ejecutar(lanzador):
             cubiertos=[p for p in originales if completos or p.suffix!=".mov"]
             assert sorted(map(identidad,cubiertos))==sorted(map(identidad,medios))
             assert sum(p.name==archivo for p in medios)==2
-            assert sum("Repetidas" in p.parts for p in medios)==1
+            assert sum("Repetidas apartadas" in p.parts for p in medios)==1
             assert sum("Privadas" in p.parts for p in medios)==int(completos)
             informes=list(d.glob("*.jsonl"))
             assert len(informes)==1

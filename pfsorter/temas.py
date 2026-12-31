@@ -84,7 +84,7 @@ def carpeta_de(k):
     """Folder key of a built-in topic. Empty for one created by a person."""
     return TEMAS[k][0] if k in TEMAS else ""
 
-def ruta_copia(k,en=False):
+def ruta_copia(k,en=False,juntas=False):
     """Stable disk components for NEW copies. They never come from an edited
     name, from OCR or from the desktop locale. A change here must also change
     the plan fingerprint in planes.py."""
@@ -95,7 +95,7 @@ def ruta_copia(k,en=False):
     if papel=="priv":
         return nombre
     carpeta=next(c[2 if en else 1] for c in CARPETAS if c[0]==clave)
-    return carpeta if len(HOJAS[clave])==1 else carpeta+"/"+nombre
+    return carpeta if juntas or len(HOJAS[clave])==1 else carpeta+"/"+nombre
 
 # Palabras de búsqueda en los dos idiomas. «animales» abre la carpeta entera.
 PALABRAS={

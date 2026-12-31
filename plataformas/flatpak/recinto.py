@@ -37,10 +37,15 @@ ACTIVAS={}
 _VIRTUAL=None
 # Carpeta elegida en la ventana del escritorio y carpeta privada de la aplicación.
 DOCUMENTOS="/run/flatpak/doc"
-DATOS="/var/data"
+PRIVADA="/var/data"
+# Permiso fijo del paquete. Una sola carpeta oculta, creada para el progreso.
+OCULTA="/.penguinFrameSorter"
+DATOS=PRIVADA
 PROPIO=DATOS+"/Catalogos"
+AJUSTES="ajustes.json"
 UNIDAD=0x7066
-_PORTAL=_DATOS=None
+_PORTAL=_DATOS=_ANTERIOR=None
+_declarada=False
 FIJAS={}
 HUESPED={}
 
@@ -71,6 +76,7 @@ def autorizadas(valor):
     tree with a dedicated catalog, and optionally a separate copy target.
     Order in the metadata is immaterial. Disallow ambiguous or duplicate
     grants, writable media, path expansion, host/home aliases and :create.
+    The single exception is the fixed progress folder declared by the package.
     """
     from base import comprobar
     from rutas import cruza
@@ -78,6 +84,11 @@ def autorizadas(valor):
     comprobar(HOGAR.startswith("/") and HOGAR.count("/")>=2 and
               all(k and k not in (".","..") for k in HOGAR[1:].split("/")))
     listado=valor.removesuffix(";").split(";") if valor else []
+    global _declarada
+    propias=[r for r in listado if r in ("~"+OCULTA+":create",HOGAR+OCULTA+":create")]
+    comprobar(len(propias)<=1)
+    _declarada=bool(propias)
+    listado=[r for r in listado if r not in propias]
     comprobar(len(listado)<=3)
     elegidas=["","",""]
     canon=[]
@@ -190,16 +201,18 @@ def preparacion():
 
 
 def reconocer(tabla):
-    """Two mounts every Flatpak run receives. Neither needs a permission.
+    """The document mount, the private data folder and the progress folder.
 
     The document mount only contains folders the person chose for this app in
-    the desktop window. The data mount is the private folder of this app.
+    the desktop window. The first two need no permission. The progress folder
+    is a fixed grant for that exact name. Without it the private one is used.
     """
     from base import B,UNIDADES,DIR,comprobar
     from rutas import LOCALES
-    global _PORTAL,_DATOS
+    global _PORTAL,_DATOS,_ANTERIOR,DATOS,PROPIO
     comprobar(_PORTAL is None and _DATOS is None)
-    for sitio in (DOCUMENTOS,DATOS):
+    casa=HOGAR+OCULTA if _declarada else ""
+    for sitio in (DOCUMENTOS,PRIVADA,*([casa] if casa else [])):
         puntos=[(n,d) for n,d in tabla.items() if d[0]==sitio]
         if len(puntos)!=1:
             continue
@@ -219,8 +232,13 @@ def reconocer(tabla):
             # The kernel numbers this mount anew at each login. Files keep a
             # stable signature so that a saved analysis can be resumed.
             UNIDADES[t.st_dev]=UNIDAD
-        elif sitio==DATOS and d[1] in LOCALES and d[3].endswith("/.var/app/"+ID+"/data"):
+        elif sitio==PRIVADA and d[1] in LOCALES and d[3].endswith("/.var/app/"+ID+"/data"):
             _DATOS=(n,d)
+        elif sitio==casa and d[1] in LOCALES and d[3].endswith(OCULTA) and \
+                not any(x[0].startswith(casa+"/") for x in tabla.values()):
+            _ANTERIOR,_DATOS=_DATOS,(n,d)
+            DATOS=casa
+            PROPIO=casa+"/Catalogos"
 
 
 def elegible():
@@ -282,7 +300,7 @@ def asignar_catalogo():
         clave=hashlib.sha256(os.fsencode(via+"\0"+visible(CARPETAS[0]))).hexdigest()[:24]
         nueva=PROPIO+"/"+clave
         ACTIVAS[nueva]=_DATOS
-        HUESPED[nueva]=HOGAR+"/.var/app/"+ID+"/data/Catalogos/"+clave
+        HUESPED[nueva]=(nueva if DATOS!=PRIVADA else HOGAR+"/.var/app/"+ID+"/data/Catalogos/"+clave)
     CARPETAS=(CARPETAS[0],nueva,CARPETAS[2])
 
 
@@ -306,6 +324,105 @@ def preparar_catalogo():
             comprobar(t.st_uid==os.getuid() and not t.st_mode&0o077 and B.montaje(fd)==_DATOS[0],"CATALOGO")
     finally:
         os.close(fd)
+
+
+def heredado():
+    """A catalog of 1.0.1 for this source that has not been brought here yet."""
+    p=CARPETAS[1]
+    if _ANTERIOR is None or not p.startswith(PROPIO+"/"):
+        return ""
+    antes=PRIVADA+"/Catalogos/"+p[len(PROPIO)+1:]
+    base="/Catalogo PenguinFrameSorter"
+    return antes+base if os.path.isfile(antes+base+"/memoria.sqlite") and not os.path.lexists(p+base) else ""
+
+
+def mudanza(sock,antes,nuevo):
+    """Copy one closed catalog. A role with these two folders and nothing else.
+
+    The old one stays as it was. An interrupted copy never takes the final name.
+    """
+    import fcntl
+    from base import B,DIR,RUTA,comprobar,cerrar,enviar,proteger
+    limitar([(antes,LECTURA),(nuevo,CATALOGO)])
+    proteger(lectura=False)
+    with cerrar(os.open(antes,DIR)) as a,cerrar(os.open(nuevo,RUTA|os.O_DIRECTORY)) as b:
+        fcntl.flock(a,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        nombres=os.listdir(a)
+        comprobar(set(nombres)<={"memoria.sqlite","memoria.sqlite-journal"},"CATALOGO")
+        # Los restos de una copia cortada tienen nombre propio y se rehacen.
+        temporal=".traslado"
+        try:
+            os.mkdir(temporal,0o700,dir_fd=b)
+        except FileExistsError:
+            pass
+        with cerrar(os.open(temporal,DIR,dir_fd=b)) as t:
+            for n in nombres:
+                with cerrar(os.open(n,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=a)) as x, \
+                     cerrar(os.open(n,os.O_WRONLY|os.O_CREAT|os.O_TRUNC|os.O_NOFOLLOW|os.O_CLOEXEC,0o600,dir_fd=t)) as y:
+                    comprobar(stat.S_ISREG(os.fstat(x).st_mode) and os.fstat(x).st_uid==os.getuid(),"CATALOGO")
+                    while bloque:=os.read(x,1<<20):
+                        while bloque:
+                            bloque=bloque[os.write(y,bloque):]
+                    os.fsync(y)
+                    comprobar(os.fstat(x).st_size==os.fstat(y).st_size,"CATALOGO")
+            os.fsync(t)
+        os.rename(temporal,"Catalogo PenguinFrameSorter",src_dir_fd=b,dst_dir_fd=b)
+    enviar(sock,{"hecho":True})
+
+
+VALORES={"tema":("oscuro","claro","negro"),"idioma":("es","en"),"zoom":(0,100,125,150,175,200,250,300),
+         "modelo":("rapido","preciso"),"calculo":("auto","cpu"),
+         "ocultar":(False,True),"subcarpetas":(False,True)}
+
+def leer_ajustes():
+    """Interface choices only. Anything unexpected is ignored as a whole."""
+    import json
+    from base import cerrar
+    if not _DATOS:
+        return {}
+    try:
+        with cerrar(os.open(DATOS+"/"+AJUSTES,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)) as fd:
+            t=os.fstat(fd)
+            if not stat.S_ISREG(t.st_mode) or t.st_uid!=os.getuid() or not 0<t.st_size<=1024:
+                return {}
+            d=json.loads(os.read(fd,1025).decode("ascii"))
+        return d if type(d) is dict and all(k in VALORES and any(type(v) is type(x) and v==x for x in VALORES[k])
+                                            for k,v in d.items()) else {}
+    except (OSError,ValueError,RecursionError):
+        return {}
+
+
+def guardar_ajustes(d):
+    """Atomic replacement of the small settings file. No paths and no names."""
+    import json
+    from base import cerrar,comprobar
+    comprobar(_DATOS and type(d) is dict and all(k in VALORES and any(type(v) is type(x) and v==x for x in VALORES[k])
+                                                 for k,v in d.items()),"SELECCION")
+    with cerrar(os.open(DATOS,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)) as b:
+        with cerrar(os.open("."+AJUSTES,os.O_WRONLY|os.O_CREAT|os.O_TRUNC|os.O_NOFOLLOW|os.O_CLOEXEC,0o600,dir_fd=b)) as y:
+            os.write(y,json.dumps(d,sort_keys=True).encode("ascii"))
+            os.fsync(y)
+        os.rename("."+AJUSTES,AJUSTES,src_dir_fd=b,dst_dir_fd=b)
+
+
+def sitio_progreso():
+    """The folder as the person knows it. Empty when progress cannot be saved."""
+    return "" if not _DATOS else DATOS if DATOS!=PRIVADA else HOGAR+"/.var/app/"+ID+"/data"
+
+
+def carpeta_progreso():
+    """One fixed descriptor inside our own folder, for the file manager."""
+    from base import comprobar,B
+    comprobar(_DATOS,"VENTANA")
+    try:
+        os.mkdir(PROPIO,0o700)
+    except FileExistsError:
+        pass
+    # The desktop refuses descriptors opened without following links.
+    comprobar(stat.S_ISDIR(os.lstat(PROPIO).st_mode),"VENTANA")
+    fd=os.open(PROPIO,os.O_PATH|os.O_DIRECTORY|os.O_CLOEXEC)
+    comprobar(B.montaje(fd)==_DATOS[0],"VENTANA")
+    return fd
 
 
 def sitio_valido(h):
@@ -426,6 +543,8 @@ def matriz(vigiladas=()):
         reglas.append((DOCUMENTOS,RAIZ_PORTAL))
     if _DATOS:
         reglas.append((DATOS,CATALOGO))
+    if _ANTERIOR:
+        reglas.append((PRIVADA,CATALOGO))
     limitar(reglas)
 
 

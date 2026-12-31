@@ -41,9 +41,7 @@ def descripcion(m):
     d=m["meta"]
     tam=f'{d.get("w","?")} × {d.get("h","?")} px'
     duracion=f'   ·   {d["duracion"]:.2f} s' if d.get("duracion") else ""
-    return (tam+duracion+"\n"+(d.get("fecha") or tr("Fecha desconocida"))+
-            "\n"+(d.get("dispositivo") or tr("Dispositivo desconocido"))+
-            tr("\nNitidez ")+str(d.get("nitidez","—"))+tr("  ·  Luz ")+str(d.get("luz","—")))
+    return "\n".join(x for x in (tam+duracion,d.get("fecha") or tr("Fecha desconocida"),d.get("dispositivo")) if x)
 
 class Comparar(QDialog):
     def __init__(self,g,indices):
@@ -253,10 +251,11 @@ class Visor(QDialog):
         if d["firma"][-1]>1:
             notas.append(tr("Enlace físico compartido"))
         self.vinculos.setText("\n".join(notas))
-        self.info2.setText(m.get("lector","")+" · "+str(d["grupo"]["n"])+tr(" rutas idénticas\n")+
-                (tr("OCR evaluado") if d["ocr"] else tr("Sin OCR"))+
-                (tr("\nGPS en el archivo") if m.get("gps") else "")+
-                (tr("\nPerfil ICC") if m.get("icc") else ""))
+        otras=d["grupo"]["n"]-1
+        self.info2.setText("\n".join(x for x in (
+                tr("{0} copias idénticas más",formato(otras)) if otras>1 else tr("1 copia idéntica más") if otras else "",
+                tr("Lleva la ubicación GPS") if m.get("gps") else "") if x))
+        self.info2.setVisible(bool(self.info2.text()))
         self.preferir.setVisible(d["grupo"]["primero"]!=self.u)
         self.copias.show()
         self.duracion=float(m.get("duracion",0))

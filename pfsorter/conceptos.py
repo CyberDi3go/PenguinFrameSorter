@@ -1,6 +1,6 @@
 """Conceptos revisables de la interfaz y anclas de CLIP, nunca textos de la colección."""
 def ramas_copias(en):
-    return ("Private","Organized","Duplicates") if en else ("Privadas","Organizadas","Repetidas")
+    return ("Private","Organized","Duplicates set aside") if en else ("Privadas","Organizadas","Repetidas apartadas")
 
 
 def muestra_tema(momentos,tema,duracion):

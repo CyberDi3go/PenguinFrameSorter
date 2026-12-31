@@ -18,7 +18,7 @@ def campos(meta):
          "secuencia","tiempo_estimado","perfil_salida","bits") if k in meta}
 
 class Planes:
-    def ubicacion(self,r,fecha,temas_privados=False,en=False):
+    def ubicacion(self,r,fecha,temas_privados=False,en=False,juntas=False):
         padre=r
         aux=r["tipo"]=="aux"
         if aux:
@@ -32,7 +32,10 @@ class Planes:
         etiquetas=self.tags(g) if ficha else []
         aceptadas=[k for k,_,_,ok in etiquetas if ok==1]
         oculta,normal,repetida=ramas_copias(en)
-        prefijo=oculta+"/" if privada else ""
+        # Con un permiso único, lo sensible va en su propio tema. Sin él sigue
+        # en una rama aparte, que no se copia si la persona no la incluye.
+        apartada=privada and not temas_privados
+        prefijo=oculta+"/" if apartada else ""
         adicional=ficha is not None and padre["u"]!=ficha["primero"]
         if adicional:
             base=prefijo+repetida+"/"+g
@@ -54,7 +57,7 @@ class Planes:
                 cat="Analysis failed" if en else "No se pudo analizar"
             elif cabeza["estado"]=="PENDIENTE":
                 cat="Not analyzed" if en else "Sin analizar"
-            elif privada and not (temas_privados and categorias):
+            elif apartada:
                 cat="Private review" if en else "Revisión privada"
             elif categorias:
                 k=next((k for k in categorias if k!=11),categorias[0])
@@ -62,7 +65,7 @@ class Planes:
                 # layout, prefer a more specific accepted label if available.
                 if privada and k==11 and len(categorias)>1 and self.tema_copias(cabeza["gid"])!=11:
                     k=categorias[1]
-                cat=ruta_copia(k,en)
+                cat=ruta_copia(k,en,juntas)
             else:
                 cat="Unclassified" if en else "Sin clasificar"
             base=prefijo+normal+"/"+cat
@@ -90,6 +93,8 @@ class Planes:
         comprobar(type(temas) is bool and (not temas or admitir),"PRIVADO")
         en=q.get("carpetas_en",False)
         comprobar(type(en) is bool,"SELECCION")
+        juntas=q.get("juntas",False)
+        comprobar(type(juntas) is bool,"SELECCION")
         anio=bool(q["fecha"])
         self.descartar_simulaciones()
         self.sql("CREATE TEMP TABLE IF NOT EXISTS directorios(u TEXT PRIMARY KEY, d TEXT) WITHOUT ROWID")
@@ -99,13 +104,15 @@ class Planes:
         # Bind the full folder vocabulary to the plan, even if an updated
         # default category currently has no files. Never resume an older
         # consent after a change to any of the built-in output names.
-        firma.update(serializar(["layout-v3",CARPETAS,sorted(TEMAS.items())]))
+        firma.update(serializar(["layout-v4",CARPETAS,sorted(TEMAS.items())]))
         # A previous consent must never carry over from another privacy
         # setting, even with no labeled private media in that particular plan.
         if temas:
             firma.update(b"temas-privados-v1")
         if en:
             firma.update(b"folders-en-v1")
+        if juntas:
+            firma.update(b"juntas-v1")
         tree=collections.Counter()
         contador=collections.Counter(asignacion=0,bytes=0,sin_autorizar=0,aux=0,privadas=0,
                                      incompatibles=0,colisiones=0,adicionales=0,principales=0)
@@ -114,7 +121,7 @@ class Planes:
         b=info["bloque"]
         for r in self.sql("""SELECT * FROM rutas WHERE activo=1 AND tipo IN ('foto','video','aux')
                               ORDER BY u"""):
-            d=self.ubicacion(r,anio,temas,en)
+            d=self.ubicacion(r,anio,temas,en,juntas)
             base,nombre,rama=d["carpeta"],d.pop("nombre"),d.pop("rama")
             objetivo=base+"/"+nombre
             clave=self.id(comparable(objetivo))
@@ -335,8 +342,9 @@ class Planes:
                   q.get("confirmar") is True,"SIN_PLAN")
         plan=s["reanudar"] if q.get("reanudar") else s["id"]
         comprobar(plan and s["arbol"],"SIN_PLAN")
-        rama=ramas_copias(s["carpetas_en"])[0]
-        comprobar(not s["privados"] or q.get("confirmar_privado")==s["destino"]+"/PenguinFrameSorter-"+plan+"/"+rama,"PRIVADO")
+        # The consent names the exact folder that will hold sensitive copies.
+        rama="" if s["temas_privados"] else "/"+ramas_copias(s["carpetas_en"])[0]
+        comprobar(not s["privados"] or q.get("confirmar_privado")==s["destino"]+"/PenguinFrameSorter-"+plan+rama,"PRIVADO")
         cuentas=s["cuentas"]
         espacio=pedir(self.destino,"estado")["libres"]
         requerido=cuentas["necesarios"] if q.get("reanudar") else cuentas["asignacion"]+cuentas["margen"]

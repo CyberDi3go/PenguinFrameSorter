@@ -141,7 +141,7 @@ class Muestra(QAbstractButton):
             pintar(p,"hecho",punto.adjusted(3.5,3.5,-3.5,-3.5),QColor("#ffffff"),2)
 
 class Ventana(QMainWindow):
-    def __init__(self,sock):
+    def __init__(self,sock,ajustes={}):
         super().__init__()
         self.setWindowTitle("Penguin Frame Sorter")
         self.info={}
@@ -154,7 +154,8 @@ class Ventana(QMainWindow):
         self.memoria=False
         self.buscar=False
         # Solo en esta sesión. Quien comparte pantalla puede tapar lo sensible.
-        self.ocultar=False
+        self.preferencias=dict(ajustes)
+        self.ocultar=self.preferencias.get("ocultar",False)
         self.resumen_posible=False
         self.turno=0
         self.cerrando=False
@@ -385,6 +386,26 @@ class Ventana(QMainWindow):
             return
         cambiar_tamano(self,nuevo)
         self.rotular_tamano()
+        self.recordar(zoom=nuevo)
+
+    def tamano_automatico(self):
+        """Volver a la escala del escritorio y seguirla en cada arranque."""
+        nuevo=ideal(self.screen())
+        if nuevo!=tamano(self.screen()):
+            cambiar_tamano(self,nuevo)
+            self.rotular_tamano()
+        self.recordar(zoom=0)
+
+    def recordar(self,**cambios):
+        """Save interface choices in the progress folder. Never paths or searches."""
+        self.preferencias.update(cambios)
+        if not self.info.get("progreso") or self.cerrando:
+            return
+        try:
+            self.bus.ahora("ajustes",valores=self.preferencias)
+        except Fallo:
+            # La elección sigue activa en esta sesión. No interrumpe nada.
+            pass
 
     def rotular_tema(self):
         for t,b in self.temas.items():
@@ -392,6 +413,7 @@ class Ventana(QMainWindow):
 
     def cambiar_tema(self,nuevo):
         aplicar_tema(nuevo)
+        self.recordar(tema=nuevo)
         self.rotular_tema()
         for w in (self.galeria.lista,self.galeria.cuadricula):
             w.viewport().update()
@@ -410,6 +432,7 @@ class Ventana(QMainWindow):
         vieja=self.takeCentralWidget()
         vieja.hide()
         elegir_idioma("es" if en_ingles() else "en")
+        self.recordar(idioma="en" if en_ingles() else "es")
         self.construir()
         if self.info:
             self.inicial(self.info)
@@ -830,8 +853,44 @@ class Ventana(QMainWindow):
 
     def opciones(self):
         d=QDialog(self)
-        d.setMinimumWidth(500)
-        d.setWindowTitle(tr("Opciones de Penguin Frame Sorter"))
+        d.setMinimumWidth(560)
+        d.setWindowTitle(tr("Opciones"))
+        ocultar=QCheckBox()
+        ocultar.setAccessibleName(tr("Ocultar lo sensible"))
+        ocultar.setChecked(self.ocultar)
+        def alternar(v):
+            self.ocultar=v
+            self.recordar(ocultar=v)
+            if self.disponible:
+                self.galeria.vaciar()
+                self.resultados()
+        ocultar.toggled.connect(alternar)
+        automatico=boton(tr("Automático"),lambda:(d.accept(),QTimer.singleShot(0,self.tamano_automatico)))
+        sitio=self.info.get("progreso","")
+        abrir=boton(tr("Abrir carpeta"),self.abrir_progreso)
+        abrir.setEnabled(bool(self.info.get("ventanas")))
+        progreso=None
+        if sitio:
+            progreso=renglon(tr("Progreso guardado"),tr("Está en {0}. Si cierras a medias, sigue donde lo dejaste.",mostrar(sitio)),abrir)
+        modelos=boton(tr("Ver"),self.info_modelos)
+        piezas=[etiqueta(tr("Opciones"),"h2"),
+            lista(renglon(tr("Tamaño de la interfaz"),tr("Sigue la escala de tu escritorio. También puedes usar Ctrl + y Ctrl −."),automatico),
+                  renglon(tr("Ocultar lo sensible"),tr("Tapa los documentos y otras imágenes delicadas hasta que pulses en ellas."),ocultar)),
+            lista(progreso,renglon(tr("Modelos y formatos"),tr("Qué lleva la aplicación por dentro."),modelos))]
+        if not self.info.get("carpetas_fp"):
+            piezas+=self.integracion(d)
+        piezas.append(etiqueta(tr("Todo se queda en tu equipo. La aplicación no tiene acceso a Internet y abre tus fotos en solo lectura."),"menor",True))
+        piezas.append(fila(1,boton(tr("Cerrar"),d.accept,"primario")))
+        d.setLayout(caja(piezas,margen=24,espacio=16))
+        d.exec_()
+
+    def abrir_progreso(self):
+        """The desktop shows the fixed folder. This process only sends the request."""
+        if self.peticion("mostrar",ventana=int(self.winId())) is None:
+            return
+
+    def integracion(self,d):
+        """Solo en la edición portable: acceso del menú y modelos de otra carpeta."""
         def menu(quitar):
             if confirmar(self,tr("Integración voluntaria"),
                 (tr("Retira solamente el acceso creado por este lanzador. Conserva todos los datos.") if quitar else
@@ -844,21 +903,10 @@ class Ventana(QMainWindow):
         quitar=boton(tr("Quitar acceso"),lambda:menu(True))
         importar=boton(tr("Usar modelos de otra carpeta"),self.importar_modelos)
         for b in (instalar,quitar,importar):
-            b.setEnabled(not self.menu_activo and not self.info.get("carpetas_fp"))
-        integracion=[importar,linea(),etiqueta(tr("Acceso opcional del menú"),"h3"),
+            b.setEnabled(not self.menu_activo)
+        return [importar,etiqueta(tr("Acceso opcional del menú"),"h3"),
             etiqueta(tr("Usa estas opciones antes de elegir una colección. Desinstalar el acceso no borra el catálogo ni las copias."),"menor",True),
             fila(instalar,quitar)]
-        if self.info.get("carpetas_fp"):
-            integracion=[linea(),etiqueta(tr("Carpetas de Flatpak"),"h3"),etiqueta(
-                tr("La aplicación solo ve las carpetas que eliges en la ventana de tu escritorio. El origen se abre en solo lectura."),"menor",True)]
-        d.setLayout(caja([etiqueta(tr("Datos y privacidad"),"h2"),
-            etiqueta(tr("Originales de solo lectura y sin red. Sin historial, miniaturas persistentes ni registros de diagnóstico."),"texto",True),
-            etiqueta(tr("No se guardan búsquedas, miniaturas ni un catálogo. Sin OCR, identificación de personas ni exportación.") if self.buscar else tr(ERRORES["SOLO_RAM"]) if self.memoria else
-                     (tr("Catálogo en ")+mostrar(self.trabajo)+"/Catalogo PenguinFrameSorter/") if self.trabajo else tr("Todavía no hay un catálogo abierto."),"menor",True),
-            boton(tr("Ver formatos y modelos"),self.info_modelos),*integracion,
-            linea(),etiqueta(tr("Proyecto de CyberDi3go · Código propio generado íntegramente por IA.\nGPL v3 o posterior · Sin garantía en la medida permitida por la ley."),"menor",True),
-            fila(1,boton(tr("Cerrar"),d.accept))],margen=22,espacio=14))
-        d.exec_()
     def guia(self):
         if self.buscar or self.stack.currentIndex()==4:
             mensaje(self,tr("Buscar con IA"),tr("1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra privada. Editar las exclusiones descarta los resultados. No se guarda el historial."))
@@ -904,17 +952,18 @@ def vigilar_escala(w):
         seguir(s)
     app.screenAdded.connect(seguir)
 
-def mostrar_interfaz(sock,fallo):
+def mostrar_interfaz(sock,fallo,ajustes={}):
     preparar_pantalla()
     app=QApplication(["PenguinFrameSorter"])
-    tamano_inicial(app)
+    tamano_inicial(app,ajustes.get("zoom",0))
+    elegir_idioma(ajustes.get("idioma","es"))
     app.setApplicationName("Penguin Frame Sorter")
     app.setOrganizationName("Penguin Frame Sorter")
     app.setQuitOnLastWindowClosed(True)
     comprobar(not B.sin_conexiones())
     vigencia()
     app.setStyle("Fusion")
-    aplicar_tema(OSCURO)
+    aplicar_tema(ajustes.get("tema",OSCURO))
     app.setWindowIcon(icono_ventanas())
     escudo=SinPortapapeles()
     app.installEventFilter(escudo)
@@ -932,7 +981,7 @@ def mostrar_interfaz(sock,fallo):
                 en+" Your collection was not opened. See START.md.",
                 ("Cerrar  ·  Close",))
         return
-    w=Ventana(sock)
+    w=Ventana(sock,ajustes)
     w.show()
     vigilar_escala(w)
     try:

@@ -582,16 +582,26 @@ def tamanos(pantalla):
     z,d=pantalla.availableGeometry(),pantalla.devicePixelRatio()
     return [k for k in TAMANOS if k==100 or MINIMO[0]*k<=100*z.width()*d+1 and (MINIMO[1]+30)*k<=100*z.height()*d+1]
 
-def tamano_inicial(app):
+def tamano_inicial(app,elegido=0):
+    """Follow the desktop scaling, or the size the person saved in Options."""
     pantalla=app.primaryScreen()
     if pantalla is None:
         return
-    propio=pantalla.devicePixelRatio()
+    if elegido in tamanos(pantalla):
+        _fijar(pantalla,elegido)
+        return
+    _fijar(pantalla,ideal(pantalla))
+
+def ideal(pantalla):
+    """El tamaño que corresponde a la escala del escritorio en esa pantalla.
+    Se descuenta el factor propio para poder volver a él en cualquier momento."""
+    propio=pantalla.devicePixelRatio()/_factor
+    real=pantalla.devicePixelRatio()
     z=pantalla.availableGeometry()
     # Muchos escritorios no comunican su escala a X11. En una pantalla de 4K
     # sin ese dato, la letra de 13 píxeles no se puede leer.
-    ideal=propio*100 if propio>=1.1 else 150 if min(z.width(),z.height())*propio>=1900 else 100
-    _fijar(pantalla,min(tamanos(pantalla),key=lambda k:(abs(k-ideal),k)))
+    justo=propio*100 if propio>=1.1 else 150 if min(z.width(),z.height())*real>=1900 else 100
+    return min(tamanos(pantalla),key=lambda k:(abs(k-justo),k))
 
 def cambiar_tamano(ventana,pct):
     """Recrear las ventanas nativas con otro factor. El contenido no cambia."""
@@ -626,6 +636,11 @@ def ajustar_ventana(obj):
     pantalla=obj.screen()
     if pantalla and not obj.isMaximized() and not obj.isFullScreen():
         disponible=pantalla.availableGeometry()
+        if isinstance(obj,QDialog) and obj.layout() and obj.layout().hasHeightForWidth():
+            # Qt no cuenta las líneas de los textos que se parten al abrir un diálogo.
+            justo=min(obj.layout().totalHeightForWidth(obj.width()),disponible.height()-44)
+            if obj.height()<justo:
+                obj.resize(obj.width(),justo)
         ancho=max(obj.minimumWidth(),disponible.width()-24)
         alto=max(obj.minimumHeight(),disponible.height()-44)
         if obj.width()>ancho or obj.height()>alto:

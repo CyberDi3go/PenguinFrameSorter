@@ -47,14 +47,14 @@ class Cliente:
     def iniciar(self,ramas=(),modo="todo",opciones=PERFIL):
         return self.p("iniciar",ramas=list(ramas),confirmado=True,revisado=True,modo=modo,opciones=opciones)
 
-    def simular(self,privados=True,fecha=True,temas_privados=False,en=False):
-        self.p("simular",destino=self.destino,privados=privados,fecha=fecha,temas_privados=temas_privados,carpetas_en=en)
+    def simular(self,privados=True,fecha=True,temas_privados=False,en=False,juntas=False):
+        self.p("simular",destino=self.destino,privados=privados,fecha=fecha,temas_privados=temas_privados,carpetas_en=en,juntas=juntas)
         return self.esperar()["simulacion"]
 
     def exportar(self,s,continuar=False,clave=True):
         plan=s["reanudar"] if continuar else s["id"]
         return self.p("exportar",id=s["id"],confirmar=True,reanudar=continuar,
-              confirmar_privado=self.destino+"/PenguinFrameSorter-"+plan+("/Private" if s["carpetas_en"] else "/Privadas") if clave else "")
+              confirmar_privado=self.destino+"/PenguinFrameSorter-"+plan+("" if s["temas_privados"] else "/Private" if s["carpetas_en"] else "/Privadas") if clave else "")
 
     def detenerse(self):
         contar("LISTO_PARA_INTERRUMPIR")
@@ -1390,7 +1390,7 @@ class Cliente:
         else:
             temas(6)
             s=planes()
-            assert sum(s["arbol"].values())==2 and all(r.endswith("/Ocio interactivo") for r in s["arbol"])
+            assert sum(s["arbol"].values())==2 and all(r.endswith("/Videojuegos/Juegos") for r in s["arbol"])
             self.exportar(s)
             informe=self.esperar()["informe"]
             assert informe["estado"]=="COMPLETO" and informe["verificados"]==2
@@ -1521,10 +1521,11 @@ class Cliente:
         assert sin["cuentas"]["sin_autorizar"]>=12 and not sin["temas_privados"]
         reservado=self.simular(True,False)
         assert not reservado["temas_privados"]
-        assert all(not k.startswith("Privadas/Organizadas/Ocio interactivo") for k in reservado["arbol"])
+        assert all(not k.startswith("Privadas/Organizadas/Videojuegos") for k in reservado["arbol"])
         s=self.simular(True,False,True)
-        assert s["temas_privados"] and s["arbol"].get("Privadas/Organizadas/Ocio interactivo",0)>=10
-        assert s["arbol"]["Privadas/Repetidas/‹grupo›"]==1
+        assert s["temas_privados"] and s["arbol"].get("Organizadas/Videojuegos/Juegos",0)>=10
+        assert s["arbol"]["Repetidas apartadas/‹grupo›"]==1
+        assert not any(k.startswith("Privadas") for k in s["arbol"])
         # Any intervening edit must invalidate even an otherwise correct plan.
         assert self.p("accion",accion="deshacer")["cambios"]==10
         self.rechazo("SIN_PLAN","prevision",id=s["id"])
