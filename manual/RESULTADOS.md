@@ -114,6 +114,34 @@ El primer intento se detuvo porque un montaje ocultaba al compilador una herrami
 
 Este resultado describe una repetición local, con las mismas herramientas. `REPLICA_FLATPAK_OK` solo expresa que coincidió la revisión OSTree. Para comprobar la descarga usa siempre el SHA-256 exacto de `ensayo.sha256`. Un cambio limitado a la hora también invalida la descarga. El control rechazó un archivo vacío, un enlace, una hora alterada y un cambio fuera de ese campo. Faltan una reproducción independiente y una firma de distribución.
 
+### Coincidencia de los motores
+
+**Objetivo.** Averiguar si los dos formatos de Linux distribuyen modelos o código de cálculo diferentes. El cotejo independiente `paridad.txt` leyó el portable y la instalación del Flatpak en el perfil desechable y contrastó los dos inventarios con sumas fijadas fuera de ambas instalaciones.
+
+De 778 archivos de componentes en cada edición, 776 coincidieron en tipo, SHA-256, longitud y permiso de ejecución. Entre ellos están el cálculo nativo, el analizador visual, la búsqueda y los vectores de referencia. Los dos distintos fueron `nucleo/app/recinto.py` y `nucleo/lib/barrera.so`, que aplican las protecciones propias de cada formato. Los seis archivos de modelos y vocabulario coinciden también con las sumas del código fuente. Se compararon 784 archivos por edición. Los lanzadores externos y el entorno de ejecución quedan fuera de ese recuento.
+
+El cotejo descarta una diferencia entre los archivos de cálculo examinados. La ejecución, los permisos, los límites de tiempo y el comportamiento al cerrar deben probarse por separado en cada formato.
+
+### Flatpak con CPU nativa en User-mode Linux
+
+**Objetivo.** Repetir el recorrido de biblioteca y exportación con las instrucciones de usuario en CPU x86_64 nativa. Se usó un núcleo de laboratorio con Landlock ABI 6, una raíz mínima Debian, Flatpak 1.16.6 y Freedesktop 26.08. El instalador, el código, los pesos y los límites del programa fueron los mismos. El escritorio fue virtual. El invitado tuvo acceso a una copia desechable del disco de datos de ensayo en memoria.
+
+| Núcleo y registro | Copias verificadas | Rutas en fallo de análisis | Eventos en exclusiones y documento | Salida del programa |
+|---|---:|---:|---:|---:|
+| UM `6.12.123-pfs-lab` · `flatpak-um-actual.txt` | 7/7 | 0 | 0 | 0 |
+
+El verificador confirmó cuatro contenidos principales y tres copias adicionales, con el nombre, tamaño, SHA-256, hora de acceso y hora de modificación de cada ruta. El origen permaneció intacto y la simulación dejó el destino vacío. La traza del recorrido registró dos conexiones UNIX al servidor de pantalla, sin sockets de red. Tras el cierre se conservaron el catálogo y las copias autorizadas. No se detectaron adiciones de la aplicación al perfil de la plataforma ni cambios en los temporales vigilados.
+
+La sonda independiente de permisos comprobó los distintos roles, rechazó 24 aperturas de sockets y detectó seis cambios de permisos o entorno. Las pruebas sobre la sonda y el recorrido del lanzador instalado se ejecutaron por separado. El resultado demuestra que esta instalación completó el análisis de la muestra. **Cero fallos de análisis no mide el acierto de las etiquetas.** La diferencia frente a TCG es compatible con un efecto de la emulación. El origen exacto de los fallos anteriores y el comportamiento en escritorios físicos quedan pendientes.
+
+#### Intentos y controles de laboratorio
+
+En `flatpak-um-controles.txt` se conservan seis intentos previos rechazados. El arranque del disco secundario, una interfaz virtual adicional y el nombre exacto de núcleo que esperaba la sonda exigieron ajustes en el banco antes de poder abrir la aplicación. Después, UM informó de memoria insuficiente al repetir un arranque, al analizar y al buscar. Se vieron hasta 61.055 áreas de memoria en un proceso del laboratorio durante el intento de búsqueda. El muestreo es parcial y no demuestra qué límite se alcanzó.
+
+Dos controles de memoria sin la aplicación reprodujeron el fallo al repetir asignaciones. Se mantuvo la misma prueba con asignación anticipada y se redujo la reserva de páginas libres por CPU únicamente en el invitado. Las dos series del control terminaron y se pudo repetir la instalación ya verificada. Se conservaron los límites del equipo. Los [pasos de laboratorio](COMPILAR.md#comprobación-adicional-con-user-mode-linux) son exclusivos del banco de pruebas.
+
+En paralelo se intentaron dos controles suplementarios TCG con reloj de instrucciones. Alcanzaron las barreras de permisos y la selección de dos exclusiones. Se detuvieron tras más de dos horas sin un nuevo hito en cada uno y se verificaron de nuevo las imágenes originales. Estos controles antiguos aplicaban además el permiso ficticio de persistencia antes de comparar el perfil. Quedan fuera de la tabla y de cualquier medida de rendimiento.
+
 ## Banco de pruebas
 
 - Constructor x86_64 con Debian 13, Linux 6.18.64, cuota equivalente a cuatro CPU, límite de memoria de 16 GiB y sin GPU física disponible para las pruebas. Los ensayos generan material artificial. En `ejemplos.txt` se emplean además archivos de prueba de tres paquetes fuente verificados. El ensayo `camaras.txt` usa ejemplos de dos paquetes fuente adicionales de Debian sin incluirlos en la distribución. La medición `escenas.txt` utiliza material de referencia de TorchVision y scikit-image reservado para evaluar las categorías. Los casos con almacenamiento en tmpfs no miden el rendimiento de discos físicos.

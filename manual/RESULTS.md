@@ -114,6 +114,34 @@ The first attempt stopped because a lab mount hid a required compiler tool. Afte
 
 This was a local repeat with the same toolchain. `REPLICA_FLATPAK_OK` only confirms that the OSTree revision matched. Always verify the exact download against `ensayo.sha256`. Even a change limited to the timestamp invalidates the download. The checks rejected an empty file, a symbolic link, an altered time and an unrelated byte change. Independent reproduction and a distribution signature remain outstanding.
 
+### Comparing the two engines
+
+**Goal.** Check whether the Linux packages ship different model data or compute code. The independent `paridad.txt` check read the portable tree and the Flatpak installation in the disposable profile. It checked the two manifests against hashes pinned outside both installations.
+
+Among 778 component files in each edition, 776 matched in type, SHA-256, size and executable bit. This includes native computation, vision and search code and the reference vectors. The differences were `nucleo/app/recinto.py` and `nucleo/lib/barrera.so`, which implement package-specific isolation. All six model and vocabulary files matched the hashes in the source as well. This covers 784 files per edition. Top-level launchers and the execution environment are outside this count.
+
+This rules out a difference in the compute files examined. Execution, permissions, time limits and shutdown still require separate testing in each format.
+
+### Flatpak on the native CPU under User-mode Linux
+
+**Goal.** Repeat the library and export flow with user instructions running on the native x86_64 CPU. The lab used a test kernel with Landlock ABI 6, a minimal Debian root, Flatpak 1.16.6 and Freedesktop 26.08. The installer, code, weights and application limits were unchanged. The desktop was virtual. The guest received a disposable in-memory copy of the test data disk.
+
+| Kernel and record | Verified copies | Paths filed under analysis failure | Events in exclusions and document | App exit status |
+|---|---:|---:|---:|---:|
+| UM `6.12.123-pfs-lab` · `flatpak-um-actual.txt` | 7/7 | 0 | 0 | 0 |
+
+The verifier confirmed four main contents and three additional copies with matching name, size, SHA-256, access time and modification time for each path. The source stayed intact and the preview left the destination empty. The trace recorded two UNIX connections to the display server and zero network sockets. The authorized catalog and copies remained after exit. The app added no files to the platform profile and the monitored temporary locations matched their baseline.
+
+The separate permission probe checked roles, rejected 24 socket attempts and detected six changes to permissions or environment. The probe and the run through the installed launcher were separate. This installation completed analysis on the fixture. **Zero analysis failures does not measure tag accuracy.** The difference from TCG is consistent with an emulation effect. The exact cause of the earlier failures and behavior on physical desktops remain open.
+
+#### Lab attempts and controls
+
+The `flatpak-um-controles.txt` record preserves six rejected attempts. The secondary disk, an extra virtual interface and the exact kernel version expected by the probe required lab adjustments before the application could launch. UM then reported memory exhaustion on a repeat launch, during analysis and during search. Up to 61,055 memory areas were observed in a lab process during the search attempt. The samples are incomplete and do not establish which limit was reached.
+
+Two independent memory controls without the app reproduced the failure on repeated allocations. The same prefaulting test ran again with a smaller pool of free pages cached per CPU in the guest only. Both control series finished, allowing a repeat of the verified installation test. Host limits were unchanged. The [lab procedure](BUILD.md#additional-check-with-user-mode-linux) applies only to the test environment.
+
+Two supplementary TCG controls using instruction-count clocks reached permission checks and the selection of two exclusions. Each was stopped after more than two hours without a new milestone. The original disk images were verified again. These older tests also applied a synthetic persistence grant before the profile comparison. They are excluded from the table and from performance measurements.
+
 ## Test environment
 
 - Debian 13 on x86_64, Linux 6.18.64, a quota equivalent to four CPUs and a 16 GiB memory limit. No physical GPU was available. Test data consisted of synthetic fixtures and explicitly selected external test assets described below.

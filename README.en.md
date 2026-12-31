@@ -114,7 +114,9 @@ A persistent library retains private data. If you choose a password at creation,
 
 **Before testing the package**, review [the exit incident](CONTINUAR.md#exit-status-still-under-investigation) and [the checks for this build](manual/RESULTS.md#checks-after-restricting-folder-access). An earlier Flatpak build terminated unexpectedly after export. The shutdown changes passed [96 window tests](manual/RESULTS.md#96-window-shutdowns-with-the-current-components) and need validation on real desktops.
 
-In [two installed Flatpak tests](manual/RESULTS.md#installed-flatpak-in-virtual-machines), all seven sample copies were verified and the program exited cleanly. **Four paths per run were filed under visual analysis failure** on the emulated CPU. The application kept the files. The portable edition reported zero visual failures on the same sample with native CPU execution. A successful copy count cannot measure classification accuracy.
+In [two installed Flatpak tests](manual/RESULTS.md#installed-flatpak-in-virtual-machines), all seven sample copies were verified and the program exited cleanly. **Four paths per run were filed under visual analysis failure** on the emulated CPU. The application kept the files.
+
+On the native CPU, the [Flatpak installed under User-mode Linux](manual/RESULTS.md#flatpak-on-the-native-cpu-under-user-mode-linux) verified **7/7 copies, zero analysis failures, zero events in exclusions and a clean exit**. The portable edition also recorded zero analysis failures on X11 and Xwayland. These counts show whether analysis completed. See the [measurements by topic](#what-the-tests-found) for tag accuracy.
 
 The [second Debian check](manual/RESULTS.md#second-security-check-on-31-december) found 337 open advisories and one undetermined record across 38 source package families. These figures update the previous day’s snapshot in the bundled guides. Applicability to the application remains under review.
 

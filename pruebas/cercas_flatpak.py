@@ -5,7 +5,8 @@ It must not be included in the exported application or platform.
 """
 import os,sys,errno,socket
 assert __debug__ and os.getuid()==1000 and os.geteuid()==1000 and os.getcwd()=="/app/bin"
-assert os.uname().release in ("7.3.11-arch1-2","6.12.122+deb13-amd64")
+# Exact guest kernel releases, including the isolated User-mode Linux lab.
+assert os.uname().release in ("7.3.11-arch1-2","6.12.122+deb13-amd64","6.12.123-pfs-lab")
 assert os.path.isfile("/app/.ensayo-privado-pf") and os.path.isfile("/.flatpak-info")
 nucleo="/app/bin/nucleo"
 sys.path[:]=[nucleo+"/app",nucleo+"/lib/python3.13",nucleo+"/lib/python3.13/lib-dynload"]

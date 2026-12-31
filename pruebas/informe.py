@@ -487,6 +487,43 @@ def invitado_actual(datos,nombre,nucleo,fallos,*,instrucciones=False,consulta=Fa
     print("Flatpak instalado ·",nucleo,"· búsqueda" if consulta else "· copia 7/7, fallos visuales "+str(fallos))
 
 
+def paridad(datos):
+    t=datos["paridad"].splitlines()
+    assert len(t)==13 and t[0].startswith("Freedesktop 26.08 · 13797 archivos")
+    assert t[1].startswith("local.pfsorter.PenguinFrameSorter 964 archivos")
+    assert t[2]=="Portable y Flatpak · 784 archivos por edición contrastados con sus manifiestos fijados"
+    assert t[3]=="Tipo, SHA-256, longitud y permiso de ejecución coincidentes en 776 de 778 componentes y 6 de 6 datos de modelos"
+    arbol=ast.parse((base/"pfsorter/vision.py").read_text("utf-8"))
+    modelo,=[ast.literal_eval(n.value) for n in arbol.body if isinstance(n,ast.Assign)
+             and any(isinstance(v,ast.Name) and v.id=="MODELOS" for v in n.targets)]
+    longitudes={"bpe.gz":1356917,"clip.f16":353436700,"eng.traineddata":4113088,
+                "sface.onnx":9896933,"spa.traineddata":2294433,"yunet.onnx":232589}
+    assert modelo.keys()==longitudes.keys()
+    assert t[4:10]==[f"{k} {longitudes[k]} {modelo[k]}" for k in sorted(modelo)]
+    assert t[10:]==["Componentes específicos de aislamiento nucleo/app/recinto.py nucleo/lib/barrera.so",
+                     "PARIDAD_OK","DESPLIEGUE_OK"]
+    print("Cotejo de modelos y componentes, dos ediciones")
+
+
+def incidencias_um(datos):
+    t=datos["flatpak-um-controles"].splitlines()
+    assert len(t)==21 and t[0].endswith("6.12.123-pfs-lab x86_64 · Landlock ABI 6")
+    assert [s.split()[-1] for s in t[1:4]]==[
+        "6e2ce9f968a175d65422594bcf3f857bc5c452e5e36c8cd3e56f6e7200d8c957",
+        "261942349d18272761bf740365c52abf9791867368abe31468d74f4d78093fd3",
+        "37abbd54fef7ee8ece2452fbdcddee2243b9ec2ace9f6c5b4b7724b9ae3733f1"]
+    for i,marca in enumerate(("Estado 59","Estado 85","Estado 85","BadDrawable","Aviso y estado 85",
+                              "interrumpido sin resultado"),1):
+        assert t[5+i].startswith(f"{i}. ") and marca in t[5+i]
+    assert "Ninguno cuenta como recorrido completo." in t[13]
+    assert "3555 muestras" in t[14] and t[14].endswith("61055.")
+    assert "ambos fallaron" in t[15] and "sysctl.vm.percpu_pagelist_high_fraction=1000" in t[16]
+    assert "Causa exacta sin confirmar." in t[17]
+    assert "reloj de instrucciones" in t[18] and "búsqueda desde paquete" in t[19]
+    assert t[20].endswith("Sin resultados funcionales ni de rendimiento.")
+    print("UM · seis incidencias y controles de memoria. TCG · dos intentos interrumpidos.")
+
+
 def control_gestor(datos):
     t=datos["flatpak-control-gestor"].splitlines()
     assert t[1]==datos["flatpak-actual"].splitlines()[-1]
@@ -1004,6 +1041,9 @@ if __name__=="__main__":
     huellas_anteriores(datos)
     huellas_ensayo(datos)
     control_gestor(datos)
+    paridad(datos)
+    incidencias_um(datos)
+    invitado_actual(datos,"flatpak-um-actual","6.12.123-pfs-lab",0,uml=True)
     invitado_actual(datos,"flatpak-debian-actual","6.12.122+deb13-amd64",4)
     invitado_actual(datos,"flatpak-arch-actual","7.3.11-arch1-2",4,perfiles=True)
     bloqueo_actual(datos)

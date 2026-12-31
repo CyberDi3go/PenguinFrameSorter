@@ -143,6 +143,58 @@ def cotejar(raiz):
     print(n,comprobados,"archivos y metadatos de instalación cotejados",flush=True)
 
 
+def paridad(raiz):
+    """Cotejo independiente de archivos en dos destinos fijos de prueba.
+
+    Cross-check each pinned manifest and read the payloads without starting
+    either executable. The two launchers and isolation backends are distinct.
+    """
+    a=base/"dist/PenguinFrameSorter 1.0-dev"
+    b=activo(raiz,"app",nombres[1])/"files/bin"
+    def ver(d,h):
+        assert d.resolve()==d
+        normal(d,True)
+        sello=(base/"terceros"/h).read_text("ascii").splitlines()
+        assert len(sello)==3 and sello[-1][64:]=="  SHA256SUMS"
+        assert archivo(d/"SHA256SUMS")==sello[-1][:64]
+        esperado={}
+        for linea in (d/"SHA256SUMS").read_text("utf-8").splitlines():
+            assert re.fullmatch(r"[a-f0-9]{64}  [^\x00-\x1f]+",linea)
+            k=linea[66:]
+            assert k not in esperado and not k.startswith("/") and ".." not in Path(k).parts
+            if k.startswith(("nucleo/","modelos/")):
+                esperado[k]=linea[:64]
+        real={}
+        for rama_local in ("nucleo","modelos"):
+            normal(d/rama_local,True)
+            for p in (d/rama_local).rglob("*"):
+                assert not p.is_symlink()
+                if p.is_dir():
+                    normal(p,True)
+                    continue
+                k=str(p.relative_to(d))
+                t=normal(p,False)
+                assert k in esperado and archivo(p)==esperado[k]
+                assert bool(t.st_mode&0o111)==(k=="nucleo/bin/pfsorter-core")
+                real[k]=(esperado[k],t.st_size)
+        assert real.keys()==esperado.keys()
+        return real
+    x=ver(a,"publicacion.sha256")
+    y=ver(b,"publicacion-flatpak.sha256")
+    assert len(x)==784 and x.keys()==y.keys()
+    distintos={k for k in x if x[k]!=y[k]}
+    assert distintos=={"nucleo/app/recinto.py","nucleo/lib/barrera.so"}
+    modelos={k.split("/")[1] for k in x if k.startswith("modelos/")}
+    assert modelos=={"bpe.gz","clip.f16","eng.traineddata","sface.onnx","spa.traineddata","yunet.onnx"}
+    print("Portable y Flatpak · 784 archivos por edición contrastados con sus manifiestos fijados")
+    print("Tipo, SHA-256, longitud y permiso de ejecución coincidentes en 776 de 778 componentes y 6 de 6 datos de modelos")
+    for nombre in sorted(modelos):
+        digest,n=x["modelos/"+nombre]
+        print(nombre,n,digest)
+    print("Componentes específicos de aislamiento",*sorted(distintos))
+    print("PARIDAD_OK")
+
+
 def lugar():
     assert __debug__ and os.getuid()!=0 and Path.cwd()==base and laboratorio.resolve()==laboratorio
     sello=laboratorio/".ensayo-local"
@@ -155,6 +207,9 @@ if __name__=="__main__":
     if sys.argv[1:]==["--plataforma"]:
         verificar_plataforma(plataforma/"data/flatpak",previa=True)
     else:
-        assert len(sys.argv)==1
-        cotejar(lugar())
+        assert sys.argv[1:] in ([],["--comparar"])
+        raiz=lugar()
+        cotejar(raiz)
+        if sys.argv[1:]==["--comparar"]:
+            paridad(raiz)
     print("DESPLIEGUE_OK")

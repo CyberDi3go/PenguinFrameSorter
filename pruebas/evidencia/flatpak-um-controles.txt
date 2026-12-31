@@ -1,0 +1,21 @@
+Laboratorio opcional · User-mode Linux 6.12.123-pfs-lab x86_64 · Landlock ABI 6
+Debian linux-source-6.12 6.12.123-1 · SHA-256 6e2ce9f968a175d65422594bcf3f857bc5c452e5e36c8cd3e56f6e7200d8c957
+Configuración del núcleo de pruebas · SHA-256 261942349d18272761bf740365c52abf9791867368abe31468d74f4d78093fd3
+Binario del núcleo de pruebas · SHA-256 37abbd54fef7ee8ece2452fbdcddee2243b9ec2ace9f6c5b4b7724b9ae3733f1
+No incluido en la aplicación. Red externa, módulos, HOSTFS y consola de gestión desactivados.
+Intentos previos rechazados. El invitado solo usó datos sintéticos.
+1. No se pudo montar el disco secundario UBD. Estado 59. Sin inicio de la aplicación.
+2. Interfaz de túnel adicional en el invitado. Estado 85. Sin inicio de la aplicación.
+3. La sonda auxiliar rechazó la versión del núcleo. Estado 85. Sin inicio de la aplicación.
+4. Inicio sin rutas correcto. UML informó de memoria insuficiente en el siguiente arranque. BadDrawable del observador. Estado 85.
+5. Biblioteca tras elegir dos exclusiones. Memoria insuficiente en UML. Aviso y estado 85.
+6. Búsqueda con un origen y dos exclusiones. Memoria insuficiente en UML. Ensayo interrumpido sin resultado.
+En 4, 5 y 6 se verificaron las barreras de la sonda separada antes de la incidencia.
+Imágenes externas intactas tras los seis intentos. Ninguno cuenta como recorrido completo.
+Sondeo externo durante 6 · 3555 muestras · máximo observado de áreas de memoria por proceso 61055.
+Control sin aplicación · dos programas sintéticos · ambos fallaron en la segunda serie antes del ajuste.
+Repetición con asignación anticipada y sysctl.vm.percpu_pagelist_high_fraction=1000 solo en el invitado · dos series completas.
+Sin cambios en el anfitrión, el Flatpak o sus límites. Causa exacta sin confirmar.
+Otros controles independientes · QEMU TCG con reloj de instrucciones y una sola CPU virtual.
+Biblioteca desde OSTree y búsqueda desde paquete · barreras comprobadas, dos exclusiones seleccionadas por la interfaz.
+Ambas máquinas detenidas por el operador tras más de dos horas sin un nuevo hito en cada una. Sin resultados funcionales ni de rendimiento.
