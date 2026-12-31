@@ -79,9 +79,9 @@ make build/vulkan-qa.so
 
 **EN** `progreso` kills the program halfway through analysis and checks that it resumes. `protecciones` covers the worker limit, memory shortage, unreadable files and a renumbered disk. The tests compare access times. Do not walk `/dev/shm` or run `find /` while they are running.
 
-**ES** `tamanos` recorre la interfaz real en once pantallas virtuales con distintas densidades. Ejecútalo si cambias `estilo.py`, el visor o las listas.
+**ES** `tamanos` recorre la interfaz real en catorce casos de pantalla virtual con distintas densidades. Ejecútalo si cambias `estilo.py`, el visor o las listas.
 
-**EN** `tamanos` drives the real interface on eleven virtual screens with different densities. Run it when changing `estilo.py`, the viewer or lists.
+**EN** `tamanos` drives the real interface on fourteen virtual screen cases with different densities. Run it when changing `estilo.py`, the viewer or lists.
 
 **ES** `pantallas` añade lotes aislados de interfaces, recortes y monitores de prueba. En `ejemplos` se requieren tres paquetes del complemento de fuentes colocado junto a la raíz del proyecto. Se leen ejemplos concretos de los propios proyectos después de comprobar el archivo comprimido. No añadas imágenes ni metadatos de los ejemplos al historial. `pruebas/informe.py` comprueba cifras del informe contra los registros incluidos en el kit completo. No sustituye una repetición independiente.
 

@@ -2,24 +2,24 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "comment": "Inventario de procedencia a nivel de paquete. Los archivos .deb son referencias, no instaladores de la aplicación. Los listados de archivos, fuentes y avisos se suministran por separado. Plataforma externa requerida y no incluida: org.freedesktop.Platform/x86_64/26.08.",
   "creationInfo": {
-    "created": "2026-12-31T17:00:00Z",
+    "created": "2026-12-31T18:00:00Z",
     "creators": [
-      "Tool: PenguinFrameSorter-inventario-1.0"
+      "Tool: PenguinFrameSorter-inventario-1.0.1"
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "urn:uuid:fb326e24-5409-52b4-9ccc-944677608129",
-  "name": "PenguinFrameSorter-1.0-flatpak-x86_64",
+  "documentNamespace": "urn:uuid:12362636-42c8-5841-91f9-2aa66b52ef44",
+  "name": "PenguinFrameSorter-1.0.1-flatpak-x86_64",
   "packages": [
     {
       "SPDXID": "SPDXRef-PenguinFrameSorter",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c3589e7f2201926f18a222e9d77a466ea1a03f838f8158d0f05702fb52c01b35"
+          "checksumValue": "fac14ace463143ac6c4aa283e802bd74550d401b6e8532f71f1833366cd61c72"
         }
       ],
-      "comment": "Suma del lanzador estático. SHA-256 del inventario de su núcleo 5d0a71b72fbfbe40970fb0b0ee7945ba0adeed5da6ab3ed704b594ed9c3705de. La licencia indicada corresponde al código propio. Véanse los avisos de cada componente.",
+      "comment": "Suma del lanzador estático. SHA-256 del inventario de su núcleo 0f5bf3f593fa393c54f353ba6562abea726316ae1f6681ac91951f7bec276530. La licencia indicada corresponde al código propio. Véanse los avisos de cada componente.",
       "copyrightText": "NOASSERTION",
       "downloadLocation": "NONE",
       "filesAnalyzed": false,
@@ -27,7 +27,7 @@
       "licenseDeclared": "GPL-3.0-or-later",
       "name": "PenguinFrameSorter",
       "packageFileName": "PenguinFrameSorter",
-      "versionInfo": "1.0"
+      "versionInfo": "1.0.1"
     },
     {
       "SPDXID": "SPDXRef-Debian-1",

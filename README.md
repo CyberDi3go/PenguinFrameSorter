@@ -50,7 +50,7 @@ La edición 1.0.1 para x86_64 utiliza **un único archivo de aplicación**. Incl
 **Distribución.** Esta revisión del repositorio publica el código, la receta y las sumas. Los archivos automáticos de código fuente de GitHub no instalan el programa. Si tienes el Flatpak, comprueba su procedencia y la suma antes de instalarlo. El proyecto es independiente de las distribuciones y carece de firma de un editor acreditado. Si necesitas esa firma, detente.
 
 ```sh
-printf '%s\n' '0d3d1aa569b3c897caff7e75d02c5fdebd219bfa6cbbc838656a51fbcc7a610b  PenguinFrameSorter-1.0.1-x86_64.flatpak' | sha256sum --check --strict -
+printf '%s\n' 'd420e5a90ca09a89f31ead9f427b54248484c866966f7a4a180eec972d0fe070  PenguinFrameSorter-1.0.1-x86_64.flatpak' | sha256sum --check --strict -
 ```
 
 En Arch Linux instala primero Flatpak y añade Flathub para tu usuario. Solo se usa para descargar la plataforma compartida.
