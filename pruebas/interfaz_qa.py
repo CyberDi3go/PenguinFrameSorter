@@ -287,6 +287,21 @@ def busqueda(w):
     assert all(c.icon().isNull() for c in b.tarjetas)
     assert not b.privada.isActive()
     captura(w,"buscar-resultados")
+    assert w.reportes.isVisible()
+    from PyQt5.QtWidgets import QLabel
+    def inspeccionar():
+        d=QApplication.activeModalWidget()
+        assert d and d.windowTitle()==tr("Resumen local")
+        texto=next(q.text() for q in d.findChildren(QLabel) if q.text().startswith("Penguin Frame Sorter 1.0.1"))
+        assert ("Completed queries" if en_ingles() else "Consultas completadas")+" · 1–4" in texto
+        assert b.frase.text() not in texto and w.origen not in texto
+        guardar=next(q for q in d.findChildren(QPushButton) if q.property("qa")=="guardarResumen")
+        assert not guardar.isEnabled()
+        captura(d,"resumen-local")
+        d.reject()
+    QTimer.singleShot(800,inspeccionar)
+    w.reportes.click()
+    assert not w.trabajando and b.pagina["total"]==7
     b.tipo.setCurrentIndex(b.tipo.findData("video"))
     assert b.pagina["total"]==2
     b.tipo.setCurrentIndex(b.tipo.findData(""))

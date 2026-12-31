@@ -10,8 +10,8 @@
 
 [Revisión del código y del historial / Code and history review](manual/GIT.md)
 
-- **ES** Proyecto de CyberDi3go. La rama de desarrollo es `main`. El Flatpak **1.0** tiene su propia [receta y comprobaciones](manual/EDICION.md). El identificador `1.0-dev` distingue las pruebas. Comprueba los permisos, la visibilidad y el destino antes de subir cambios autorizados. No fuerces el historial, crees etiquetas o lanzamientos ni cambies la visibilidad sin autorización específica.
-- **EN** A CyberDi3go project. The development branch is `main`. The **1.0** Flatpak has a dedicated [build and test record](manual/EDICION.md#english). `1.0-dev` identifies test builds. Verify permissions, visibility and destination before an authorized push. Force pushes, tags, releases and visibility changes each require separate authorization.
+- **ES** Proyecto de CyberDi3go. La rama de desarrollo es `main`. El Flatpak **1.0.1** tiene su propia [receta y comprobaciones](manual/EDICION.md). El identificador `1.0-dev` distingue las pruebas. Comprueba los permisos, la visibilidad y el destino antes de subir cambios autorizados. No fuerces el historial, crees etiquetas o lanzamientos ni cambies la visibilidad sin autorización específica.
+- **EN** A CyberDi3go project. The development branch is `main`. The **1.0.1** Flatpak has a dedicated [build and test record](manual/EDICION.md#english). `1.0-dev` identifies test builds. Verify permissions, visibility and destination before an authorized push. Force pushes, tags, releases and visibility changes each require separate authorization.
 - **ES / EN** Solo código, documentación, licencias, inventarios y resultados revisados de laboratorio. / Only reviewed project code, documentation, licenses, manifests and laboratory results belong in Git. Never include personal paths, media, OCR samples extracted from user files, hashes of private files, models, catalogs, tokens, crash dumps, local logs, build outputs or chat history. Keep development tools and tests out of the production runtime.
 
 - **ES** Usa ejemplos impersonales y de alcance general. No atribuyas consultas, categorías ni material de prueba al autor. No transcribas conversaciones. Conserva el nombre público del proyecto y la atribución solicitada. El paquete instalable no incluye material de ensayo.
@@ -33,6 +33,7 @@ Las rutas de Python de la tabla son relativas a `pfsorter/`. Las claves internas
 | `vision.py`, `gpu.py`, `seguridad/redes.c`, `calculo.c` y `vulkan.c` | CLIP, detección y descriptores faciales opcionales. La aceleración debe superar la prueba de inferencia. `redes.c` implementa el puente de redes neuronales | CLIP and optional face detection and embeddings. Acceleration must pass a real inference check. `redes.c` is the neural network bridge |
 | `privacidad.py`, `conceptos.py`, `revision.Revision` | OCR, códigos, etiquetas, referencias, similitud, personas, evaluación, consultas y correcciones por lote | OCR, codes, tags, references, similarity, people, evaluation, queries and bulk corrections |
 | `busqueda.py`, `frases.py`, `explorar.py` | Búsqueda con CLIP en RAM, exclusiones y orden por instantes. No guardar historial ni exponer vistas sin autorización | In-memory CLIP search with exclusions and best-frame ranking. No search history or implicit previews |
+| `estadisticas.py`, `control.Control.cifras`, `guardar_txt.py` | [Resumen local voluntario](CONTINUAR.md#resumen-voluntario-de-la-101). Solo intervalos y un guardado explícito por vista previa. Sin rutas ni texto libre | [Optional local summary](CONTINUAR.md#optional-summary-in-101). Only ranges, one explicit save per preview. No paths or free text |
 | `galeria.py`, `visor.py`, `dialogos.py` | Páginas, miniaturas efímeras, revisión privada, comparación, vídeo, etiquetas e informes | Pages, ephemeral thumbnails, private review, comparison, video, tags and reports |
 | `planes.Planes` y `exportar.Exportador` | Separa simulación y autorización de la escritura en destino. Verifica antes y después de publicar cada copia | Separates planning and authorization from destination writes. Verifies each copy before and after publication |
 | `idioma.py`, `ingles.py`, `paleta.py`, `estilo.py` | Traducciones y temas de sesión. El español y el tema oscuro son iniciales | Session-only translation and theme. Spanish and dark are the defaults |
@@ -58,7 +59,7 @@ Las rutas de Python de la tabla son relativas a `pfsorter/`. Las claves internas
 
 **EN** Start with `git status --short`, `git log -5 --oneline`, the relevant requirement and its regression test. The Git tree contains source and pins. The separate offline reconstruction kit supplies external build inputs. Obtain the six verified model and vocabulary files from the companion portable folder. Follow `manual/COMPILAR.md` for the pinned builder. Work in a fresh directory named `PenguinFrameSorter` as an unprivileged user in a disposable offline lab with no personal files. Avoid optimized Python, elevated privileges and the bundled interpreter for build commands.
 
-### Reconstruir el Flatpak 1.0 / Rebuild Flatpak 1.0
+### Reconstruir el Flatpak 1.0.1 / Rebuild Flatpak 1.0.1
 
 [Preparación y verificación](manual/EDICION.md) · [Build and verification](manual/EDICION.md#english)
 

@@ -41,7 +41,7 @@ def principal():
     else:
         if a.destino is not None:
             p.error("Flatpak requiere su directorio fijo de construcción")
-        a.destino=base/"build/flatpak/estable/carga/app/files/bin"
+        a.destino=base/"build/flatpak/actualizacion/carga/app/files/bin"
     if not __debug__ or os.getuid()==0 or sys.version_info[:2]!=(3,13):
         raise SystemExit("Usa el Python 3.13 del constructor como usuario normal, sin -O")
     if a.destino.exists() or not any(a.destino.resolve().is_relative_to(base/x) for x in ("dist","build")):

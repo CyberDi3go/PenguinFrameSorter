@@ -384,10 +384,48 @@ class Panel:
         print("Primer tema · siete tarjetas ocultas",flush=True)
         self.editar(343,148,"edificio")
         self.hasta("Cambio de tema",lambda:tarjetas()==0 and self.pixel(1261,138)==(121,223,189))
-        self.clic(-65,148)
-        self.hasta("Segunda página protegida",lambda:tarjetas()==7 and self.finalizada(),600)
+        self.tecla("Return")
+        def segunda():
+            if len(self.estados())!=1:
+                raise RuntimeError("Aviso al cambiar de tema")
+            return tarjetas()==7 and self.finalizada()
+        try:
+            self.hasta("Segunda página protegida",segunda,600)
+        except (RuntimeError,TimeoutError):
+            print("Segundo tema · tarjetas protegidas",tarjetas(),"fin",self.finalizada(),
+                  "vistas",[(z.w,z.h) for s,v,z in self.estados()],flush=True)
+            raise
         print("Segundo tema · siete tarjetas ocultas",flush=True)
         return self.salida(confirmar=True)
+    def guardar_resumen(self):
+        # The preview must not write. The explicit save must produce exactly
+        # one report, without media paths, notebook fields or free text.
+        salida=catalogos/"Informes PenguinFrameSorter"
+        assert not salida.exists()
+        self.tecla("Control_L",[1])
+        self.tecla("i")
+        self.tecla("Control_L",[0])
+        self.ventana("Resumen local")
+        assert not salida.exists()
+        self.esperar_accion()
+        self.clic(-71,-38)
+        self.ventana("Penguin Frame Sorter")
+        self.esperar_accion()
+        self.clic(-65,-42)
+        self.ventana()
+        archivo=salida/"PenguinFrameSorter-001.txt"
+        assert list(salida.iterdir())==[archivo]
+        assert stat.S_IMODE(salida.stat().st_mode)==0o700 and not salida.is_symlink()
+        t=archivo.lstat()
+        assert stat.S_ISREG(t.st_mode) and stat.S_IMODE(t.st_mode)==0o600 and t.st_nlink==1 and 0<t.st_size<4096
+        s=archivo.read_text("utf-8")
+        assert s.startswith("Penguin Frame Sorter 1.0.1  /  Resumen local\n")
+        assert "Catálogo · Análisis · Finalizada" in s and "Medios encontrados · 5–9" in s
+        assert "Fotos encontradas · 5–9" in s and "Vídeos encontrados · 1–4" in s
+        assert all(m not in s for m in (str(origen),str(catalogos),str(copias),"Álbum de ensayo","memoria.sqlite","/datos/"))
+        assert not re.search(r"[0-9a-f]{24}|\.[a-zA-Z]{2,5}\b",s)
+        print("RESUMEN_INSTALADO_OK · Vista previa, guardado privado y contenido acotado.",flush=True)
+        return archivo.read_bytes()
     def actuar(self):
         self.iniciar()
         if not plano:
@@ -434,6 +472,8 @@ class Panel:
                 raise TimeoutError("Tiempo del invitado")
             time.sleep(1)
         print("Análisis concluido")
+        if plano:
+            self.guardado=self.guardar_resumen()
         self.clic(-87,27)
         self.ventana("Penguin Frame Sorter  ·  Exportar copias")
         self.esperar_accion()
@@ -472,7 +512,10 @@ def comprobar(fd,antes):
         z=mapa(p)["."]
         return p.name,z[-1],z[4],z[5],z[6]
     assert sorted(map(firma,incluidos))==sorted(map(firma,salidas))
-    assert [p.name for p in catalogos.rglob("*") if p.is_file()]==["memoria.sqlite"]
+    archivos={"Catalogo PenguinFrameSorter/memoria.sqlite"}
+    if plano:
+        archivos.add("Informes PenguinFrameSorter/PenguinFrameSorter-001.txt")
+    assert {str(p.relative_to(catalogos)) for p in catalogos.rglob("*") if p.is_file()}==archivos
     assert not list(Path("/home/prueba").iterdir()) and not list(Path("/dev/shm").iterdir())
     print("B · 7 medios, 4 principales, 3 adicionales. 7/7 nombres, tamaño, SHA-256, atime y mtime.")
     print("Origen intacto. Exclusiones y documento con cero eventos.")

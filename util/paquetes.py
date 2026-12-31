@@ -13,12 +13,12 @@ import subprocess
 import sys
 
 BASE=Path(__file__).resolve().parents[1]
-RAIZ=BASE/"build/flatpak/estable"
+RAIZ=BASE/"build/flatpak/actualizacion"
 PLATAFORMA=BASE/"build/flatpak/plataforma/data/flatpak"
 CARGA=RAIZ/"carga"
 SALIDA=RAIZ/"paquetes"
 ENSAYO=RAIZ/"verificacion"
-FICHEROS=("PenguinFrameSorter-1.0-x86_64.flatpak",)
+FICHEROS=("PenguinFrameSorter-1.0.1-x86_64.flatpak",)
 AMBIENTE={"LANG":"C.UTF-8","PATH":"/usr/bin:/bin","LC_ALL":"C.UTF-8","TZ":"UTC",
           "SOURCE_DATE_EPOCH":"1796060900","PYTHONDONTWRITEBYTECODE":"1",
           "PYTHONNOUSERSITE":"1","HOME":"/inexistente","PYTHONHASHSEED":"0"}
@@ -54,15 +54,15 @@ PERMISOS=r"""
 flatpak build-finish --unshare=network --unshare=ipc --socket=x11 /destino
 """
 APLICACION=r"""
-flatpak build-export --timestamp=2026-12-31T14:00:00Z \
+flatpak build-export --timestamp=2026-12-31T15:20:00Z \
     /destino/repositorio /carga/app 1.0
 flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo /destino/repositorio \
-    /destino/PenguinFrameSorter-1.0-x86_64.flatpak local.pfsorter.PenguinFrameSorter 1.0
+    /destino/PenguinFrameSorter-1.0.1-x86_64.flatpak local.pfsorter.PenguinFrameSorter 1.0
 """
 INSTALAR=r"""
 cp -a --no-preserve=ownership /plataforma "$XDG_DATA_HOME/flatpak"
 flatpak install --noninteractive --user --no-deps --no-related --bundle \
-    /carga/PenguinFrameSorter-1.0-x86_64.flatpak
+    /carga/PenguinFrameSorter-1.0.1-x86_64.flatpak
 flatpak info --user --show-runtime local.pfsorter.PenguinFrameSorter//1.0 |grep -Fx org.freedesktop.Platform/x86_64/26.08
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 """
@@ -179,7 +179,7 @@ def probar():
     python("pruebas/despliegue.py","--plataforma")
     ENSAYO.mkdir(mode=0o700)
     with (ENSAYO/".ensayo-local").open("x",encoding="ascii") as f:
-        f.write("PenguinFrameSorter-1.0\n")
+        f.write("PenguinFrameSorter-1.0.1\n")
     aislado(INSTALAR,ENSAYO,SALIDA)
     python("pruebas/despliegue.py")
 

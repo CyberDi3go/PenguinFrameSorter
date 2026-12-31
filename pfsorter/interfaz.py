@@ -108,7 +108,7 @@ class Ventana(QMainWindow):
         self.info={}
         self.bus=Puente(sock)
         self.origen=self.trabajo=self.destino=""
-        self.disponible=self.trabajando=False
+        self.disponible=self.trabajando=self.resumen_listo=False
         self.menu_activo=False
         self.memoria=False
         self.buscar=False
@@ -161,13 +161,15 @@ class Ventana(QMainWindow):
         self.tema=boton("",self.cambiar_tema,"preferencia")
         self.rotular_tema()
         lateral.setLayout(caja([(scroll,1),fila((self.idioma,1),(self.tema,1),espacio=6),linea(),
-            self.configurar,self.conexion,etiqueta(tr("1.0   ·   Sin conexión") if recinto.FLATPAK else tr("1.0-dev   ·   Validación"),"menor")],margen=15,espacio=8))
+            self.configurar,self.conexion,etiqueta(tr("1.0.1   ·   Sin conexión") if recinto.FLATPAK else tr("1.0-dev   ·   Validación"),"menor")],margen=15,espacio=8))
         self.ubicacion=etiqueta(tr("Archivo local"),"h3")
         self.ubicacion.setMinimumWidth(75)
         self.ubicacion.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
         self.priv=etiqueta(tr("●  Verificando"),"sello")
         self.expo=boton(tr("Exportar copias"),self.exportar,"primario","exportar")
-        self.reportes=boton(tr("Informes"),self.informes)
+        self.reportes=boton(tr("Informes"),self.informes,nombre="informes")
+        self.reportes.setToolTip(tr("Resumen local (.txt)")+"  ·  Ctrl+I")
+        QShortcut(QKeySequence("Ctrl+I"),self.reportes,activated=self.resumen_local).setAutoRepeat(False)
         self.ajustes=boton(tr("Etiquetas"),self.etiquetas)
         self.personas=boton(tr("Personas"),self.personas_ui)
         self.ayuda=boton(tr("Guía"),self.guia)
@@ -281,7 +283,8 @@ class Ventana(QMainWindow):
         for k,b in self.bts.items():
             b.setEnabled(not self.trabajando and (k=="Buscar con IA" or not self.buscar and
                          (k=="Selección" or self.disponible)))
-        for b in (self.expo,self.ajustes,self.personas,self.reportes):
+        self.reportes.setVisible((self.disponible or self.resumen_listo) and not self.trabajando)
+        for b in (self.expo,self.ajustes,self.personas):
             b.setVisible(self.disponible and not self.trabajando and not (b is self.expo and self.memoria))
         self.configurar.setEnabled(bool(self.info) and not self.trabajando)
         self.idioma.setEnabled(not self.origen and not self.trabajando)
@@ -340,6 +343,7 @@ class Ventana(QMainWindow):
             self.ir("Buscar con IA")
         return True
     def invalidar(self):
+        self.resumen_listo=False
         self.galeria.descartar_perfil()
         self.disponible=False
         self.navegacion()
@@ -396,6 +400,7 @@ class Ventana(QMainWindow):
             self.galeria.cargar(vista)
 
     def ejecutar(self,op,**kw):
+        self.resumen_listo=False
         self.trabajando=True
         self.turno+=1
         self.timer.stop()
@@ -415,6 +420,7 @@ class Ventana(QMainWindow):
         self.enviar_estado(op,**kw)
 
     def editar_busqueda(self):
+        self.resumen_listo=False
         self.timer.stop()
         self.turno+=1
         self.pidiendo=False
@@ -439,6 +445,7 @@ class Ventana(QMainWindow):
         self.pidiendo=False
         if self.cerrando:
             return
+        self.resumen_listo=bool(a.get("progreso") and not a.get("trabajando",True))
         if self.buscar:
             error=a.get("error") or a.get("progreso",{}).get("error_fase")
             if error or not a.get("busqueda"):
@@ -514,7 +521,42 @@ class Ventana(QMainWindow):
             return
         if Personas(self).exec_():
             self.resultados()
+    def resumen_local(self):
+        if self.trabajando or not self.reportes.isVisible():
+            return
+        a=self.peticion("cifras",ingles=en_ingles())
+        if a is None:
+            return
+        d=QDialog(self)
+        d.setWindowTitle(tr("Resumen local"))
+        d.resize(590,545)
+        texto=etiqueta(a["texto"],"texto",True)
+        texto.setTextInteractionFlags(Qt.NoTextInteraction)
+        texto.setMargin(14)
+        area=QScrollArea()
+        area.setWidgetResizable(True)
+        area.setWidget(texto)
+        permiso=bool(recinto.FLATPAK and self.info.get("montadas_fp") and self.info["montadas_fp"][1])
+        def guardar():
+            d.accept()
+            r=self.peticion("guardar_cifras")
+            if r is not None:
+                mensaje(self,tr("Resumen guardado"),tr("Revisa el texto antes de compartirlo. Se ha creado un archivo nuevo en la carpeta autorizada.\n\nCatalogos/Informes PenguinFrameSorter/{0}",r["archivo"]))
+        crear=boton(tr("Guardar .txt"),guardar,"primario","guardarResumen")
+        crear.setEnabled(permiso)
+        cerrar=boton(tr("Cerrar"),d.reject)
+        aviso=(tr("Se guardará solo este texto en Catalogos/Informes PenguinFrameSorter. El archivo permanecerá al cerrar la aplicación.")
+               if permiso else tr("Solo vista previa. Para guardar, abre el Flatpak con una carpeta privada Catalogos autorizada. Puedes mantener el perfil en memoria."))
+        d.setLayout(caja([etiqueta(tr("Resumen local"),"h2"),
+            etiqueta(tr("Sin nombres, rutas, temas ni texto reconocido. Los intervalos revelan cifras aproximadas. El programa no envía el informe."),"texto",True),
+            (area,1),etiqueta(aviso,"menor",True),fila(1,cerrar,crear)],margen=19,espacio=12))
+        cerrar.setFocus()
+        d.exec_()
+
     def informes(self):
+        if self.buscar or not self.disponible:
+            self.resumen_local()
+            return
         r=self.galeria.res
         d=QDialog(self)
         d.setWindowTitle(tr("Informes del catálogo"))
@@ -533,6 +575,7 @@ class Ventana(QMainWindow):
              etiqueta(tr("{0} entradas inventariadas · {1} medios\n{2} contenidos · {3} copias adicionales\n{4} conjuntos · {5} etiquetas aceptadas\n{6} rutas con enlaces físicos\n{7} análisis fallidos o pendientes\n\nSuma de las rutas {8}\nPor inodo compartido {9}",r['totales'], r['rutas'], r['principales'], r['adicionales'], r['conjuntos'], r['etiquetas'], r['enlaces'], r['pendientes'], bytes_humanos(r['bytes']), bytes_humanos(r['ocupacion'])),"texto",True),
               fila(boton(tr("Calidad por categoría"),lambda:abrir("medicion")),
                    boton(tr("Rendimiento"),lambda:Rendimiento(self,r).exec_() if r.get("rendimiento") else None)),
+              boton(tr("Resumen local (.txt)"),self.resumen_local,"primario","resumenLocal"),
               boton(tr("Incidencias y omisiones"),lambda:abrir("incidencias")),
               detalle_destino,fila(1,boton(tr("Cerrar"),d.accept))],margen=21,espacio=15))
         d.exec_()

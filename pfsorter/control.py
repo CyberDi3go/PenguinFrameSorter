@@ -11,6 +11,8 @@ import motor
 import medios
 import gpu
 import exportar
+import estadisticas
+import guardar_txt
 
 ACEPTADOS={"estado","pausa","cancelar","resumen","consulta","valores","vista","detalle","componentes","accion",
            "incidencias","medicion","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
@@ -125,6 +127,8 @@ def asignador(s):
         comprobar(stat.S_ISDIR(os.fstat(fd).st_mode))
         if q["op"]=="catalogo":
             funcion,args=motor.servidor,[fd,q["origen"],q["clave"]]
+        elif q["op"]=="guardar_cifras" and recinto.FLATPAK:
+            funcion,args=guardar_txt.servidor,[fd,q["indices"],q["ingles"]]
         elif q["op"]=="salida":
             funcion,args=exportar.servidor,[fd]
         elif q["op"]=="menu" and not recinto.FLATPAK:
@@ -168,6 +172,7 @@ class Control:
         self.memoria=False
         self.buscar=False
         self.elegido=False
+        self.previa=None
         self.hogar=os.environ.get("PFSORTER_USUARIO","")
         self.menu=self.hogar+"/.local/share/applications"
         self.reservadas=[ROOT,autoridad,self.menu]
@@ -195,6 +200,7 @@ class Control:
             self.salida=""
 
     def cerrar(self):
+        self.previa=None
         if self.cliente:
             try:
                 pedir(self.cliente,"fin")
@@ -476,11 +482,40 @@ class Control:
         return pedir(self.cliente,"simular",destino=d,privados=q["privados"],fecha=q["fecha"],
                      temas_privados=q.get("temas_privados",False),carpetas_en=q.get("carpetas_en",False))
 
+    def cifras(self,q):
+        # The GUI can request a preview and then commit that exact snapshot
+        # once. It cannot provide measurements, a file name or any text.
+        previa,self.previa=self.previa,None
+        if q["op"]=="cifras":
+            comprobar(set(q)=={"op","ingles"} and type(q["ingles"]) is bool,"SELECCION")
+            self.validar(True)
+            datos=pedir(self.cliente,"cifras")
+            comprobar(set(datos)=={"indices"},"SELECCION")
+            informe=estadisticas.texto(datos["indices"],q["ingles"])
+            self.previa=(datos["indices"],q["ingles"])
+            return {"texto":informe}
+        comprobar(recinto.FLATPAK and set(q)=={"op"} and previa is not None,"SELECCION")
+        p=recinto.CARPETAS[1]
+        recinto.comprobar_ruta(p,1)
+        self.validar(True)
+        tabla=montajes()
+        ids=separar(list(dict.fromkeys([*self.ids,p])),self.reservadas,tabla)
+        comprobar(all(ids[k]==v for k,v in self.ids.items()),"CAMBIO")
+        with cerrar(anclar(p,tabla)) as fd:
+            comprobar_destino(p,fd,ids,self.reservadas)
+            comprobar(ids[p][2] in ESCRITURA_SEGURA,"DESTINO_LOCAL")
+            comprobar(not os.fstatvfs(fd).f_flag & os.ST_RDONLY,"PERMISO")
+            with ipc(pedir(self.escritor,"guardar_cifras",fd=fd,indices=previa[0],ingles=previa[1])) as dest:
+                resultado=inicio_hijo(dest)
+                return {"archivo":guardar_txt.nombre(resultado["numero"])}
+
     def resolver(self,q):
         vigencia()
         op=q.get("op")
         comprobar(type(op) is str and 0<len(op)<=32,"SELECCION")
         comprobar("_fd" not in q and "_bin" not in q)
+        if op not in ("estado","vista","vista_ia","detalle","consulta","pagina_ia","guardar_cifras"):
+            self.previa=None
         if op=="inicio":
             if recinto.FLATPAK:
                 return dict(self.info,inicio=recinto.CARPETAS[0],menu="",carpetas_fp=recinto.CARPETAS,
@@ -528,6 +563,8 @@ class Control:
         if op=="iniciar":
             return self.iniciar(q)
         comprobar(self.activo,"REVISION")
+        if op in ("cifras","guardar_cifras"):
+            return self.cifras(q)
         if self.buscar:
             comprobar(op in BUSQUEDAS,"SOLO_RAM")
         if self.memoria:

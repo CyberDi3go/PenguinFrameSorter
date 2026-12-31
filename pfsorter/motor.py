@@ -9,6 +9,7 @@ from revision import Revision
 from planes import Planes
 from conceptos import PERFILES
 from busqueda import Buscador
+from estadisticas import proyectar
 
 def validar_opciones(o,buscar):
     # Reject unexpected capabilities before opening the reader and in the catalog.
@@ -171,6 +172,8 @@ class Motor(Almacen,Inventario,Revision,Planes):
             comprobar(op not in ("destino","simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
         if op=="estado":
             return self.estado()
+        if op=="cifras":
+            return {"indices":proyectar(self)}
         if op=="fin":
             self.detener()
             return {}
@@ -201,6 +204,9 @@ class Motor(Almacen,Inventario,Revision,Planes):
                 self.buscador.cambiar(q.get("frase"))
                 q.pop("frase",None)
                 if self.trabajo is None:
+                    # Exclude time spent viewing results between completed searches.
+                    self.t0=self.reloj()
+                    self.inicio+=self.t0-self.fin
                     self.trabajo=self.buscador.ejecutar()
                 return self.estado()
             raise Fallo("SOLO_RAM")

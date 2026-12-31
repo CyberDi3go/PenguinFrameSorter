@@ -9,7 +9,7 @@ Organize copies by topic in folders you can open in your file manager.</p>
 <p align="center"><a href="README.md">Español</a> · <strong>English</strong> · <a href="manual/USO.md#english">Flatpak</a> · <a href="manual/EDICION.md#english">Test results</a> · <a href="NOTICE.md">Licensing</a></p>
 
 > [!IMPORTANT]
-> **1.0 · Linux x86_64** · [User guide](manual/USO.md#english) · [What was tested](manual/EDICION.md#english) · [Checksums](terceros/flatpak-1.0.sha256)
+> **1.0.1 · Linux x86_64** · [User guide](manual/USO.md#english) · [What was tested](manual/EDICION.md#english) · [Checksums](terceros/flatpak-1.0.1.sha256)
 >
 > Work on a local copy with an independent backup outside the app’s reach. The source opens read-only. Exports create new files in the destination you authorize. Review uncertain predictions and check the copy report.
 >
@@ -38,18 +38,20 @@ The app starts in Spanish with a dark theme. You can switch to English and a lig
 
 ### Install and open on Linux
 
+**Update 1.0.1** includes the [optional local summary](#report-a-test-without-sharing-your-library). The Flatpak branch remains `1.0`. If you have 1.0 installed, close the app before using `flatpak install --user --reinstall --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. The [original tag](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) retains its own checksum.
+
 This x86_64 release uses **one application bundle** containing the models, OCR, image and video readers, user guide and licenses. You need your distribution’s Flatpak, a trusted local X11 or Xwayland session, seccomp and Landlock ABI 5 or later. The package manager may fetch the shared Freedesktop 26.08 platform from Flathub during installation. The app runs offline. [Offline installation and requirements](manual/USO.md#install-and-open).
 
 **Distribution.** This repository revision publishes the source, build recipe and checksums. GitHub’s automatic source archives do not install the application. If you have the bundle, verify its origin and checksum before installation. This independent project lacks a trusted publisher signature. Stop if your policy requires one.
 
 ```sh
-printf '%s\n' '6557e5a5055ded2c3c1c50b41bc7bffcae6206a040278938e4f07a1010421941  PenguinFrameSorter-1.0-x86_64.flatpak' | sha256sum --check --strict -
+printf '%s\n' '1ec6591599d2edded104a47b704fc38db414d26d2afeef05cdef2f6e2824d534  PenguinFrameSorter-1.0.1-x86_64.flatpak' | sha256sum --check --strict -
 ```
 
 Once verification succeeds, install for your user account and check the permissions.
 
 ```sh
-flatpak install --user --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak
+flatpak install --user --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
@@ -96,6 +98,14 @@ The [installed search test](manual/EDICION.md#english) checks the read-only work
 
 **Videos.** Search uses selected frames. A brief appearance can fall between samples. In a [half-second appearance test](pruebas/evidencia/breves.txt), the Balanced profile sampled the scene in 4 of 8 positive videos. Maximum precision sampled it in 6 of 8. Use a visual match as a starting point for reviewing the video.
 
+### Report a test without sharing your library
+
+After a task finishes, press **Ctrl+I** or open **Reports → Local summary (.txt)**. In search, **Reports** opens the preview directly. It shows ranges for time, memory, media processed and issues. Photos and queries stay out of the text. Keep the separate per-path catalog report private.
+
+A read-only source grant allows preview. To save, add only a private `Catalogos` folder outside the source. Keep the profile in memory if the option is available. [How to grant access and read the figures](manual/USO.md#save-an-optional-local-summary).
+
+**Save .txt** creates a new file under `Catalogos/Informes PenguinFrameSorter/`. Read it before sharing. The ranges reveal approximate session figures. Precision and recall use independent label judgments only. Each rate is withheld below 20 eligible cases.
+
 ### Which AI runs here
 
 [OpenAI CLIP ViT-B/32](https://github.com/openai/CLIP) compares images with text locally. The classifier combines visual signals, rules and, when enabled, Spanish and English OCR with Tesseract. Optional face grouping uses OpenCV YuNet and SFace. Identity decisions require human review. See [model and library provenance](manual/PROVENANCE.md) and [supported formats](manual/FORMATS.md).
@@ -128,7 +138,7 @@ The [200,000-path test](manual/RESULTS.md#current-interface-test-with-200000-pat
 
 ### Building, checking and contributing
 
-- [Flatpak 1.0 build and verification](manual/EDICION.md#english) · [Component provenance](manual/PROVENANCE.md) · [SPDX inventory](terceros/flatpak-1.0.spdx.json)
+- [Flatpak 1.0.1 build and verification](manual/EDICION.md#english) · [Component provenance](manual/PROVENANCE.md) · [SPDX inventory](terceros/flatpak-1.0.1.spdx.json)
 - [Earlier development reports](manual/RESULTS.md) · [Dependency notices](manual/AVISOS.md) · [Archived status](manual/STATUS.md)
 - [Review Git history](manual/GIT.md#english) · [Report a security issue](SECURITY.md)
 
@@ -140,7 +150,7 @@ The app has no telemetry and never downloads models. Its launcher confines proce
 
 A persistent library retains private data. If you choose a password at creation, fields such as paths and embeddings are encrypted. Other fields, including file sizes, counts and category numbers, remain visible. Review [which fields are protected](manual/SAFETY.md). Copies keep embedded metadata, including location where present, and remain unencrypted. Flatpak retains its installation and can keep runtime data. Use the in-memory mode for a trial without a saved library.
 
-See the [1.0 checks and their scope](manual/EDICION.md#english). The [earlier exit incident](CONTINUAR.md#exit-status-still-under-investigation) remains documented. The previous build sometimes finished copies with visual analysis unavailable under slow CPU emulation. The new Flatpak checks a synthetic inference before listing media.
+See the [1.0.1 checks and their scope](manual/EDICION.md#english). The [earlier exit incident](CONTINUAR.md#exit-status-still-under-investigation) remains documented. The previous build sometimes finished copies with visual analysis unavailable under slow CPU emulation. The new Flatpak checks a synthetic inference before listing media.
 
 The [Windows work](plataformas/windows/README.md) is exploratory. The archived portable and development builds are for disposable fixtures only. Linux tests do not certify every distribution, codec, filesystem or desktop.
 

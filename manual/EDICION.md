@@ -1,4 +1,4 @@
-# Penguin Frame Sorter 1.0 · Linux x86_64
+# Penguin Frame Sorter 1.0.1 · Linux x86_64
 
 [Español](#español) · [English](#english) · [CyberDi3go](https://github.com/CyberDi3go/PenguinFrameSorter)
 
@@ -6,12 +6,34 @@
 
 ### Identidad y alcance
 
-- [Uso y requisitos](USO.md) · [Suma SHA-256 del archivo](../terceros/flatpak-1.0.sha256) · [Inventario SPDX](../terceros/flatpak-1.0.spdx.json) · [Huellas internas](../terceros/publicacion-1.0.sha256).
-- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `10a08f14d0efdcd471fe59697a0ac2ab4235f2c9bdbb2875d32d92e872ac3065`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
+- [Uso y requisitos](USO.md) · [Suma SHA-256 del archivo](../terceros/flatpak-1.0.1.sha256) · [Inventario SPDX](../terceros/flatpak-1.0.1.spdx.json) · [Huellas internas](../terceros/publicacion-1.0.1.sha256).
+- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
 - El instalador para Linux reúne el programa, los modelos, los lectores, la guía y las licencias. La plataforma Freedesktop 26.08 es una dependencia compartida de Flatpak. Se necesita para ejecutar esta edición. El programa utiliza CPU y no descarga modelos.
 - El origen se debe conceder con `:ro`. Para buscar basta esa carpeta. Para organizar hacen falta dos áreas de escritura privadas y separadas. Un catálogo existente y las carpetas exportadas contienen información personal. Las exclusiones del programa filtran el recorrido dentro del origen. No son permisos del núcleo para subcarpetas individuales. Para separar datos sensibles con el límite más estricto, colócalos fuera de todo el árbol concedido.
 
-### Comprobaciones de esta edición
+### Pruebas de la 1.0.1
+
+Esta actualización añade el resumen voluntario con `Ctrl+I`. La [guía](USO.md#guardar-un-resumen-local-opcional) explica las dos opciones de acceso. La interfaz no transmite consultas, imágenes o rutas al escritor del informe. Los intervalos ofrecen una aproximación y pueden decir algo sobre la sesión. La revisión del texto antes de compartir sigue siendo importante.
+
+| Comprobación | Resultado observado |
+|---|---|
+| Comparación con la 1.0 | Cambiaron ocho módulos Python, el manual incorporado, el inventario del núcleo y su lanzador. Se conservaron los seis archivos de modelos y vocabulario, los lectores y las bibliotecas nativas. |
+| Paquete | 948 entradas en `SHA256SUMS` y 780 en `componentes.sha256`. Los 33 módulos Python coinciden con el código. Se reprodujo el inventario SPDX de 137 entradas. |
+| Instalación sin red | Se instaló el archivo con Flatpak 1.16.6 en un perfil desechable y se cotejaron 951 archivos de aplicación y sus metadatos. Coincidieron la revisión OSTree, Freedesktop 26.08 y el permiso `x11`. No hay concesión permanente de carpetas, red ni dispositivos gráficos. |
+| Límites de acceso | Se aceptaron 14 configuraciones de prueba y se rechazaron 105. Se detectaron diez cambios de identidad de rutas. La prueba de búsquedas con dos marcas de texto ficticias no las encontró en escrituras y no observó sockets de red ni accesos a exclusiones. |
+| Resumen | `pruebas/resumen_local.py` comprueba datos ficticios intercambiados, umbrales, índices inválidos, autorización, tres escrituras independientes con modo 0600, enlaces y colisión durante la publicación. El archivo ocupado se conservó. |
+| Interfaz en laboratorio | En español e inglés se verificaron la vista previa, el guardado desactivado sin permiso, siete resultados protegidos, un cambio de consulta con dos vídeos y una nueva búsqueda con exclusiones ampliadas. Ninguno de los tres directorios de prueba cambió. |
+| Escala | 200.000 fichas y 320.000 descriptores numéricos sintéticos para probar el índice y el orden. Esta cifra excluye la decodificación y la inferencia. |
+
+### GPU y aislamiento
+
+La compilación de Flatpak usa CPU. La versión de escritorio experimental prepara un controlador Vulkan AMD mediante un dispositivo de render y un espacio de montajes privado. El lanzador de Flatpak rechaza permisos de dispositivos, no concede `ioctl` de dispositivo con Landlock y bloquea los cambios de raíz y de espacio de nombres. Añadir `--device=dri` no es compatible con esta edición. No uses `--device=all` ni desactives los controles.
+
+En un ensayo separado con Mesa lavapipe sobre CPU y carga simultánea, el límite de cuatro segundos de una espera Vulkan hizo que el motor volviera a CPU. La prueba exigía Vulkan activo y falló. No se probó rendimiento en una GPU física. Antes de ofrecer una opción de GPU hacen falta un proceso aislado sin acceso a los medios, verificación de resultados con la CPU, pruebas de pérdida de dispositivo, comprobaciones de aislamiento y mediciones de extremo a extremo con hardware real.
+
+### Antecedentes de la 1.0
+
+Los siguientes resultados y la incidencia de búsqueda corresponden a la [edición original](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0), con [su propia suma](../terceros/flatpak-1.0.sha256). No sustituyen a las pruebas de la actualización.
 
 Pruebas con archivos generados, códigos de salida y verificadores externos. No se usaron colecciones privadas. No extrapoles un ensayo pequeño a todas las combinaciones de archivos, discos, controladores o escritorios.
 
@@ -44,11 +66,11 @@ umask 077
 /usr/bin/python3 -B util/paquetes.py sellar
 /usr/bin/python3 -B util/paquetes.py cotejar
 /usr/bin/python3 -B util/paquetes.py exportar
-(cd build/flatpak/estable/paquetes && sha256sum --strict --check SHA256SUMS)
+(cd build/flatpak/actualizacion/paquetes && sha256sum --strict --check SHA256SUMS)
 /usr/bin/python3 -B util/paquetes.py probar
 ```
 
-La salida está en `build/flatpak/estable/paquetes`. `probar` usa un perfil desechable y la plataforma verificada. La compilación de referencia fija la fecha de exportación. El archivo indicado en la suma utiliza partes internas de tipo 0, sin compresión. Para obtener esa representación se usó `flatpak build-bundle` 1.16.6 con una compilación aislada de libostree 2025.2. El SHA-256 del archivo fuente de libostree se cotejó con el índice de Debian firmado, `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. La única modificación en el código de la herramienta afecta a la serialización de `finish_part` en `src/libostree/ostree-repo-static-delta-compilation.c`. Los bytes de `delta_part_content` se guardan directamente con identificador 0 y se calculan las sumas habituales. Véase el fragmento de construcción al final. El empaquetador predeterminado emplea XZ y genera otra suma externa. Compara entonces la revisión y las sumas instaladas. La instalación de prueba utiliza las herramientas de Debian sin modificaciones. La biblioteca de construcción queda fuera de la aplicación. Las operaciones de construcción no forman parte del programa instalado.
+La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfil desechable y la plataforma verificada. La compilación de referencia fija la fecha de exportación. El archivo indicado en la suma utiliza partes internas de tipo 0, sin compresión. Para obtener esa representación se usó `flatpak build-bundle` 1.16.6 con una compilación aislada de libostree 2025.2. El SHA-256 del archivo fuente de libostree se cotejó con el índice de Debian firmado, `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. La única modificación en el código de la herramienta afecta a la serialización de `finish_part` en `src/libostree/ostree-repo-static-delta-compilation.c`. Los bytes de `delta_part_content` se guardan directamente con identificador 0 y se calculan las sumas habituales. Véase el fragmento de construcción al final. El empaquetador predeterminado emplea XZ y genera otra suma externa. Compara entonces la revisión y las sumas instaladas. La instalación de prueba utiliza las herramientas de Debian sin modificaciones. La biblioteca de construcción queda fuera de la aplicación. Las operaciones de construcción no forman parte del programa instalado.
 
 ### Límites y decisiones pendientes
 
@@ -61,12 +83,34 @@ La salida está en `build/flatpak/estable/paquetes`. `probar` usa un perfil dese
 
 ### Identity and scope
 
-- [Usage and requirements](USO.md#english) · [Bundle SHA-256](../terceros/flatpak-1.0.sha256) · [SPDX inventory](../terceros/flatpak-1.0.spdx.json) · [Internal checksums](../terceros/publicacion-1.0.sha256).
-- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `10a08f14d0efdcd471fe59697a0ac2ab4235f2c9bdbb2875d32d92e872ac3065`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
+- [Usage and requirements](USO.md#english) · [Bundle SHA-256](../terceros/flatpak-1.0.1.sha256) · [SPDX inventory](../terceros/flatpak-1.0.1.spdx.json) · [Internal checksums](../terceros/publicacion-1.0.1.sha256).
+- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
 - The Linux application includes the program, models, readers, guide and licenses. The shared Freedesktop 26.08 Flatpak runtime is required. The program runs on the CPU and never downloads models.
 - Grant the source with `:ro`. This single folder is sufficient for search. Organizing also requires two private and separate writable areas. Existing catalogs and exported directories contain private information. Exclusions filter traversal within the source and operate at the application level. For kernel-level separation keep sensitive folders outside the entire granted tree.
 
-### Checks for this edition
+### Checks for 1.0.1
+
+This update adds the optional `Ctrl+I` summary. The [guide](USO.md#save-an-optional-local-summary) explains the two access choices. The UI sends no queries, images or paths to the report writer. Ranges give approximate figures that can still say something about the session. Review the text before sharing.
+
+| Check | Observed result |
+|---|---|
+| Comparison with 1.0 | Eight Python modules, the bundled guide, the core manifest and its launcher changed. All six model and vocabulary files, readers and native libraries stayed identical. |
+| Payload | 948 entries in `SHA256SUMS` and 780 in `componentes.sha256`. All 33 Python modules matched the source. The SPDX inventory of 137 entries was reproduced. |
+| Offline installation | Installed the bundle with Flatpak 1.16.6 in a disposable profile. Verified 951 application files and their metadata. The OSTree commit, Freedesktop 26.08 and `x11` permission matched. No permanent folder, network or graphics device grants. |
+| Access controls | Accepted 14 test configurations and rejected 105. Detected ten path identity changes. The search test found neither synthetic marker in monitored writes and observed no network sockets or access to exclusions. |
+| Summary | `pruebas/resumen_local.py` covers substitution of synthetic sensitive fields, thresholds, invalid indices, authorization, three independent 0600 writes, links and a collision during publication. The occupied file survived unchanged. |
+| Instrumented UI | Both Spanish and English runs verified preview, disabled saving without authorization, seven protected results, a second query with two videos, and another search with expanded exclusions. All three test directories remained unchanged. |
+| Scale | The ranking and index test used 200,000 synthetic entries and 320,000 numerical descriptors. This excludes media decoding and inference. |
+
+### GPU and isolation
+
+The Flatpak uses the CPU. The experimental desktop implementation sets up an AMD Vulkan driver through a render device and a private mount namespace. Flatpak startup rejects device grants, withholds device `ioctl` rights under Landlock and blocks root and namespace changes. Adding `--device=dri` is incompatible with this edition. Keep the controls enabled and avoid `--device=all`.
+
+In a separate test under concurrent load, a four-second Vulkan fence timeout with Mesa lavapipe on the CPU triggered CPU fallback. The test required active Vulkan and failed. No physical GPU performance was measured. An optional GPU path needs an isolated process without media access, CPU parity checks, device loss tests, containment checks and end-to-end measurements on real hardware.
+
+### Historical results for 1.0
+
+The following results and search incident apply to the [original edition](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) with [its own checksum](../terceros/flatpak-1.0.sha256). The update has its own checks above.
 
 The checks used generated files, exit codes and independent readers. No personal collections were used. A small fixture cannot cover every combination of files, storage devices, drivers or desktops.
 
@@ -99,11 +143,11 @@ umask 077
 /usr/bin/python3 -B util/paquetes.py sellar
 /usr/bin/python3 -B util/paquetes.py cotejar
 /usr/bin/python3 -B util/paquetes.py exportar
-(cd build/flatpak/estable/paquetes && sha256sum --strict --check SHA256SUMS)
+(cd build/flatpak/actualizacion/paquetes && sha256sum --strict --check SHA256SUMS)
 /usr/bin/python3 -B util/paquetes.py probar
 ```
 
-Outputs go to `build/flatpak/estable/paquetes`. The `probar` subcommand uses a disposable profile and a verified runtime. The reference build fixes the export date. The checksummed file uses standard uncompressed inline parts of type 0. To obtain this representation, `flatpak build-bundle` 1.16.6 used an isolated build of libostree 2025.2. The libostree source archive SHA-256 verified against the signed Debian index was `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. The only tool source change affects serialization in `finish_part` in `src/libostree/ostree-repo-static-delta-compilation.c`. The bytes of `delta_part_content` are stored directly with identifier 0 and checksummed as usual. See the build snippet below. The default packager uses XZ and produces a different bundle checksum. Compare the commit and installed file checksums in that case. The installation test uses unmodified Debian tools. The build library stays outside the application. The installed application does not run build operations.
+Outputs go to `build/flatpak/actualizacion/paquetes`. The `probar` subcommand uses a disposable profile and a verified runtime. The reference build fixes the export date. The checksummed file uses standard uncompressed inline parts of type 0. To obtain this representation, `flatpak build-bundle` 1.16.6 used an isolated build of libostree 2025.2. The libostree source archive SHA-256 verified against the signed Debian index was `f244a408c909998a778e127fcc22c1b502b4d013f15f26948f47cc72ffe2eef4`. The only tool source change affects serialization in `finish_part` in `src/libostree/ostree-repo-static-delta-compilation.c`. The bytes of `delta_part_content` are stored directly with identifier 0 and checksummed as usual. See the build snippet below. The default packager uses XZ and produces a different bundle checksum. Compare the commit and installed file checksums in that case. The installation test uses unmodified Debian tools. The build library stays outside the application. The installed application does not run build operations.
 
 ### Limitations and remaining work
 

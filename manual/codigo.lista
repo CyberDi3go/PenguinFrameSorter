@@ -51,6 +51,7 @@ pfsorter/control.py
 pfsorter/decodificar.py
 pfsorter/dialogos.py
 pfsorter/emblema.py
+pfsorter/estadisticas.py
 pfsorter/estilo.py
 pfsorter/explorar.py
 pfsorter/exportar.py
@@ -58,6 +59,7 @@ pfsorter/formatos.py
 pfsorter/frases.py
 pfsorter/galeria.py
 pfsorter/gpu.py
+pfsorter/guardar_txt.py
 pfsorter/idioma.py
 pfsorter/ingles.py
 pfsorter/inicio.py
@@ -178,6 +180,7 @@ pruebas/rafagas.py
 pruebas/recorrido.py
 pruebas/reserva.py
 pruebas/resoluciones.py
+pruebas/resumen_local.py
 pruebas/rostros.py
 pruebas/selector.py
 pruebas/serie.py
@@ -226,6 +229,8 @@ terceros/exfatprogs-1.4.5-1-x86_64.pkg.tar.zst.sig
 terceros/fauna.tsv
 terceros/ffmpeg-8.1.4.tar.xz.asc
 terceros/ffmpeg-keys.asc
+terceros/flatpak-1.0.1.sha256
+terceros/flatpak-1.0.1.spdx.json
 terceros/flatpak-1.0.sha256
 terceros/flatpak-1.0.spdx.json
 terceros/flatpak-laboratorio.tsv
@@ -252,6 +257,7 @@ terceros/pantallas.tsv
 terceros/portable/archivos.tsv
 terceros/portable/componentes.tsv
 terceros/portable/textos.tsv
+terceros/publicacion-1.0.1.sha256
 terceros/publicacion-1.0.sha256
 terceros/publicacion-flatpak.sha256
 terceros/publicacion.sha256

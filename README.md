@@ -9,7 +9,7 @@ Organiza copias por temas en carpetas que puedes abrir con tu gestor de archivos
 <p align="center"><strong>Español</strong> · <a href="README.en.md">English</a> · <a href="manual/USO.md">Flatpak</a> · <a href="manual/EDICION.md">Pruebas</a> · <a href="NOTICE.md">Licencias</a></p>
 
 > [!IMPORTANT]
-> **1.0 · Linux x86_64** · [Guía de la edición](manual/USO.md) · [Qué se ha comprobado](manual/EDICION.md) · [Sumas de verificación](terceros/flatpak-1.0.sha256)
+> **1.0.1 · Linux x86_64** · [Guía de la edición](manual/USO.md) · [Qué se ha comprobado](manual/EDICION.md) · [Sumas de verificación](terceros/flatpak-1.0.1.sha256)
 >
 > Usa una copia local con un respaldo independiente fuera del alcance del programa. La aplicación abre el origen en solo lectura y crea archivos nuevos en el destino que autorices. Las etiquetas pueden fallar. Revisa las dudas y el informe de copias.
 >
@@ -38,18 +38,20 @@ La interfaz empieza en español y modo oscuro. Puedes elegir inglés y tema clar
 
 ### Instalar y abrir en Linux
 
-La edición 1.0 para x86_64 utiliza **un único archivo de aplicación**. Incluye modelos de IA, OCR, lectores de imágenes y vídeo, guía y licencias. Se necesita Flatpak de tu distribución, una sesión local de confianza con X11 o Xwayland, seccomp y Landlock ABI 5 o superior. El gestor puede descargar la plataforma compartida Freedesktop 26.08 desde Flathub durante la instalación. La aplicación trabaja sin red. [Instalación sin conexión y requisitos](manual/USO.md#antes-de-elegir-una-carpeta).
+**Actualización 1.0.1.** Incluye el [resumen local opcional](#un-informe-sin-adjuntar-la-colección). La rama de Flatpak sigue siendo `1.0`. Si tienes instalada la 1.0, cierra la aplicación antes de usar `flatpak install --user --reinstall --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. La [etiqueta original](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) conserva su propia suma.
+
+La edición 1.0.1 para x86_64 utiliza **un único archivo de aplicación**. Incluye modelos de IA, OCR, lectores de imágenes y vídeo, guía y licencias. Se necesita Flatpak de tu distribución, una sesión local de confianza con X11 o Xwayland, seccomp y Landlock ABI 5 o superior. El gestor puede descargar la plataforma compartida Freedesktop 26.08 desde Flathub durante la instalación. La aplicación trabaja sin red. [Instalación sin conexión y requisitos](manual/USO.md#antes-de-elegir-una-carpeta).
 
 **Distribución.** Esta revisión del repositorio publica el código, la receta y las sumas. Los archivos automáticos de código fuente de GitHub no instalan el programa. Si tienes el Flatpak, comprueba su procedencia y la suma antes de instalarlo. El proyecto es independiente de las distribuciones y carece de firma de un editor acreditado. Si necesitas esa firma, detente.
 
 ```sh
-printf '%s\n' '6557e5a5055ded2c3c1c50b41bc7bffcae6206a040278938e4f07a1010421941  PenguinFrameSorter-1.0-x86_64.flatpak' | sha256sum --check --strict -
+printf '%s\n' '1ec6591599d2edded104a47b704fc38db414d26d2afeef05cdef2f6e2824d534  PenguinFrameSorter-1.0.1-x86_64.flatpak' | sha256sum --check --strict -
 ```
 
 Cuando la verificación sea correcta, instala para tu usuario y comprueba los permisos.
 
 ```sh
-flatpak install --user --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak
+flatpak install --user --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
@@ -96,6 +98,14 @@ La [prueba de búsqueda instalada](manual/EDICION.md) comprueba por separado el 
 
 **Vídeos.** Se analizan fotogramas seleccionados. Un instante corto puede quedar entre dos muestras. En una [prueba con apariciones de medio segundo](pruebas/evidencia/breves.txt), el perfil Equilibrado llegó a muestrear la escena en 4 de 8 vídeos positivos. Máxima precisión lo consiguió en 6 de 8. Un resultado visual es una pista para revisar el vídeo.
 
+### Un informe sin adjuntar la colección
+
+Al acabar, pulsa **Ctrl+I** o abre **Informes → Resumen local (.txt)**. En la búsqueda, **Informes** abre la vista previa directamente. Se muestran intervalos de tiempo, memoria, medios procesados e incidencias. Ninguna foto ni consulta se incorpora al texto. El informe del catálogo que sí muestra rutas es privado.
+
+Con el origen en solo lectura puedes ver el resumen. Para guardarlo, añade únicamente una carpeta privada `Catalogos` fuera del origen. Puedes mantener el perfil en memoria si la opción está disponible. [Cómo conceder ese permiso y leer las cifras](manual/USO.md#guardar-un-resumen-local-opcional).
+
+**Guardar .txt** crea un archivo nuevo en `Catalogos/Informes PenguinFrameSorter/`. Léelo antes de compartirlo. Los intervalos revelan magnitudes de la sesión. La precisión y la exhaustividad proceden exclusivamente de valoraciones independientes de etiquetas. Una tasa con menos de 20 casos aplicables se muestra como insuficiente.
+
 ### Qué IA usa
 
 [OpenAI CLIP ViT-B/32](https://github.com/openai/CLIP) compara imágenes y texto localmente. El clasificador combina señales visuales, reglas y, cuando se habilita, OCR de Tesseract en español e inglés. La agrupación facial opcional utiliza YuNet y SFace de OpenCV. Las decisiones de identidad requieren revisión humana. Revisa la [procedencia de modelos y bibliotecas](manual/PROCEDENCIA.md) y los [formatos admitidos](manual/FORMATOS.md).
@@ -128,7 +138,7 @@ En el [ensayo de 200.000 rutas](manual/RESULTADOS.md#prueba-de-200000-rutas-en-l
 
 ### Construcción, comprobaciones y colaboración
 
-- [Construcción y verificación de Flatpak 1.0](manual/EDICION.md) · [Procedencia de los componentes](manual/PROCEDENCIA.md) · [Inventario SPDX](terceros/flatpak-1.0.spdx.json)
+- [Construcción y verificación de Flatpak 1.0.1](manual/EDICION.md) · [Procedencia de los componentes](manual/PROCEDENCIA.md) · [Inventario SPDX](terceros/flatpak-1.0.1.spdx.json)
 - [Informes anteriores de desarrollo](manual/RESULTADOS.md) · [Avisos de dependencias](manual/AVISOS.md) · [Estado histórico](manual/ESTADO.md)
 - [Revisión del historial Git](manual/GIT.md) · [Comunicar un problema de seguridad](SECURITY.md)
 
@@ -140,7 +150,7 @@ El programa no incorpora telemetría ni descarga modelos. El lanzador limita los
 
 La biblioteca persistente conserva datos privados. Si eliges contraseña al crearla, se cifran campos como las rutas y los vectores. Otros datos como tamaños, recuentos y números de categoría quedan visibles. Consulta [qué campos se protegen](manual/SEGURIDAD.md). Las copias conservan los metadatos de origen, incluida la ubicación si existe, y quedan sin cifrar. Flatpak conserva su instalación y puede mantener datos de su entorno. El modo en memoria es la opción para probar sin guardar una biblioteca.
 
-Consulta el [alcance de las pruebas de la 1.0](manual/EDICION.md). Se mantiene el registro de la [incidencia de cierre anterior](CONTINUAR.md#incidencia-pendiente-de-diagnóstico). En emulación lenta, la edición anterior llegó a terminar copias sin análisis visual. El nuevo Flatpak comprueba la inferencia con una imagen sintética antes de enumerar los medios.
+Consulta el [alcance de las pruebas de la 1.0.1](manual/EDICION.md). Se mantiene el registro de la [incidencia de cierre anterior](CONTINUAR.md#incidencia-pendiente-de-diagnóstico). En emulación lenta, la edición anterior llegó a terminar copias sin análisis visual. El nuevo Flatpak comprueba la inferencia con una imagen sintética antes de enumerar los medios.
 
 El [trabajo en Windows](plataformas/windows/README.md) es exploratorio. Reserva las antiguas compilaciones de desarrollo y el portable para pruebas desechables. No se han certificado todas las distribuciones, códecs, unidades o combinaciones de escritorio.
 

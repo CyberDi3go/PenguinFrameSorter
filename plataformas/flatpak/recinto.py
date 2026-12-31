@@ -274,7 +274,7 @@ def espacio_propio(modo,fd):
         inicial=huella(os.fstat(raiz))
         for i,entrada in enumerate(lista):
             nombre=entrada.name
-            comprobar(i<4096 and (nombre=="Catalogo PenguinFrameSorter" if modo==CATALOGO
+            comprobar(i<4096 and (nombre in ("Catalogo PenguinFrameSorter","Informes PenguinFrameSorter") if modo==CATALOGO
                       else re.fullmatch("PenguinFrameSorter-[0-9a-f]{24}",nombre)),"ESPACIO_PROPIO")
             t=entrada.stat(follow_symlinks=False)
             comprobar(stat.S_ISDIR(t.st_mode) and t.st_uid==os.getuid() and

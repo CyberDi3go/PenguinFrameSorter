@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Flatpak instalado por un usuario ficticio en un invitado QEMU TCG.
 
-Only the throwaway installation created under build/flatpak/estable/verificacion
+Only the throwaway installation created under build/flatpak/actualizacion/verificacion
 is eligible. Never export, copy, or inspect a real Flatpak home. No host
 services, devices, user files, or network in the guest. See COMPILAR.md.
 """

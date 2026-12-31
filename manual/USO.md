@@ -1,4 +1,4 @@
-# Penguin Frame Sorter 1.0 · Linux x86_64
+# Penguin Frame Sorter 1.0.1 · Linux x86_64
 
 [English](#english) · CyberDi3go · GPL-3.0-or-later
 
@@ -11,12 +11,12 @@ Usa un escritorio de confianza con X11 local o Xwayland. Otras aplicaciones X11 
 **Requisitos.** Linux x86_64, Flatpak de tu distribución, plataforma compartida Freedesktop 26.08, seccomp y Landlock ABI 5 o superior. La aplicación incluye el motor de CPU, OpenAI CLIP ViT-B/32, YuNet, SFace, Tesseract ES/EN y los lectores. Funciona sin red. El gestor puede necesitar descargar la plataforma durante la instalación. Comprueba la procedencia y el SHA-256 completo frente a una referencia independiente de confianza. El paquete del proyecto carece de firma de un editor acreditado. Si tu política requiere esa firma, detente.
 
 ```sh
-sha256sum PenguinFrameSorter-1.0-x86_64.flatpak
-flatpak install --user --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak
+sha256sum PenguinFrameSorter-1.0.1-x86_64.flatpak
+flatpak install --user --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
-El único permiso de contexto esperado es el socket local `x11`. Para instalar sin red, comprueba primero `flatpak info --user org.freedesktop.Platform//26.08` y, si está disponible, utiliza `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak`. Sin la plataforma, detente. Nunca desactives protecciones para forzar el arranque.
+La actualización 1.0.1 conserva la rama `1.0`. Si ya tienes la aplicación, cierra las sesiones y añade `--reinstall` a la orden de instalación del paquete verificado. El único permiso de contexto esperado es el socket local `x11`. Para instalar sin red, comprueba primero `flatpak info --user org.freedesktop.Platform//26.08` y, si está disponible, utiliza `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. Sin la plataforma, detente. Nunca desactives protecciones para forzar el arranque.
 
 ## Abrir una sesión
 
@@ -50,6 +50,21 @@ Se admiten subcarpetas de tu directorio personal y de un volumen local en `/run/
 6. Simula la exportación y deja desactivada la ordenación por fecha si prefieres solo temas. Comprueba espacio, conteos y ubicación. Autoriza por separado las copias privadas. Los medios repetidos se conservan. Se crea una carpeta nueva `PenguinFrameSorter-…`, sin sustituir el origen. Las copias conservan el contenido, incluidos los metadatos internos. El sistema de archivos puede cambiar fechas de creación, permisos y otros atributos.
 7. Comprueba **Informes**, las incidencias y las copias en el gestor de archivos. Un resultado incompleto, un aviso de atributos o una copia sin verificar exige revisión. No uses el recuento de copias para decidir si puedes borrar algo. Si hay un corte, vuelve a abrir las mismas rutas y el mismo catálogo, revisa las exclusiones y reanuda. No manipules archivos parciales durante el proceso.
 
+## Guardar un resumen local opcional
+
+Al terminar el análisis o la búsqueda, abre **Informes → Resumen local (.txt)** o pulsa **Ctrl+I**. En la búsqueda, **Informes** abre el resumen directamente. La vista previa muestra el texto completo. Si autorizaste solo la lectura, puedes revisarlo en pantalla sin escribir archivos.
+
+Para guardar, usa un directorio dedicado `Catalogos` fuera del origen, vacío la primera vez y privado. Esta sesión de ejemplo no tiene permiso para exportar medios. Adapta el origen antes de ejecutar. Si el directorio ya existe, comprueba sus permisos y contenido antes de reutilizarlo.
+
+```sh
+mkdir -m 700 -- "$HOME/Catalogos"
+flatpak run --user '--filesystem=~/Fotos de trabajo:ro' '--filesystem=~/Catalogos' local.pfsorter.PenguinFrameSorter//1.0
+```
+
+Elige **Solo en memoria** si quieres hacer la prueba sin una base persistente y esa opción está disponible. **Guardar .txt** crea únicamente el resumen pedido en `Catalogos/Informes PenguinFrameSorter/`. Es una escritura voluntaria, también en modo de memoria. El archivo queda allí cuando cierras la aplicación. Cada guardado verificado usa otro nombre y no se envía nada. Un corte puede dejar un provisional `.incompleto-…`.
+
+El texto usa intervalos, omite nombres, rutas, fechas, temas, búsquedas, texto reconocido, identificadores y datos del equipo. Las cifras aproximadas aún describen la sesión. Léelo antes de decidir si lo compartes. **Evita compartir el catálogo, los informes privados o la carpeta completa**. La calidad de las etiquetas se calcula solo con valoraciones independientes. Cada tasa exige al menos 20 casos aplicables. Es una medida de esas etiquetas revisadas y no predice la exactitud para toda la colección. No se mantiene un registro después de un cierre inesperado.
+
 ## Privacidad y límites
 
 Se conservan el catálogo elegido, las copias y sus informes. El cifrado del catálogo cubre determinados campos, no todas las tablas ni las copias. Protege las zonas de escritura y el disco. La aplicación no mantiene una caché de miniaturas ni historial de consultas. Flatpak y el escritorio pueden conservar datos de instalación, carpetas, caché del cargador o permisos anteriores. Una interrupción puede dejar archivos parciales en el destino. No se eliminan automáticamente archivos ajenos.
@@ -65,12 +80,12 @@ Use a **local working copy** of your media. Keep a separate verified backup outs
 You need x86_64 Linux, your distribution’s Flatpak, Freedesktop Platform 26.08, seccomp and Landlock ABI 5 or later. This single application bundle includes CPU inference, OpenAI CLIP ViT-B/32, YuNet, SFace, English and Spanish Tesseract data, and media readers. The package manager may fetch the shared platform during installation. The app runs offline. Verify the source and compare the entire SHA-256 with a trusted independent reference. The project bundle lacks a trusted publisher signature. Stop if your policy requires one.
 
 ```sh
-sha256sum PenguinFrameSorter-1.0-x86_64.flatpak
-flatpak install --user --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak
+sha256sum PenguinFrameSorter-1.0.1-x86_64.flatpak
+flatpak install --user --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0
 ```
 
-Expect only the local `x11` socket in the context. To install offline, first check `flatpak info --user org.freedesktop.Platform//26.08`. With the verified runtime already present use `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0-x86_64.flatpak`. Stop if unavailable. Never weaken protections to get past a blocked start.
+Update 1.0.1 keeps the `1.0` branch. If already installed, close active sessions and add `--reinstall` to the verified bundle installation command. Expect only the local `x11` socket in the context. To install offline, first check `flatpak info --user org.freedesktop.Platform//26.08`. With the verified runtime already present use `flatpak install --user --no-deps --no-related --bundle ./PenguinFrameSorter-1.0.1-x86_64.flatpak`. Stop if unavailable. Never weaken protections to get past a blocked start.
 
 The desktop launcher has no media access by default. These commands apply to **one session**. Substitute the exact path of your working copy. Keep the quotes and `:ro`. Never grant the entire home or disk. For **search only**, use the first command. For **folder export**, create two empty private folders called `Catalogos` and `Copias`, separate from one another and the source. Then use the second command. Omit the `Copias` line to save a catalog without authorizing export.
 
@@ -97,6 +112,21 @@ Choose a local directory, preferably on ext4, under your home or below `/run/med
 5. Review topics, uncertain matches and issues. Choose when to reveal private previews. Video sampling can miss scenes. Unsupported and damaged media may be unreadable. Never assume perfect recognition.
 6. Simulate the copy plan. Leave date grouping off for topic folders. Review space, counts and paths. Approve private copies separately. Duplicates are retained in a new `PenguinFrameSorter-…` tree. Byte verification includes embedded metadata. Creation times, permissions and other filesystem attributes may differ.
 7. Check reports, issues and files in the exported tree. Investigate incomplete, unverified or limited results. Never use a copy count to decide what to delete. After interruption, open the same paths and catalog, review exclusions and resume. Leave partial files untouched.
+
+### Save an optional local summary
+
+After analysis or search, open **Reports → Local summary (.txt)** or press **Ctrl+I**. In search, **Reports** opens the summary directly. The preview shows the entire text. With only a read-only grant, review it on screen without writing a file.
+
+To save, use a dedicated private `Catalogos` directory outside the source, empty on first use. This example does not authorize media exports. Adapt the source before running. If the directory exists, verify permissions and contents before reusing it.
+
+```sh
+mkdir -m 700 -- "$HOME/Catalogos"
+flatpak run --user '--filesystem=~/Working media:ro' '--filesystem=~/Catalogos' local.pfsorter.PenguinFrameSorter//1.0
+```
+
+Choose **Memory only** if available to test without a persistent database. **Save .txt** creates just the requested summary under `Catalogos/Informes PenguinFrameSorter/`. This is an explicit write even in memory mode. The file remains when the app closes. Each verified save uses a fresh name. The app transmits nothing. An interruption may leave an `.incompleto-…` file.
+
+The text uses ranges and omits names, paths, dates, labels, queries, recognized text, identifiers and machine details. Approximate figures still describe your session. Read it before deciding whether to share it. **Keep the catalog, private reports and full folder private**. Label quality uses independent judgments only. Each rate requires at least 20 eligible cases. This measures reviewed labels and cannot predict accuracy across your collection. There is no persistent crash log.
 
 ### Privacy and removal
 

@@ -77,6 +77,7 @@ class Buscador:
         self.tam_fichas=0
         self.parciales=0
         self.omitidas=0
+        self.consultas=0
         self.consulta=None
         self.pendiente=None
         self.en_curso=False
@@ -104,7 +105,7 @@ class Buscador:
         return dict(preparando=self.en_curso or self.pendiente is not None,
               disponibles=len(self.fichas),parciales=self.parciales,omitidas=self.omitidas,
               repetir=self.admite_cambio(),bytes=self.tam_fichas+self.tam_vectores,
-              tipo=self.tipo,final=self.fin,limite=self.tope_vectores)
+              tipo=self.tipo,final=self.fin,limite=self.tope_vectores,consultas=self.consultas)
 
     def ordenar(self,consulta):
         # Images usually have one sample. Batch that common case but cap
@@ -133,6 +134,7 @@ class Buscador:
         # Re-rank in finite batches. The reader is idle during this operation.
         self.m.avance["fase"]="Ordenando por parecido"
         yield from self.ordenar(consulta)
+        self.consultas+=1
         self.en_curso=False
         self.m.avance["fase"]="Buscando por tema"
 
