@@ -12,7 +12,6 @@ import os
 import re
 import socket
 import struct
-from urllib.parse import unquote_to_bytes
 from base import B,atender,comprobar,enviar,proteger,recinto
 
 BUS="/run/flatpak/bus"
@@ -31,6 +30,10 @@ class Variante:
     def __init__(self,firma,valor):
         self.firma=firma
         self.valor=valor
+
+def descifrar(s):
+    """Undo the percent encoding of a local file location."""
+    return re.sub(rb"%([0-9A-Fa-f]{2})",lambda m:bytes([int(m[1],16)]),s.encode("utf-8"))
 
 def siguiente(f,i=0):
     """End of one complete type. Signatures are at most 255 bytes long."""
@@ -236,7 +239,7 @@ class Bus:
         uris=datos.get("uris")
         comprobar(type(uris) is list and len(uris)==1 and type(uris[0]) is str and
                   uris[0].startswith("file:///"),"VENTANA")
-        return {"ruta":os.fsdecode(unquote_to_bytes(uris[0][7:]))}
+        return {"ruta":os.fsdecode(descifrar(uris[0][7:]))}
 
 def servidor(sock):
     try:
