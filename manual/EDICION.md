@@ -7,7 +7,7 @@
 ### Identidad y alcance
 
 - [Uso y requisitos](USO.md) · [Suma SHA-256 del archivo](../terceros/flatpak-1.0.sha256) · [Inventario SPDX](../terceros/flatpak-1.0.spdx.json) · [Huellas internas](../terceros/publicacion-1.0.sha256).
-- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `fd1db152daac2b27a94f9dc8d33aa2500121ccb762c63261cf9efea8db03bb1d`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
+- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `1531c38bb4bfb4095b0358e70bf6d3d76d8d1cbac2b0305d1d1b27ab2e370125`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
 - El instalador para Linux reúne el programa, los modelos, los lectores, la guía y las licencias. La plataforma Freedesktop 26.08 es una dependencia compartida de Flatpak. Se necesita para ejecutar esta edición. El programa utiliza CPU y no descarga modelos.
 - El origen se debe conceder con `:ro`. Para buscar basta esa carpeta. Para organizar hacen falta dos áreas de escritura privadas y separadas. Un catálogo existente y las carpetas exportadas contienen información personal. Las exclusiones del programa filtran el recorrido dentro del origen. No son permisos del núcleo para subcarpetas individuales. Para separar datos sensibles con el límite más estricto, colócalos fuera de todo el árbol concedido.
 
@@ -19,17 +19,17 @@ Esta edición conserva todas las funciones de la 1.0.1. Además usa más proceso
 |---|---|
 | Entradas | 160 de 160 archivos externos coinciden en tamaño y SHA-256. |
 | Reproducción de la 1.0.1 | Un clon limpio sin cambios produjo la misma carga y la misma revisión OSTree `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. |
-| Comparación con la compilación previa | @IGUALES@ de 948 archivos idénticos. Cambian la guía, @MODULOS@ módulos Python, el lanzador y la lista de componentes. Modelos, lectores y bibliotecas nativas no cambian. La [compilación previa](../terceros/historico/flatpak-1.0-previa.sha256) se cotejó antes con la 1.0.1. |
-| Velocidad | 48 fotos JPEG sintéticas de 12 MP en un servidor de 4 hilos, perfil Equilibrado con OCR. 12,1 s con los dos procesos de antes, 6,8 s con tres y 5,4 s con cuatro. El resumen de resultados fue idéntico en todos los casos. No predice los tiempos de otro equipo. |
+| Comparación con la compilación previa | 932 de 948 archivos idénticos. Cambian la guía, 13 módulos Python, el lanzador y la lista de componentes. Modelos, lectores y bibliotecas nativas no cambian. La [compilación previa](../terceros/historico/flatpak-1.0-previa.sha256) se cotejó antes con la 1.0.1. |
+| Velocidad | 48 fotos JPEG sintéticas de 12 MP en un servidor de 4 hilos, perfil Equilibrado con OCR. 12,1 s con los dos procesos de antes, 6,8 s con tres y 5,4 s con cuatro. El resumen de resultados fue idéntico en todos los casos. También lo fue al forzar 12 y 16 procesos en una variante de laboratorio, sin ganancia en solo cuatro hilos. No predice los tiempos de otro equipo. |
 | Cierre inesperado | Se mató el programa a mitad del análisis de 120 fotos. Al reabrir se reutilizaron 64 resultados guardados y se analizaron los 56 restantes. Origen intacto. |
 | Archivos ilegibles | Errores de lectura simulados. Los aislados quedan como incidencia, ocho seguidos detienen el trabajo y una copia sana sustituye al ejemplar ilegible. |
-| Colección grande | @ESCALA@ |
+| Colección grande | 100.000 archivos sintéticos independientes con 1000 imágenes PNG distintas, en el mismo servidor. Primera pasada en 211 s y reapertura del catálogo en 39 s. Origen intacto y rama excluida sin abrir. Son imágenes pequeñas y muy repetidas. Una colección con decenas de miles de fotos distintas tarda mucho más. |
 | Instalación sin red | Archivo instalado en un perfil desechable. Coinciden 951 archivos con sus metadatos, la revisión OSTree y Freedesktop 26.08. El único permiso permanente es `x11`. |
 | Organizar con el paquete instalado | 7/7 copias con nombre, SHA-256 y fecha de modificación correctos, 4 principales y 3 repetidas. Origen intacto, exclusiones sin accesos, resumen voluntario con modo 0600, cierre 0. Solo hubo conexiones a la pantalla local. |
 | Buscar con el paquete instalado | Solo con el origen en lectura y dos exclusiones. Dos temas consecutivos en la misma sesión, ambos terminados, con 5 fotos y 2 vídeos. Sin escrituras ni red, cierre 0. Resuelve la duda que quedó abierta en la primera 1.0. |
 | Arch Linux | Los mismos tres ensayos, instalación, organizar y buscar, superados con el sistema de usuario de Arch y su Flatpak 1.18.6 sobre el mismo núcleo y X11 virtual. No equivale a un escritorio Arch físico. |
 | Laboratorio instrumentado | Superados los grupos `basicas`, `flatpak`, `privacidad`, `busqueda`, `contenidos`, `interfaz`, `ingles` y `etiquetas`, además de `tecnologia`, `geometria`, `superficies` y `superficies --nuevo`. |
-| Pendiente | Escritorio físico con su compositor, GPU física, otras distribuciones, más de cuatro procesos a la vez, decenas de miles de contenidos distintos, grupos `escenas` y `escala`, y auditoría independiente. `superficies --ajuste` y `--pequenas` no arrancan porque el banco pide una escena `familia` que `pruebas/arte.py` no define. Es un defecto de la prueba, anterior a esta edición. |
+| Pendiente | Escritorio físico con su compositor, GPU física, otras distribuciones, la velocidad con más de cuatro hilos, decenas de miles de contenidos distintos, grupos `escenas` y `escala`, y auditoría independiente. `superficies --ajuste` y `--pequenas` no arrancan porque el banco pide una escena `familia` que `pruebas/arte.py` no define. Es un defecto de la prueba, anterior a esta edición. |
 
 La compilación desde cero descubrió dos dependencias del constructor que no estaban declaradas, `libjsoncpp26` y `librsvg2-common`. Ya figuran en [constructor.tsv](../terceros/constructor.tsv).
 
@@ -111,7 +111,7 @@ La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfi
 ### Identity and scope
 
 - [Usage and requirements](USO.md#english) · [Bundle SHA-256](../terceros/flatpak-1.0.sha256) · [SPDX inventory](../terceros/flatpak-1.0.spdx.json) · [Internal checksums](../terceros/publicacion-1.0.sha256).
-- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `fd1db152daac2b27a94f9dc8d33aa2500121ccb762c63261cf9efea8db03bb1d`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
+- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `1531c38bb4bfb4095b0358e70bf6d3d76d8d1cbac2b0305d1d1b27ab2e370125`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
 - The Linux application includes the program, models, readers, guide and licenses. The shared Freedesktop 26.08 Flatpak runtime is required. The program runs on the CPU and never downloads models.
 - Grant the source with `:ro`. This single folder is sufficient for search. Organizing also requires two private and separate writable areas. Existing catalogs and exported directories contain private information. Exclusions filter traversal within the source and operate at the application level. For kernel-level separation keep sensitive folders outside the entire granted tree.
 
@@ -123,17 +123,17 @@ This edition keeps every 1.0.1 feature. It also runs more processes at once, pre
 |---|---|
 | Inputs | 160 of 160 external files match in size and SHA-256. |
 | Reproducing 1.0.1 | An unmodified clean clone produced the same payload and the same OSTree commit `f1f3cfeb43a5705483ada93db83167efbc87196e6eb67e1faf9a638b6ed44b54`. |
-| Comparison with the previous build | @IGUALES@ of 948 files are identical. The guide, @MODULOS@ Python modules, the launcher and the component list changed. Models, readers and native libraries did not. The [previous build](../terceros/historico/flatpak-1.0-previa.sha256) had been compared with 1.0.1. |
-| Speed | 48 synthetic 12 MP JPEG photos on a 4-thread server, Balanced profile with OCR. 12.1 s with the former two processes, 6.8 s with three and 5.4 s with four. The result digest was identical in every case. This does not predict times on other machines. |
+| Comparison with the previous build | 932 of 948 files are identical. The guide, 13 Python modules, the launcher and the component list changed. Models, readers and native libraries did not. The [previous build](../terceros/historico/flatpak-1.0-previa.sha256) had been compared with 1.0.1. |
+| Speed | 48 synthetic 12 MP JPEG photos on a 4-thread server, Balanced profile with OCR. 12.1 s with the former two processes, 6.8 s with three and 5.4 s with four. The result digest was identical in every case. It was also identical with 12 and 16 processes forced in a lab variant, with no gain on only four threads. This does not predict times on other machines. |
 | Unexpected exit | The program was killed halfway through 120 photos. On reopening, 64 saved results were reused and the other 56 were analyzed. Source intact. |
 | Unreadable files | Simulated read errors. Isolated ones become issues, eight in a row stop the work and a healthy copy replaces the unreadable one. |
-| Large collection | @SCALE@ |
+| Large collection | 100,000 independent synthetic files holding 1,000 distinct PNG images, on the same server. First pass in 211 s and catalog reopening in 39 s. Source intact and excluded branch never opened. These images are small and heavily repeated. A library with tens of thousands of distinct photos takes much longer. |
 | Offline installation | Bundle installed in a disposable profile. All 951 files and their metadata, the OSTree commit and Freedesktop 26.08 match. The only permanent permission is `x11`. |
 | Organizing with the installed package | 7/7 copies with correct names, SHA-256 and modification times, 4 primary and 3 duplicates. Source intact, no access to exclusions, optional summary with mode 0600, exit 0. Only local display connections. |
 | Searching with the installed package | Only the read-only source and two exclusions. Two consecutive topics in the same session, both completed, with 5 photos and 2 videos. No writes or network, exit 0. This settles the question left open in the first 1.0. |
 | Arch Linux | The same three checks, installation, organizing and searching, passed with Arch user space and its Flatpak 1.18.6 on the same kernel and virtual X11. This is not a physical Arch desktop. |
 | Instrumented lab | Passed the `basicas`, `flatpak`, `privacidad`, `busqueda`, `contenidos`, `interfaz`, `ingles` and `etiquetas` groups, plus `tecnologia`, `geometria`, `superficies` and `superficies --nuevo`. |
-| Pending | A physical desktop with its compositor, a physical GPU, other distributions, more than four simultaneous processes, tens of thousands of distinct items, the `escenas` and `escala` groups, and an independent audit. `superficies --ajuste` and `--pequenas` do not start because the bench requests a `familia` scene that `pruebas/arte.py` does not define. This test defect predates the edition. |
+| Pending | A physical desktop with its compositor, a physical GPU, other distributions, speed on more than four threads, tens of thousands of distinct items, the `escenas` and `escala` groups, and an independent audit. `superficies --ajuste` and `--pequenas` do not start because the bench requests a `familia` scene that `pruebas/arte.py` does not define. This test defect predates the edition. |
 
 The build from scratch exposed two undeclared builder dependencies, `libjsoncpp26` and `librsvg2-common`. Both are now listed in [constructor.tsv](../terceros/constructor.tsv).
 

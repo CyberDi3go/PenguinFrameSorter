@@ -50,7 +50,7 @@ This x86_64 release uses **one application bundle** containing the models, OCR, 
 **Distribution.** This repository revision publishes the source, build recipe and checksums. GitHub’s automatic source archives do not install the application. If you have the bundle, verify its origin and checksum before installation. This independent project lacks a trusted publisher signature. Stop if your policy requires one.
 
 ```sh
-printf '%s\n' '8687bf44f4f0b6e3a792d8a45fa55112e5fbe1c9e617dbcfe616d3370615b60d  PenguinFrameSorter-1.0-x86_64.flatpak' | sha256sum --check --strict -
+printf '%s\n' '0d3d1aa569b3c897caff7e75d02c5fdebd219bfa6cbbc838656a51fbcc7a610b  PenguinFrameSorter-1.0-x86_64.flatpak' | sha256sum --check --strict -
 ```
 
 On Arch Linux install Flatpak first and add Flathub for your user. It only provides the shared platform.

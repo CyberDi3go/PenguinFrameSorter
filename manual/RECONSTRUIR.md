@@ -112,7 +112,7 @@ umask 077
     cd build/flatpak/actualizacion/paquetes
     sha256sum --strict --check SHA256SUMS
     ostree --repo=repositorio rev-parse app/local.pfsorter.PenguinFrameSorter/x86_64/1.0 |
-        grep -Fx fd1db152daac2b27a94f9dc8d33aa2500121ccb762c63261cf9efea8db03bb1d
+        grep -Fx 1531c38bb4bfb4095b0358e70bf6d3d76d8d1cbac2b0305d1d1b27ab2e370125
     sha256sum PenguinFrameSorter-1.0-x86_64.flatpak
 )
 ```

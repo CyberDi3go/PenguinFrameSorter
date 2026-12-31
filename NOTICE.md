@@ -8,7 +8,7 @@ El código original del proyecto se ha generado íntegramente con inteligencia a
 
 En la medida en que existan derechos sobre las aportaciones originales, el proyecto ofrece esas aportaciones bajo la [Licencia Pública General de GNU](COPYING), versión 3 o, a tu elección, cualquier versión posterior. Identificador SPDX `GPL-3.0-or-later`.
 
-Este programa se distribuye con la esperanza de que sea útil, **sin garantía**, ni siquiera de comerciabilidad o idoneidad para un fin particular, en la medida que permita la ley. Consulta las secciones 15 a 17 de la licencia. La versión inglesa de `COPYING` contiene los términos aplicables.
+Este programa se distribuye con la esperanza de que sea útil, **sin garantía**, ni siquiera de comerciabilidad o idoneidad para un fin particular, en la medida que permita la ley. En esa misma medida, CyberDi3go y quienes colaboran no responden de pérdidas de datos, daños ni otros problemas derivados de su uso. Consulta las secciones 15 a 17 de la licencia. La versión inglesa de `COPYING` contiene los términos aplicables.
 
 ## English
 
@@ -16,7 +16,7 @@ The project's original code was generated entirely by AI under the direction of 
 
 To the extent that rights subsist in the project's original contributions, they are made available under the [GNU General Public License](COPYING), version 3 or, at your option, any later version. SPDX identifier `GPL-3.0-or-later`.
 
-This program is distributed in the hope that it will be useful, **without any warranty**, including the implied warranties of merchantability and fitness for a particular purpose, to the extent permitted by law. See sections 15 through 17 of `COPYING`.
+This program is distributed in the hope that it will be useful, **without any warranty**, including the implied warranties of merchantability and fitness for a particular purpose, to the extent permitted by law. To that same extent, CyberDi3go and contributors are not liable for data loss, damage or any other problem arising from its use. See sections 15 through 17 of `COPYING`.
 
 ## Terceros / Third parties
 
