@@ -134,11 +134,24 @@ def indice_mb(disponible,perfil):
             return 512
     return 256
 
+# Cada medio usa procesos propios, aislados y con límites de tiempo y memoria.
+# El supervisor deja libre un hilo y ajusta la cifra a la RAM disponible.
+MAX_PROCESOS=16
+# Errores de lectura seguidos que ya no se atribuyen a archivos sueltos.
+ERRORES_SEGUIDOS=8
 PERFILES = {
  "Ahorro":dict(lado=672,muestras=3,refinar=1,mb=1152,procesos=1,pausa=.055),
- "Equilibrado":dict(lado=1024,muestras=5,refinar=2,mb=1664,procesos=2,pausa=.005),
- "Máxima precisión":dict(lado=1536,muestras=9,refinar=5,mb=2304,procesos=3,pausa=0),
+ "Equilibrado":dict(lado=1024,muestras=5,refinar=2,mb=1664,procesos=MAX_PROCESOS,pausa=0),
+ "Máxima precisión":dict(lado=1536,muestras=9,refinar=5,mb=2304,procesos=MAX_PROCESOS,pausa=0),
 }
+
+def tope_procesos(cpu,disponible,perfil):
+    """Procesos simultáneos según los hilos y la RAM libre. Reserva 3000 MiB
+    para el catálogo, el índice visual, la interfaz y el escritorio."""
+    p=PERFILES[perfil]
+    ram=max(1,((disponible>>20)-3000)//p["mb"])
+    return max(1,min(cpu-1,p["procesos"],ram))
+
 RAZONES = {1:"Coincidencia visual",2:"Detector de caras",3:"Indicios de texto o documento",
            4:"Imagen de pantalla",5:"Ejemplos locales",6:"Corrección manual",
            7:"Protección preventiva",8:"Coincidencia probable con referencias",

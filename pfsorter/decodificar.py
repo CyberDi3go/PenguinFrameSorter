@@ -430,7 +430,12 @@ def fotogramas(fd,q):
 
 def ejecutar(sock,fd,q):
     vigencia()
-    limitar_mb(q["mb"],75 if q["accion"] in ("analizar","buscar") else 28)
+    # The wall clock includes the time spent waiting for OCR and inference.
+    # Match the consumer. The CPU and memory limits stay the same.
+    if q["accion"] in ("analizar","buscar"):
+        limitar_mb(q["mb"],75,300)
+    else:
+        limitar_mb(q["mb"],28)
     comprobar(64<=q["lado"]<=2400 and 0<=q.get("t",0)<=8640000,"LIMITE")
     try:
         for im,m in fotogramas(fd,q):

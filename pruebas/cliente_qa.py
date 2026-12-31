@@ -866,6 +866,28 @@ class Cliente:
             self.rechazo("PRIVADO","vista",u=lista[0]["u"])
             contar(["privacidad documento","OK"])
 
+    def progreso(self):
+        """Matar el programa a mitad del análisis y continuar sin repetir lo guardado."""
+        sigue=self.op=="progreso_sigue"
+        self.abrir()
+        opciones=dict(PERFIL,perfil="Equilibrado",procesos=16)
+        self.iniciar(ramas=["Excluir"],modo="reanudar" if sigue else "todo",opciones=opciones)
+        if not sigue:
+            t=time.monotonic()
+            while True:
+                b=self.p("estado")["progreso"]
+                if b["fase"]=="Privacidad y clasificación" and b["hechos"]>=70:
+                    self.detenerse()
+                assert b["hechos"]<120 or b["fase"]!="Privacidad y clasificación"
+                assert time.monotonic()-t<300
+                time.sleep(.01)
+        self.esperar(tope=300)
+        r=self.p("resumen")
+        t=r["rendimiento"]
+        assert r["rutas"]==r["principales"]==120 and not r["pendientes"]
+        assert t["n_foto"]+t["reusados"]==120 and t["reusados"]>=64
+        contar(["progreso conservado",t["reusados"],"analizadas",t["n_foto"],"procesos",t["procesos"]])
+
     def escala_ficheros(self):
         reinicio=self.op.endswith("_segunda")
         mixto=self.op.startswith("mixto")
@@ -1676,7 +1698,7 @@ class Cliente:
                      confirmado=True,revisado=True)
         self.rechazo("FRASE","iniciar",frase="",modo="busqueda",ramas=ramas,
                      opciones=perfil,confirmado=True,revisado=True)
-        for cambio in ({"ocr":True},{"caras":True},{"procesos":True},{"procesos":1.5},{"procesos":0},
+        for cambio in ({"ocr":True},{"caras":True},{"procesos":True},{"procesos":1.5},{"procesos":0},{"procesos":17},
                        {"perfil":[]},{"ruta":self.origen},{"gpu":"no"},{"ocr":0},{"caras":None}):
             self.rechazo("SELECCION","iniciar",modo="busqueda",ramas=ramas,frase="perro",
                          opciones=dict(perfil,**cambio),confirmado=True,revisado=True)
@@ -1935,6 +1957,8 @@ class Cliente:
             self.rafagas()
         elif self.op.startswith("ram_") or self.op=="swap_ram":
             self.memoria()
+        elif self.op.startswith("progreso_"):
+            self.progreso()
         elif self.op.startswith(("cienmil_","mildatos_","mixtocorto_","mixtogrande_")):
             self.escala_ficheros()
         elif self.op=="detencion":

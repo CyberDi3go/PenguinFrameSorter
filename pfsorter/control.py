@@ -6,7 +6,7 @@ import signal
 from base import *
 from rutas import (montajes,anclar,separar,disco,carpetas,limpiar_exclusiones,lector,excluida,
                    cruza,debajo,LOCALES,comprobar_destino)
-from conceptos import indice_mb
+from conceptos import indice_mb,tope_procesos
 import motor
 import medios
 import gpu
@@ -404,6 +404,9 @@ class Control:
         comprobar(q.get("modo") in ("todo","muestra","reanudar","busqueda") and
                   self.buscar==(q["modo"]=="busqueda"),"SELECCION")
         motor.validar_opciones(q.get("opciones"),self.buscar)
+        # The window proposes this value. The supervisor enforces it.
+        o=q["opciones"]
+        o["procesos"]=min(o["procesos"],tope_procesos(self.info["cpu"],self.info["disponible"],o["perfil"]))
         if recinto.FLATPAK:
             # Require the complete, verified bundle before creating a reader.
             recinto.verificar_modelos(self.info["modelos"])

@@ -15,11 +15,16 @@ Organize copies by topic in folders you can open in your file manager.</p>
 >
 > **Still untested.** Installation, search with a topic change, exclusions and copies were verified with synthetic data in Debian 13 and Arch Linux labs with virtual X11. No physical desktop was tested. Analysis runs on the CPU, including on machines with a GPU. [Test details](manual/EDICION.md#english).
 
+> [!WARNING]
+> **No warranty, no liability.** This program is provided as is, without warranty of any kind. To the extent permitted by law, CyberDi3go and contributors are not liable for data loss, damage or any other problem arising from its use. You use it at your own risk. Make an independent backup first and check that it can be read. Full terms are in sections 15 and 16 of the [GPL-3.0](COPYING).
+
 ### Three steps
 
 1. **Choose a folder.** The desktop launcher has no default media access. Grant only the path you need for this session. The first screen shows the effective grants.
 2. **Search or classify.** Review all exclusions before starting. The bundled models run on your CPU. If a required engine cannot start, the app stops before collecting an inventory.
 3. **Review and export.** Simulate the output and check counts, space and warnings. Browse the exported folders with your file manager. Catalog and export locations have separate permissions.
+
+**Large collections.** Analysis runs in up to 16 isolated processes, depending on CPU threads and free RAM. When you organize with a catalog folder, progress is saved every 32 files and can be resumed after a crash. An unreadable file is recorded and the rest continues. [Tips for large collections](manual/USO.md#large-collections).
 
 A picture named `IMG_0427.JPG` might show mountains at sunset. With **AI search**, describe the scene even if you have forgotten the name and date. Use the **Library** to review topics and duplicates, correct suggestions and plan a folder export.
 
@@ -165,4 +170,4 @@ The [second Debian check](manual/RESULTS.md#second-security-check-on-31-december
 
 **Accuracy on private collections and freedom from vulnerabilities are unverified.** Review of security advisories, independent auditing and real desktop testing remain open. Keep a separate backup.
 
-[GPL-3.0-or-later](COPYING) · No warranty to the extent allowed by law. See [third-party notices](NOTICE.md).
+[GPL-3.0-or-later](COPYING) · No warranty or liability to the extent allowed by law. See [third-party notices](NOTICE.md).

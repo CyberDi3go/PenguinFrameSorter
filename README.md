@@ -15,11 +15,16 @@ Organiza copias por temas en carpetas que puedes abrir con tu gestor de archivos
 >
 > **Qué falta por probar.** La instalación, la búsqueda con cambio de tema, las exclusiones y las copias se han comprobado con datos sintéticos en laboratorios Debian 13 y Arch Linux con X11 virtual. No se ha probado en un escritorio físico. El análisis usa la CPU, también en equipos con GPU. [Detalle de los ensayos](manual/EDICION.md).
 
+> [!WARNING]
+> **Sin garantía ni responsabilidad.** Este programa se ofrece tal cual, sin garantía de ningún tipo. En la medida permitida por la ley, CyberDi3go y quienes colaboran no responden de pérdidas de datos, daños ni otros problemas derivados de su uso. Lo usas bajo tu responsabilidad. Haz antes una copia de seguridad independiente y comprueba que se puede leer. Condiciones completas en las secciones 15 y 16 de la [GPL-3.0](COPYING).
+
 ### En tres pasos
 
 1. **Elige una carpeta.** El menú arranca sin acceso a los medios por defecto. Concede temporalmente solo la ruta que necesitas. La pantalla inicial muestra los permisos efectivos.
 2. **Busca o clasifica.** Revisa todas las exclusiones antes de comenzar. El análisis se ejecuta en tu CPU con modelos incluidos. Si un motor necesario no arranca, se detiene antes del inventario.
 3. **Revisa y exporta.** Simula la salida. Comprueba los recuentos, el espacio y los avisos. Las carpetas de fotos y vídeos se pueden abrir con el gestor de archivos. El catálogo y las copias tienen autorizaciones independientes.
+
+**Colecciones grandes.** El análisis reparte el trabajo entre hasta 16 procesos aislados, según los hilos y la RAM libre. Si organizas con una carpeta de catálogo, el progreso se guarda cada 32 archivos y se puede reanudar tras un cierre. Un archivo ilegible se anota y el resto continúa. [Consejos para colecciones grandes](manual/USO.md#colecciones-grandes).
 
 Una imagen llamada `IMG_0427.JPG` puede mostrar una montaña al atardecer. Con **Buscar con IA** puedes describir la escena aunque no recuerdes el nombre ni la fecha. Con la **Biblioteca** puedes revisar temas y repeticiones, corregir las propuestas y preparar una carpeta de salida.
 
@@ -165,4 +170,4 @@ El [segundo cotejo de Debian](manual/RESULTADOS.md#segundo-cotejo-de-seguridad-d
 
 **La precisión en una colección privada y la ausencia de vulnerabilidades no están acreditadas.** Quedan pendientes la revisión de avisos de seguridad, una auditoría independiente y pruebas en escritorios reales. Mantén una copia de seguridad independiente.
 
-[GPL-3.0-or-later](COPYING) · Sin garantía en la medida permitida por la ley. Consulta [los avisos de terceros](NOTICE.md).
+[GPL-3.0-or-later](COPYING) · Sin garantía ni responsabilidad en la medida permitida por la ley. Consulta [los avisos de terceros](NOTICE.md).

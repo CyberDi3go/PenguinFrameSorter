@@ -367,6 +367,11 @@ class Planes:
                 except (Fallo,OSError) as e:
                     self.sql("UPDATE salidas SET estado='INCIDENCIA',error=? WHERE plan=? AND u=?",
                              (codigo(e),plan,fila["u"]))
+                    if codigo(e)=="DISCO":
+                        # El próximo análisis vuelve a leer este archivo entero y,
+                        # si sigue ilegible, lo separa como incidencia. El plan
+                        # actual conserva su SHA-256 y se puede reanudar.
+                        self.guardar("releer",sorted({*self.cargar("releer",[]),fila["u"]})[:1000])
                     raise
                 internos+=dato["internos"]=="NO_INTERPRETABLE"
                 aux+=dato["internos"]=="AUXILIAR"

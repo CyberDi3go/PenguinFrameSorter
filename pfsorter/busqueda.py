@@ -12,7 +12,7 @@ import time
 import numpy as np
 from base import (Fallo,cerrar,codigo,comprobar,enviar,estable,ipc,pedir,recibir,
                   ruta_visible,serializar,vigencia)
-from conceptos import PERFILES
+from conceptos import PERFILES,MAX_PROCESOS,ERRORES_SEGUIDOS
 from formatos import AUX,DOCUMENTOS,detectar,extension
 from frases import interpretar
 from inventario import MEDIOS,interrumpir_canales
@@ -85,10 +85,10 @@ class Buscador:
         self.cambiar(frase)
 
     def admite_cambio(self):
-        # Reserve space for the maximum three decoders still completing
+        # Reserve space for every decoder that may still be completing
         # when a new phrase arrives. A partial ranking is never published.
         return self.vectores is not None and (not self.m.trabajo or
-                  self.tam_vectores<=self.tope_vectores-3*(18*PASO+64))
+                  self.tam_vectores<=self.tope_vectores-MAX_PROCESOS*(18*PASO+64))
 
     def cambiar(self,frase):
         comprobar(not self.en_curso and self.pendiente is None,"PENDIENTE")
@@ -194,10 +194,11 @@ class Buscador:
             if tipo not in MEDIOS:
                 a["incidencias"]+=int(tipo=="error")
                 self.omitidas+=int(tipo!="error")
-                return
+                return True
             s=self.m.solicitar(fd,{"tipo":tipo,"formato":fmt},"buscar")
             curso[s]=(fd,p,h,tipo,fmt)
             fd=None
+            return True
         finally:
             if fd is not None:
                 os.close(fd)
@@ -226,19 +227,32 @@ class Buscador:
         limite=min(perfil["procesos"],self.m.opciones["procesos"])
         curso={}
         registros=self.candidatos()
+        repetir=None
+        fallidos=0
         try:
             while not self.fin or curso or self.pendiente is not None:
                 if self.pendiente is not None and not curso:
                     yield from self.codificar()
                 if not self.fin and self.pendiente is None and len(curso)<limite:
-                    fila=next(registros,None)
+                    fila,repetir=repetir or next(registros,None),None
                     if fila is None:
                         self.fin=True
                     else:
                         try:
-                            self.iniciar(curso,*fila)
+                            # Un documento omitido no demuestra que el disco lea.
+                            if self.iniciar(curso,*fila):
+                                fallidos=0
                         except (Fallo,OSError) as e:
-                            if codigo(e)!="PERMISO":
+                            k=codigo(e)
+                            if k=="OCUPADO" and curso:
+                                # No memory for another job. Finish the current
+                                # ones and continue with fewer.
+                                limite=max(1,len(curso))
+                                repetir=fila
+                                self.m.avance["rutas"]-=1
+                                continue
+                            fallidos+=k=="DISCO"
+                            if k not in ("PERMISO","DISCO") or fallidos>=ERRORES_SEGUIDOS:
                                 raise
                             self.m.avance["incidencias"]+=1
                     yield

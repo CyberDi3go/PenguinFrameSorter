@@ -38,30 +38,51 @@ def codigo_barras(im):
         g("image_destroy",None,P)(imagen)
         g("image_scanner_destroy",None,P)(lector)
 
-def revisar(im):
+def revisar(im,lectores=None):
     """Se ejecuta en el hijo efímero. Ni la cadena ni sus fragmentos cruzan el IPC.
 
     Both passes accept pinned in-memory data. Neither language may overrule a
     privacy flag from the other. The UI locale cannot weaken this check.
+    Prepared readers are single use. Later frames start new ones, so no
+    state from one frame can reach another.
     """
+    lectores={} if lectores is None else lectores
     gris=im.convert("L")
     barras=codigo_barras(gris)
-    es=lectura(gris,"spa")
-    en=lectura(gris,"eng")
+    es=lectura(gris,"spa",lectores.pop("spa",None))
+    en=lectura(gris,"eng",lectores.pop("eng",None))
     return barras or es[0] or en[0],es[1] or en[1],es[2] or en[2]
 
-def lectura(gris,idioma):
-    comprobar(idioma in ("spa","eng"),"ANALISIS")
+def tesseract():
     lib=C.CDLL("libtesseract.so.5")
-    def t(k,r,*a):
-        return firma(lib,"TessBaseAPI"+k,r,*a)
+    return lib,lambda k,r,*a:firma(lib,"TessBaseAPI"+k,r,*a)
+
+def iniciar_lector(idioma):
+    """Load one verified language. It has not received any image yet.
+
+    The media service may do this once. Each job then uses a private
+    copy-on-write copy in its own short-lived process.
+    """
+    comprobar(idioma in ("spa","eng"),"ANALISIS")
+    _,t=tesseract()
     modelo=archivo(idioma+".traineddata")
     api=t("Create",P)()
     comprobar(api,"ANALISIS")
-    ptr=None
     try:
         init=t("Init5",I,P,P,I,S,I,P,I,P,P,Z,I)
         comprobar(init(api,modelo,len(modelo),idioma.encode("ascii"),1,None,0,None,None,0,0)==0,"ANALISIS")
+    except BaseException:
+        t("Delete",None,P)(api)
+        raise
+    return api
+
+def lectura(gris,idioma,api=None):
+    comprobar(idioma in ("spa","eng"),"ANALISIS")
+    lib,t=tesseract()
+    if api is None:
+        api=iniciar_lector(idioma)
+    ptr=None
+    try:
         t("SetPageSegMode",None,P,I)(api,11)
         variable=t("SetVariable",I,P,S,S)
         # stderr ya apunta al dispositivo nulo del núcleo desde el lanzador.

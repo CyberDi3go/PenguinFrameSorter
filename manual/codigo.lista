@@ -176,6 +176,7 @@ pruebas/primer_muro.py
 pruebas/privacidad_busqueda.py
 pruebas/privados.py
 pruebas/programas.py
+pruebas/progreso.py
 pruebas/protecciones.py
 pruebas/rafagas.py
 pruebas/recorrido.py

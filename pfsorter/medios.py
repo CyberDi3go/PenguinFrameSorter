@@ -13,7 +13,7 @@ from PIL import Image,ImageOps
 from base import *
 from conceptos import ANCLAS,FAUNA,PANTALLAS,INTERFACES,DISPOSITIVOS,PERFILES
 from vision import Clip,Red,np,norma,describir,detectar,catalogo_modelos
-from privacidad import revisar
+from privacidad import iniciar_lector,revisar
 from frases import interpretar
 import decodificar
 
@@ -291,7 +291,7 @@ def puntuar(modelos,im,meta,usar_ocr,completo=False):
     sensible,legible,extenso=False,False,False
     if usar_ocr:
         try:
-            sensible,legible,extenso=revisar(im)
+            sensible,legible,extenso=revisar(im,r.get("lectores"))
             privado|=sensible or legible
         except BaseException as e:
             detalle_prueba(e)
@@ -565,9 +565,20 @@ def servidor(sock,fd_modelos,swap,tarjetas=()):
             comprobar(not swap and q["ocr"] is False and q["caras"] is False,"RAM_NO_SEGURA")
         comprobar(q["mb"] in [v["mb"] for v in PERFILES.values()] and
                   0<=q["muestras"]<=12 and 0<=q["refinar"]<=6)
+        if q["accion"]=="analizar" and q["ocr"] and preparados["ocr"] and not swap and "lectores" not in preparados:
+            # Verified models only. No image has reached this process, and no
+            # job writes back to it. A failure keeps the per-job start.
+            preparados["lectores"]={}
+            try:
+                preparados["lectores"]={k:iniciar_lector(k) for k in ("spa","eng")}
+            except Exception as e:
+                detalle_prueba(e)
         tubo=acelerador.canal() if q["accion"] in ("analizar","buscar") and preparados.get("gpu") else None
         try:
             trabajo,_=hijo(clasificar,fd,q,preparados,tubo,conservar=[fd,tubo])
+        except OSError as e:
+            # Only a failed fork gets here. The catalog retries with fewer jobs.
+            raise Fallo("OCUPADO" if e.errno in (errno.EAGAIN,errno.ENOMEM) else codigo(e)) from None
         finally:
             if tubo:
                 tubo.close()

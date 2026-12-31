@@ -7,7 +7,7 @@ from almacen import Almacen,iniciar_privado
 from inventario import Inventario
 from revision import Revision
 from planes import Planes
-from conceptos import PERFILES
+from conceptos import PERFILES,MAX_PROCESOS
 from busqueda import Buscador
 from estadisticas import proyectar
 
@@ -16,7 +16,7 @@ def validar_opciones(o,buscar):
     comprobar(type(o) is dict and {"perfil","procesos","ocr","caras"}<=o.keys()<=
               {"perfil","procesos","ocr","caras","gpu"},"SELECCION")
     comprobar(type(o["perfil"]) is str and o["perfil"] in PERFILES and
-              type(o["procesos"]) is int and 1<=o["procesos"]<=3 and
+              type(o["procesos"]) is int and 1<=o["procesos"]<=MAX_PROCESOS and
               all(type(o.get(k,False)) is bool for k in ("ocr","caras","gpu")),"SELECCION")
     if buscar:
         comprobar(not o["ocr"] and not o["caras"],"SELECCION")

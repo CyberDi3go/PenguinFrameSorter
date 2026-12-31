@@ -3,6 +3,7 @@ import re
 import select
 from PIL import Image,ImageOps
 from base import *
+from conceptos import MAX_PROCESOS
 from vision import Clip,np,nativa
 
 def valor(p,n=200):
@@ -173,7 +174,7 @@ def servidor(s,tarjeta,modelos):
                     q=recibir(c)
                     if q["op"]=="fin":
                         return
-                    comprobar(q["op"]=="registrar" and len(canales)<=9)
+                    comprobar(q["op"]=="registrar" and len(canales)<=2*MAX_PROCESOS+1)
                     a=ipc(q)
                     a.settimeout(4)
                     canales.add(a)

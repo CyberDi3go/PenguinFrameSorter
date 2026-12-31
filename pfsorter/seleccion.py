@@ -1,7 +1,7 @@
 """Navegación local sin QFileDialog, portales, historial ni previsualizaciones."""
 from estilo import *
 from base import recinto
-from conceptos import PERFILES,indice_mb
+from conceptos import PERFILES,MAX_PROCESOS,indice_mb,tope_procesos
 from explorar import entrada_tema,tema_valido
 from base import ruta_visible
 
@@ -349,7 +349,7 @@ class Alcance(QWidget):
         self.modo=opciones([tr("Toda la selección"),tr("Muestra diversa"),tr("Reanudar")])
         self.modo.setMinimumWidth(170)
         self.procesos=QSpinBox()
-        self.procesos.setRange(1,3)
+        self.procesos.setRange(1,MAX_PROCESOS)
         self.procesos.setMinimumWidth(58)
         self.ocr=QCheckBox("OCR · ES + EN")
         self.caras=QCheckBox(tr("Agrupar rostros"))
@@ -367,9 +367,7 @@ class Alcance(QWidget):
              fila(boton(tr("Cambiar origen"),owner.nuevo),1,self.arrancar),espacio=13))
     def perfil_nuevo(self):
         r=PERFILES[self.perfil.currentData()]
-        libre=self.owner.info.get("disponible",0)>>20
-        ram=max(1,(libre-1000)//r["mb"])
-        tope=min(self.owner.info.get("cpu",1),r["procesos"],ram)
+        tope=tope_procesos(self.owner.info.get("cpu",1),self.owner.info.get("disponible",0),self.perfil.currentData())
         self.procesos.setMaximum(tope)
         self.procesos.setValue(tope)
         texto=tr("Hasta {0} px · {1} momentos por vídeo más refinamiento · {2} MiB de espacio virtual por decodificador.",r['lado'],r['muestras'],r['mb'])

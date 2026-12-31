@@ -8,7 +8,7 @@ import sqlite3
 import time
 from base import *
 from formatos import extension,detectar,IMAGENES,VIDEOS,RAW,AUX,DOCUMENTOS
-from conceptos import VERSION,PERFILES
+from conceptos import VERSION,PERFILES,ERRORES_SEGUIDOS
 from rutas import excluida
 
 MEDIOS=("foto","video")
@@ -46,6 +46,9 @@ def interrumpir_canales(canales):
             except (ConnectionResetError,BrokenPipeError):
                 pass
 
+class Ilegible(Exception):
+    """El ejemplar ya incorporado no se puede leer. El archivo actual sí."""
+
 def activo(p):
     return p["tipo"] in MEDIOS
 
@@ -60,6 +63,8 @@ def nombre_ordenado(p):
     return a,carpeta,base,ext
 
 class Inventario:
+    releer=frozenset()
+
     def ruta_fd(self,r):
         vigencia()
         comprobar(r["activo"] and self.lector is not None,"REVISION")
@@ -127,13 +132,24 @@ class Inventario:
         return sha.hexdigest()
 
     def iguales(self,d,h,r):
-        with cerrar(self.ruta_fd(r)) as otro:
+        try:
+            otro=self.ruta_fd(r)
+        except (Fallo,OSError) as e:
+            if codigo(e)=="DISCO":
+                raise Ilegible from None
+            raise
+        with cerrar(otro):
             hp=json.loads(r["firma"])
             comprobar(hp[2]==h[2],"CAMBIO")
             for pos in range(0,h[2],BLOQUE):
                 n=min(BLOQUE,h[2]-pos)
                 b1=os.pread(d,n,pos)
-                b2=os.pread(otro,n,pos)
+                try:
+                    b2=os.pread(otro,n,pos)
+                except OSError as e:
+                    if e.errno==errno.EIO:
+                        raise Ilegible from None
+                    raise
                 comprobar(n==len(b1)==len(b2),"CAMBIO")
                 self.avance["bytes"]+=n*2
                 if b1!=b2:
@@ -142,6 +158,16 @@ class Inventario:
             estable(otro,hp)
             estable(d,h)
             return True
+
+    def retirar(self,g,u):
+        """Separar un ejemplar que ya no se lee. Otra copia igual lo sustituye."""
+        self.sql("UPDATE rutas SET tipo='error',problema='DISCO',gid=NULL,sha=NULL WHERE u=?",(u,))
+        otra=self.escalar("SELECT u FROM rutas WHERE activo=1 AND gid=? ORDER BY rowid LIMIT 1",(g,),None)
+        if otra is None:
+            self.sql("DELETE FROM grupos WHERE gid=?",(g,))
+        else:
+            self.sql("UPDATE grupos SET primero=?,n=n-1 WHERE gid=?",(otra,g))
+        self.avance["incidencias"]+=1
 
     def incorporar(self,r,aux=False):
         ruta=self.leer(r["ruta"])
@@ -153,26 +179,31 @@ class Inventario:
                 tipo,fmt,problema=detectar(fd,ruta)
                 if tipo not in MEDIOS:
                     self.sql("UPDATE rutas SET tipo=?,formato=?,problema=? WHERE u=?",(tipo,fmt,problema,r["u"]))
-                    return
+                    return True
             estable(fd,h)
-            if r["sha"]:
+            if r["sha"] and r["u"] not in self.releer:
                 sha=self.leer(r["sha"])
             else:
                 sha=yield from self.bloques_hash(fd,h)
             g=self.id(("aux:"+r["u"]) if aux else str(h[2])+"/"+sha)
             if not aux:
-                rep=self.sql("""SELECT a.* FROM grupos g JOIN rutas a ON a.u=g.primero
-                          WHERE g.gid=? AND a.tam=? AND a.activo=1""",(g,h[2])).fetchone()
-                if rep:
-                    iguales=yield from self.iguales(fd,h,rep)
+                while rep:=self.sql("""SELECT a.* FROM grupos g JOIN rutas a ON a.u=g.primero
+                          WHERE g.gid=? AND a.tam=? AND a.activo=1""",(g,h[2])).fetchone():
+                    try:
+                        iguales=yield from self.iguales(fd,h,rep)
+                    except Ilegible:
+                        self.retirar(g,rep["u"])
+                        continue
                     if not iguales:
                         g=self.id(g+"/"+r["u"])
                         problema="INTEGRIDAD"
+                    break
                 self.sql("""INSERT INTO grupos(gid,primero,n) VALUES(?,?,1)
                             ON CONFLICT(gid) DO UPDATE SET n=n+1""",(g,r["u"]))
             estable(fd,h)
             self.sql("""UPDATE rutas SET tipo=?,formato=?,sha=?,gid=?,problema=? WHERE u=?""",
                 (tipo,fmt,self.cod(sha),g,problema,r["u"]))
+        return True
 
     def relacion(self,a,b,clase,segura):
         if a["u"]==b["u"]:
@@ -217,6 +248,7 @@ class Inventario:
         yield from self.incorporar(r,True)
         for a in candidatos:
             self.relacion(a,self.por_uid(r["u"]),x.upper(),seguro)
+        return True
 
     def identificar(self,aux=False):
         tipo="posible" if aux else "candidato"
@@ -224,6 +256,7 @@ class Inventario:
         self.fase("Auxiliares" if aux else "Firmas, SHA-256 y bytes",cant)
         # Recorre por rowid en lotes para no invalidar un cursor al cambiar el tipo.
         desde=0
+        fallidos=0
         while True:
             lote=self.sql("""SELECT rowid AS pos,* FROM rutas NOT INDEXED
                         WHERE rowid>? AND activo=1 AND tipo=? ORDER BY rowid LIMIT 128""",(desde,tipo)).fetchall()
@@ -233,13 +266,22 @@ class Inventario:
                 desde=r["pos"]
                 try:
                     if aux:
-                        yield from self.auxiliares(r)
+                        leido=yield from self.auxiliares(r)
                     else:
-                        yield from self.incorporar(r)
+                        leido=yield from self.incorporar(r)
+                    if leido:
+                        fallidos=0
                 except (OSError,Fallo) as e:
-                    if codigo(e) in ("PROTECCION","CERRADO","EXCLUIDA","CAMBIO","DISCO","PERFIL","MONTAJE","ENLACE"):
+                    # Un sector ilegible no debe impedir revisar el resto. Varios
+                    # fallos seguidos indican un disco ausente o averiado.
+                    fallidos+=codigo(e)=="DISCO"
+                    if (codigo(e) in ("PROTECCION","CERRADO","EXCLUIDA","CAMBIO","PERFIL","MONTAJE","ENLACE")
+                            or codigo(e)=="DISCO" and isinstance(e,OSError) and e.errno!=errno.EIO
+                            or fallidos>=ERRORES_SEGUIDOS):
                         raise
-                    self.sql("UPDATE rutas SET tipo='error',problema=? WHERE u=?",(codigo(e),r["u"]))
+                    # Tras un error de disco no se confía en una suma anterior.
+                    self.sql("""UPDATE rutas SET tipo='error',problema=?1,
+                        sha=CASE WHEN ?1<>'DISCO' THEN sha END WHERE u=?2""",(codigo(e),r["u"]))
                     self.avance["incidencias"]+=1
                 self.avance["hechos"]+=1
                 yield
@@ -351,6 +393,8 @@ class Inventario:
         self.referencias={}
         maximo=min(PERFILES[self.opciones["perfil"]]["procesos"],self.opciones["procesos"])
         curso={}
+        repetir=None
+        fallidos=0
         inicio=0
         if muestra:
             seleccion=yield from self.elegir_muestra(cant,muestra)
@@ -364,7 +408,7 @@ class Inventario:
         try:
             while not agotado or curso:
                 while len(curso)<maximo and not agotado:
-                    r=next(cursor,None)
+                    r,repetir=repetir or next(cursor,None),None
                     if not r:
                         agotado=True
                         break
@@ -376,12 +420,31 @@ class Inventario:
                         self.avance["hechos"]+=1
                         yield
                         continue
-                    fd=self.ruta_fd(r)
+                    fd=None
                     try:
+                        fd=self.ruta_fd(r)
                         s=self.solicitar(fd,r)
-                    except BaseException:
-                        os.close(fd)
-                        raise
+                    except BaseException as e:
+                        if fd is not None:
+                            os.close(fd)
+                        if codigo(e)=="OCUPADO" and curso:
+                            # Sin memoria para otro trabajo. Terminar los que
+                            # ya están en curso y seguir con menos procesos.
+                            maximo=len(curso)
+                            repetir=r
+                            break
+                        fallidos+=codigo(e)=="DISCO"
+                        if codigo(e)!="DISCO" or fallidos>=ERRORES_SEGUIDOS:
+                            raise
+                        # Queda pendiente y protegido, igual que un medio dañado.
+                        fallo={"estado":"ANALISIS","privado":True,"puntos":{}}
+                        self.sql("INSERT OR REPLACE INTO resultados VALUES(?,?,?)",(g,self.version,self.cod(fallo)))
+                        self.aplicar_resultado(g,fallo)
+                        self.avance["incidencias"]+=1
+                        self.avance["hechos"]+=1
+                        yield
+                        continue
+                    fallidos=0
                     curso[s]=(r,fd,self.reloj())
                 if not curso:
                     break
@@ -529,8 +592,10 @@ class Inventario:
         if recinto.FLATPAK:
             yield from self.preparar_motor()
         yield from self.listar()
+        self.releer=frozenset(self.cargar("releer",[]))
         yield from self.identificar()
         yield from self.identificar(True)
+        self.guardar("releer",[])
         self.avance["lectura"]=self.reloj()-self.inicio
         yield from self.analizar(q["modo"]=="muestra")
         yield from self.asociaciones()

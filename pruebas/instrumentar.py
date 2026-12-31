@@ -98,7 +98,7 @@ from control import ejecutar''')
         ("medios","    limitar_mb(1664,30)","validacion",""),
         ("gpu","    control=v.inferir(patron())","gpu",""),
         ("medios","    os.close(fd)","clasificador",""),
-        ("decodificar",'    limitar_mb(q["mb"],75 if q["accion"] in ("analizar","buscar") else 28)',"decodificador","fd"),
+        ("decodificar",'    comprobar(64<=q["lado"]<=2400 and 0<=q.get("t",0)<=8640000,"LIMITE")',"decodificador","fd"),
         ("medios","    limitar_mb(2048,45)","consulta-visual",""),
         ("privacidad",'    gris=im.convert("L")',"ocr",""),
         ("exportar","    comprobar(not B.crear_exclusivo())","exportador",""),

@@ -226,13 +226,13 @@ def atender(s, funcion):
         if q.get("op","fin")=="fin":
             return
 
-def limitar_mb(mb, segundos=0):
+def limitar_mb(mb, segundos=0, espera=None):
     techo=mb<<20
     resource.setrlimit(resource.RLIMIT_AS,(techo,techo))
     if segundos:
         resource.setrlimit(resource.RLIMIT_CPU,(segundos,segundos+1))
         signal.signal(signal.SIGALRM,signal.SIG_DFL)
-        signal.alarm(segundos*2+2)
+        signal.alarm(espera or segundos*2+2)
 
 def desvincular(salvar):
     # Se ejecuta justo después de fork. No deja sockets, raíces ni entradas heredadas.

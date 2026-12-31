@@ -174,6 +174,19 @@ def iniciar_privado(raiz):
     fcntl.flock(candado,fcntl.LOCK_EX|fcntl.LOCK_NB)
     return candado
 
+def misma_carpeta(a,b):
+    """El núcleo puede renumerar un disco al reiniciar o volver a montarlo.
+
+    Se exige la misma ruta, inodo, sistema de archivos, subvolumen y fecha de
+    creación en nanosegundos. Solo cambian st_dev y el nombre del dispositivo.
+    Las firmas de los archivos incluyen st_dev. Su contenido se vuelve a leer.
+    """
+    try:
+        (ra,(_,ia,fa,_,sa,_,na)),(rb,(_,ib,fb,_,sb,_,nb))=a,b
+    except (TypeError,ValueError):
+        return False
+    return type(na) is int and na>0 and [ra,ia,fa,sa,na]==[rb,ib,fb,sb,nb]
+
 class Almacen:
     def abrir_archivo(self):
         self.archivo="memoria.sqlite"
@@ -238,7 +251,10 @@ class Almacen:
             comprobar(self.sql("SELECT v FROM config WHERE k='cerradura'").fetchone()[0]==bytes([bool(clave)]),"CLAVE")
             self.cofre=Cofre(clave,self.sql("SELECT v FROM config WHERE k='sal'").fetchone()[0])
             comprobar(self.cargar("test")=="PFSORTER-1","CLAVE")
-            comprobar(self.cargar("origen")==origen,"CATALOGO")
+            previo=self.cargar("origen")
+            if previo!=origen:
+                comprobar(misma_carpeta(previo,origen),"CATALOGO")
+                self.guardar("origen",origen)
         self.cod=self.cofre.codificar
         self.leer=self.cofre.leer
         self.id=self.cofre.id

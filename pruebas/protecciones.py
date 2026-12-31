@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Regresiones sin medios reales. Run inside the isolated test environment only."""
+import collections
 from contextlib import contextmanager,closing
 import os
 from pathlib import Path
@@ -16,7 +17,9 @@ sys.path[:0]=["plataformas/flatpak","pfsorter"]
 os.environ["PFSORTER_LIB"]=str(base/"build/barrera.so")
 os.environ["PFSORTER_NATIVE"]=str(base/"build")
 import recinto
-from base import DIR,Fallo,cerrar,enviar,recibir,serializar
+from almacen import misma_carpeta
+from base import DIR,Fallo,canal,cerrar,enviar,huella,recibir,serializar
+from conceptos import ERRORES_SEGUIDOS,MAX_PROCESOS,PERFILES,tope_procesos
 from inventario import Inventario
 from planes import Planes
 from rutas import acceso,recorrer
@@ -173,13 +176,197 @@ def censo():
     print("CENSO_FINAL_OK · alta, baja, cambio, repetición y exclusión detectados.")
 
 
+def procesos():
+    gib=1<<30
+    assert tope_procesos(1,64*gib,"Equilibrado")==tope_procesos(2,64*gib,"Equilibrado")==1
+    assert tope_procesos(16,64*gib,"Equilibrado")==15 and tope_procesos(64,256*gib,"Máxima precisión")==MAX_PROCESOS
+    assert tope_procesos(16,0,"Equilibrado")==1 and tope_procesos(16,64*gib,"Ahorro")==1
+    for libre in range(0,40*gib,gib//2):
+        for perfil,p in PERFILES.items():
+            n=tope_procesos(32,libre,perfil)
+            assert 1<=n<=p["procesos"] and (n==1 or n*p["mb"]+3000<=libre>>20)
+    print("PROCESOS_OK · un hilo libre, 3000 MiB reservados y Ahorro con un proceso.")
+
+
+def reinicio():
+    a=["/m/Fotos",[41,900,"btrfs","0:41","/@home/Fotos","/dev/nvme0n1p2",1700000000123456789]]
+    def cambia(i,v):
+        b=[a[0],a[1].copy()]
+        b[1][i]=v
+        return b
+    assert misma_carpeta(a,a) and misma_carpeta(a,cambia(0,57)) and misma_carpeta(a,cambia(3,"0:57"))
+    assert misma_carpeta(a,cambia(5,"/dev/nvme1n1p2"))
+    for i,v in ((1,901),(2,"ext4"),(4,"/@otro/Fotos"),(6,a[1][6]+1)):
+        assert not misma_carpeta(a,cambia(i,v))
+    assert not misma_carpeta(a,["/m/Otras",a[1]]) and not misma_carpeta(a,None)
+    for nacimiento in (0,-1,None):
+        assert not misma_carpeta(cambia(6,nacimiento),cambia(6,nacimiento))
+    print("REINICIO_OK · disco renumerado admitido. Otra carpeta o fecha de creación rechazada.")
+
+
+def ilegibles():
+    """Un error de lectura separa un archivo. Varios seguidos detienen el trabajo."""
+    class Lote(Inventario):
+        def __init__(self,db,fallos):
+            db.row_factory=sqlite3.Row
+            self.sql=db.execute
+            self.avance=dict(incidencias=0,hechos=0)
+            self.fallos=fallos
+        def escalar(self,q,d=()):
+            return self.sql(q,d).fetchone()[0]
+        def fase(self,*_):
+            pass
+        def confirmar(self):
+            pass
+        def incorporar(self,r):
+            if r["u"] in self.fallos:
+                raise self.fallos[r["u"]]
+            self.sql("UPDATE rutas SET tipo='foto' WHERE u=?",(r["u"],))
+            yield
+            return True
+    disco=OSError(5,"synthetic")
+    n=40
+    for fallos,error in (({3:disco,9:disco,39:disco},None),
+                         ({i:disco for i in range(ERRORES_SEGUIDOS-1)},None),
+                         ({i:disco for i in range(5,5+ERRORES_SEGUIDOS)},"DISCO"),
+                         ({4:Fallo("CAMBIO")},"CAMBIO"),({4:Fallo("PROTECCION")},"PROTECCION")):
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE TABLE rutas(u INTEGER,activo,tipo,problema,sha)")
+            db.executemany("INSERT INTO rutas VALUES(?,1,'candidato','','')",((i,) for i in range(n)))
+            s=Lote(db,fallos)
+            def recorrido():
+                for _ in s.identificar():
+                    pass
+            if error:
+                try:
+                    recorrido()
+                except (Fallo,OSError) as e:
+                    assert (e.codigo if isinstance(e,Fallo) else "DISCO")==error
+                else:
+                    raise AssertionError(error)
+            else:
+                recorrido()
+                assert {r[0] for r in db.execute("SELECT u FROM rutas WHERE tipo='error' AND problema='DISCO'")}==set(fallos)
+                assert s.avance==dict(incidencias=len(fallos),hechos=n) and s.escalar("SELECT count(*) FROM rutas WHERE tipo='foto'")==n-len(fallos)
+    print("ILEGIBLES_OK · incidencias sueltas, disco averiado, cambio y protección.")
+
+
+def ejemplares(t):
+    """Si el primer ejemplar deja de leerse, una copia idéntica ocupa su lugar."""
+    d=t/"iguales"
+    d.mkdir()
+    png=b"\x89PNG\r\n\x1a\n"+bytes(4096)
+    for k in "abcd":
+        (d/k).write_bytes(png+(b"distinto" if k=="d" else b"repetido"))
+    class Copias(Inventario):
+        def __init__(self,db,malos):
+            db.row_factory=sqlite3.Row
+            self.sql=db.execute
+            self.avance=collections.Counter()
+            self.malos=malos
+        def escalar(self,q,p=(),defecto=0):
+            r=self.sql(q,p).fetchone()
+            return r[0] if r and r[0] is not None else defecto
+        def fase(self,*_):
+            pass
+        confirmar=fase
+        def id(self,k):
+            return k
+        cod=leer=id
+        def ruta_fd(self,r):
+            if r["u"] in self.malos:
+                raise Fallo("DISCO")
+            return os.open(d/r["u"],DIR&~os.O_DIRECTORY)
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE rutas(u,ruta,activo,tipo,formato,problema,sha,gid,tam,firma)")
+        db.execute("CREATE TABLE grupos(gid PRIMARY KEY,primero,n)")
+        for k in "abcd":
+            h=huella(os.stat(d/k))
+            db.execute("INSERT INTO rutas VALUES(?,?,1,'candidato','','',NULL,NULL,?,?)",(k,k+".png",h[2],serializar(h).decode()))
+        malos=set()
+        s=Copias(db,malos)
+        for r in db.execute("SELECT * FROM rutas ORDER BY u").fetchall():
+            if r["u"]=="c":
+                malos.add("a")
+            assert [*s.incorporar(r)] is not None
+        filas={r["u"]:(r["tipo"],r["problema"],r["gid"] is None,r["sha"] is None) for r in db.execute("SELECT * FROM rutas")}
+        assert filas["a"]==("error","DISCO",True,True) and all(filas[k]==("foto","",False,False) for k in "bcd")
+        assert sorted((r["primero"],r["n"]) for r in db.execute("SELECT * FROM grupos"))==[("b",2),("d",1)]
+        assert s.avance["incidencias"]==1
+    print("EJEMPLARES_OK · la copia sana se conserva y el archivo ilegible queda como incidencia.")
+
+
+def escasez():
+    """Sin memoria para otro trabajo se usan menos procesos. Ningún medio se pierde."""
+    class Analisis(Inventario):
+        def __init__(self,db,tope):
+            db.row_factory=sqlite3.Row
+            self.sql=db.execute
+            self.opciones=dict(perfil="Equilibrado",procesos=8,ocr=False,caras=False)
+            self.motor=dict(clip=True,ocr=False,caras=False)
+            self.avance=collections.Counter()
+            self.tope,self.vivos,self.maximo,self.vistos=tope,0,0,[]
+        def escalar(self,q):
+            return self.sql(q).fetchone()[0]
+        def id(self,k):
+            return "x"
+        def reloj(self):
+            return 0
+        def fase(self,*_):
+            pass
+        guardar=confirmar=fase
+        def resultado(self,g):
+            return {}
+        def cod(self,x):
+            return "x"
+        def ruta_fd(self,r):
+            return os.open("/dev/null",os.O_RDONLY)
+        def solicitar(self,fd,r):
+            if self.vivos>=self.tope:
+                raise Fallo("OCUPADO")
+            self.vivos+=1
+            self.maximo=max(self.maximo,self.vivos)
+            a,b=canal()
+            with b:
+                enviar(b,dict(estado="OK",g=r["gid"]))
+            return a
+        def aplicar_resultado(self,g,res):
+            assert res["g"]==g
+            self.vivos-=1
+            self.vistos.append(g)
+    with cerrar(os.open("/dev/null",os.O_RDONLY)) as fd:
+        firma=serializar(huella(os.fstat(fd))).decode()
+    for tope in (8,3,1,0):
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE TABLE rutas(u,gid,tipo,firma)")
+            db.execute("CREATE TABLE grupos(gid,primero)")
+            db.execute("CREATE TABLE resultados(gid,version,dato)")
+            db.executemany("INSERT INTO rutas VALUES(?,?,'foto',?)",((i,i,firma) for i in range(50)))
+            db.executemany("INSERT INTO grupos VALUES(?,?)",((i,i) for i in range(50)))
+            s=Analisis(db,tope)
+            def recorrido():
+                for _ in s.analizar(False):
+                    pass
+            if tope:
+                recorrido()
+                assert sorted(s.vistos)==list(range(50)) and s.maximo==tope and not s.vivos
+            else:
+                rechazar(recorrido,"OCUPADO")
+    print("ESCASEZ_OK · 50 medios con 8, 3 y 1 procesos. Sin memoria para ninguno se detiene.")
+
+
 if __name__=="__main__":
     os.umask(0o077)
     assert recinto.FLATPAK
     modelos()
     vision()
     censo()
+    procesos()
+    reinicio()
+    ilegibles()
+    escasez()
     with tempfile.TemporaryDirectory(dir=base/"build") as trabajo:
         espacios(Path(trabajo))
         vinculos(Path(trabajo))
+        ejemplares(Path(trabajo))
     print("PROTECCIONES_OK")

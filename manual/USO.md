@@ -53,6 +53,13 @@ Se admiten subcarpetas de tu directorio personal y de un volumen local en `/run/
 6. Simula la exportación y deja desactivada la ordenación por fecha si prefieres solo temas. Comprueba espacio, conteos y ubicación. Autoriza por separado las copias privadas. Los medios repetidos se conservan. Se crea una carpeta nueva `PenguinFrameSorter-…`, sin sustituir el origen. Las copias conservan el contenido, incluidos los metadatos internos. El sistema de archivos puede cambiar fechas de creación, permisos y otros atributos.
 7. Comprueba **Informes**, las incidencias y las copias en el gestor de archivos. Un resultado incompleto, un aviso de atributos o una copia sin verificar exige revisión. No uses el recuento de copias para decidir si puedes borrar algo. Si hay un corte, vuelve a abrir las mismas rutas y el mismo catálogo, revisa las exclusiones y reanuda. No manipules archivos parciales durante el proceso.
 
+## Colecciones grandes
+
+- **Conserva el progreso.** Organiza con `Catalogos`, no en memoria. El análisis se guarda en el catálogo cada 32 archivos. Si la aplicación o el equipo se cierran, ábrela con las mismas rutas y elige **Reanudar**. Se vuelve a comprobar el inventario y se reutiliza lo ya analizado con el mismo perfil y las mismas opciones. Cambiar de perfil, OCR o rostros obliga a repetir el análisis. **Buscar con IA** solo usa memoria y empieza de nuevo en cada sesión.
+- **Velocidad.** **Equilibrado** y **Máxima precisión** usan hasta 16 procesos aislados. La ventana propone un máximo según los hilos y la RAM libre, y deja un hilo al escritorio. Baja **Procesos** si necesitas el equipo mientras tanto. **Ahorro** usa uno. La lectura inicial de todos los bytes y la copia verificada van archivo a archivo y dependen del disco.
+- **No cambies el origen.** Añadir, editar o borrar archivos durante el trabajo detiene la operación. Detén sincronizaciones y descargas. Un archivo ilegible se anota como incidencia y el resto continúa. Ocho errores de lectura seguidos detienen el trabajo, porque suelen indicar un disco averiado.
+- **Exporta al terminar.** Reserva espacio para una copia completa. Una exportación interrumpida continúa si no han cambiado el origen, las opciones ni el idioma de las carpetas. Si cambian, se prepara otra copia nueva.
+
 ## Guardar un resumen local opcional
 
 Al terminar el análisis o la búsqueda, abre **Informes → Resumen local (.txt)** o pulsa **Ctrl+I**. En la búsqueda, **Informes** abre el resumen directamente. La vista previa muestra el texto completo. Si autorizaste solo la lectura, puedes revisarlo en pantalla sin escribir archivos.
@@ -68,11 +75,15 @@ Elige **Solo en memoria** si quieres hacer la prueba sin una base persistente y 
 
 El texto usa intervalos, omite nombres, rutas, fechas, temas, búsquedas, texto reconocido, identificadores y datos del equipo. Las cifras aproximadas aún describen la sesión. Léelo antes de decidir si lo compartes. **Evita compartir el catálogo, los informes privados o la carpeta completa**. La calidad de las etiquetas se calcula solo con valoraciones independientes. Cada tasa exige al menos 20 casos aplicables. Es una medida de esas etiquetas revisadas y no predice la exactitud para toda la colección. No se mantiene un registro después de un cierre inesperado.
 
+## Sin garantía
+
+Este programa se ofrece tal cual, sin garantía de ningún tipo. En la medida permitida por la ley, CyberDi3go y quienes colaboran no responden de pérdidas de datos, daños ni otros problemas derivados de su uso. Lo usas bajo tu responsabilidad. Mantén siempre una copia de seguridad independiente y comprobada. Las condiciones completas están en las secciones 15 y 16 de la licencia GPL-3.0.
+
 ## Privacidad y límites
 
 Se conservan el catálogo elegido, las copias y sus informes. El cifrado del catálogo cubre determinados campos, no todas las tablas ni las copias. Protege las zonas de escritura y el disco. La aplicación no mantiene una caché de miniaturas ni historial de consultas. Flatpak y el escritorio pueden conservar datos de instalación, carpetas, caché del cargador o permisos anteriores. Una interrupción puede dejar archivos parciales en el destino. No se eliminan automáticamente archivos ajenos.
 
-Para quitar la aplicación sin borrar datos usa `flatpak uninstall --user local.pfsorter.PenguinFrameSorter//1.0`. Omite las opciones de eliminación de datos. Los avisos y licencias están en `licencias/`. Los índices `modelos.json`, `componentes.tsv` y `archivos.tsv` identifican el material incluido. La distribución es independiente y se ofrece sin garantía en la medida permitida por ley. El código original del proyecto se ha generado íntegramente por IA. Las dependencias y los modelos tienen sus propios autores.
+Para quitar la aplicación sin borrar datos usa `flatpak uninstall --user local.pfsorter.PenguinFrameSorter//1.0`. Omite las opciones de eliminación de datos. Los avisos y licencias están en `licencias/`. Los índices `modelos.json`, `componentes.tsv` y `archivos.tsv` identifican el material incluido. La distribución es independiente. El código original del proyecto se ha generado íntegramente por IA. Las dependencias y los modelos tienen sus propios autores.
 
 ## English
 
@@ -119,6 +130,13 @@ Choose a local directory, preferably on ext4, under your home or below `/run/med
 6. Simulate the copy plan. Leave date grouping off for topic folders. Review space, counts and paths. Approve private copies separately. Duplicates are retained in a new `PenguinFrameSorter-…` tree. Byte verification includes embedded metadata. Creation times, permissions and other filesystem attributes may differ.
 7. Check reports, issues and files in the exported tree. Investigate incomplete, unverified or limited results. Never use a copy count to decide what to delete. After interruption, open the same paths and catalog, review exclusions and resume. Leave partial files untouched.
 
+### Large collections
+
+- **Keep your progress.** Organize with `Catalogos`, not in memory. Analysis is saved in the catalog every 32 files. If the app or computer closes, open the same paths and choose **Resume**. The app checks the inventory again and reuses finished analysis with the same profile and options. Changing the profile, OCR or faces repeats the analysis. **AI search** is memory only and starts over in each session.
+- **Speed.** **Balanced** and **High accuracy** use up to 16 isolated processes. The window proposes a maximum from CPU threads and free RAM and leaves one thread for the desktop. Lower **Workers** if you need the computer meanwhile. **Low resource use** runs one. The first read of every byte and the verified copy work one file at a time and depend on the disk.
+- **Leave the source unchanged.** Adding, editing or deleting files while working stops the operation. Pause syncing and downloads. An unreadable file is recorded as an issue and the rest continues. Eight read errors in a row stop the work because they usually mean a failing disk.
+- **Export when done.** Reserve space for a complete copy. An interrupted export continues if the source, options and folder language are unchanged. Otherwise a fresh copy is prepared.
+
 ### Save an optional local summary
 
 After analysis or search, open **Reports → Local summary (.txt)** or press **Ctrl+I**. In search, **Reports** opens the summary directly. The preview shows the entire text. With only a read-only grant, review it on screen without writing a file.
@@ -134,8 +152,12 @@ Choose **Memory only** if available to test without a persistent database. **Sav
 
 The text uses ranges and omits names, paths, dates, labels, queries, recognized text, identifiers and machine details. Approximate figures still describe your session. Read it before deciding whether to share it. **Keep the catalog, private reports and full folder private**. Label quality uses independent judgments only. Each rate requires at least 20 eligible cases. This measures reviewed labels and cannot predict accuracy across your collection. There is no persistent crash log.
 
+### No warranty
+
+This program is provided as is, without warranty of any kind. To the extent permitted by law, CyberDi3go and contributors are not liable for data loss, damage or any other problem arising from its use. You use it at your own risk. Always keep an independent, verified backup. Sections 15 and 16 of the GPL-3.0 license contain the full terms.
+
 ### Privacy and removal
 
 Your selected catalog, exports and reports persist. Optional field encryption does not cover the whole database or the exported copies. Protect the disk. The app saves no thumbnail cache or search history. The desktop and Flatpak can retain installation data, directories, loader caches and prior grants. An interruption may leave partial output. The program does not clean up unrelated files.
 
-To uninstall without requesting data removal use `flatpak uninstall --user local.pfsorter.PenguinFrameSorter//1.0`. See `licencias/` for notices and `modelos.json`, `componentes.tsv` and `archivos.tsv` for inventory. This independent project is offered without warranty to the extent allowed by law. Original project code was generated entirely by AI. Dependencies and models have their own authors.
+To uninstall without requesting data removal use `flatpak uninstall --user local.pfsorter.PenguinFrameSorter//1.0`. See `licencias/` for notices and `modelos.json`, `componentes.tsv` and `archivos.tsv` for inventory. This is an independent project. Original project code was generated entirely by AI. Dependencies and models have their own authors.
