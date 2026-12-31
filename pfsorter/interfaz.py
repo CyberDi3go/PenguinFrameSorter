@@ -6,31 +6,42 @@ from estilo import *
 from base import recinto
 from seleccion import Portada,Alcance,Selector
 from explorar import EntradaIA,ResultadosIA
-from galeria import Galeria,VISTAS
-from dialogos import Copias,Simulacion,Informe,Etiquetas,Personas,Medicion,Rendimiento
+from galeria import Galeria
+from dialogos import Copias,Simulacion,Informe,Etiquetas,Personas,Rendimiento
+
+VERSION="2.0"
 
 class Trabajo(QWidget):
+    """Una frase, una barra y el tiempo que falta. Lo técnico, bajo demanda."""
     def __init__(self,owner):
         super().__init__()
         self.owner=owner
-        self.titulo=etiqueta(tr("Procesando la colección"),"h1")
-        self.fase=etiqueta(tr("Iniciando motores…"),"h2")
+        self.titulo=etiqueta("","h1",True)
+        self.titulo.setAlignment(Qt.AlignCenter)
+        self.fase=etiqueta("","h3",True)
+        self.fase.setAlignment(Qt.AlignCenter)
         self.texto=etiqueta("","texto",True)
-        self.metrica=etiqueta("","texto",True)
+        self.texto.setAlignment(Qt.AlignCenter)
+        self.metrica=etiqueta("","menor",True)
         self.progreso=QProgressBar()
         self.progreso.setTextVisible(False)
         self.pausa=boton(tr("Pausar"),self.pausar)
         self.pausado=False
         self.cancelar=boton(tr("Cancelar"),self.parar)
         self.contadores=[etiqueta("0","numero") for _ in range(3)]
-        self.incidencia=etiqueta(tr("No se crean vistas previas hasta completar la comprobación de privacidad."),"cuidado",True)
+        self.incidencia=etiqueta("","texto",True)
+        self.incidencia.setAlignment(Qt.AlignCenter)
         self.volver=boton(tr("Volver"),self.regresar,"primario")
-        valores=fila(*[(panel(etiqueta(t,"ceja"),v,margen=16),1) for t,v in zip(
-            [tr("RUTAS"),tr("CONTENIDO LEÍDO"),tr("INCIDENCIAS")],self.contadores)])
         self.parciales=boton(tr("Ver recuentos"),self.recuentos,"liga")
-        self.setLayout(columna(1,etiqueta(tr("PROCESO LOCAL"),"verde"),self.titulo,
-            panel(fila(self.fase,1,self.parciales),self.progreso,self.texto,margen=25,espacio=16),
-            valores,self.metrica,self.incidencia,fila(self.cancelar,1,self.pausa,self.volver),2,espacio=17))
+        self.detalles=panel(fila(*[columna(v,etiqueta(t,"menor"),espacio=2) for t,v in zip([tr("Archivos"),tr("Leído"),tr("Incidencias")],self.contadores)],espacio=20),linea(),self.metrica,
+            fila(self.parciales,1),margen=16,espacio=10)
+        self.detalles.hide()
+        self.mas=boton(tr("Ver detalles"),self.alternar,"plano")
+        self.setLayout(caja([1,(Dibujo("carpeta",72),0,Qt.AlignCenter),centrado(self.titulo,self.fase,self.progreso,self.texto,
+            self.incidencia,fila(1,self.cancelar,self.pausa,self.volver,1),fila(1,self.mas,1),self.detalles,ancho=560),2],margen=24,espacio=15))
+    def alternar(self):
+        self.detalles.setVisible(self.detalles.isHidden())
+        self.mas.setText(tr("Ver detalles") if self.detalles.isHidden() else tr("Ocultar detalles"))
     def recuentos(self):
         r=self.owner.peticion("resumen")
         if r:
@@ -43,17 +54,20 @@ class Trabajo(QWidget):
         self.cancelar.show()
         self.volver.hide()
         self.pausa.setText(tr("Pausar"))
-        self.fase.setText(tr("Preparando…"))
+        self.fase.clear()
         self.progreso.setRange(0,0)
-        self.titulo.setText(tr("Procesando en tu equipo"))
+        self.titulo.setText(tr("Preparando"))
         self.texto.setText(tr("Se está verificando el entorno."))
-        self.incidencia.setText(tr("Las previsualizaciones se muestran una vez comprobada la privacidad."))
+        self.incidencia.setText(self.consejo())
+    def consejo(self):
+        return (tr("Esta sesión está solo en memoria. No cierres la aplicación hasta terminar.") if self.owner.memoria else
+                tr("Todo se va guardando. Puedes cerrar la aplicación y seguir otro día por donde ibas."))
     def cargar(self,a):
         p=a["progreso"]
         self.pausado=a["pausa"]
         self.pausa.setText(tr("Reanudar") if self.pausado else tr("Pausar"))
-        self.titulo.setText(tr({"analisis":"Analizando la colección","simulacion":"Calculando espacio y conflictos",
-                             "exportacion":"Copiando y verificando"}.get(a["operacion"],"Procesando")))
+        self.titulo.setText(tr({"analisis":"Ordenando tus fotos","simulacion":"Preparando las copias",
+                             "exportacion":"Creando las copias"}.get(a["operacion"],"Procesando")))
         self.fase.setText((tr("En pausa  ·  ") if self.pausado else "")+tr(p["fase"]))
         if p["total"]:
             self.progreso.setRange(0,p["total"])
@@ -64,19 +78,19 @@ class Trabajo(QWidget):
         self.contadores[1].setText(bytes_humanos(p["bytes"]+p["en_copia"]))
         self.contadores[2].setText(formato(p["incidencias"]))
         self.texto.setText(formato(p["hechos"])+(tr(" de ")+formato(p["total"]) if p["total"] else "")+
-            tr("  ·  {0} elementos/s  ·  Restante de esta fase  ",f"{p['velocidad']:.1f}")+tiempo(p["eta"]))
+            (tr("  ·  quedan unos {0} de este paso",tiempo(p["eta"])) if p["eta"] else ""))
         motor=a["motor"].get("acelerador","CPU")
         etiqueta_motor={"VULKAN":"Vulkan AMD · "+bytes_humanos(a["motor"].get("vram",0))+tr(" reservados"),
                         "CPU_RESPALDO":tr("CPU · aceleración no disponible")}.get(motor,"CPU")
         if a["motor"] and not a["motor"].get("clip"):
             etiqueta_motor=tr("Clasificación visual inactiva")
-        self.owner.conexion.setText(tr("●   Solo local   ·   ")+("GPU" if motor=="VULKAN" else "CPU"))
+        self.owner.conexion.setText(tr("Sin conexión · {0}","GPU" if motor=="VULKAN" else "CPU"))
         tasa="  ·  "+bytes_humanos(p["tasa"])+"/s" if p.get("tasa") else ""
         cabecera=tr("Solo en memoria  ") if self.owner.memoria else tr("Catálogo  ")
         self.metrica.setText(cabecera+bytes_humanos(p["tam_catalogo"])+tr("   ·   Libres  ")+bytes_humanos(p["libres"])+
           tr("   ·   Pico del catálogo  ")+bytes_humanos(p["rss_catalogo"]*1024)+
           tr("   ·   Pico de análisis  ")+bytes_humanos(max(p["rss"],a["motor"].get("rss",0))*1024)+
-          tr("\nLectura  ")+tiempo(p["lectura"])+tr("   ·   Fotos  ")+tiempo(p["ia"])+tr("   ·   Vídeo  ")+tiempo(p["video"])+
+          tr("\n{0} elementos/s   ·   Lectura  ",decimal(f"{p['velocidad']:.1f}"))+tiempo(p["lectura"])+tr("   ·   Fotos  ")+tiempo(p["ia"])+tr("   ·   Vídeo  ")+tiempo(p["video"])+
           tr("   ·   Verificación y copia  ")+tiempo(p["verificacion"])+
           "\n"+etiqueta_motor+(tr("   ·   Lectura media")+tasa if tasa else ""))
         if a["operacion"]=="exportacion":
@@ -101,10 +115,35 @@ class Trabajo(QWidget):
         else:
             self.owner.ir("Selección")
 
+class Muestra(QAbstractButton):
+    """Un círculo con los colores del tema. El elegido lleva su marca."""
+    def __init__(self,cual,ayuda,funcion):
+        super().__init__()
+        self.cual=cual
+        self.setCheckable(True)
+        self.setFixedSize(46,46)
+        self.setToolTip(ayuda)
+        self.setAccessibleName(ayuda)
+        self.setCursor(Qt.PointingHandCursor)
+        self.clicked.connect(lambda _:funcion())
+    def paintEvent(self,_):
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        r=QRectF(self.rect()).adjusted(4,4,-4,-4)
+        p.setPen(QPen(tinta("foco") if self.isChecked() or self.hasFocus() else tinta("borde_control"),2.4 if self.isChecked() else 1.2))
+        p.setBrush(QColor({OSCURO:"#36363a",CLARO:"#ffffff",NEGRO:"#000000"}[self.cual]))
+        p.drawEllipse(r)
+        if self.isChecked():
+            punto=QRectF(r.right()-13,r.bottom()-13,16,16)
+            p.setPen(Qt.NoPen)
+            p.setBrush(tinta("acento_fondo"))
+            p.drawEllipse(punto)
+            pintar(p,"hecho",punto.adjusted(3.5,3.5,-3.5,-3.5),QColor("#ffffff"),2)
+
 class Ventana(QMainWindow):
     def __init__(self,sock):
         super().__init__()
-        self.setWindowTitle(tr("Penguin Frame Sorter  ·  Archivo local"))
+        self.setWindowTitle("Penguin Frame Sorter")
         self.info={}
         self.bus=Puente(sock)
         for tecla,paso in (("Ctrl++",1),("Ctrl+=",1),("Ctrl+-",-1),("Ctrl+0",0)):
@@ -114,6 +153,9 @@ class Ventana(QMainWindow):
         self.menu_activo=False
         self.memoria=False
         self.buscar=False
+        # Solo en esta sesión. Quien comparte pantalla puede tapar lo sensible.
+        self.ocultar=False
+        self.resumen_posible=False
         self.turno=0
         self.cerrando=False
         self.timer=QTimer(self)
@@ -126,91 +168,197 @@ class Ventana(QMainWindow):
         self.bus.pedir("inicio",self.inicial)
 
     def construir(self):
-        self.setWindowTitle(tr("Penguin Frame Sorter  ·  Archivo local"))
-        lateral=QFrame()
-        lateral.setObjectName("rail")
-        lateral.setFixedWidth(220)
-        self.marca=marca=QLabel()
-        logo=etiqueta("Penguin\nFrame Sorter","h1")
-        logo.setStyleSheet("font-size:17px;letter-spacing:-.3px;")
         self.bts={}
-        self.nav=QButtonGroup(lateral)
+        # Barra lateral. Solo tres sitios.
+        self.lateral=QFrame()
+        self.lateral.setObjectName("rail")
+        self.lateral.setFixedWidth(224)
+        self.nav=QButtonGroup(self.lateral)
         self.nav.setExclusive(True)
-        def seccion(s,icono):
-            b=boton(icono+"    "+tr(s),lambda:self.ir(s),"nav")
-            if s in ("No se pudo analizar","Similares y ráfagas"):
-                b.setStyleSheet("font-size:12px;padding-left:8px;padding-right:2px;")
+        self.cuentas={}
+        def seccion(clave,rotulo,dibujo):
+            b=simbolo(boton("  "+rotulo,lambda:self.ir(clave),"nav"),dibujo)
             b.setCheckable(True)
+            n=self.cuentas[clave]=etiqueta("","menor")
+            n.setAttribute(Qt.WA_TransparentForMouseEvents)
+            b.setLayout(fila(1,n))
+            b.layout().setContentsMargins(0,0,10,0)
+            b.setMinimumHeight(38)
             self.nav.addButton(b)
-            self.bts[s]=b
+            self.bts[clave]=b
             return b
-        self.conexion=etiqueta(tr("●  Iniciando"),"menor")
-        items=[fila(marca,logo,1,espacio=12),linea(),etiqueta(tr("COLECCIÓN"),"ceja"),
-               seccion("Selección","▤"),seccion("Buscar con IA","◉"),
-               seccion("Biblioteca","▦"),seccion("Repetidas","▣"),
-               seccion("Similares y ráfagas","◈"),seccion("Todas las rutas","≡"),
-               linea(),etiqueta(tr("REVISIÓN"),"ceja"),seccion("Revisión privada","▧"),
-               seccion("Por revisar","◷"),seccion("Sin clasificar","○"),seccion("No se pudo analizar","△"),
-               seccion("Conservadas","✓"),seccion("Apartadas","−"),1]
-        nav=panel(*items,estilo="",margen=0,espacio=4)
-        scroll=QScrollArea()
-        scroll.setWidget(nav)
-        scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.configurar=boton(tr("⚙   Opciones"),self.opciones,"nav")
-        self.idioma=boton("Español" if en_ingles() else "English",self.cambiar_idioma,"preferencia")
-        self.tema=boton("",self.cambiar_tema,"preferencia")
-        self.rotular_tema()
-        self.menor=boton("A−",lambda:self.ampliar(-1),"preferencia")
-        self.mayor=boton("A+",lambda:self.ampliar(1),"preferencia")
-        self.tam=etiqueta("","menor")
-        self.tam.setAlignment(Qt.AlignCenter)
-        self.menor.setAccessibleName(tr("Reducir el tamaño de la interfaz"))
-        self.mayor.setAccessibleName(tr("Ampliar la interfaz"))
-        self.menor.setToolTip(self.menor.accessibleName()+"  ·  Ctrl+−")
-        self.mayor.setToolTip(self.mayor.accessibleName()+"  ·  Ctrl++")
-        self.medida=None
-        self.rotular_tamano()
-        lateral.setLayout(caja([(scroll,1),fila((self.menor,1),(self.tam,1),(self.mayor,1),espacio=6),
-            fila((self.idioma,1),(self.tema,1),espacio=6),linea(),
-            self.configurar,self.conexion,etiqueta(tr("1.0.1   ·   Sin conexión") if recinto.FLATPAK else tr("1.0-dev   ·   Validación"),"menor")],margen=15,espacio=8))
-        self.ubicacion=etiqueta(tr("Archivo local"),"h3")
-        self.ubicacion.setMinimumWidth(75)
-        self.ubicacion.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
-        self.priv=etiqueta(tr("●  Verificando"),"sello")
-        self.expo=boton(tr("Exportar copias"),self.exportar,"primario","exportar")
-        self.reportes=boton(tr("Informes"),self.informes,nombre="informes")
-        self.reportes.setToolTip(tr("Resumen local (.txt)")+"  ·  Ctrl+I")
-        QShortcut(QKeySequence("Ctrl+I"),self.reportes,activated=self.resumen_local).setAutoRepeat(False)
-        self.ajustes=boton(tr("Etiquetas"),self.etiquetas)
-        self.personas=boton(tr("Personas"),self.personas_ui)
-        self.ayuda=boton(tr("Guía"),self.guia)
-        banda=panel(fila((self.ubicacion,1),self.priv,self.ayuda,self.personas,self.ajustes,self.reportes,self.expo),
-                  estilo="banda",margen=13)
+        self.marca=QLabel()
+        self.conexion=etiqueta(tr("Iniciando…"),"menor")
+        self.lateral.setLayout(caja([fila(self.marca,etiqueta("Penguin\nFrame Sorter","h3"),1,espacio=10),
+            seccion("Biblioteca",tr("Carpetas"),"carpeta"),seccion("Repetidas",tr("Repetidas"),"copias"),
+            seccion("Revisar",tr("Por revisar"),"duda"),1,fila(Dibujo("escudo",16),(self.conexion,1),espacio=8)],margen=10,espacio=4))
+        self.lateral.layout().setContentsMargins(9,13,9,13)
+        self.lateral.layout().insertSpacing(1,10)
+        # Cabecera
+        self.volver=simbolo(boton("",self.atras,"plano","atras"),"atras",tr("Atrás"))
+        self.ubicacion=etiqueta("Penguin Frame Sorter","barra")
+        self.detalle=etiqueta("","menor")
+        for w in (self.ubicacion,self.detalle):
+            w.setMinimumWidth(60)
+            w.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+        self.expo=boton(tr("Crear copias"),self.exportar,"primario","exportar")
+        self.bmenu=simbolo(boton("",self.menu,"plano","menu"),"menu",tr("Menú principal (F10)"))
+        self.bmenu.setCheckable(True)
+        QShortcut(QKeySequence("F10"),self,activated=self.bmenu.click).setAutoRepeat(False)
+        QShortcut(QKeySequence("Alt+Left"),self,activated=self.volver.click).setAutoRepeat(False)
+        QShortcut(QKeySequence("Ctrl+F"),self,activated=lambda:self.galeria.buscar.setFocus()).setAutoRepeat(False)
         self.stack=QStackedWidget()
+        self.menu_flotante=self.crear_menu()
         self.portada=Portada(self)
         self.alcance=Alcance(self)
         self.galeria=Galeria(self)
         self.proceso=Trabajo(self)
         self.entrada=EntradaIA(self)
         self.visual=ResultadosIA(self)
+        self.galeria.buscar.setMinimumWidth(150)
+        self.galeria.buscar.setMaximumWidth(280)
+        titulos=QWidget()
+        titulos.setLayout(caja([1,self.ubicacion,self.detalle,1],espacio=1))
+        banda=QFrame()
+        banda.setObjectName("banda")
+        banda.setFixedHeight(56)
+        banda.setLayout(fila(self.volver,(titulos,3),(self.galeria.buscar,2),self.expo,self.bmenu,espacio=8))
+        banda.layout().setContentsMargins(16,0,12,0)
         for w in (self.portada,self.alcance,self.galeria,self.proceso,self.entrada,self.visual):
-            if w in (self.portada,self.alcance,self.entrada):
-                v=QScrollArea()
-                v.setWidgetResizable(True)
-                v.setWidget(w)
-                self.stack.addWidget(v)
-            else:
-                self.stack.addWidget(w)
+            v=QWidget()
+            v.setLayout(caja([w]))
+            v.layout().setContentsMargins(24,4,24,16)
+            if w not in (self.galeria,self.visual):
+                hoja_larga=QScrollArea()
+                hoja_larga.setWidgetResizable(True)
+                hoja_larga.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+                hoja_larga.setWidget(v)
+                v=hoja_larga
+            self.stack.addWidget(v)
         derecha=QWidget()
-        espacio=QWidget()
-        espacio.setLayout(caja([(self.stack,1)],margen=21))
-        derecha.setLayout(columna(banda,(espacio,1),espacio=0))
+        derecha.setLayout(columna(banda,(self.stack,1),espacio=0))
         w=QWidget()
-        w.setLayout(fila(lateral,(derecha,1),espacio=0))
+        w.setObjectName("fondo")
+        w.setLayout(fila(self.lateral,(derecha,1),espacio=0))
         self.setCentralWidget(w)
-        self.bts["Selección"].setChecked(True)
+        self.menu_flotante.setParent(w)
+        self.menu_flotante.hide()
+        self.aviso_flotante=QLabel(w)
+        self.aviso_flotante.setStyleSheet("background:#3d3d42;color:#ffffff;border-radius:17px;padding:8px 18px;font-weight:bold;")
+        self.aviso_flotante.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.aviso_flotante.hide()
+        self.apagar=QTimer(self.aviso_flotante)
+        self.apagar.setSingleShot(True)
+        self.apagar.timeout.connect(self.aviso_flotante.hide)
+        self.medida=None
+        self.rotular_tamano()
+        self.pagina_actual(0)
+
+    # Menú ----------------------------------------------------------------
+    def crear_menu(self):
+        """Un panel propio dentro de la ventana, no una ventana nueva."""
+        def entrada(rotulo,funcion,nombre=""):
+            return boton(rotulo,lambda:(self.cerrar_menu(),funcion()),"fila",nombre)
+        self.menor=simbolo(boton("",lambda:self.ampliar(-1),"plano"),"menos",tr("Reducir el tamaño de la interfaz")+"  ·  Ctrl+−")
+        self.mayor=simbolo(boton("",lambda:self.ampliar(1),"plano"),"mas",tr("Ampliar la interfaz")+"  ·  Ctrl++")
+        self.tam=etiqueta("","h3")
+        self.tam.setAlignment(Qt.AlignCenter)
+        self.tam.setMinimumWidth(52)
+        self.temas={t:Muestra(t,ayuda,lambda t=t:self.cambiar_tema(t)) for t,ayuda in
+                    ((OSCURO,tr("Tema oscuro")),(CLARO,tr("Tema claro")),(NEGRO,tr("Tema negro para pantallas OLED")))}
+        self.idioma=entrada("Español" if en_ingles() else "English",self.cambiar_idioma)
+        self.bts["Selección"]=entrada(tr("Cambiar de carpeta…"),lambda:self.ir("Selección"))
+        self.bts["Buscar con IA"]=entrada(tr("Buscar sin guardar nada…"),lambda:self.ir("Buscar con IA"))
+        self.ajustes=entrada(tr("Gestionar carpetas…"),self.etiquetas)
+        self.personas=entrada(tr("Personas…"),self.personas_ui)
+        self.reportes=entrada(tr("Informes…"),self.informes,"informes")
+        self.configurar=entrada(tr("Opciones"),self.opciones)
+        self.ayuda=entrada(tr("Guía rápida"),self.guia)
+        self.acerca=entrada(tr("Acerca de"),self.creditos)
+        QShortcut(QKeySequence("Ctrl+I"),self,activated=self.resumen_local).setAutoRepeat(False)
+        self.rotular_tema()
+        tamanos_menu=fila(etiqueta(tr("Tamaño"),""),1,self.menor,self.tam,self.mayor,espacio=2)
+        tamanos_menu.setContentsMargins(12,0,4,0)
+        m=panel(fila(1,*self.temas.values(),1,espacio=18),linea(),tamanos_menu,self.idioma,linea(),self.bts["Selección"],self.bts["Buscar con IA"],self.ajustes,
+                self.personas,self.reportes,linea(),self.configurar,self.ayuda,self.acerca,estilo="menu",margen=8,espacio=2)
+        m.setFixedWidth(280)
+        sombra=QGraphicsDropShadowEffect(m)
+        sombra.setBlurRadius(28)
+        sombra.setOffset(0,5)
+        sombra.setColor(QColor(0,0,0,110))
+        m.setGraphicsEffect(sombra)
+        return m
+    def menu(self):
+        if self.menu_flotante.isVisible():
+            self.cerrar_menu()
+            return
+        m=self.menu_flotante
+        m.adjustSize()
+        m.move(self.centralWidget().width()-m.width()-12,54)
+        m.show()
+        m.raise_()
+        self.bmenu.setChecked(True)
+        QApplication.instance().installEventFilter(self)
+        next(b for b in m.findChildren(QPushButton) if b.isVisible() and b.isEnabled()).setFocus()
+    def cerrar_menu(self):
+        QApplication.instance().removeEventFilter(self)
+        self.menu_flotante.hide()
+        self.bmenu.setChecked(False)
+    def eventFilter(self,obj,ev):
+        # Solo mientras el menú está abierto. Esc o un clic fuera lo cierran.
+        if ev.type()==QEvent.KeyPress and ev.key()==Qt.Key_Escape:
+            self.cerrar_menu()
+            self.bmenu.setFocus()
+            return True
+        if ev.type()==QEvent.MouseButtonPress and isinstance(obj,QWidget) and obj is not self.bmenu and \
+                obj is not self.menu_flotante and not self.menu_flotante.isAncestorOf(obj):
+            self.cerrar_menu()
+        return super().eventFilter(obj,ev)
+    def resizeEvent(self,ev):
+        super().resizeEvent(ev)
+        if hasattr(self,"menu_flotante") and self.menu_flotante.isVisible():
+            self.cerrar_menu()
+    def burbuja(self,texto):
+        """Aviso breve que desaparece solo."""
+        q=self.aviso_flotante
+        q.setText(texto)
+        q.adjustSize()
+        q.move((self.centralWidget().width()+self.lateral.width()*self.lateral.isVisible()-q.width())//2,
+               self.centralWidget().height()-q.height()-64)
+        q.show()
+        q.raise_()
+        self.apagar.start(3200)
+
+    # Cabecera ------------------------------------------------------------
+    def encabezar(self,titulo,detalle="",atras=False):
+        self.ubicacion.setText(titulo)
+        self.detalle.setText(detalle)
+        self.detalle.setVisible(bool(detalle))
+        self.volver.setVisible(atras)
+    def pagina_actual(self,i):
+        """Cambiar de página con su título. La galería pone el suyo."""
+        self.stack.setCurrentIndex(i)
+        carpeta=mostrar(self.origen.rsplit("/",1)[-1])
+        if i!=2:
+            self.encabezar(*{0:("Penguin Frame Sorter","",False),
+                1:(tr("Qué carpetas incluir"),carpeta,True),
+                3:(tr("Trabajando"),carpeta,False),
+                4:(tr("Buscar sin guardar nada"),"",True),
+                5:(tr("Resultados"),carpeta,False)}[i])
         self.navegacion()
+    def atras(self):
+        i=self.stack.currentIndex()
+        if i==2:
+            self.galeria.atras()
+        elif i==1:
+            self.ir("Biblioteca") if self.disponible else self.nuevo()
+        elif i==4:
+            self.pagina_actual(0)
+    def marcar_seccion(self,clave):
+        self.nav.setExclusive(False)
+        for k in ("Biblioteca","Repetidas","Revisar"):
+            self.bts[k].setChecked(k==clave)
+        self.nav.setExclusive(True)
 
     def event(self,ev):
         # Otra pantalla u otra escala del escritorio con la ventana abierta.
@@ -223,7 +371,7 @@ class Ventana(QMainWindow):
         if (k,todos)==self.medida:
             return
         self.medida=(k,todos)
-        self.marca.setPixmap(icono_pfsorter(42,k/100))
+        self.marca.setPixmap(icono_pfsorter(32,k/100))
         self.tam.setText(f"{k} %")
         self.menor.setEnabled(k>todos[0])
         self.mayor.setEnabled(k<todos[-1])
@@ -239,14 +387,14 @@ class Ventana(QMainWindow):
         self.rotular_tamano()
 
     def rotular_tema(self):
-        self.tema.setText("◐  "+tr("Oscuro") if tema_claro() else "☀  "+tr("Claro"))
-        self.tema.setToolTip(tr("Usar el tema oscuro") if tema_claro() else tr("Usar el tema claro"))
-        self.tema.setAccessibleName(self.tema.toolTip())
+        for t,b in self.temas.items():
+            b.setChecked(t==tema())
 
-    def cambiar_tema(self):
-        aplicar_tema(not tema_claro())
+    def cambiar_tema(self,nuevo):
+        aplicar_tema(nuevo)
         self.rotular_tema()
-        self.galeria.lista.viewport().update()
+        for w in (self.galeria.lista,self.galeria.cuadricula):
+            w.viewport().update()
 
     def cambiar_idioma(self):
         # Rebuild only the idle, pre-collection screen. The supervisor, IPC
@@ -290,10 +438,7 @@ class Ventana(QMainWindow):
             self.portada.trabajo.setText(catalogo)
         self.portada.cargar(a)
         self.entrada.cargar(a)
-        self.priv.setText(tr("●  Red bloqueada"))
-        self.conexion.setText(tr("●   Solo local   ·   CPU"))
-        self.conexion.setObjectName("conexion")
-        self.conexion.style().polish(self.conexion)
+        self.conexion.setText(tr("Sin conexión · {0}","CPU"))
         self.configurar.setEnabled(True)
 
     def fallo(self,c):
@@ -303,10 +448,9 @@ class Ventana(QMainWindow):
                 self.timer.stop()
                 self.turno+=1
                 self.pidiendo=self.trabajando=False
-                self.stack.setCurrentIndex(1)
+                self.pagina_actual(1)
             elif self.disponible and self.stack.currentIndex()==2:
-                self.stack.setCurrentIndex(1)
-                self.bts["Selección"].setChecked(True)
+                self.pagina_actual(1)
             self.invalidar()
         dialogo_error(self,c)
 
@@ -321,13 +465,20 @@ class Ventana(QMainWindow):
         for k,b in self.bts.items():
             b.setEnabled(not self.trabajando and (k=="Buscar con IA" or not self.buscar and
                          (k=="Selección" or self.disponible)))
-        self.reportes.setVisible((self.disponible or self.resumen_listo) and not self.trabajando)
-        for b in (self.expo,self.ajustes,self.personas):
-            b.setVisible(self.disponible and not self.trabajando and not (b is self.expo and self.memoria))
+        i=self.stack.currentIndex()
+        dentro=self.disponible and not self.trabajando and not self.buscar
+        self.lateral.setVisible(dentro and i in (1,2))
+        self.galeria.buscar.setVisible(dentro and i==2)
+        self.resumen_posible=(self.disponible or self.resumen_listo) and not self.trabajando
+        self.reportes.setVisible(self.resumen_posible)
+        self.expo.setVisible(dentro and i==2 and not self.memoria)
+        self.ajustes.setVisible(dentro)
+        self.personas.setVisible(dentro and bool(self.galeria.res.get("personas")))
+        self.bts["Selección"].setVisible(bool(self.origen) and not self.buscar)
+        self.bts["Buscar con IA"].setVisible(not self.buscar)
         self.configurar.setEnabled(bool(self.info) and not self.trabajando)
         self.idioma.setEnabled(not self.origen and not self.trabajando)
-        self.idioma.setToolTip(tr("Elige el idioma antes de abrir una colección.") if not self.origen else
-            tr("Para cambiar el idioma, vuelve a Selección y pulsa Cambiar origen."))
+        self.idioma.setToolTip("" if not self.origen else tr("Para cambiar el idioma, vuelve antes a la pantalla de inicio."))
     def elegir(self,campo,titulo,indice=0,sobre=None):
         if self.info.get("elegible"):
             # The desktop shows its own window. Only the folder chosen there
@@ -380,7 +531,6 @@ class Ventana(QMainWindow):
         self.alcance.frase.setText("")
         self.buscar=False
         self.memoria=False
-        self.priv.setText(tr("●  Red bloqueada"))
         self.origen=self.trabajo=""
         self.invalidar()
         self.portada.solo.setChecked(False)
@@ -400,9 +550,7 @@ class Ventana(QMainWindow):
         self.alcance.ambito=""
         self.alcance.base=""
         self.alcance.etiqueta.clear()
-        self.stack.setCurrentIndex(0)
-        self.ubicacion.setText(tr("Archivo local"))
-        self.bts["Selección"].setChecked(True)
+        self.pagina_actual(0)
         if buscaba:
             self.ir("Buscar con IA")
         return True
@@ -415,13 +563,10 @@ class Ventana(QMainWindow):
         self.buscar=buscar
         self.menu_activo=True
         self.memoria=r["memoria"]
-        self.priv.setText(tr("●  Solo RAM · Sin red") if self.memoria else tr("●  Red bloqueada"))
         self.origen=(self.entrada if buscar else self.portada).origen.text().rstrip("/")
         self.trabajo="" if buscar else self.portada.trabajo.text().rstrip("/")
-        self.ubicacion.setText("▸   "+mostrar(self.origen.rsplit("/",1)[-1]))
         self.alcance.cargar(r)
-        self.stack.setCurrentIndex(1)
-        self.navegacion()
+        self.pagina_actual(1)
     def ir(self,vista):
         if self.trabajando:
             return
@@ -430,38 +575,41 @@ class Ventana(QMainWindow):
                 return
             if self.origen:
                 if self.alcance.pendientes:
-                    self.bts["Selección"].setChecked(True)
                     self.fallo("REVISAR_RAICES")
                     return
                 origen,ramas=self.origen,sorted(self.alcance.raices)
                 sello=self.alcance.ambito
                 cambio=self.alcance.cambio
-                if not confirmar(self,tr("Buscar con IA"),
+                if not confirmar(self,tr("Buscar sin guardar nada"),
                     tr("Se cerrará la colección actual. Se conservarán el origen y las exclusiones para revisarlos. Las decisiones de una sesión solo en memoria se perderán."),
                     tr("Continuar")) or not self.nuevo(True):
-                    if self.stack.currentIndex()==2:
-                        self.bts[self.galeria.vista_actual].setChecked(True)
-                    else:
-                        self.bts["Selección"].setChecked(True)
                     return
                 self.entrada.origen.setText(origen)
                 self.entrada.fijar((origen,ramas,sello,cambio))
             if not self.entrada.origen.text():
                 self.entrada.origen.setText(self.portada.origen.text())
             self.portada.clave.setText("")
-            self.bts[vista].setChecked(True)
-            self.stack.setCurrentIndex(4)
+            self.pagina_actual(4)
             self.entrada.validar()
             self.entrada.frase.setFocus()
             return
-        self.bts[vista].setChecked(True)
         if vista=="Selección":
             self.entrada.vaciar()
             self.galeria.vaciar()
-            self.stack.setCurrentIndex(1 if self.origen else 0)
+            self.pagina_actual(1 if self.origen else 0)
         elif self.disponible:
-            self.stack.setCurrentIndex(2)
-            self.galeria.cargar(vista)
+            g=self.galeria
+            self.pagina_actual(2)
+            if vista in ("Biblioteca","Revisar"):
+                self.marcar_seccion(vista)
+                g.ir_a(("inicio",) if vista=="Biblioteca" else ("revisar",),False)
+            elif vista=="Repetidas":
+                self.marcar_seccion(vista)
+                g.ir_a(g.sitio(vista),False)
+            else:
+                self.marcar_seccion("Revisar")
+                g.camino=[("revisar",)]
+                g.colocar(("dudas",) if vista=="Por revisar" else g.sitio(vista))
 
     def ejecutar(self,op,**kw):
         self.resumen_listo=False
@@ -474,13 +622,12 @@ class Ventana(QMainWindow):
             self.disponible=False
         else:
             self.galeria.vaciar()
-        self.navegacion()
         if self.buscar:
             self.visual.preparar(kw["frase"])
             self.alcance.frase.setText("")
-            self.stack.setCurrentIndex(5)
+            self.pagina_actual(5)
         else:
-            self.stack.setCurrentIndex(3)
+            self.pagina_actual(3)
         self.enviar_estado(op,**kw)
 
     def editar_busqueda(self):
@@ -491,7 +638,7 @@ class Ventana(QMainWindow):
         texto=self.visual.frase.text()
         self.visual.vaciar()
         self.fin()
-        self.stack.setCurrentIndex(1)
+        self.pagina_actual(1)
         self.alcance.frase.setText(texto)
         self.alcance.aplicar(self.alcance.raices)
 
@@ -515,7 +662,7 @@ class Ventana(QMainWindow):
             if error or not a.get("busqueda"):
                 self.fin()
                 self.visual.vaciar()
-                self.stack.setCurrentIndex(1)
+                self.pagina_actual(1)
                 if error:
                     self.fallo(error)
                 return
@@ -555,18 +702,23 @@ class Ventana(QMainWindow):
         self.trabajando=False
         self.navegacion()
     def resultados(self,vista=None):
+        """Volver a leer las cuentas. Sin vista, seguir en el mismo sitio."""
         d=self.peticion("resumen")
-        if d is None:
+        r=self.peticion("rejilla") if d is not None else None
+        if r is None:
             return
-        self.galeria.actualizar_resumen(d)
-        self.stack.setCurrentIndex(2)
+        g=self.galeria
+        g.actualizar_resumen(d,r)
+        self.cuentas["Repetidas"].setText(formato(r["repetidas"]) if r["repetidas"] else "")
+        pendientes=sum(r["revisar"].values())
+        self.cuentas["Revisar"].setText(formato(pendientes) if pendientes else "")
         if vista:
-            self.bts[vista].setChecked(True)
-        self.galeria.cargar(vista)
-        if vista and d["pos"] and d["pos"]<self.galeria.total:
-            self.galeria.pos=d["pos"]//self.galeria.pag*self.galeria.pag
-            self.galeria.cargar()
-            self.galeria.lista.setCurrentRow(d["pos"]%self.galeria.pag)
+            self.ir(vista)
+            return
+        self.pagina_actual(2)
+        alto=g.lista.verticalScrollBar().value()
+        g.mostrar()
+        QTimer.singleShot(0,lambda:g.lista.verticalScrollBar().setValue(alto))
 
     def exportar(self):
         if self.memoria:
@@ -586,7 +738,7 @@ class Ventana(QMainWindow):
         if Personas(self).exec_():
             self.resultados()
     def resumen_local(self):
-        if self.trabajando or not self.reportes.isVisible():
+        if self.trabajando or not self.resumen_posible:
             return
         a=self.peticion("cifras",ingles=en_ingles())
         if a is None:
@@ -626,19 +778,13 @@ class Ventana(QMainWindow):
         d.setWindowTitle(tr("Informes del catálogo"))
         d.setMinimumWidth(490)
         def abrir(op):
-            if op=="medicion":
-                a=self.peticion("medicion")
-                if a:
-                    Medicion(self,a).exec_()
-                return
             if confirmar(self,tr("Informe privado"),tr("Se mostrarán nombres, rutas y detalles de verificación. Comprueba que tu pantalla es privada."),tr("Ver informe")):
                 Informe(self,op).exec_()
         detalle_destino=boton(tr("Destino y verificación de cada ruta"),lambda:abrir("informe"))
         detalle_destino.setVisible(not self.memoria)
         d.setLayout(caja([etiqueta(tr("Recuento del perfil"),"h2"),
              etiqueta(tr("{0} entradas inventariadas · {1} medios\n{2} contenidos · {3} copias adicionales\n{4} conjuntos · {5} etiquetas aceptadas\n{6} rutas con enlaces físicos\n{7} análisis fallidos o pendientes\n\nSuma de las rutas {8}\nPor inodo compartido {9}",r['totales'], r['rutas'], r['principales'], r['adicionales'], r['conjuntos'], r['etiquetas'], r['enlaces'], r['pendientes'], bytes_humanos(r['bytes']), bytes_humanos(r['ocupacion'])),"texto",True),
-              fila(boton(tr("Calidad por categoría"),lambda:abrir("medicion")),
-                   boton(tr("Rendimiento"),lambda:Rendimiento(self,r).exec_() if r.get("rendimiento") else None)),
+              boton(tr("Rendimiento"),lambda:Rendimiento(self,r).exec_() if r.get("rendimiento") else None),
               boton(tr("Resumen local (.txt)"),self.resumen_local,"primario","resumenLocal"),
               boton(tr("Incidencias y omisiones"),lambda:abrir("incidencias")),
               detalle_destino,fila(1,boton(tr("Cerrar"),d.accept))],margen=21,espacio=15))
@@ -655,6 +801,23 @@ class Ventana(QMainWindow):
             (tr("\n\nSe desactiva el OCR porque hay intercambio a disco o no se pudo comprobar su estado.") if a["swap"] else "")+
             tr("\n\nPillow, libheif y libjxl para imágenes, LibRaw para RAW y FFmpeg para vídeo. Se muestrean secuencias compatibles. El resultado depende del códec y el archivo."
             "\n\nPara recuperar modelos abre Opciones antes de elegir una colección. Puedes usar una carpeta «modelos» completa de otra copia verificada de esta versión. Los pesos se validan por SHA-256 sin descargas."))
+
+    def creditos(self):
+        d=QDialog(self)
+        d.setWindowTitle(tr("Acerca de"))
+        d.setMinimumWidth(420)
+        logo=QLabel()
+        logo.setPixmap(icono_pfsorter(96,3))
+        def centro(t,nombre):
+            q=etiqueta(t,nombre,True)
+            q.setAlignment(Qt.AlignCenter)
+            return q
+        logo.setAlignment(Qt.AlignCenter)
+        d.setLayout(caja([logo,centro("Penguin Frame Sorter","h1"),centro(tr("Versión {0}",VERSION),"h3"),
+            centro(tr("Ordena fotos y vídeos por temas en tu equipo, sin conexión y sin tocar los originales."),"texto"),
+            centro(tr("Un proyecto de CyberDi3go. Software libre con licencia GPL-3.0-or-later, sin ninguna garantía."),"menor"),
+            fila(1,boton(tr("Modelos y formatos"),self.info_modelos),boton(tr("Cerrar"),d.accept,"primario"),1)],margen=28,espacio=14))
+        d.exec_()
 
     def importar_modelos(self):
         dlg=Selector(self,tr("Elegir carpeta local de modelos"),self.info.get("inicio","/"))
@@ -751,7 +914,7 @@ def mostrar_interfaz(sock,fallo):
     comprobar(not B.sin_conexiones())
     vigencia()
     app.setStyle("Fusion")
-    aplicar_tema(False)
+    aplicar_tema(OSCURO)
     app.setWindowIcon(icono_ventanas())
     escudo=SinPortapapeles()
     app.installEventFilter(escudo)

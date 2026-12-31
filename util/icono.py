@@ -11,7 +11,7 @@ def trazos():
             or not isinstance(a[1].targets[0],ast.Name) or a[1].targets[0].id!="TRAZOS"):
         raise ValueError("Se esperaba un dibujo constante")
     datos=ast.literal_eval(a[1].value)
-    if type(datos)!=tuple or len(datos)!=9:
+    if type(datos)!=tuple or not 1<=len(datos)<=32:
         raise ValueError("Capas del icono")
     for color,contorno in datos:
         if not re.fullmatch(r"#[0-9A-F]{6}",color) or not 3<=len(contorno)<=24:

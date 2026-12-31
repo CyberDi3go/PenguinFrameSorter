@@ -1,6 +1,6 @@
 """Diálogos de simulación, informes privados, personas y categorías."""
 from estilo import *
-from conceptos import CATEGORIAS,ramas_copias
+from conceptos import ramas_copias
 
 class Rendimiento(QDialog):
     def __init__(self,owner,res):
@@ -44,51 +44,49 @@ class Rendimiento(QDialog):
             linea(),*aux,fila(1,boton(tr("Volver"),self.accept,"primario"))],margen=20,espacio=10))
 
 class Copias(QDialog):
+    """Paso 1. Qué copiar y dónde. Nothing is written yet."""
     def __init__(self,owner):
         super().__init__(owner)
         self.owner=owner
-        self.setWindowTitle(tr("Penguin Frame Sorter  ·  Exportar copias"))
-        self.setMinimumWidth(580)
-        self.destino=campo(tr("Carpeta local independiente"))
+        self.setWindowTitle(tr("Crear copias"))
+        self.setMinimumWidth(600)
+        self.destino=campo(tr("Carpeta vacía, fuera de tus fotos"))
         self.destino.setText(owner.destino)
         self.ruta_autorizada=None
         if owner.info.get("carpetas_fp"):
             self.autorizar()
             self.destino.setReadOnly(True)
             self.destino.setPlaceholderText(tr("Elige una carpeta vacía"))
-        self.anio=QCheckBox(tr("Crear subcarpetas por año y mes de captura"))
-        self.carpetas_en=QCheckBox(tr("Carpetas en inglés"))
-        self.carpetas_en.setToolTip(tr("Solo para las carpetas nuevas. Conserva los nombres de los archivos. Al reanudar, usa la misma opción."))
-        self.priv=QCheckBox(tr("Incluir privadas por separado"))
-        self.temas=QCheckBox(tr("Mostrar temas en sus carpetas"))
-        self.temas.setEnabled(False)
-        self.priv.toggled.connect(self.autorizacion)
-        self.ok=boton(tr("Simular"),self.simular,"primario")
+        self.anio=QCheckBox()
+        self.anio.setAccessibleName(tr("Separar por año y mes"))
+        self.priv=QCheckBox()
+        self.priv.setAccessibleName(tr("Incluir los documentos y lo sensible"))
+        self.ok=boton(tr("Siguiente"),self.simular,"primario")
         self.destino.textChanged.connect(self.validar_destino)
         self.validar_destino()
         r=owner.galeria.res
-        datos=(formato(r["principales"])+tr(" principales   ·   ")+formato(r["adicionales"])+tr(" adicionales   ·   ")+
-                formato(r["tipos"].get("aux",0))+tr(" auxiliares"))
-        self.setLayout(caja([etiqueta(tr("Simular la exportación"),"h2"),etiqueta(datos,"texto",True),
-            etiqueta(tr("Destino de las copias"),"h3"),fila(self.destino,boton(
-                tr("Elegir…"),self.elegir,nombre="copias")),
-            fila(self.anio,1,self.carpetas_en),linea(),etiqueta(formato(r["privadas"])+tr(" contenidos protegidos"),"h3"),
-            fila(self.priv,1,self.temas),etiqueta(tr("Sin autorización quedarán pendientes. Las copias conservan la ubicación si existe. Ni las copias ni los nombres de las carpetas están cifrados."),"menor",True),
-            etiqueta(tr("La colección completa puede necesitar tanto espacio como todas sus rutas juntas. La simulación no escribe en el destino."),"cuidado",True),
-            fila(boton(tr("Cancelar"),self.reject),1,self.ok)],margen=23,espacio=15))
+        self.priv.setChecked(bool(r["privadas"]))
+        sensibles=None
+        if r["privadas"]:
+            sensibles=renglon(tr("Incluir los documentos, vídeos y otro contenido sensible"),
+                tr("Son {0}. Irán dentro de «{1}», también por temas y sin cifrar.",formato(r["privadas"]),ramas_copias(en_ingles())[0]),self.priv)
+        self.setLayout(caja([fila(etiqueta(tr("Crear copias ordenadas"),"h2"),1,etiqueta(tr("Paso 1 de 2"),"menor")),
+            etiqueta(tr("Se crea una carpeta nueva con tus fotos por temas. Los originales no se mueven, no se cambian y no se borran."),"texto",True),
+            lista(renglon(tr("Guardar en"),self.destino,boton(tr("Elegir…"),self.elegir,nombre="copias"),"carpeta"),
+                  renglon(tr("Separar por año y mes"),tr("Dentro de cada tema, según la fecha de la foto."),self.anio),
+                  sensibles),
+            etiqueta(tr("Las {0} copias repetidas irán a «{1}» y en cada tema quedará una sola. Si algún día quieres liberar espacio, bastará con borrar esa carpeta.",
+                formato(r["adicionales"]),ramas_copias(en_ingles())[2]),"texto",True) if r["adicionales"] else None,
+            1,fila(boton(tr("Cancelar"),self.reject),1,self.ok)],margen=24,espacio=16))
     def autorizar(self):
         info=self.owner.info
         self.ruta_autorizada=info["carpetas_fp"][2] if info["montadas_fp"][2] else ""
     def elegir(self):
-        self.owner.elegir(self.destino,tr("Destino local"),2,self)
+        self.owner.elegir(self.destino,tr("Dónde guardar las copias"),2,self)
         if self.ruta_autorizada is not None:
             self.autorizar()
             self.destino.setText(self.ruta_autorizada)
             self.validar_destino()
-    def autorizacion(self,incluir):
-        if not incluir:
-            self.temas.setChecked(False)
-        self.temas.setEnabled(incluir)
     def validar_destino(self):
         valida=ruta_valida(self.destino.text()) and (
             self.ruta_autorizada is None or self.destino.text()==self.ruta_autorizada)
@@ -100,47 +98,56 @@ class Copias(QDialog):
             return
         self.owner.destino=self.destino.text().rstrip("/")
         self.accept()
+        privadas=self.priv.isChecked()
         QTimer.singleShot(0,lambda:self.owner.ejecutar("simular",destino=self.owner.destino,
-             fecha=self.anio.isChecked(),privados=self.priv.isChecked(),temas_privados=self.temas.isChecked(),
-             carpetas_en=self.carpetas_en.isChecked()))
+             fecha=self.anio.isChecked(),privados=privadas,temas_privados=privadas,carpetas_en=en_ingles()))
 
 class Simulacion(QDialog):
+    """Paso 2. The exact plan, checked without writing, and its consent."""
     def __init__(self,owner,d):
         super().__init__(owner)
         self.owner=owner
         self.d=d
-        self.setWindowTitle(tr("Confirmación de copias"))
-        self.resize(730,670)
+        self.setWindowTitle(tr("Revisar las copias"))
+        self.resize(680,640)
         c=d["cuentas"]
         n=lambda k:formato(c.get(k,0))
-        resumen=(tr("{0} principales    ·    {1} adicionales    ·    {2} auxiliares\n{3} conjuntos    ·    {4} etiquetas    ·    {5} relaciones por revisar\n{6} relaciones se conservarán mediante el catálogo entre carpetas distintas\n{7} colisiones resueltas con subcarpetas    ·    {8} incidencias pendientes",n('principales'), n('adicionales'), n('aux'), n('conjuntos'), n('etiquetas'), n('logicas'), n('separadas'), n('colisiones'), n('pendientes')))
-        self.continuar=QCheckBox(tr("Reanudar y verificar de nuevo las salidas existentes"))
+        resumen=tr("{0} en su tema   ·   {1} repetidas apartadas   ·   {2} archivos auxiliares",n("principales"),n("adicionales"),n("aux"))
+        notas=[]
+        if c.get("pendientes"):
+            notas.append(tr("{0} archivos no se copiarán porque no se pudieron leer o no son fotos ni vídeos. Están en Informes.",n("pendientes")))
+        if c.get("incompatibles"):
+            notas.append(tr("Hay nombres demasiado largos para ese disco. Elige otra carpeta."))
+        self.continuar=QCheckBox(tr("Seguir con las copias que quedaron a medias"))
         self.continuar.setVisible(bool(d["reanudar"]))
         self.continuar.setChecked(bool(d["reanudar"]))
         self.continuar.toggled.connect(self.cambiar_ruta)
-        self.ruta=etiqueta("","texto",True)
+        self.ruta=etiqueta("","menor",True)
         self.privado=etiqueta("","ambar",True)
-        self.permiso=QCheckBox(tr("Confirmo el destino privado sin cifrar y los temas visibles") if d["temas_privados"]
-                                else tr("Confirmo el destino del grupo privado sin cifrar"))
+        self.permiso=QCheckBox(tr("Entiendo que el contenido sensible quedará sin cifrar"))
         self.permiso.setVisible(bool(d["privados"]))
         self.permiso.toggled.connect(self.refrescar)
         self.lista=QListWidget()
-        self.lista.setMinimumHeight(78)
-        self.arbol=boton(tr("Ver árbol"),self.abrir_arbol)
+        self.lista.setMinimumHeight(96)
+        self.arbol=boton(tr("Ver todo"),self.abrir_arbol)
         self.arbol.setEnabled(bool(d["arbol"]))
         for k,v in sorted(d["arbol"].items()):
-            self.lista.addItem(f"  {formato(v):>7}     {k}/")
+            self.lista.addItem(f"{k}   ·   {formato(v)}")
         self.bytes=etiqueta("","h3",True)
+        self.cabe=etiqueta("","verde")
         self.crear=boton(tr("Crear copias"),self.iniciar,"primario")
-        self.setLayout(caja([etiqueta(tr("Comprueba las copias previstas"),"h2"),self.continuar,
-             self.ruta,etiqueta(resumen,"menor",True),self.lista,fila((self.bytes,1),self.arbol),
-             etiqueta(tr("Sistema {0} · margen {1}. Se verifican bytes, fecha de modificación y atributos. Creación, cambio de estado, permisos y precisión pueden variar.",d['fs'], bytes_humanos(c['margen'])),"menor",True),
-             linea(),self.privado,self.permiso,
-             fila(boton(tr("Cancelar"),self.reject),1,self.crear)],margen=21,espacio=12))
+        self.setLayout(caja([fila(etiqueta(tr("Revisar las copias"),"h2"),1,etiqueta(tr("Paso 2 de 2"),"menor")),
+             etiqueta(tr("Comprobado sin escribir nada."),"texto"),self.continuar,
+             lista(renglon(tr("Guardar en"),self.ruta,None,"carpeta"),
+                   renglon(resumen,tr("Cada copia se compara byte a byte con su original."),None,"copias"),
+                   renglon(self.bytes,self.cabe,None,"hecho")),
+             fila(etiqueta(tr("Carpetas que se crearán"),"h3"),1,self.arbol),(self.lista,1),
+             etiqueta("\n".join(notas),"ambar",True) if notas else None,self.privado,self.permiso,
+             fila(boton(tr("Cancelar"),self.reject),1,self.crear)],margen=24,espacio=13))
         self.refrescar()
     def abrir_arbol(self):
         v=QDialog(self)
-        v.setWindowTitle(tr("Árbol de carpetas previsto"))
+        v.setWindowTitle(tr("Carpetas que se crearán"))
         v.resize(865,600)
         l=QTreeWidget()
         l.setHeaderLabels([tr("Carpeta o identificador de ruta"),tr("Tipo"),tr("Tamaño")])
@@ -169,11 +176,11 @@ class Simulacion(QDialog):
             cuenta.setText(tr("{0} – {1} de {2}",formato(pos + 1), formato(pos + len(r['filas'])), formato(r['total'])))
             ant.setEnabled(pos>0)
             sig.setEnabled(pos+len(r["filas"])<r["total"])
-        ant=boton("‹",lambda:ver(pos-120))
-        sig=boton("›",lambda:ver(pos+120))
+        ant=simbolo(boton("",lambda:ver(pos-120),"plano"),"atras",tr("Página anterior"))
+        sig=simbolo(boton("",lambda:ver(pos+120),"plano"),"sigue",tr("Página siguiente"))
         v.setLayout(caja([etiqueta(tr("Carpetas que se crearán"),"h2"),
-            etiqueta(tr("Cada página muestra hasta 120 rutas. Los nombres se conservan al copiar y se ocultan en esta simulación."),"menor",True),
-            l,fila(ant,cuenta,sig,1,boton(tr("Volver"),v.accept,"primario"))],margen=20))
+            etiqueta(tr("Los nombres se conservan al copiar. Aquí se muestra solo su identificador."),"menor",True),
+            l,fila(ant,cuenta,sig,1,boton(tr("Volver"),v.accept,"primario"))],margen=24))
         ver(0)
         v.exec_()
         v.deleteLater()
@@ -187,11 +194,17 @@ class Simulacion(QDialog):
         path=d["destino"]+"/PenguinFrameSorter-"+(d["reanudar"] if re else d["id"])
         self.ruta.setText(mostrar(path))
         req=c["necesarios"] if re else c["asignacion"]+c["margen"]
-        self.bytes.setText(tr("Necesarios ")+bytes_humanos(req)+tr("   ·   Disponibles ")+bytes_humanos(c["libres"]))
-        self.privado.setText((tr("Destino privado\n")+mostrar(path)+"/"+ramas_copias(d["carpetas_en"])[0]+"/") if d["privados"] else
-            tr("{0} rutas privadas sin autorización. Si quedan pendientes, el informe indicará una exportación incompleta.",c.get('sin_autorizar', 0)))
-        self.crear.setText(tr("Reanudar copias") if re else tr("Crear copias"))
-        self.crear.setEnabled((not d["privados"] or self.permiso.isChecked()) and c["libres"]>=req and
+        cabe=c["libres"]>=req
+        self.bytes.setText(tr("Necesita {0}",bytes_humanos(req)))
+        self.cabe.setText(tr("Cabe. Hay {0} libres.",bytes_humanos(c["libres"])) if cabe else
+                          tr("No cabe. Solo hay {0} libres.",bytes_humanos(c["libres"])))
+        self.cabe.setObjectName("verde" if cabe else "ambar")
+        self.cabe.style().polish(self.cabe)
+        faltan=c.get("sin_autorizar",0)
+        self.privado.setText(tr("{0} elementos sensibles no se copiarán porque no los has incluido.",formato(faltan)) if faltan else "")
+        self.privado.setVisible(bool(faltan))
+        self.crear.setText(tr("Seguir copiando") if re else tr("Crear copias"))
+        self.crear.setEnabled((not d["privados"] or self.permiso.isChecked()) and cabe and
                          not c.get("incompatibles") and bool(d["arbol"]))
     def iniciar(self):
         d=self.d
@@ -293,21 +306,21 @@ class Etiquetas(QDialog):
     def __init__(self,owner):
         super().__init__(owner)
         self.owner=owner
-        self.setWindowTitle(tr("Ajustes de la colección"))
+        self.setWindowTitle(tr("Gestionar carpetas"))
         self.setMinimumWidth(460)
         self.d={k:(n,u) for k,n,u in owner.galeria.res["categorias"]}
-        self.lista=opciones([(nombre_categoria(k,n),k) for k,(n,_) in self.d.items()]+[(tr("+ Nueva etiqueta"),0)])
-        self.nuevo=campo(tr("Nombre de la etiqueta"))
+        self.lista=opciones([(nombre_categoria(k,n),k) for k,(n,_) in self.d.items()]+[(tr("+ Carpeta nueva"),0)])
+        self.nuevo=campo(tr("Nombre de la carpeta"))
         self.umbral=QDoubleSpinBox()
         self.umbral.setDecimals(2)
         self.umbral.setSingleStep(.04)
         self.umbral.setRange(.32,.96)
         self.lista.currentIndexChanged.connect(self.cargar)
         self.cargar()
-        self.setLayout(caja([etiqueta(tr("Etiquetas y umbrales"),"h2"),self.lista,self.nuevo,
-             fila(etiqueta(tr("Aceptar a partir de")),self.umbral),
-             etiqueta(tr("El valor indica evidencia relativa, sin equivalencia con una probabilidad de acierto. Los casos con menos evidencia seguirán como candidatos."),"menor",True),
-             etiqueta(tr("Las etiquetas personales requieren confirmación. La protección privada sigue activa aunque se cambie el nombre."),"cuidado",True),
+        self.setLayout(caja([etiqueta(tr("Gestionar carpetas"),"h2"),self.lista,self.nuevo,
+             fila(etiqueta(tr("Seguridad mínima de la IA")),self.umbral),
+             etiqueta(tr("Con un valor más alto acierta más y deja más fotos en Por revisar."),"menor",True),
+             etiqueta(tr("Las carpetas que crees tú se llenan cuando mueves fotos a ellas. La IA aprende de esos ejemplos en el siguiente análisis."),"cuidado",True),
              fila(boton(tr("Cancelar"),self.reject),1,boton(tr("Guardar"),self.aplicar,"primario"))],margen=22,espacio=14))
     def cargar(self):
         n,v=self.d.get(self.lista.currentData(),("",.68))
@@ -446,48 +459,6 @@ class Personas(QDialog):
         if i<0:
             return
         g=self.owner.galeria
-        g.filtros={"persona":self.filas[i]["p"]}
-        g.vista_actual="Biblioteca"
-        self.owner.bts["Biblioteca"].setChecked(True)
-        g.titulo.setText(self.filas[i]["nombre"])
-        g.pos=0
-        g.buscar.clear()
-        g.categorias.setCurrentIndex(0)
+        g.camino=[("inicio",)]
+        g.colocar(g.sitio(filtros=dict(persona=self.filas[i]["p"])))
         self.accept()
-
-
-class Medicion(QDialog):
-    def __init__(self,owner,datos):
-        super().__init__(owner)
-        self.setWindowTitle(tr("Calidad de las sugerencias"))
-        self.resize(1060,670)
-        self.setMinimumSize(740,480)
-        tabla=QTableWidget(len(datos["filas"]),9)
-        tabla.setHorizontalHeaderLabels([tr("Categoría"),"N",tr("Aciertos"),tr("Falsos +"),tr("Omitidos"),tr("Precisión"),tr("Exhaustividad"),tr("Pendientes"),tr("Fuera")])
-        tabla.setSelectionBehavior(QAbstractItemView.SelectRows)
-        tabla.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        tabla.verticalHeader().hide()
-        # Names must remain legible on a compact screen. If the columns
-        # do not fit, allow scrolling instead of shrinking the category.
-        tabla.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-        tabla.horizontalHeader().setMinimumSectionSize(40)
-        tabla.horizontalHeader().setStretchLastSection(True)
-        tabla.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
-        def porcentaje(a,b):
-            return decimal(f"{100*a/b:.1f} %") if b else "—"
-        for i,r in enumerate(datos["filas"]):
-            n,vp,fp,fn=r["n"],r["vp"],r["fp"],r["fn"]
-            valores=[owner.galeria.nombres.get(r["k"],tr("Categoría")),n,vp if n else "—",
-                   fp if n else "—",fn if n else "—",porcentaje(vp,vp+fp),porcentaje(vp,vp+fn),
-                   porcentaje(r["pendientes"],n),r["excluidos"]]
-            for j,t in enumerate(valores):
-                item=QTableWidgetItem(str(t))
-                item.setToolTip(str(t))
-                if j:
-                    item.setTextAlignment(Qt.AlignCenter)
-                tabla.setItem(i,j,item)
-        self.setLayout(caja([etiqueta(tr("Evaluación independiente"),"h2"),
-            etiqueta(tr("En la galería usa Etiquetar y elige «Reservar para evaluar la IA». Incluye ejemplos positivos y negativos de escenas distintas a las que usaste al ajustar el sistema."),"texto",True),
-            tabla,etiqueta(tr("N cuenta contenidos con respuesta. Aciertos son positivos aceptados correctamente. Las candidatas y los fallos quedan pendientes y cuentan como omitidos si eran positivos. Un guion indica que faltan datos."),"menor",True),
-            etiqueta(tr("Fuera indica ejemplos de ajuste o relacionados con ellos. Las series que el programa no detecte deben mantenerse juntas manualmente. Las identidades de mascotas siempre requieren confirmación."),"menor",True),
-            fila(1,boton(tr("Cerrar"),self.accept,"primario"))],margen=20,espacio=14))

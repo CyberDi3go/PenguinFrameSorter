@@ -90,6 +90,11 @@ class Selector(QDialog):
         if self.actual and self.actual==self.camino.text().rstrip("/") and self.elegir.isEnabled():
             self.accept()
 
+def columna_en(*items):
+    w=QWidget()
+    w.setLayout(columna(*items,espacio=5))
+    return w
+
 class Portada(QWidget):
     def __init__(self,owner):
         super().__init__()
@@ -100,52 +105,50 @@ class Portada(QWidget):
         self.asegurar=QCheckBox(tr("Cifrar los datos privados con contraseña"))
         self.clave.setVisible(False)
         self.asegurar.toggled.connect(self.clave.setVisible)
-        self.estado=etiqueta(tr("Comprobando motores locales…"),"menor",True)
-        self.seg=etiqueta(tr("Verificando entorno"),"verde",True)
-        self.modelo=etiqueta(tr("Comprobando integridad…"),"texto",True)
-        self.analisis=etiqueta(tr("Comprobando disponibilidad…"),"texto",True)
-        self.grafica=etiqueta(tr("Motor de CPU"),"texto",True)
-        self.avanzar=boton(tr("Revisar carpetas   →"),self.continuar,"primario","preparar")
+        self.avanzar=boton(tr("Continuar"),self.continuar,"pildora","preparar")
         self.avanzar.setEnabled(False)
         self.falta=etiqueta("","ambar",True)
-        self.falta.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
-        self.solo=QCheckBox(tr("Conservo otra copia fuera de la aplicación") if recinto.FLATPAK
+        self.falta.setAlignment(Qt.AlignCenter)
+        self.solo=QCheckBox(tr("Tengo otra copia de estas fotos") if recinto.FLATPAK
                             else tr("He elegido material desechable de prueba"))
         self.solo.toggled.connect(self.validar)
-        self.ram=QCheckBox(tr("Solo en memoria"))
+        self.ram=QCheckBox(tr("No guardar nada en el disco"))
         self.ram.setEnabled(False)
         self.ram.toggled.connect(self.cambiar_catalogo)
         self.elegir_origen=boton(tr("Elegir…"),lambda:owner.elegir(self.origen,tr("Elegir carpeta de origen")),nombre="origen")
         self.elegir_cat=boton(tr("Elegir…"),lambda:owner.elegir(self.trabajo,tr("Elegir carpeta para el catálogo")),nombre="catalogo")
         self.aviso_cat=etiqueta("","menor",True)
         self.aviso_clave=etiqueta("","menor",True)
-        self.aviso_cat.setMinimumHeight(32)
-        self.aviso_clave.setMinimumHeight(32)
         for entrada in (self.origen,self.trabajo,self.clave):
             entrada.textChanged.connect(self.validar)
         self.asegurar.toggled.connect(self.validar)
         self.cambiar_catalogo(False)
-        rutas=panel(etiqueta(tr("Ubicaciones"),"h2"),
-            etiqueta(tr("Carpeta de origen"),"h3"),
-            fila((self.origen,1),self.elegir_origen),
-            etiqueta(tr("Solo lectura. Se respetarán tus exclusiones."),"menor",True),
-            fila(etiqueta(tr("Catálogo privado"),"h3"),1,self.ram),
-            fila((self.trabajo,1),self.elegir_cat),self.aviso_cat,
-            self.asegurar,self.clave,
-            self.aviso_clave,
-            1,espacio=10,margen=20)
-        motores=panel(etiqueta(tr("Estado del equipo"),"h2"),self.seg,linea(),
-            etiqueta(tr("RECONOCIMIENTO"),"ceja"),self.modelo,self.analisis,
-            etiqueta(tr("PROCESAMIENTO"),"ceja"),self.grafica,1,
-            fila(boton(tr("Formatos y motores"),owner.info_modelos,"liga"),1),espacio=11,margen=20)
-        self.advertencia=etiqueta(tr("Comprueba las rutas y conserva otra copia independiente.") if recinto.FLATPAK else tr("Pendiente de validación en Arch Linux. Prueba solo con archivos desechables."),"cuidado",True)
-        centro=QWidget()
-        centro.setLayout(columna(VistaPortada(),
-            fila((rutas,11),(motores,8),espacio=16),
-            self.advertencia,
-            fila(self.solo,(self.falta,1),self.avanzar),espacio=15))
-        centro.setMinimumWidth(690)
-        self.setLayout(columna((centro,1),espacio=0))
+        self.avanzadas=QWidget()
+        self.avanzadas.setLayout(caja([linea(),
+            renglon(tr("Carpeta del progreso"),columna_en(fila((self.trabajo,1),self.elegir_cat),self.aviso_cat)),linea(),
+            renglon(self.asegurar,columna_en(self.clave,self.aviso_clave)),linea(),
+            renglon(self.ram,tr("Para una prueba rápida. Al cerrar se pierde todo y no se pueden crear copias."))],espacio=0))
+        self.avanzadas.hide()
+        self.desplegar=simbolo(boton("",self.alternar,"plano","avanzadas"),"abajo",tr("Mostrar las opciones avanzadas"))
+        self.advertencia=etiqueta("","menor",True)
+        self.advertencia.setAlignment(Qt.AlignCenter)
+        tarjeta=lista(
+            renglon(tr("Carpeta de fotos"),self.origen,self.elegir_origen,"foto"),
+            renglon(self.solo,""),
+            renglon(tr("Opciones avanzadas"),tr("Dónde guardar el progreso, contraseña y solo memoria"),self.desplegar))
+        tarjeta.layout().addWidget(self.avanzadas)
+        lema=etiqueta(tr("Tus originales nunca se modifican. Todo se queda en este equipo."),"texto",True)
+        lema.setAlignment(Qt.AlignCenter)
+        titulo=etiqueta(tr("Ordena tus fotos por temas"),"h1",True)
+        titulo.setAlignment(Qt.AlignCenter)
+        self.logo=QLabel()
+        self.logo.setPixmap(icono_pfsorter(96,3))
+        self.logo.setAlignment(Qt.AlignCenter)
+        self.setLayout(caja([2,centrado(self.logo,titulo,lema,tarjeta,self.falta,fila(1,self.avanzar,1),self.advertencia,espacio=14),3]))
+    def alternar(self):
+        abiertas=self.avanzadas.isHidden()
+        self.avanzadas.setVisible(abiertas)
+        self.desplegar.setToolTip(tr("Ocultar las opciones avanzadas") if abiertas else tr("Mostrar las opciones avanzadas"))
     def cambiar_catalogo(self,memoria):
         if memoria:
             self.asegurar.setChecked(False)
@@ -180,35 +183,21 @@ class Portada(QWidget):
                 en_ram or (not self.ram.isChecked() and guardado))
         # Say what is missing instead of leaving a disabled button unexplained.
         falta=("" if not self.owner.info else
-               tr("Falta elegir la carpeta con tus fotos y vídeos.") if not ruta_valida(self.origen.text()) else
+               tr("Elige la carpeta donde están tus fotos y vídeos.") if not ruta_valida(self.origen.text()) else
                tr("Falta la carpeta del catálogo.") if not ubicacion else
                tr("Falta la contraseña, de 8 caracteres o más.") if self.asegurar.isChecked() and len(self.clave.text())<8 else
-               tr("Falta marcar la casilla de la izquierda.") if not self.solo.isChecked() else "")
+               tr("Marca la casilla «{0}» para continuar.",self.solo.text()) if not self.solo.isChecked() else "")
         self.falta.setText(falta)
         self.avanzar.setEnabled(bool(self.owner.info) and not falta)
     def cargar(self,a):
         self.ram.setEnabled(not a["swap"])
         self.ram.setToolTip(tr(ERRORES["RAM_NO_SEGURA"]) if a["swap"] else
                     tr("Sesión en memoria. Se pierde al cerrar o cambiar de origen."))
-        self.seg.setText(tr("●  Red bloqueada · procesos aislados"))
         if a.get("carpetas_fp"):
-            self.seg.setText(tr("●  Flatpak · Sin red · Landlock activo"))
             for entrada in (self.origen,self.trabajo):
                 entrada.setReadOnly(True)
             self.origen.setPlaceholderText(tr("Pulsa Elegir para buscar tu carpeta"))
             self.situacion()
-        modelos=a["modelos"]
-        clip=tr("CLIP · imagen y texto") if modelos["bpe.gz"] else tr("CLIP · solo imagen")
-        self.modelo.setText(clip if modelos["clip.f16"] else tr("CLIP no disponible"))
-        self.analisis.setText(("OCR · ES + EN" if a["ocr"] else tr("OCR desactivado"))+
-              (tr("   ·   Rostros opcionales") if modelos["yunet.onnx"] and modelos["sface.onnx"] else tr("   ·   Sin rostros")))
-        gpu=tr("Sin GPU AMD compatible detectada")
-        if a.get("carpetas_fp"):
-            gpu=tr("Flatpak · cálculo por CPU")
-        elif a["gpu"]:
-            gpu=a["gpu"][0][0]+" · "+bytes_humanos(a["gpu"][0][1])+" VRAM"
-            gpu+=tr(" · pendiente de prueba") if a["acelerador"]=="PENDIENTE" else tr(" · CPU activa")
-        self.grafica.setText("CPU  ·  "+str(a["cpu"])+tr(" hilos disponibles\n")+bytes_humanos(a["ram"])+tr(" de RAM\n")+gpu)
         self.validar()
     def situacion(self):
         """Flatpak. Notices for the folders available at this moment."""
@@ -216,9 +205,9 @@ class Portada(QWidget):
         origen,catalogo,_=a["montadas_fp"]
         # The catalog lives in the private app folder, with nothing to choose.
         self.elegir_cat.setVisible(not a["propio"] and not a["elegible"])
-        aviso=(tr("Pulsa Elegir y busca la carpeta con tus fotos y vídeos. La aplicación solo verá esa carpeta, en solo lectura.") if not origen else
+        aviso=("" if not origen else
                tr("Modo en memoria no disponible. Autoriza Catalogos por separado para continuar.") if not catalogo and a["swap"] else
-               tr("Origen en solo lectura. Usa una copia local sin sincronización. La carpeta de las copias se elige al exportar."))
+               tr("La aplicación solo ve esa carpeta y solo puede leerla."))
         self.advertencia.setText(aviso)
         if origen and not catalogo and not a["swap"]:
             self.ram.setChecked(True)
@@ -314,16 +303,11 @@ class CasillasCarpeta(QStyledItemDelegate):
         p.save()
         p.setClipRect(opcion.rect,Qt.IntersectClip)
         p.setRenderHint(QPainter.Antialiasing)
-        fondo=tinta("#11191e")
-        borde=tinta("#aec5ce")
+        p.setBrush(tinta("acento_fondo") if marcada else QColor(0,0,0,0))
+        p.setPen(QPen(tinta("acento_fondo" if marcada else "borde_control"),1.6))
+        p.drawRoundedRect(rect,5,5)
         if marcada:
-            fondo=borde="#76dfbc" if o.state&QStyle.State_Selected else tinta("#76dfbc")
-        p.setBrush(QColor(fondo))
-        p.setPen(QPen(QColor(borde),1.25))
-        p.drawRoundedRect(rect,3,3)
-        if marcada:
-            color="#123c30" if o.state&QStyle.State_Selected else tinta("#123c30")
-            p.setPen(QPen(QColor(color),2,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
+            p.setPen(QPen(tinta("sobre_color"),2,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
             p.drawPolyline(QPolygonF([QPointF(x-4,y),QPointF(x-1,y+3),QPointF(x+4,y-3)]))
         p.restore()
 
@@ -350,7 +334,7 @@ class Alcance(QWidget):
         self.excluidas=QListWidget()
         self.excluidas.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.cuantas=etiqueta(tr("Ninguna carpeta excluida"),"h3")
-        izquierda=panel(etiqueta(tr("Marca las carpetas que quieras excluir"),"h3",True),
+        izquierda=panel(etiqueta(tr("Marca las que quieras dejar fuera"),"h3",True),
               self.filtro,self.arbol,
               fila(boton(tr("Excluir selección"),lambda:self.lote(True)),boton(tr("Volver a incluir"),lambda:self.lote(False)),1),
               etiqueta(tr("Usa Ctrl o Mayús para seleccionar varias. Solo se abre la rama que despliegas."),"menor",True),
@@ -373,15 +357,19 @@ class Alcance(QWidget):
         self.gpu=QCheckBox(tr("Probar GPU AMD"))
         self.gpu.setToolTip(tr("Comprueba una inferencia de CLIP con Vulkan. Ante un fallo se usa la CPU."))
         self.detalle=etiqueta("","menor",True)
-        self.arrancar=boton(tr("Iniciar   →"),self.confirmar,"primario","iniciar")
-        self.titulo=etiqueta(tr("Carpetas y análisis"),"h1")
+        self.arrancar=boton(tr("Empezar"),self.confirmar,"pildora","iniciar")
+        self.titulo=etiqueta("","texto",True)
         self.frase=entrada_tema()
         self.frase.hide()
-        self.setLayout(columna(self.titulo,self.etiqueta,
-             fila((izquierda,11),(derecha,8),espacio=13),
-             panel(self.frase,fila(self.modo,self.perfil,etiqueta(tr("Procesos"),"menor"),self.procesos,1),
-                   fila(self.ocr,self.caras,self.gpu,1),self.detalle,margen=14,espacio=8),
-             fila(boton(tr("Cambiar origen"),owner.nuevo),1,self.arrancar),espacio=13))
+        self.ajustes=panel(fila(self.modo,self.perfil,1,etiqueta(tr("Procesos"),"menor"),self.procesos),
+                   fila(self.ocr,self.caras,self.gpu,1),self.detalle,margen=14,espacio=8)
+        self.ajustes.hide()
+        self.desplegar=simbolo(boton(tr("Opciones avanzadas"),self.alternar,"plano","ajustes"),"abajo")
+        self.setLayout(columna(self.titulo,self.frase,
+             fila((izquierda,11),(derecha,8),espacio=13),self.ajustes,
+             fila(self.desplegar,1,self.arrancar),espacio=13))
+    def alternar(self):
+        self.ajustes.setVisible(self.ajustes.isHidden())
     def perfil_nuevo(self):
         r=PERFILES[self.perfil.currentData()]
         tope=tope_procesos(self.owner.info.get("cpu",1),self.owner.info.get("disponible",0),self.perfil.currentData())
@@ -395,8 +383,8 @@ class Alcance(QWidget):
     def cargar(self,r):
         self.base=self.owner.origen
         buscar=self.owner.buscar
-        self.titulo.setText(tr("Exclusiones de búsqueda") if buscar else tr("Carpetas y análisis"))
-        self.arrancar.setText(tr("Buscar   →") if buscar else tr("Iniciar   →"))
+        self.titulo.setText(tr("Se incluye toda la carpeta. Si hay algo que no quieres tocar, márcalo y la aplicación no lo abrirá."))
+        self.arrancar.setText(tr("Buscar") if buscar else tr("Empezar"))
         self.frase.setVisible(buscar)
         self.frase.setText(self.owner.entrada.frase.text() if buscar else "")
         self.owner.entrada.frase.setText("")
@@ -541,7 +529,7 @@ class Alcance(QWidget):
             w.setEnabled(not self.pendientes)
         self.incluir.setText(tr("Revisar seleccionadas") if self.pendientes else tr("Incluir seleccionadas"))
         self.cuantas.setText(tr("Cambios por revisar   ·   {0}",len(self.pendientes))
-                            if self.pendientes else tr("Raíces excluidas   ·   ")+str(len(self.raices)))
+                            if self.pendientes else tr("Carpetas fuera   ·   ")+str(len(self.raices)))
         for r in sorted(self.raices,key=lambda p:(p not in self.pendientes,p)):
             texto=ruta_visible(r,None)
             item=QListWidgetItem(tr("Revisar   ·   {0}",texto) if r in self.pendientes else texto)

@@ -1,4 +1,4 @@
-"""Colores de la interfaz por función, en oscuro y claro. Session-only.
+"""Colores de la interfaz por función, en oscuro, claro y negro puro.
 
 Opaque values follow the public GNOME palette. A few were moved to keep a text
 contrast of at least 4.5:1 on every surface, which pruebas/contraste.py checks.
@@ -6,7 +6,8 @@ Overlays are painted over any surface.
 """
 import re
 
-_claro=False
+OSCURO,CLARO,NEGRO=TEMAS=("oscuro","claro","negro")
+_tema=OSCURO
 
 TONOS={
     # Superficies
@@ -41,20 +42,31 @@ CAPAS={
     "marcado":((53,132,228,.30),(53,132,228,.22)),
 }
 
+# El tema negro apaga los píxeles del fondo. Lo demás es igual que el oscuro.
+SOLO_NEGRO={"ventana":"#000000","vista":"#000000","lateral":"#0a0a0b","dialogo":"#121214","emergente":"#19191c",
+            "tarjeta":"#141416","tarjeta_dialogo":"#202024","miniatura":"#1c1c1f","visor":"#000000","borde":"#2c2c30"}
+
+def tema():
+    return _tema
+
 def tema_claro():
-    return _claro
+    return _tema==CLARO
 
 def color(nombre):
     """Argumentos para QColor. An unknown name is a programming error."""
+    if _tema==NEGRO and nombre in SOLO_NEGRO:
+        return (SOLO_NEGRO[nombre],)
     if nombre in TONOS:
-        return (TONOS[nombre][_claro],)
-    r,g,b,a=CAPAS[nombre][_claro]
+        return (TONOS[nombre][tema_claro()],)
+    r,g,b,a=CAPAS[nombre][tema_claro()]
     return r,g,b,round(a*255)
 
-def hoja(estilo,claro):
-    """Replace every @token once, for the theme of this session."""
-    global _claro
-    _claro=bool(claro)
+def hoja(estilo,nuevo):
+    """Replace every @token once, for the chosen theme."""
+    global _tema
+    if nuevo not in TEMAS:
+        raise ValueError(nuevo)
+    _tema=nuevo
     def valor(m):
         c=color(m[1])
         return c[0] if len(c)==1 else "rgba(%d,%d,%d,%d)"%c

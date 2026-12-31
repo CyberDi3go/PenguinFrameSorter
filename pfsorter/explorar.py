@@ -30,28 +30,23 @@ class EntradaIA(QWidget):
         self.origen.setAccessibleName(tr("Carpeta de origen"))
         self.frase=entrada_tema()
         self.aviso=etiqueta("","menor",True)
-        self.solo=QCheckBox(tr("Conservo otra copia fuera de la aplicación") if recinto.FLATPAK
+        self.solo=QCheckBox(tr("Tengo otra copia de estas fotos") if recinto.FLATPAK
                             else tr("He elegido material desechable de prueba"))
-        self.avanzar=boton(tr("Revisar exclusiones   →"),self.continuar,"primario","prepararBusqueda")
+        self.avanzar=boton(tr("Continuar"),self.continuar,"pildora","prepararBusqueda")
         self.avanzar.setEnabled(False)
         self.elegir=boton(tr("Elegir…"),lambda:owner.elegir(self.origen,tr("Elegir carpeta de origen")),nombre="rutaBusqueda")
         for w in (self.origen,self.frase):
             w.textChanged.connect(self.validar)
             w.returnPressed.connect(self.continuar)
         self.solo.toggled.connect(self.validar)
-        inicio=panel(etiqueta(tr("Tema visual"),"h2"),self.frase,
-            etiqueta(tr("Describe lo que se ve. Por ejemplo, «playa al atardecer» o «vídeos de un perro». Algunas palabras se interpretan mejor en inglés."),"menor",True),
-            linea(),etiqueta(tr("Buscar dentro de"),"h3"),
-            fila((self.origen,1),self.elegir),self.aviso,1,espacio=12)
-        seguro=panel(etiqueta(tr("Búsqueda en memoria"),"h2"),
-            etiqueta(tr("●  CLIP local   ·   Sin red"),"verde",True),
-            etiqueta(tr("Revisa las excepciones antes de empezar. Se analizarán las fotos y los vídeos permitidos. Puedes filtrar los resultados por tipo."),"texto",True),
-            linea(),etiqueta(tr("No se guardan búsquedas, miniaturas ni un catálogo. Sin OCR, identificación de personas ni exportación."),"menor",True),
-            etiqueta(tr("Las imágenes se ocultan hasta que tú decidas verlas."),"menor",True),1,espacio=12)
-        self.setLayout(columna(VistaPortada(True),fila((inicio,11),(seguro,8),espacio=16),
-             etiqueta(tr("Busca en una copia local sin sincronización. El origen se abre en solo lectura.") if recinto.FLATPAK else tr("Versión de prueba · Usa una carpeta local de material desechable sin sincronización."),"cuidado",True),
-             fila(self.solo,1,self.avanzar),espacio=15))
-        self.setMinimumWidth(690)
+        lema=etiqueta(tr("Describe lo que buscas, por ejemplo «playa al atardecer». Se recorre la carpeta en memoria y al cerrar no queda nada."),"texto",True)
+        lema.setAlignment(Qt.AlignCenter)
+        titulo=etiqueta(tr("Buscar sin guardar nada"),"h1",True)
+        titulo.setAlignment(Qt.AlignCenter)
+        self.aviso.setAlignment(Qt.AlignCenter)
+        self.setLayout(caja([2,centrado(fila(1,Dibujo("buscar",64),1),titulo,lema,
+            lista(renglon(tr("Qué buscas"),self.frase,None,"buscar"),renglon(tr("Carpeta de fotos"),self.origen,self.elegir,"foto"),
+                  renglon(self.solo,"")),self.aviso,fila(1,self.avanzar,1),espacio=14),3]))
 
     def cargar(self,a):
         if a.get("carpetas_fp"):
@@ -263,7 +258,7 @@ class ResultadoPrivado(QToolButton):
         if self.icon().isNull() and self.height()>=96:
             p=QPainter(self)
             p.setRenderHint(QPainter.Antialiasing)
-            p.setPen(QPen(QColor(tinta("#90a9ac")),1.8))
+            p.setPen(QPen(tinta("tenue"),1.8))
             c=self.width()/2
             y=self.height()/2-29
             p.drawRoundedRect(QRectF(c-9,y-4,18,14),3,3)
@@ -307,7 +302,7 @@ class ResultadosIA(QWidget):
         self.aviso=etiqueta("","menor",True)
         self.contador=etiqueta("","h3",True)
         self.progreso=etiqueta("","verde",True)
-        self.titulo=etiqueta(tr("Búsqueda visual"),"h1")
+        self.titulo=etiqueta(tr("Resultados"),"h2")
         self.pausa=boton(tr("Pausa"),self.pausar)
         self.volver=boton(tr("Editar exclusiones"),self.editar)
         self.salir=boton(tr("Cerrar búsqueda"),owner.nuevo)
@@ -315,8 +310,8 @@ class ResultadosIA(QWidget):
         self.actualizar=boton(tr("Actualizar"),self.refrescar)
         self.ampliar=QCheckBox(tr("Incluir parecidos débiles"))
         self.ampliar.setToolTip(tr("Incluye también los archivos con menor parecido, ordenados por similitud."))
-        self.anterior=boton("‹",lambda:self.avanzar(-12))
-        self.siguiente=boton("›",lambda:self.avanzar(12))
+        self.anterior=simbolo(boton("",lambda:self.avanzar(-12),"plano"),"atras")
+        self.siguiente=simbolo(boton("",lambda:self.avanzar(12),"plano"),"sigue")
         self.anterior.setAccessibleName(tr("Página anterior"))
         self.siguiente.setAccessibleName(tr("Página siguiente"))
         for b in (self.anterior,self.siguiente):
@@ -328,6 +323,7 @@ class ResultadosIA(QWidget):
         mosaico.setSpacing(8)
         for i in range(12):
             b=ResultadoPrivado()
+            b.setObjectName("resultado")
             b.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
             b.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
             b.setMinimumSize(124,76)

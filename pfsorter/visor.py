@@ -12,7 +12,7 @@ class Lienzo(QScrollArea):
         self.pix=None
         self.zoom=0
         self.setMinimumSize(250,190)
-        self.setStyleSheet("QScrollArea {background:#0b1115;border:1px solid #25333a;border-radius:12px;}")
+        self.setObjectName("visor")
     def resizeEvent(self,ev):
         super().resizeEvent(ev)
         self.dibujar()
@@ -55,7 +55,7 @@ class Comparar(QDialog):
         zoom=deslizador(0,225,0)
         revision=g.revision
         identificadores=[g.filas[i]["u"] for i in indices]
-        if any(g.filas[i]["privado"] for i in indices) and not confirmar(g,tr("Comparación privada"),
+        if g.owner.ocultar and any(g.filas[i]["privado"] for i in indices) and not confirmar(g,tr("Comparación privada"),
               tr("La selección incluye elementos protegidos. Abre ambos solo en un lugar privado."),tr("Mostrar ambos")):
             QTimer.singleShot(0,self.reject)
             return
@@ -72,7 +72,7 @@ class Comparar(QDialog):
             if not m or g.revision!=revision:
                 QTimer.singleShot(0,self.reject)
                 return
-            t=etiqueta(m["ruta"],"h3",True)
+            t=etiqueta(m["ruta"],"menor",True)
             h.addWidget(panel(t,(im,1),etiqueta(descripcion(m),"texto",True),margen=14),1)
             vistas.append((im,u))
         self.setLayout(caja([fila(etiqueta(tr("Comparar"),"h2"),1,etiqueta(tr("Ampliación")),zoom,boton(tr("Cerrar"),self.accept)),h],margen=17))
@@ -100,7 +100,9 @@ class Comparar(QDialog):
 class Visor(QDialog):
     def __init__(self,g,i):
         super().__init__(g)
-        self.setWindowTitle(tr("Penguin Frame Sorter  ·  Revisión"))
+        self.setWindowTitle("Penguin Frame Sorter")
+        # Si algo ha cambiado, la galería vuelve a contar al cerrar.
+        self.cambios=False
         self.resize(1180,780)
         self.g=g
         self.indice=i
@@ -120,9 +122,10 @@ class Visor(QDialog):
         self.vinculos=etiqueta("","ambar",True)
         self.alerta=etiqueta("","menor",True)
         self.im=Lienzo()
-        self.privada=boton(tr("Abrir contenido privado"),self.abrir_privada,"alerta")
-        self.preferir=boton(tr("Usar como principal"),self.representar)
-        self.copias=boton(tr("Rutas y componentes"),self.rutas)
+        self.privada=boton(tr("Mostrar"),self.abrir_privada,"primario")
+        self.preferir=boton(tr("Dejar esta como la buena"),self.representar)
+        self.copias=boton(tr("Ver sus ubicaciones"),self.rutas)
+        self.mover=boton(tr("Mover a…"),self.mover_a,nombre="moverVisor")
         self.zoom=deslizador(0,240,0)
         self.zoom.setMaximumWidth(130)
         self.zoom.valueChanged.connect(self.im.cambiar)
@@ -134,10 +137,10 @@ class Visor(QDialog):
         self.momentos.activated.connect(self.momento)
         self.reloj=etiqueta("","menor")
         self.mini=panel(fila(self.peli,(self.timeline,1),self.reloj,self.momentos),margen=8,estilo="borde")
-        self.anterior=boton("‹",lambda:self.ir(-1))
-        self.siguiente=boton("›",lambda:self.ir(1))
-        lateral=panel(self.privada,self.info,linea(),etiqueta(tr("ETIQUETAS Y EVIDENCIA"),"ceja"),
-                      self.categorias,self.vinculos,self.info2,1,self.preferir,self.copias,self.alerta,margen=16,espacio=11)
+        self.anterior=simbolo(boton("",lambda:self.ir(-1),"plano"),"atras",tr("Anterior (flecha izquierda)"))
+        self.siguiente=simbolo(boton("",lambda:self.ir(1),"plano"),"sigue",tr("Siguiente (flecha derecha)"))
+        lateral=panel(self.privada,etiqueta(tr("Carpeta"),"ceja"),self.categorias,self.mover,linea(),
+                      etiqueta(tr("Datos"),"ceja"),self.info,self.vinculos,self.info2,1,self.preferir,self.copias,self.alerta,margen=16,espacio=11)
         lateral.setFixedWidth(275)
         scroll=QScrollArea()
         scroll.setWidget(lateral)
@@ -146,11 +149,15 @@ class Visor(QDialog):
         top=fila(self.anterior,self.posicion,self.siguiente,1,self.titulo,1,
                  etiqueta("Zoom","menor"),self.zoom,boton(tr("Cerrar"),self.accept))
         centro=fila((self.im,1),scroll)
-        abajo=fila(boton(tr("←   Apartar"),lambda:self.decidir(-1)),boton(tr("↓   Después"),lambda:self.decidir(0)),
-                    boton(tr("Conservar   →"),lambda:self.decidir(1),"primario"),1,boton(tr("Deshacer"),self.deshacer))
+        self.apartar=boton(tr("Apartar"),lambda:self.decidir(-1))
+        self.apartar.setToolTip(tr("Solo la marca. No borra ni mueve el original. Tecla A."))
+        self.conservar=boton(tr("Conservar"),lambda:self.decidir(1))
+        self.conservar.setToolTip(tr("Tecla C."))
+        abajo=fila(1,self.apartar,self.conservar,simbolo(boton("",self.deshacer,"plano"),"deshacer",tr("Deshacer el último cambio (Ctrl+Z)")),1)
         self.setLayout(caja([top,centro,self.mini,abajo],margen=18,espacio=12))
-        for tecla,v in [("Left",-1),("Down",0),("Right",1)]:
-            QShortcut(QKeySequence(tecla),self,activated=lambda v=v:self.decidir(v)).setAutoRepeat(False)
+        for tecla,accion in (("Left",lambda:self.ir(-1)),("Right",lambda:self.ir(1)),
+                             ("A",lambda:self.decidir(-1)),("C",lambda:self.decidir(1))):
+            QShortcut(QKeySequence(tecla),self,activated=accion).setAutoRepeat(False)
         QShortcut(QKeySequence("Ctrl+Z"),self,activated=self.deshacer)
         QShortcut(QKeySequence("Space"),self,activated=self.alternar)
         self.cargar()
@@ -158,11 +165,12 @@ class Visor(QDialog):
     def keyPressEvent(self,ev):
         # Al volver de otro diálogo, el compositor puede entregar el evento
         # directamente al visor antes de reactivar sus atajos de ventana.
-        flechas={Qt.Key_Left:-1,Qt.Key_Down:0,Qt.Key_Right:1}
-        if ev.key() in flechas and ev.modifiers()==Qt.NoModifier:
+        teclas={Qt.Key_Left:lambda:self.ir(-1),Qt.Key_Right:lambda:self.ir(1),
+                Qt.Key_A:lambda:self.decidir(-1),Qt.Key_C:lambda:self.decidir(1)}
+        if ev.key() in teclas and ev.modifiers()==Qt.NoModifier:
             ev.accept()
             if not ev.isAutoRepeat():
-                self.decidir(flechas[ev.key()])
+                teclas[ev.key()]()
             return
         super().keyPressEvent(ev)
 
@@ -192,18 +200,20 @@ class Visor(QDialog):
         self.mini.hide()
         self.momentos.clear()
         self.reloj.clear()
-        self.privada.setVisible(r["privado"])
+        oculta=r["privado"] and self.g.owner.ocultar
+        self.privada.setVisible(oculta)
+        self.mover.hide()
         self.preferir.hide()
         self.copias.hide()
-        self.titulo.setText(tr("Revisión privada") if r["privado"] else tr("Vista ampliada"))
-        self.alerta.setText(tr("Estas marcas solo cambian el catálogo."))
+        self.titulo.setText(tr("Contenido oculto") if oculta else "")
+        self.alerta.clear()
         self.zoom.setValue(0)
         self.timeline.setValue(0)
         self.pos=0
         self.peli.setText(tr("▶ Reproducir"))
-        if r["privado"]:
-            self.info.setText(tr("La imagen y sus datos permanecen ocultos hasta que decidas abrirlos."))
-            self.im.limpiar(tr("Contenido protegido"))
+        if oculta:
+            self.info.setText(tr("Has elegido ocultar lo sensible en Opciones."))
+            self.im.limpiar(tr("Contenido oculto"))
         else:
             self.abrir_privada()
     def abrir_privada(self):
@@ -215,13 +225,12 @@ class Visor(QDialog):
             return
         self.dato=d
         self.privada.hide()
+        self.mover.show()
         m=d["meta"]
         self.titulo.setText(QFontMetrics(tipografia(17,True)).elidedText(d["ruta"].rsplit("/",1)[-1],Qt.ElideMiddle,315))
         self.info.setText(descripcion(d)+"\n"+bytes_humanos(d["tam"])+"  ·  "+d["formato"].upper())
-        self.categorias.setText("\n\n".join(self.g.nombres[k]+(tr(" · Candidata") if not ok else
-            tr(" · Tema principal") if d["tema"]==k else "")+
-            "\n"+tr(RAZONES.get(motivo,""))+"  ·  "+(tr("alta") if v>=.75 else tr("media") if v>=.48 else tr("baja"))
-            for k,v,motivo,ok in d["etiquetas"][:8]) or tr("Sin clasificar"))
+        self.categorias.setText("\n".join(self.g.nombres.get(k,"")+("" if ok else tr("  ·  dudosa")) for k,v,motivo,ok in d["etiquetas"][:4]
+                                          if ok>=0) or tr("Sin tema"))
         notas=[]
         if m.get("codec"):
             equipo=m.get("decodificador","")
@@ -324,12 +333,18 @@ class Visor(QDialog):
                 return
             nuevo=0 if delta>0 else len(self.g.filas)-1
         self.indice=nuevo
-        self.g.owner.bus.pedir("posicion",lambda _:None,pos=self.g.pos+self.indice)
         self.cargar()
     def representar(self):
         if self.dato and self.g.accion("principal",self.u,grupos=[self.dato["gid"]]):
+            self.cambios=True
             self.preferir.hide()
-            self.alerta.setText(tr("Ahora es la principal. Las demás copias se conservan."))
+            self.alerta.setText(tr("Esta irá a su tema. Las demás, a Repetidas apartadas."))
+    def mover_a(self):
+        from galeria import MoverA
+        d=MoverA(self.g)
+        if d.exec_() and d.k and self.dato and self.g.accion("mover",1,d.k,grupos=[self.dato["gid"]]):
+            self.cambios=True
+            self.categorias.setText(self.g.nombres.get(d.k) or tr("Carpeta nueva"))
     def rutas(self):
         d=self.dato
         if not d:
@@ -400,6 +415,7 @@ class Visor(QDialog):
         v.deleteLater()
     def decidir(self,v):
         if self.g.accion("marca",v,grupos=[self.g.filas[self.indice]["gid"]]):
+            self.cambios=True
             if self.g.pos+self.indice+1>=self.g.total:
                 self.accept()
             else:
@@ -407,72 +423,7 @@ class Visor(QDialog):
     def deshacer(self):
         resultado=self.g.owner.peticion("accion",accion="deshacer")
         if resultado and resultado["cambios"]:
-            self.ir(-1)
+            self.cambios=True
+            self.alerta.setText(tr("Cambio deshecho"))
         elif resultado:
             self.alerta.setText(tr("No hay cambios que deshacer."))
-
-
-class HojaPrivada(QDialog):
-    """Solo una página solicitada de forma explícita. Los píxeles no vuelven a la galería."""
-    def __init__(self,g):
-        super().__init__(g)
-        self.setWindowTitle(tr("Penguin Frame Sorter  ·  Revisión privada"))
-        self.g=g
-        self.n=0
-        self.elegidos=[]
-        self.tema=g.ultimo_filtro.get("k",0)
-        self.vigente=True
-        self.resize(1060,730)
-        self.lista=QListWidget()
-        self.lista.setViewMode(QListWidget.IconMode)
-        self.lista.setSelectionMode(QAbstractItemView.ExtendedSelection)
-        self.lista.setResizeMode(QListWidget.Adjust)
-        self.lista.setMovement(QListWidget.Static)
-        self.lista.setIconSize(QSize(217,150))
-        self.lista.setGridSize(QSize(248,192))
-        self.lista.setDragEnabled(False)
-        self.lista.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
-        self.contador=etiqueta(tr("Abriendo la página…"),"menor")
-        for i in range(len(g.filas)):
-            self.lista.addItem(tr("N.º {0}",g.pos+i+1))
-        self.guardar=boton(tr("Usar selección"),self.seleccionar,"primario")
-        self.guardar.setEnabled(False)
-        self.lista.itemSelectionChanged.connect(lambda:self.guardar.setEnabled(bool(self.lista.selectedItems())))
-        self.setLayout(caja([etiqueta(tr("Revisión privada temporal"),"h2"),
-            etiqueta(tr("Selecciona con Ctrl o Mayús para revisar un lote. Al cerrar se ocultan todos los elementos. La reproducción y las rutas solo se abren en el visor individual."),"cuidado",True),
-            (self.lista,1),fila(self.contador,1,boton(tr("Ocultar y volver"),self.reject),self.guardar)],margen=20,espacio=15))
-        QTimer.singleShot(60,self.siguiente)
-
-    def seleccionar(self):
-        self.elegidos=[self.lista.row(z) for z in self.lista.selectedItems()]
-        self.accept()
-
-    def siguiente(self):
-        if not self.vigente or self.n>=len(self.g.filas):
-            return
-        i=self.n
-        self.n+=1
-        def aplicar(z):
-            if not self.vigente:
-                return
-            if "_bin" in z:
-                self.lista.item(i).setIcon(QIcon(imagen_rgb(z)))
-                if "muestra_tema" in z:
-                    self.lista.item(i).setText(tr("N.º {0} · muestra a {1} s",self.g.pos+i+1,f'{z["muestra_tema"]:.1f}'))
-            elif z.get("error") in REVOCAR_VISTA:
-                self.reject()
-                self.g.owner.fallo(z["error"])
-                return
-            else:
-                self.lista.item(i).setText(tr("Sin vista previa"))
-            self.contador.setText(tr("{0} de {1} solicitudes",self.n, len(self.g.filas)))
-            QTimer.singleShot(12,self.siguiente)
-        self.g.owner.bus.pedir("vista",aplicar,u=self.g.filas[i]["u"],revelar=True,lado=320,tema=self.tema)
-
-    def done(self,n):
-        self.vigente=False
-        self.lista.clear()
-        from PyQt5.QtGui import QPixmapCache
-        QPixmapCache.clear()
-        super().done(n)
-        self.deleteLater()

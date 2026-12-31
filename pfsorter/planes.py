@@ -57,7 +57,7 @@ class Planes:
             elif privada and not (temas_privados and categorias):
                 cat="Private review" if en else "Revisión privada"
             elif categorias:
-                k=categorias[0]
+                k=next((k for k in categorias if k!=11),categorias[0])
                 # A privacy flag controls the branch. In the opt-in topic
                 # layout, prefer a more specific accepted label if available.
                 if privada and k==11 and len(categorias)>1 and self.tema_copias(cabeza["gid"])!=11:

@@ -700,7 +700,7 @@ class Revision:
         self.sql("""UPDATE etiquetas SET aceptada=(valor>=?) WHERE k=? AND razon<>6""",(u,k))
         self.guardar("epoca",1+self.cargar("epoca",0))
         self.confirmar()
-        return {"categorias":self.categorias()}
+        return {"k":k,"categorias":self.categorias()}
 
     def cambio(self,g,k,v):
         if v is None:

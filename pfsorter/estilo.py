@@ -18,7 +18,7 @@ from PyQt5.QtWidgets import (QApplication,QWidget,QLabel,QLineEdit,QPushButton,Q
 from base import ERRORES,Fallo,codigo,mostrar,detalle_prueba,pedir
 from rutas import partes
 from idioma import tr,nombre_categoria,en_ingles,elegir_idioma,decimal
-from paleta import color,tema_claro,hoja
+from paleta import color,tema,tema_claro,hoja,OSCURO,CLARO,NEGRO
 from simbolos import pintar,icono as dibujo_icono
 from emblema import TRAZOS
 
@@ -28,12 +28,12 @@ REVOCAR_VISTA=frozenset(("CAMBIO","EXCLUSION_CAMBIADA","CERRADO","PROTECCION",
                         "EXCLUIDA","INTERCAMBIO","PERFIL","MONTAJE"))
 
 PAL="""
-* { font-family:"DejaVu Sans"; font-size:14px; color:@texto; outline:0; }
+* { font-family:"Inter","DejaVu Sans"; font-size:14px; color:@texto; outline:0; }
 QWidget { background:transparent; }
 QMainWindow, QWidget#fondo { background:@ventana; }
 QDialog { background:@dialogo; }
 QFrame, QLabel { border:0; }
-QLabel#h1 { font-size:25px; font-weight:bold; }
+QLabel#h1 { font-size:27px; font-weight:800; }
 QLabel#h2 { font-size:19px; font-weight:bold; }
 QLabel#h3 { font-size:14px; font-weight:bold; }
 QLabel#barra { font-size:16px; font-weight:bold; }
@@ -75,13 +75,17 @@ QPushButton#nav:hover, QPushButton#fila:hover { background:@encima; }
 QPushButton#nav:checked { background:@elegido; font-weight:bold; }
 QPushButton#nav:checked:hover { background:@elegido_encima; }
 QPushButton#nav:pressed, QPushButton#fila:pressed { background:@pulsado; }
-QPushButton#ficha { border-radius:17px; padding:4px 14px; font-weight:normal; }
+QPushButton#enlace { background:transparent; min-height:50px; padding:0; border-radius:12px; }
+QPushButton#enlace:hover { background:@encima; }
+QPushButton#enlace:pressed { background:@pulsado; }
+QPushButton#ficha { border-radius:15px; min-height:22px; padding:2px 14px; font-weight:normal; }
 QPushButton#ficha:checked { background:@acento_fondo; color:@sobre_color; }
 QPushButton#alerta { background:@peligro_fondo; color:@sobre_color; }
 QPushButton#alerta:hover { background:@peligro_encima; }
 QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QPlainTextEdit {
    background:@control; border:2px solid transparent; border-radius:9px;
    selection-background-color:@acento_fondo; selection-color:@sobre_color; padding:5px 9px; min-height:20px; }
+QLineEdit { min-height:22px; }
 QPlainTextEdit { background:@vista; border:1px solid @borde; }
 QLineEdit:hover, QComboBox:hover { background:@control_encima; }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QPlainTextEdit:focus { border-color:@foco; }
@@ -121,6 +125,9 @@ QScrollBar:horizontal { height:12px; margin:2px; }
 QScrollBar::handle { background:@borde_control; border-radius:4px; min-width:36px; min-height:36px; }
 QScrollBar::add-line, QScrollBar::sub-line { width:0;height:0; }
 QScrollBar::add-page, QScrollBar::sub-page { background:transparent; }
+QToolButton { background:@tarjeta; border:1px solid @borde; border-radius:12px; padding:6px; }
+QToolButton:hover { background:@control_encima; }
+QToolButton:focus { border-color:@foco; }
 QProgressBar { background:@carril; border:0; border-radius:4px; min-height:8px; max-height:8px; }
 QProgressBar::chunk { background:@acento_fondo; border-radius:4px; }
 QSlider { min-height:20px; }
@@ -135,9 +142,9 @@ MINIMO=(984,665)
 def tinta(nombre):
     return QColor(*color(nombre))
 
-def aplicar_tema(claro):
+def aplicar_tema(nuevo):
     app=QApplication.instance()
-    estilo=hoja(PAL,claro)
+    estilo=hoja(PAL,nuevo)
     paleta=app.style().standardPalette()
     # Fusion obtains input placeholders, disabled text and popup colors from
     # the palette. The same tone is used in the hand-painted gallery.
@@ -217,7 +224,9 @@ def tiempo(t):
     return f"{t//3600:d} h {(t%3600)//60:02d} min" if t>=3600 else f"{t//60:d} min {t%60:02d} s"
 
 def tipografia(tam=13,negrita=False):
-    f=QFont("DejaVu Sans")
+    # Inter es la base de la letra de GNOME. DejaVu cubre los signos que le falten.
+    f=QFont()
+    f.setFamilies(["Inter","DejaVu Sans"])
     f.setPixelSize(tam)
     f.setBold(negrita)
     return f
