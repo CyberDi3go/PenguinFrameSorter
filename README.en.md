@@ -43,14 +43,14 @@ The app starts in Spanish with a dark theme. You can switch to English and a lig
 
 ### Install and open on Linux
 
-**Version 1.0.1.** It adds an [adjustable interface size](manual/USO.md#window-and-text-size) for high density screens and keeps every 1.0 feature, including the [optional local summary](#report-a-test-without-sharing-your-library). The **Choose…** button opens [your desktop's folder window](manual/USO.md#install-and-open) and the start page says what is missing before you can begin. Catalogs from 1.0 remain valid. If an earlier build is installed, close the app and add `--reinstall` to the install command. The [`v1.0` tag](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) still points to the first edition’s source. [Earlier checksums](terceros/historico) are retained.
+**Version 1.0.1.** It adds an [adjustable interface size](manual/USO.md#window-and-text-size) for high density screens and keeps every 1.0 feature, including the [optional local summary](#report-a-test-without-sharing-your-library). The **Choose…** button opens [your desktop's folder window](manual/USO.md#install-and-open) and the start page says what is missing before you can begin. Catalogs from 1.0 remain valid if you grant the same folders by hand. **Choose…** starts a new one. If an earlier build is installed, close the app and add `--reinstall` to the install command. The [`v1.0` tag](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) still points to the first edition’s source. [Earlier checksums](terceros/historico) are retained.
 
 This x86_64 release uses **one application bundle** containing the models, OCR, image and video readers, user guide and licenses. You need your distribution’s Flatpak, a trusted local X11 or Xwayland session, seccomp and Landlock ABI 5 or later. The package manager may fetch the shared Freedesktop 26.08 platform from Flathub during installation. The app runs offline. [Offline installation and requirements](manual/USO.md#install-and-open).
 
 **Distribution.** This repository revision publishes the source, build recipe and checksums. GitHub’s automatic source archives do not install the application. If you have the bundle, verify its origin and checksum before installation. This independent project lacks a trusted publisher signature. Stop if your policy requires one.
 
 ```sh
-printf '%s\n' 'd420e5a90ca09a89f31ead9f427b54248484c866966f7a4a180eec972d0fe070  PenguinFrameSorter-1.0.1-x86_64.flatpak' | sha256sum --check --strict -
+printf '%s\n' '6872a3f52b48ed748f9ff01abf60ee38024e1a6e67fce136e56896969b8545ff  PenguinFrameSorter-1.0.1-x86_64.flatpak' | sha256sum --check --strict -
 ```
 
 On Arch Linux install Flatpak first and add Flathub for your user. It only provides the shared platform.

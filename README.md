@@ -43,14 +43,14 @@ La interfaz empieza en español y modo oscuro. Puedes elegir inglés y tema clar
 
 ### Instalar y abrir en Linux
 
-**Versión 1.0.1.** Añade el [tamaño ajustable de la interfaz](manual/USO.md#tamaño-de-la-ventana-y-de-la-letra) para pantallas de mucha densidad y conserva todas las funciones de la 1.0, incluido el [resumen local opcional](#un-informe-sin-adjuntar-la-colección). El botón **Elegir…** abre la [ventana de carpetas de tu escritorio](manual/USO.md#abrir-una-sesión) y la pantalla de inicio dice qué falta para empezar. Los catálogos de la 1.0 siguen siendo válidos. Si tienes una compilación anterior, cierra la aplicación y añade `--reinstall` a la orden de instalación. La [etiqueta `v1.0`](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) apunta todavía al código de la primera edición. Las [sumas históricas](terceros/historico) se conservan.
+**Versión 1.0.1.** Añade el [tamaño ajustable de la interfaz](manual/USO.md#tamaño-de-la-ventana-y-de-la-letra) para pantallas de mucha densidad y conserva todas las funciones de la 1.0, incluido el [resumen local opcional](#un-informe-sin-adjuntar-la-colección). El botón **Elegir…** abre la [ventana de carpetas de tu escritorio](manual/USO.md#abrir-una-sesión) y la pantalla de inicio dice qué falta para empezar. Los catálogos de la 1.0 siguen siendo válidos si autorizas las mismas carpetas a mano. Con **Elegir…** se crea uno nuevo. Si tienes una compilación anterior, cierra la aplicación y añade `--reinstall` a la orden de instalación. La [etiqueta `v1.0`](https://github.com/CyberDi3go/PenguinFrameSorter/tree/v1.0) apunta todavía al código de la primera edición. Las [sumas históricas](terceros/historico) se conservan.
 
 La edición 1.0.1 para x86_64 utiliza **un único archivo de aplicación**. Incluye modelos de IA, OCR, lectores de imágenes y vídeo, guía y licencias. Se necesita Flatpak de tu distribución, una sesión local de confianza con X11 o Xwayland, seccomp y Landlock ABI 5 o superior. El gestor puede descargar la plataforma compartida Freedesktop 26.08 desde Flathub durante la instalación. La aplicación trabaja sin red. [Instalación sin conexión y requisitos](manual/USO.md#antes-de-elegir-una-carpeta).
 
 **Distribución.** Esta revisión del repositorio publica el código, la receta y las sumas. Los archivos automáticos de código fuente de GitHub no instalan el programa. Si tienes el Flatpak, comprueba su procedencia y la suma antes de instalarlo. El proyecto es independiente de las distribuciones y carece de firma de un editor acreditado. Si necesitas esa firma, detente.
 
 ```sh
-printf '%s\n' 'd420e5a90ca09a89f31ead9f427b54248484c866966f7a4a180eec972d0fe070  PenguinFrameSorter-1.0.1-x86_64.flatpak' | sha256sum --check --strict -
+printf '%s\n' '6872a3f52b48ed748f9ff01abf60ee38024e1a6e67fce136e56896969b8545ff  PenguinFrameSorter-1.0.1-x86_64.flatpak' | sha256sum --check --strict -
 ```
 
 En Arch Linux instala primero Flatpak y añade Flathub para tu usuario. Solo se usa para descargar la plataforma compartida.

@@ -7,7 +7,7 @@
 ### Identidad y alcance
 
 - [Uso y requisitos](USO.md) · [Suma SHA-256 del archivo](../terceros/flatpak-1.0.sha256) · [Inventario SPDX](../terceros/flatpak-1.0.spdx.json) · [Huellas internas](../terceros/publicacion-1.0.sha256).
-- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `@OSTREE@`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
+- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0`. Revisión OSTree `4168351b4fc1e315bd598c71489236baa037a7282241e60a8e488be38ab63dac`. La revisión identifica el contenido instalado. La suma del archivo identifica además su representación comprimida.
 - El instalador para Linux reúne el programa, los modelos, los lectores, la guía y las licencias. La plataforma Freedesktop 26.08 es una dependencia compartida de Flatpak. Se necesita para ejecutar esta edición. El programa utiliza CPU y no descarga modelos.
 - El origen se elige en la aplicación o se concede a mano con `:ro`. Para buscar basta esa carpeta. Para exportar hace falta otra, privada y separada. Un catálogo existente y las carpetas exportadas contienen información personal. Las exclusiones del programa filtran el recorrido dentro del origen. No son permisos del núcleo para subcarpetas individuales. Para separar datos sensibles con el límite más estricto, colócalos fuera de todo el árbol concedido.
 
@@ -17,7 +17,7 @@ La letra tenía un tamaño fijo y en pantallas de mucha densidad no se podía le
 
 | Comprobación | Resultado observado |
 |---|---|
-| Comparación con la 1.0 | 939 de 948 archivos idénticos. Cambian la guía, seis módulos Python de la interfaz, el lanzador y la lista de componentes. La [1.0](../terceros/historico/flatpak-1.0-definitiva.sha256) queda en el histórico. |
+| Comparación con la 1.0 | 930 de 948 archivos idénticos y uno nuevo, `portal.py`. Cambian la guía, 14 módulos Python, los filtros de `barrera.so`, el lanzador y la lista de componentes. La [1.0](../terceros/historico/flatpak-1.0-definitiva.sha256) queda en el histórico. |
 | Tamaño de la interfaz | Catorce casos en pantallas virtuales, de 1024 × 700 a 3840 × 2160, con y sin escala comunicada. Tamaño inicial correcto, recorrido completo con pulsaciones reales de X11, atajos, listas, diálogos, cambio de idioma y muestras en píxeles reales. |
 | Paquete instalado | La auditoría de la carga y del Flatpak se ha superado. La instalación y las copias en Debian y Arch se probaron con la 1.0 y no se han repetido. |
 | Laboratorio instrumentado | 24 pruebas superadas con el código de esta compilación, entre ellas aislamiento, permisos de Flatpak, exclusiones, buscador, privacidad, catálogo, reanudación y `gui --sonda` en los dos idiomas. No se ha repetido el banco completo. Las sondas nuevas comprueban que ni el catálogo ni el exportador pueden cambiar permisos, fechas o atributos de un original. |
@@ -124,7 +124,7 @@ La salida está en `build/flatpak/actualizacion/paquetes`. `probar` usa un perfi
 ### Identity and scope
 
 - [Usage and requirements](USO.md#english) · [Bundle SHA-256](../terceros/flatpak-1.0.sha256) · [SPDX inventory](../terceros/flatpak-1.0.spdx.json) · [Internal checksums](../terceros/publicacion-1.0.sha256).
-- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `@OSTREE@`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
+- Application `local.pfsorter.PenguinFrameSorter` on branch `1.0`. OSTree commit `4168351b4fc1e315bd598c71489236baa037a7282241e60a8e488be38ab63dac`. The commit identifies installed content. The bundle checksum also covers its compressed representation.
 - The Linux application includes the program, models, readers, guide and licenses. The shared Freedesktop 26.08 Flatpak runtime is required. The program runs on the CPU and never downloads models.
 - Pick the source in the app or grant it by hand with `:ro`. This single folder is sufficient for search. Exporting needs another private and separate one. Existing catalogs and exported directories contain private information. Exclusions filter traversal within the source and operate at the application level. For kernel-level separation keep sensitive folders outside the entire granted tree.
 
@@ -134,7 +134,7 @@ Text had a fixed size and was unreadable on high density screens. The interface 
 
 | Check | Observed result |
 |---|---|
-| Comparison with 1.0 | 939 of 948 files are identical. The guide, six interface Python modules, the launcher and the component list changed. [1.0](../terceros/historico/flatpak-1.0-definitiva.sha256) is kept in the archive. |
+| Comparison with 1.0 | 930 of 948 files are identical and one is new, `portal.py`. The guide, 14 Python modules, the filters in `barrera.so`, the launcher and the component list changed. [1.0](../terceros/historico/flatpak-1.0-definitiva.sha256) is kept in the archive. |
 | Interface size | Fourteen cases on virtual screens from 1024 × 700 to 3840 × 2160, with and without a reported scale. Correct starting size, a full pass with real X11 clicks, shortcuts, lists, dialogs, language change and previews in real pixels. |
 | Installed package | The payload and Flatpak audits pass. Installation and copying on Debian and Arch were tested with 1.0 and have not been repeated. |
 | Instrumented lab | 24 tests passed on the code of this build, including containment, Flatpak permissions, exclusions, search, privacy, catalog, resume and `gui --sonda` in both languages. The full suite was not repeated. New probes check that neither the catalog nor the exporter can change modes, dates or attributes of an original. |
