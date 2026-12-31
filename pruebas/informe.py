@@ -383,7 +383,121 @@ def tabla_recuento(lineas,english=False):
     return "\n".join(tabla)
 
 
+def sellos_previos(datos,nombre):
+    """Keep checks on the retired pair independent of the current single app."""
+    import hashlib
+    r=datos["sellos-historicos"]
+    assert hashlib.sha256(r.encode("ascii")).hexdigest()=="82c239011335f49fc2ff9bceb13365dc7cfb4211440bec7cf69089a51acb55f5"
+    partes=re.split(r"^\[([a-z-]+)\]\n",r,flags=re.M)
+    assert partes[0]=="" and partes[1::2]==["ensayo","publicacion","publicacion-flatpak","menu-flatpak"]
+    return dict(zip(partes[1::2],partes[2::2],strict=True))[nombre].splitlines()
+
+
+def cierre_y_permisos(datos):
+    s=datos["flatpak-diagnostico"].splitlines()
+    assert len(s)==14 and sum("cierre 107" in l for l in s)==2
+    assert sum("Estados de hijos recogidos por el supervisor [0, 0, 0, -11]" in l for l in s)==2
+    assert sum("7/7 copias · 4 rutas con fallo visual" in l for l in s)==5
+    assert sum("Siete hitos alcanzados en la copia instrumentada." in l for l in s)==2
+    assert any("Rechazo del ensayo por objetos en la carpeta privada" in l for l in s)
+    assert "Ocho cierres Qt en pantalla aislada sin medios." in datos["cierre-qt"]
+    assert datos["cierre-qt"].endswith("CIERRE_QT_OK\n")
+    assert datos["contexto-exacto"].startswith("CONTEXTO_FLATPAK_OK · 14 perfiles previstos y 105 rechazos previos al acceso.\n")
+    assert "PAQUETES_LOCAL_OK · 18 rechazos" in datos["paquete-local-unico"]
+    print("Cierres anómalos previos, controles de cierre y permisos de la nueva aplicación cotejados.")
+
+
+def bloqueo_actual(datos):
+    t=datos["flatpak-bloqueo-actual"].splitlines()
+    assert t[0] in datos["flatpak-actual"].splitlines() and t[1] in datos["flatpak-actual"].splitlines()
+    assert t[-1]=="BLOQUEO_FLATPAK_OK" and not any(x.startswith("filesystems=") for x in t)
+    for marca in ("Flatpak 1.16.6","Landlock ABI no disponible","sockets=x11;",
+                  "Flatpak · caché de bibliotecas presente antes de ejecutar la aplicación.",
+                  "Aviso de bloqueo en español e inglés confirmado antes de abrir una colección.",
+                  "Flatpak · caché de bibliotecas y enlace del gestor sin cambios · archivos añadidos por la aplicación 0",
+                  "Las nueve entradas de prueba siguen intactas. Sin eventos de acceso en origen, catálogo y destino.",
+                  "Catálogo y destino sin archivos.","Conexiones solo al socket UNIX de la pantalla local 2",
+                  "AF_INET 0","AF_INET6 0","AF_NETLINK 0","AF_PACKET 0","bind( 0","listen( 0",
+                  "accept( 0","accept4( 0","RED_FLATPAK_OK"):
+        assert t.count(marca)==1,marca
+    print("Flatpak instalado · sin Landlock, bloqueo previo y sin acceso a los nueve ficheros.")
+
+
 def huellas_ensayo(datos):
+    """Bind the new single bundle to the current four pins and independent checks."""
+    import hashlib
+    carpeta=base/"terceros"
+    app="PenguinFrameSorter-1.0-dev-x86_64.flatpak"
+    tar="PenguinFrameSorter-1.0-dev-arch-x86_64.tar.zst"
+    ejemplos="Muestra-PenguinFrameSorter.tar.zst"
+    spdx="PenguinFrameSorter-1.0-dev.spdx.json"
+    entregas={app,tar,ejemplos,spdx}
+    def lista(nombre,archivos):
+        lineas=(carpeta/(nombre+".sha256")).read_text("ascii").splitlines()
+        assert len(lineas)==len(archivos) and all(re.fullmatch(r"[a-f0-9]{64}  [^\x00-\x20\\]+",s) for s in lineas)
+        assert {s[66:] for s in lineas}==archivos and len({s[:64] for s in lineas})==len(lineas)
+        return {s[66:]:s for s in lineas}
+    actual=lista("ensayo",entregas)
+    for n in ("README.md","README.en.md"):
+        comprobar="printf '%s\\n' '"+actual[app]+"' | sha256sum --check --strict -"
+        assert (base/n).read_text().splitlines().count(comprobar)==1,n
+    assert hashlib.sha256((carpeta/"inventario.spdx.json").read_bytes()).hexdigest()==actual[spdx][:64]
+    assert not set(actual.values()).intersection(sellos_previos(datos,"ensayo"))
+    audit_arch=datos["portable-actual"]
+    instalado=datos["flatpak-actual"]
+    for nombre in (spdx,ejemplos,tar):
+        assert audit_arch.splitlines().count(actual[nombre])==1
+    assert instalado.splitlines().count(actual[app])==1
+    assert "137 entradas con SHA-256" in audit_arch
+    for sufijo,control in (("",audit_arch),("-flatpak",instalado)):
+        filas=lista("publicacion"+sufijo,{"PenguinFrameSorter","componentes.sha256","SHA256SUMS"})
+        assert all(control.splitlines().count(s)==1 for s in filas.values())
+        assert "Lanzador estático sin modo de ensayos · SHA-256 "+filas["PenguinFrameSorter"][:64] in control.splitlines()
+        for marca in ("Sumas correctas SHA256SUMS 961","Sumas correctas componentes.sha256 778",
+                      "Guías locales cotejadas con el kit 16","Modelos y vocabulario 6 verificados"):
+            assert control.splitlines().count(marca)==1
+    identificador="local.pfsorter.PenguinFrameSorter"
+    menu=lista("menu-flatpak",{"metadata","files/share/applications/"+identificador+".desktop",
+        "files/share/icons/hicolor/scalable/apps/"+identificador+".svg"})
+    assert all(instalado.splitlines().count(s)==1 for s in menu.values())
+    assert not any(s.startswith("filesystems=") for s in instalado.splitlines())
+    for linea in ("sockets=x11;","COTEJO_FLATPAK_OK","PAQUETES_FLATPAK_OK",
+                  "org.freedesktop.Platform/x86_64/26.08",
+                  identificador+" 964 archivos y metadatos de instalación cotejados"):
+        assert instalado.splitlines().count(linea)==1,linea
+    assert instalado.splitlines().count("DESPLIEGUE_OK")==2
+    referencia,=re.findall(r"^Commit: ([a-f0-9]{64})$",instalado,re.M)
+    assert referencia in datos["flatpak-origen"].splitlines()
+    for servidor in ("x11","xwayland"):
+        for opcion in ("copiar","buscar"):
+            registro=datos[opcion+"-actual-"+servidor].splitlines()
+            for nombre in (tar,ejemplos):
+                assert registro.count(actual[nombre])==1
+            for fila in ("Cierre limpio","AF_INET 0","AF_INET6 0","AF_PACKET 0","AF_NETLINK 0",
+                         "bind( 0","listen( 0","accept( 0","accept4( 0","Archivos en HOME al terminar 0",
+                         "Origen montado de solo lectura intacto. Exclusiones sin aperturas, lecturas ni cambios.",
+                         "Restos en HOME, temporales de la aplicación y memoria compartida del laboratorio · 0"):
+                assert registro.count(fila)==1,(servidor,opcion,fila)
+            if opcion=="buscar":
+                assert "BUSQUEDA_ARCH_OK" in registro
+            else:
+                assert sum("7/7 medios con nombre, SHA-256 y mtime correctos" in s for s in registro)==1
+                assert "Cero copias en ramas sin analizar o con fallo visual." in registro
+    print("Entrega individual · cuatro sumas, dos aplicaciones, instalación, X11 y Xwayland cotejados.")
+
+
+def reconstruccion_actual(datos):
+    t=datos["reconstruccion-actual"].splitlines()
+    actual=(base/"terceros/publicacion.sha256").read_text("ascii").splitlines()
+    assert len(t)==6 and t[1:4]==actual
+    assert t[0].startswith("RECONSTRUCCION_OK · Extracción nueva, comprobación de modelos")
+    assert t[4] in (base/"terceros/ensayo.sha256").read_text("ascii").splitlines()
+    assert t[4].endswith("  PenguinFrameSorter-1.0-dev-arch-x86_64.tar.zst")
+    assert t[5]=="Mismos bytes en lanzador, inventario interno, inventario completo y archivo comprimido."
+    print("Portable reproducido · tres inventarios o ejecutables y el archivo de distribución cotejados.")
+
+
+def huellas_anteriores(datos):
     """Prove agreement between reviewed records, never publisher identity."""
     import hashlib
     x11=("arch-x11","arch-xwayland")
@@ -396,7 +510,7 @@ def huellas_ensayo(datos):
         "PenguinFrameSorter-1.0-dev.spdx.json":(),
     }
     raiz=base/"terceros"
-    lineas=(raiz/"ensayo.sha256").read_text("ascii").splitlines()
+    lineas=sellos_previos(datos,"ensayo")
     assert [s[66:] for s in lineas]==sorted(nombres)
     assert len({s[:64] for s in lineas})==len(nombres)
     for s in lineas:
@@ -404,7 +518,7 @@ def huellas_ensayo(datos):
         for prueba in nombres[s[66:]]:
             assert datos[prueba].splitlines().count(s)==1,prueba
         if not nombres[s[66:]]:
-            assert hashlib.sha256((raiz/"inventario.spdx.json").read_bytes()).hexdigest()==s[:64]
+            assert s[:64]=="49f60835837f50cf3086d9910abfc2970a5b76566fd0010d99c92de272c16732"
     a=datos["flatpak-conjunto"].splitlines()
     for idioma,nombre in ((False,"RESULTADOS"),(True,"RESULTS")):
         doc=(base/"manual"/(nombre+".md")).read_text("utf-8")
@@ -412,7 +526,7 @@ def huellas_ensayo(datos):
     assert a.count("Cotejados 63 archivos y 23 directorios")==1 and a[-1]=="CONJUNTO_ARCH_OK"
     for locale in ("C","C.UTF-8"):
         assert a.count(locale+" · ambos Flatpak idénticos, muestra sin cambios, cero ficheros ejecutables")==1
-    print("Seis sumas de ensayo cotejadas con los registros o el inventario.")
+    print("Seis sumas históricas contrastadas con los registros de la entrega retirada.")
 
 
 def busqueda_arch(datos):
@@ -513,8 +627,7 @@ def paquetes(datos):
     for nombre in ("runtime/local.pfsorter.Base","app/local.pfsorter.PenguinFrameSorter"):
         patron=re.escape(nombre)+r"/x86_64/1\.0-dev [0-9a-f]{64}"
         assert sum(bool(re.fullmatch(patron,s)) for s in tabla)==1
-    p=base/"terceros/publicacion-flatpak.sha256"
-    sellos=p.read_text("ascii").splitlines()
+    sellos=sellos_previos(datos,"publicacion-flatpak")
     assert [s[66:] for s in sellos]==["PenguinFrameSorter","componentes.sha256","SHA256SUMS"]
     assert all(s in tabla for s in sellos)
     assert sellos[0][:64] in datos["auditoria-flatpak"]
@@ -585,6 +698,94 @@ def contrastar_avisos(datos,pendientes,*,reciente=False):
     print("Cotejadas 89 familias y",len(pendientes),"referencias pendientes. El alcance en ejecución requiere evaluación aparte.")
 
 
+def interfaz_actual(datos):
+    t=datos["interfaz-actual"]
+    assert t.endswith("GRUPO_GUI_OK\n") and t.count("Comprobando gui ")==8
+    for op in ("--sonda","--muestra","--memoria","--fallo","--interrumpir"):
+        for idioma in ((""," --ingles") if op not in ("--fallo","--interrumpir") else ("",)):
+            pagina=t.split("Comprobando gui "+op+idioma+"\n")[1].split("Comprobando gui ")[0]
+            assert pagina.count("estado ")==1
+            if op in ("--fallo","--interrumpir"):
+                assert "estado 107\n" in pagina and "Cierre anómalo de la interfaz detectado sin catálogo, exportación ni cambios en el origen." in pagina
+                assert ("RUPTURA_CONFIRMADA" in pagina)==(op=="--interrumpir")
+                continue
+            assert "estado 0\n" in pagina and "GUI_INTEGRIDAD_OK" in pagina
+            if op=="--muestra":
+                for marca in ("VISOR_OK","REPRODUCCION_OK","EXPORTACION_GUI_OK 28 medios y 2 auxiliares",
+                    "TEMAS_OK · 30 rutas, sin carpetas de fecha, con repetidas aparte.",
+                    "30/30 nombres, SHA-256 y mtime correctos por verificación externa."):
+                    assert marca in pagina,marca
+            if op=="--sonda":
+                assert "SONDAS_OK 12" in pagina and "CAMBIO_PERFIL_OK" in pagina
+            if op=="--memoria":
+                assert "RAM · Sin cambios en la carpeta de prueba, sin catálogo ni copias." in pagina
+    print("Interfaz · seis recorridos normales y dos fallos inducidos detectados con código 107.")
+
+
+def sistemas_actuales(datos):
+    t=datos["sistemas-actuales"]
+    assert t.startswith((base/"terceros/publicacion.sha256").read_text("ascii"))
+    for sistema,veces in (("Debian 13 · glibc",2),("Ubuntu 24.04 · glibc",1),('NAME="Arch Linux"',1)):
+        assert t.count(sistema)==veces
+    for parte in t.split("\n\n")[1:]:
+        assert "Análisis por interfaz finalizado" in parte
+        for marca in ("Código de salida al cerrar 0","Cierre limpio","AF_INET 0","AF_INET6 0","AF_PACKET 0",
+                      "AF_NETLINK 0","bind( 0","listen( 0","accept( 0","accept4( 0",
+                      "Todas las conexiones son al socket UNIX del servidor gráfico local 2",
+                      "Archivos en HOME al terminar 0","Cero copias en ramas sin analizar o con fallo visual.",
+                      "Origen montado de solo lectura intacto. Exclusiones sin aperturas, lecturas ni cambios.",
+                      "Restos en HOME, temporales de la aplicación y memoria compartida del laboratorio · 0",
+                      "B mediante X11 · 7/7 medios con nombre, SHA-256 y mtime correctos, 4 principales y 3 repetidas."):
+            assert parte.splitlines().count(marca)==1,marca
+    assert len(t.split("\n\n"))==5
+    print("Portable · recorridos adicionales con las bibliotecas de Arch, Debian y Ubuntu verificados.")
+
+
+def controles_actuales(datos):
+    t=datos["controles-actuales"]
+    assert t.count("FIN_VM_PFSORTER=0")==0
+    assert "X11 BadWindow, solicitud 3, estado del invitado 81" in t
+    assert "una ruta de prueba obsoleta" in t and "Espera agotada en el observador del cierre forzado" in t
+    assert "23/23 copias independientes." in t and "21 con análisis y uno sin análisis" in t
+    assert t.count("GUI_INTEGRIDAD_OK")==6 and t.count("RUTAS_ESCRITAS_OK")==2
+    for idioma in ("ES","EN"):
+        assert t.count("BUSCAR_GUI_OK "+idioma)==1 and t.count("ETIQUETAS_OK "+idioma)==2
+    for modo in ("exito","erroneo","fallo","cancelar","matar","reinicio","apagado"):
+        marca=r"^K "+modo+r" frases reconocidas [0-4] hallazgos persistentes 0 archivos inspeccionados [1-9]\d* escrituras SQLite observadas [1-9]\d* marcadores neutros True$"
+        assert len(re.findall(marca,t,re.M))==1,modo
+    assert "Contenidos 24 rutas 48 protegidos 24 OCR activo 24" in t and t.endswith("GRUPO_GUI_OK\n")
+    print("Repetición · incidencias conservadas, siete controles de texto y seis recorridos de interfaz.")
+
+
+def composicion(datos):
+    """Match source-package advisories to the file manifest, without guessing exploitability."""
+    from collections import Counter
+    directorio=base/"terceros/portable"
+    paquetes=[l.split("\t") for l in (directorio/"componentes.tsv").read_text().splitlines()[1:]]
+    ficheros=[l.split("\t") for l in (directorio/"archivos.tsv").read_text().splitlines()[1:]]
+    origen={p[0]:(p[3],p[4]) for p in paquetes}
+    assert len(origen)==len(paquetes)==125 and len(set(origen.values()))==89
+    assert len(ficheros)==len({r[0] for r in ficheros})==731
+    assert all(len(r)==4 and re.fullmatch(r"[a-f0-9]{64}",r[3]) for r in ficheros)
+    directas=Counter(origen[n] for _,_,n,_ in ficheros)
+    referencias=[s.split("\t") for s in datos["pendientes-recientes"].splitlines() if s.count("\t")==5][1:]
+    total=Counter((fila[0],fila[1]) for fila in referencias)
+    assert total.keys()<=set(origen.values()) and len(total)==38 and sum(total.values())==338
+    otras={"tesseract":"compilación local","zbar":"compilación local","glibc":"bibliotecas del entorno"}
+    assert {n for n,_ in total.keys()-directas.keys()}==otras.keys()
+    lineas=["Cruce por paquete fuente, sin determinar si el código afectado se ejecuta.",
+        "Inventory by source package. Presence alone does not establish exposure.",
+        "Fuente\tVersión de referencia\tAvisos\tArchivos directos\tProcedencia"]
+    for nombre,v in sorted(total,key=lambda k:(-total[k],k)):
+        tipo=otras.get(nombre,"archivos de Debian")
+        lineas.append(f"{nombre}\t{v}\t{total[nombre,v]}\t{directas[nombre,v]}\t{tipo}")
+    assert sum(directas[k] for k in total)==622
+    assert sum(total[k] for k in total if directas[k])==310
+    assert sum(total[k] for k in total if k[0] in ("tesseract","zbar"))==17
+    assert sum(total[k] for k in total if k[0]=="glibc")==11
+    return "\n".join(lineas)+"\n"
+
+
 def segunda_revision(datos):
     """Match both snapshots. Preserve the initial build's historical results."""
     d=datos["cotejo-debian"].splitlines()
@@ -629,7 +830,9 @@ def entrega(datos):
     assert "dos resultados reutilizados" in datos["multipagina"]
     for nombre in ("monitores","monitores-ajuste"):
         assert datos[nombre].count("Una imagen con lectura parcial, protegida")==1
-    assert "756 traducciones" in datos["idiomas"] and "608 textos literales y 132" in datos["idiomas"]
+    assert "762 traducciones" in datos["idiomas"] and "614 textos literales y 132" in datos["idiomas"]
+    for idioma in ("es","en"):
+        assert datos["selector"].count(idioma+" · cuatro perfiles Flatpak con y sin intercambio. Sin aperturas.")==1
     assert "TECNOLOGIA_OK" in datos["tecnologia"] and "ANIMALES_OK" in datos["animales"]
     assert "768 cotejos de privacidad" in datos["tecnologia"]
     assert "VOCABULARIO_OK · 664 formas y 103 expresiones" in datos["vocabulario"]
@@ -644,11 +847,12 @@ def entrega(datos):
     assert sum(f[3]=="undetermined" for f in pendientes)==1
     contrastar_avisos(datos,pendientes)
     segunda_revision(datos)
+    assert composicion(datos)==datos["composicion"]
     assert "requieren comprobar versión 0" in datos["avisos"]
     assert "Verificados 308 pendientes 0" in datos["paquetes-fuente"]
     assert "137 entradas con SHA-256" in datos["inventario"]
     assert "SPDX_OK · 137 paquetes con SHA-256, 137 relaciones" in datos["spdx"]
-    sellos=(base/"terceros/publicacion.sha256").read_text("ascii").splitlines()
+    sellos=sellos_previos(datos,"publicacion")
     assert len(sellos)==3
     assert sellos[0].endswith("  PenguinFrameSorter") and sellos[0][:64] in datos["auditoria"]
     assert all(f[:64] in datos["reconstruccion"] for f in sellos)
@@ -676,5 +880,12 @@ if __name__=="__main__":
     segunda_salida(datos)
     busqueda_arch(datos)
     paquetes(datos)
+    huellas_anteriores(datos)
     huellas_ensayo(datos)
+    bloqueo_actual(datos)
+    reconstruccion_actual(datos)
+    cierre_y_permisos(datos)
+    controles_actuales(datos)
+    sistemas_actuales(datos)
+    interfaz_actual(datos)
     print("INFORME_OK ·",len(datos),"evidencias. Coherencia interna sin acreditar origen ni seguridad.")

@@ -15,6 +15,55 @@ The observations come from several stages of development in December 2026. **Not
 | Was it tested at 200,000 entries? | [Scale and resources](#h--scale-and-resources) |
 | Were file contents and dates preserved? | [Metadata](#i--end-to-end-metadata) and [privacy tests](#k--checking-for-retained-text) |
 
+## Checks after restricting folder access
+
+### What failed and what was repeated
+
+`controles-actuales.txt` separates the first pass from repeat runs. In the mixed-age synthetic set, all 23 independent copies matched by name, size, SHA-256, atime and mtime. Watched exclusions recorded zero events. One of 22 distinct items remained unanalyzed. Verified bytes do not establish label accuracy.
+
+| Incident | Follow-up |
+|---|---|
+| The text privacy observer timed out during a forced exit. | All seven scenarios ran again with the same timeout, including forced exit and restart. None of the inspected files contained text markers. This sampling does not cover all system storage. |
+| A search test submitted an obsolete path. The interface rejected it and the script stopped progressing. | The test path was corrected. Two searches and four labeling workflows passed in Spanish and English, covering both memory and catalog modes. |
+| In the emulated Arch kernel guest, the external window observer received X11 `BadWindow` when inspecting a disappearing window. The guest exited with status 81. | This attempt does not verify export. The observer now briefly locks the display server during enumeration and inspection. The record preserves the original error. |
+
+These observations come from a laboratory build and the emulation attempt described above. The observer failure is tracked separately from the earlier GUI terminations with status 107.
+
+### Portable build under test
+
+**Goal.** Extract the current portable and sample with Arch tools, run the real launcher and observe the resulting tree, network activity and exclusions from outside the application.
+
+| Arch environment workflow | Observed outcome | Records |
+|---|---|---|
+| Analysis, simulation and copy on X11 and Xwayland | Both verified all seven files, four principal items and three extra copies. No failed or unanalyzed paths. | `copiar-actual-x11.txt`, `copiar-actual-xwayland.txt` |
+| Search without a catalog on X11 and Xwayland | The query changed in each session. Each search finished with five photos, two videos and seven masked cards. The tree remained identical. | `buscar-actual-x11.txt`, `buscar-actual-xwayland.txt` |
+
+Each of the four runs recorded two UNIX socket connections to the local display, zero accesses to excluded branches and exit code zero. During search the verifier retained control of the clipboard and primary selection. The card count includes weak matches and does not measure precision.
+
+`sistemas-actuales.txt` documents four more workflows using the same portable, two with Debian 13 libraries, one with Ubuntu 24.04 and one with Arch. Each verified all seven copies and exited with code zero. They used minimal roots, a virtual display and the builder’s Linux 6.18.64 kernel. Full desktops and each distribution’s power management remain untested.
+
+### Interface in both languages
+
+The laboratory build exercised navigation, the viewer, playback, preview and report using the same sample in each language. For each copy workflow, an external verifier confirmed all 30 names, SHA-256 digests and modification times for 28 media files and two sidecars. The output was grouped by topic, with duplicates kept separately. Twelve access roles and one catalog-free session were also checked in each language. All six normal runs exited with code zero. Both deliberately induced abnormal exits produced 107 and left the source unchanged. `interfaz-actual.txt` retains the test markers without screenshots or private text.
+
+### Portable rebuild
+
+The kit was extracted into a fresh directory. After checking the models from the reference distribution and the pinned inputs, the program, media and OCR components were rebuilt offline. The expected outcome was an identical distribution archive. A byte comparison of the two compressed archives matched. The launcher, component inventory and full inventory also matched individually. `reconstruccion-actual.txt` records all four hashes. This repeat used the same builder. Reproduction by someone else in an independent environment is pending.
+
+### Installing one Flatpak application bundle
+
+**Expected.** Distribute a single application file, install offline with an already verified platform and obtain the same files as a direct deployment from the OSTree repository.
+
+**Observed.** `PenguinFrameSorter-1.0-dev-x86_64.flatpak` was 423,330,696 bytes. Flatpak 1.16.6 installed it per user in an offline laboratory account without installing dependencies or extensions. The profile declared only `sockets=x11;`. It had no static personal folder grants. Checks covered 964 files and installation metadata, plus the 961 application inventory entries, 778 components, 16 guides and 6 model and vocabulary files. The OSTree revision matched the direct deployment.
+
+The Freedesktop 26.08 x86_64 preflight and post-install comparison covered 13,797 files with metadata, 1,949 directories and 2,520 symlinks without following them. The lab had already provisioned the platform, which is managed separately. The application does not download models.
+
+`flatpak-actual.txt` and `flatpak-origen.txt` record the two installation methods. `portable-actual.txt` identifies the portable build separately. The four references in `terceros/ensayo.sha256` cover the Flatpak, portable, artificial sample and SPDX document. Both README files check the installer digest. The bundle has no independent signature and these checks alone cannot establish that it is safe for a personal collection.
+
+### Refusal when Landlock is unavailable
+
+If the kernel does not allow Landlock, access must stop before a collection is opened. The native test of the installed package confirmed the refusal notice in both Spanish and English. The independent observer found nine unchanged entries and zero events in the source, catalog and destination. The only two connections used UNIX sockets to the test display. The package manager had created a library cache and a symlink before application startup. Neither changed, and the application added no files in the monitored locations. See `flatpak-bloqueo-actual.txt`. This checks refusal. A full workflow with Landlock requires another kernel.
+
 ## Test environment
 
 - Debian 13 on x86_64, Linux 6.18.64, a quota equivalent to four CPUs and a 16 GiB memory limit. No physical GPU was available. Test data consisted of synthetic fixtures and explicitly selected external test assets described below.
@@ -46,11 +95,27 @@ Three additional identifiers appeared since the earlier check. The initial revie
 
 These counts describe package families. Confirming applicability, checking non-Debian components and obtaining an independent assessment remain open work. Up-to-date software can still contain vulnerabilities. Use synthetic fixtures only.
 
+#### Which files came from each source family
+
+The [advisory inventory](../pruebas/evidencia/composicion.txt) covers the 338 outstanding records in the second check. Source names and reference versions were compared against [125 packages](../terceros/portable/componentes.tsv) and [731 files taken directly from Debian packages](../terceros/portable/archivos.tsv). Both application builds use the same direct file inventory. File presence does not establish that the specific code in an advisory is included or used.
+
+| Provenance | Records | What to check |
+|---|---:|---|
+| 35 families with direct files | 310 | The 622 entries span libraries, modules and data. Check the actual component, distribution patches and usage |
+| Tesseract and ZBar | 17 | Custom source builds. Verify build options and patches applied by the builder |
+| glibc | 11 | The system or Freedesktop runtime version can differ from Debian's reference version |
+
+SQLite and Pillow have the most records. A security review should also consider exposure, urgency, custom builds, models and components outside this inventory. Record counts do not measure severity.
+
 ### Native buffers
 
 The lab compared 80 matrix products with double precision references. It expected invalid sizes, shapes, alignments and overlapping buffers to fail before outputs changed. There were 33 CPU refusals, 32 at the Vulkan boundary without device initialization and 27 at the ONNX boundary. One valid inference returned 128 elements. The lab counted 567 provider diagnostics about duplicate schema registration. The program redirects process output before handling media. These tests cover the specified interfaces. They cannot establish driver or third-party library safety. See `multiplicacion.txt` and `aceleracion.txt`.
 
-### Local Flatpak preparation
+### Tests that predate the single download
+
+The tests in this section document prototypes that used a dedicated base or three preset locations. Their original digests are in the [historical record](../pruebas/evidencia/sellos-historicos.txt). Package comparisons, repeated installations and exit logs help identify regressions. Use the [Flatpak guide](FLATPAK.md#english) to install the current edition and check its digest against the [trial files](../terceros/ensayo.sha256).
+
+#### Local Flatpak preparation
 
 The context parser accepted two expected profiles and refused 31 alterations. Flatpak 1.16.6 separately produced nine real profiles. The standard context passed. Eight extras failed, covering network access, shared IPC, writable originals, an additional location, persistence, either message bus and extra environment variables. This check precedes access to media. See `contexto-flatpak.txt` and `permisos-reales.txt`.
 
@@ -130,7 +195,7 @@ An exclusion is checked by its root identity. Inotify reports opens, reads and c
 
 ### Check the seven sample copies
 
-Use the synthetic `1 Recuento` set. Exclude `Familia` and `Privado` and keep `Familia antigua`. Once you have authorized the entire test export, including protected files, you can check the output locally.
+Use the synthetic `1 Recuento` set. Exclude `Lote` and `Reserva` and keep `Lote adicional`. Once you have authorized the entire test export, including protected files, you can check the output locally.
 
 1. Look for the seven names in the new export folder. You should have four primary files and three extra copies under the duplicates branch. The seven files total **251,920 bytes**. Leave the manifest out of the count. The name `ü 3` includes a space and has no extension.
 2. Check the exact byte size in the properties of each copy. If your file manager offers local SHA-256, compare the entire digest with its row. Alternatively, open a terminal in the folder containing the copy and run `sha256sum -- 'ü 3'` for that name. The three files in the first row match each other. The pair in the second row also matches.
@@ -351,6 +416,14 @@ We added 30 development photos to the 46 controls in `programas-ajuste` and 28 h
 | Held out | Displays | 13 | 10 | 3 | 0 | 0 | 1 | 5 |
 | Held out | Other devices | 15 | 11 | 4 | 0 | 1 | 1 | 2 |
 
+Automatic classification on the 81-image split, including all reviewed categories.
+
+| Topic | Correct automatic tags | False positives | Further matches to confirm | Review queue |
+| --- | ---: | ---: | ---: | ---: |
+| Screenshots | 27/32 | 0 | 3 | 4 |
+| Hardware | 29/37 | 0 | 8 | 9 |
+| Games | 3/4 | 2 | 1 | 11 |
+
 On the 28 held-out device photos the classifier recognized 21 as hardware and suggested the remaining seven. None was accepted as a screenshot. Two were also tagged as games in error. Together with the original 53 examples that gives 3 true and 2 false game labels. Performance on a small software-only test cannot predict the mistakes on physical devices.
 
 ### Development data
@@ -387,12 +460,12 @@ An independent scorer compared predictions on **16 reserved drawings** with opaq
 
 | Topic | TP | FP | FN | Precision | Recall | Pending |
 |---|---:|---:|---:|---:|---:|---:|
-| People and family | 1 | 0 | 0 | 100 % | 100 % | 12.5 % |
+| People and portraits | 1 | 0 | 0 | 100 % | 100 % | 12.5 % |
 | Reference birds | — | — | — | — | — | — |
 | Reference dog | — | — | — | — | — | — |
 | Screenshots and crops | 3 | 2 | 0 | 60 % | 100 % | 31.2 % |
-| Computers and setups | 1 | 0 | 1 | 100 % | 50 % | 12.5 % |
-| Video games | 2 | 0 | 0 | 100 % | 100 % | 37.5 % |
+| Computers and devices | 1 | 0 | 1 | 100 % | 50 % | 12.5 % |
+| Interactive entertainment | 2 | 0 | 0 | 100 % | 100 % | 37.5 % |
 | Documents and notes | 1 | 0 | 1 | 100 % | 50 % | 6.2 % |
 | Landscapes and travel | 1 | 0 | 1 | 100 % | 50 % | 6.2 % |
 | Memes and web images | 0 | 0 | 1 | — | 0 % | 37.5 % |
@@ -642,7 +715,7 @@ No Windows binary is distributed. Actual path resolution, worker isolation, GUI,
 **Visual search.** In `buscador.txt` all seven samples of a test video could be reviewed in chronological order, the best match was reproduced byte for byte and 22 invalid preview requests were rejected. A first English run missed a left arrow keystroke. The dialog now handles the key directly when its shortcut is inactive. `buscar-gui.txt` and `buscar-gui-en.txt` cover arrows, buttons, returning to the best match, Esc, loss of focus with an outstanding reply and expiry of the private preview. All three test directories remained unchanged.
 
 - `gui.txt` and `recorrido.txt` cover compact and wide windows, multiple exclusions, library navigation, keyboard controls, incidents, private review, comparison, video, simulation, output tree and permission for private copies. The synthetic gallery had 28 media paths, 26 contents, two additional copies and two sidecars. Independent checks verified all 30 names, SHA-256 values and modification times.
-- `gui-en.txt` and `gui-ram-en.txt` exercised language and theme changes, clearing passwords and keeping paths unchanged. `recorrido-en.txt` independently verified another 30 of 30 outputs. The static check covered 756 translations, 608 literals and 132 dynamic messages, including format arguments and missing keys. `consultas.txt` tested eight pairs of equivalent searches and filters. Professional language and accessibility reviews are pending.
+- `gui-en.txt` and `gui-ram-en.txt` exercised language and theme changes, clearing passwords and keeping paths unchanged. `recorrido-en.txt` independently verified another 30 of 30 outputs. The static check covered 762 translations, 614 literals and 132 dynamic messages, including format arguments and missing keys. `consultas.txt` tested eight pairs of equivalent searches and filters. Professional language and accessibility reviews are pending.
 - Early automated runs attempted actions during pending queries or reports. The harness now waits for the correct dialog and visibility. Narrow help text was clipped in evaluation mode. The layout now reserves space for both explanations and supports horizontal table scrolling. A run with the previous controller returned zero but lacked the expected compact capture and was discarded.
 - A double underscore in a temporary directory was initially interpreted as a protocol separator. Both languages were retested with that name. The virtual machine controller now waits for the file selector buttons after an observer timeout. These test hooks are absent from the portable. In `gui-fallo.txt` an injected abnormal GUI exit led to supervisor code 107 with no catalogue, export or source change.
 - Under simultaneous load on Ubuntu 24.04, simulated input requested focus before the selector had closed. The catalogue field remained empty and analysis stayed disabled. The corrected harness waits for the dialog to go away, checks the visible page and button state, then clicks. The repeat verified 7/7 media (`ubuntu-x11.txt`).

@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory(prefix="pfsorter-qa-"+prefijo,dir="/dev/shm") a
         print("RAM · Sin cambios en la carpeta de prueba, sin catálogo ni copias.")
     if demo:
         salidas=[p for p in (base/"copias").rglob("*") if p.is_file() and p.suffix!=".jsonl"]
-        incluidas=[p for p in (base/"origen").rglob("*") if p.is_file() and p.suffix!=".txt" and not set(p.parts)&{"Familia","Privado"}]
+        incluidas=[p for p in (base/"origen").rglob("*") if p.is_file() and p.suffix!=".txt" and not set(p.parts)&{"Lote","Reserva"}]
         assert len(incluidas)==len(salidas)==30
         ramas=[p.relative_to(base/"copias").parts[1:-1] for p in salidas]
         assert all(not any(s.isdecimal() or s in ("Fecha desconocida","Unknown date") for s in r) for r in ramas)

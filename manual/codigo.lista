@@ -104,6 +104,7 @@ pruebas/caso_b.py
 pruebas/catalogo.py
 pruebas/cercas_flatpak.py
 pruebas/cien_mil.py
+pruebas/cierre_qt.py
 pruebas/cliente_qa.py
 pruebas/codigos.py
 pruebas/color.py
@@ -133,6 +134,7 @@ pruebas/git_local.py
 pruebas/glibc.py
 pruebas/grande.py
 pruebas/gui.py
+pruebas/huella_gestor.py
 pruebas/idiomas.py
 pruebas/informe.py
 pruebas/inicio_flatpak.c

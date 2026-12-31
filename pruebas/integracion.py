@@ -124,8 +124,8 @@ def gui(s):
     assert estado["modelos"]["clip.f16"]
     p=req("abrir",origen=d+"/origen",trabajo=d+"/catalogo",clave="Clave de prueba 19")
     contar("Catalogo listo")
-    e=req("marcar",ramas=["Familia","Privado"])
-    assert "Familia" not in req("carpetas",ruta=d+"/origen")["rutas"]
+    e=req("marcar",ramas=["Lote","Reserva"])
+    assert "Lote" not in req("carpetas",ruta=d+"/origen")["rutas"]
     opciones=dict(ocr=True,caras=True,perfil="Ahorro",procesos=1)
     req("iniciar",ramas=e["ramas"],confirmado=True,revisado=True,modo="todo",opciones=opciones)
     a=esperar()

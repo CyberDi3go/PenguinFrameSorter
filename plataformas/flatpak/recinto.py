@@ -12,12 +12,80 @@ import stat
 
 FLATPAK=True
 ID="local.pfsorter.PenguinFrameSorter"
-BASE=os.environ.get("PFSORTER_USUARIO","")+"/PenguinFrameSorter"
-NOMBRES=("Originales","Catalogos","Copias")
-CARPETAS=tuple(BASE+"/"+s for s in NOMBRES)
+# The runtime injects these exact values. The static launcher clears them
+# before loading any interpreter or shared library. Unknown, changed or
+# missing values invalidate the launch, including per-user overrides.
+PLATAFORMA="runtime/org.freedesktop.Platform/x86_64/26.08"
+ENTORNO={
+    "ALSA_CONFIG_DIR":"/usr/share/alsa",
+    "ALSA_CONFIG_PATH":"/usr/share/alsa/alsa-flatpak.conf",
+    "GI_TYPELIB_PATH":"/app/lib/girepository-1.0",
+    "GST_PLUGIN_SYSTEM_PATH":"/app/lib/gstreamer-1.0:/usr/lib/extensions/gstreamer-1.0:/usr/lib/x86_64-linux-gnu/codecs-extra/lib/gstreamer-1.0:/usr/lib/x86_64-linux-gnu/gstreamer-1.0",
+    "PYTHONUSERBASE":"/var/data/python",
+    "XDG_DATA_DIRS":"/app/share:/usr/share:/usr/share/runtime/share:/run/host/user-share:/run/host/share",
+    "__EGL_EXTERNAL_PLATFORM_CONFIG_DIRS":"/etc/egl/egl_external_platform.d:/usr/lib/x86_64-linux-gnu/GL/egl/egl_external_platform.d:/usr/share/egl/egl_external_platform.d",
+}
+# No media, catalog or export mount is part of the installed app. A user
+# must supply individual grants through Flatpak. Do not infer siblings.
+HOGAR=os.environ.get("PFSORTER_USUARIO","")
+CARPETAS=("","","")
 ARCHIVO,LECTURA,CATALOGO,COPIAS,NAVEGAR=range(5)
 ACTIVAS={}
 _VIRTUAL=None
+
+
+def sufijo(ruta):
+    """Match the full path within home or within an explicitly named volume.
+
+    Reject top-level mount points and system paths. No filesystem operation
+    before every grant has been parsed and cross-checked. The kernel mount
+    table is checked separately, including the actual read-only flag.
+    """
+    from base import comprobar
+    prefijos=((HOGAR+"/",0),("/run/media/",2),("/media/",2),("/mnt/",1))
+    for prefijo,omitir in prefijos:
+        if ruta.startswith(prefijo):
+            partes=ruta[len(prefijo):].split("/")
+            comprobar(len(partes)>omitir and len(partes)<=248)
+            comprobar(all(k and k==k.strip() and not k.startswith(".") and
+                          len(os.fsencode(k))<=255 for k in partes))
+            return "/"+"/".join(partes[omitir:])
+    comprobar(False)
+
+
+def autorizadas(valor):
+    """Parse effective grants without interpreting unknown GKeyFile escapes.
+
+    The only supported profiles are no paths, one read-only tree, that
+    tree with a dedicated catalog, and optionally a separate copy target.
+    Order in the metadata is immaterial. Disallow ambiguous or duplicate
+    grants, writable media, path expansion, host/home aliases and :create.
+    """
+    from base import comprobar
+    from rutas import cruza
+    import unicodedata
+    comprobar(HOGAR.startswith("/") and HOGAR.count("/")>=2 and
+              all(k and k not in (".","..") for k in HOGAR[1:].split("/")))
+    listado=valor.removesuffix(";").split(";") if valor else []
+    comprobar(len(listado)<=3)
+    elegidas=["","",""]
+    canon=[]
+    for regla in listado:
+        lectura=regla.endswith(":ro")
+        p=regla.removesuffix(":ro") if lectura else regla.removesuffix(":rw")
+        if p.startswith("~/"):
+            p=HOGAR+p[1:]
+        comprobar(p.isprintable() and len(os.fsencode(p))<4096 and
+                  not any(x in p for x in (":",";","\\","//")))
+        sufijo(p)
+        k=0 if lectura else {"Catalogos":1,"Copias":2}.get(p.rpartition("/")[2])
+        comprobar(k is not None and not elegidas[k])
+        plegada=unicodedata.normalize("NFC",p.casefold())
+        comprobar(not any(cruza(plegada,t) for t in canon))
+        canon.append(plegada)
+        elegidas[k]=p
+    comprobar(all(elegidas[:len(listado)]))
+    return tuple(elegidas)
 
 
 def comprobar_contexto(texto):
@@ -30,7 +98,7 @@ def comprobar_contexto(texto):
     from base import comprobar
     comprobar(0<len(texto)<=65536 and "\0" not in texto)
     seccion=""
-    esperadas={"[Application]":{"name","runtime"},"[Instance]":set(),
+    esperadas={"[Environment]":set(ENTORNO),"[Application]":{"name","runtime"},"[Instance]":set(),
                "[Context]":{"shared","sockets","features","devices","filesystems"}}
     vistas=set()
     claves={}
@@ -49,24 +117,25 @@ def comprobar_contexto(texto):
         comprobar(k in esperadas[seccion] and k not in claves)
         claves[k]=v
     comprobar(vistas==esperadas.keys())
-    comprobar(claves.get("name")==ID and claves.get("runtime")=="runtime/local.pfsorter.Base/x86_64/1.0-dev")
+    comprobar(claves.get("name")==ID and claves.get("runtime")==PLATAFORMA)
+    comprobar(all(claves.get(k)==v for k,v in ENTORNO.items()))
     def habilitado(k):
         return {s for s in claves.get(k,"").split(";") if s and not s.startswith("!")}
     comprobar(not any(habilitado(k) for k in ("shared","devices","features")))
     comprobar(habilitado("sockets")=={"x11"})
-    carpetas={"~/PenguinFrameSorter/"+k+(":ro" if i==0 else "") for i,k in enumerate(NOMBRES)}
-    comprobar(habilitado("filesystems")==carpetas)
+    return autorizadas(claves.get("filesystems",""))
 
 
 def preparacion():
     """Only trust a read-only installation with the declared offline context."""
     from base import ROOT,CORE,B,comprobar
-    from rutas import montajes,anclar,cruza,partes,LOCALES
-    comprobar(ROOT=="/app/bin" and len(partes(BASE,True))>=2)
+    from rutas import montajes,anclar,cruza,LOCALES
+    global CARPETAS
+    comprobar(ROOT=="/app/bin" and CARPETAS==("","",""))
     comprobar(B.pf_preparar()==0,"NOMBRES")
     comprobar(not ACTIVAS)
     with open("/.flatpak-info",encoding="utf-8") as f:
-        comprobar_contexto(f.read(65537))
+        solicitadas=comprobar_contexto(f.read(65537))
     with open("/proc/net/dev",encoding="ascii") as f:
         interfaces=[s.split(":",1)[0].strip() for s in list(f)[2:] if s.strip()]
     comprobar(interfaces==["lo"])
@@ -86,29 +155,49 @@ def preparacion():
     comprobar(os.statvfs(CORE).f_flag&os.ST_RDONLY)
     # Validate mount identity, underlying subpath, read-only status and
     # collisions before granting the selector, writer or a reader access.
-    for i,ruta in enumerate(CARPETAS):
-        puntos=[n for n,d in tabla.items() if d[0]==ruta]
-        if not puntos:
+    for i,ruta in enumerate(solicitadas):
+        if not ruta:
             continue
+        puntos=[n for n,d in tabla.items() if d[0]==ruta]
         comprobar(len(puntos)==1,"MONTAJE")
         n=puntos[0]
         _,fs,dev,raiz,dispositivo,opciones=tabla[n]
-        comprobar(fs in LOCALES and raiz.endswith("/PenguinFrameSorter/"+NOMBRES[i]),"LOCAL")
+        comprobar(fs in LOCALES and raiz.endswith(sufijo(ruta)),"LOCAL")
         comprobar((opciones.split(",",1)[0]=="ro")== (i==0),"PERMISO")
         for otro,(_,tipo,unidad,real,origen,_) in tabla.items():
             # Inspect the kernel table only. Opening even a read-only alias
             # to ask about it could activate an unrelated mount.
             misma=unidad==dev or (fs==tipo=="btrfs" and dispositivo==origen)
             comprobar(otro==n or not misma or not cruza(real,raiz),"SOLAPA")
-        ACTIVAS[ruta]=(n,tabla[n])
-        fd=anclar(ruta,tabla)
-        try:
-            t=os.fstat(fd)
-            comprobar(B.montaje(fd)==n and (bool(os.fstatvfs(fd).f_flag&os.ST_RDONLY)==(i==0)),"PERMISO")
-            if i:
-                comprobar(t.st_uid==os.getuid() and not t.st_mode&0o022,"DESTINO_LOCAL")
-        finally:
-            os.close(fd)
+        # No nested mount inside the grant, even on a different device.
+        comprobar(not any(d[0].startswith(ruta+"/") for d in tabla.values()),"MONTAJE")
+    # Publish grants only when the complete set of mount identities is valid.
+    aprovisionar(solicitadas,tabla,anclar)
+    CARPETAS=solicitadas
+
+
+def aprovisionar(solicitadas,tabla,anclar):
+    try:
+        for i,ruta in enumerate(solicitadas):
+            if ruta:
+                n,=[n for n,d in tabla.items() if d[0]==ruta]
+                ACTIVAS[ruta]=(n,tabla[n])
+                verificar_anclaje(i,ruta,n,tabla,anclar)
+    except BaseException:
+        ACTIVAS.clear()
+        raise
+
+
+def verificar_anclaje(i,ruta,n,tabla,anclar):
+    from base import B,comprobar
+    fd=anclar(ruta,tabla)
+    try:
+        t=os.fstat(fd)
+        comprobar(B.montaje(fd)==n and (bool(os.fstatvfs(fd).f_flag&os.ST_RDONLY)==(i==0)),"PERMISO")
+        if i:
+            comprobar(t.st_uid==os.getuid() and not t.st_mode&0o022,"DESTINO_LOCAL")
+    finally:
+        os.close(fd)
 
 
 def concedido(sitio,n,datos):
@@ -119,16 +208,8 @@ def concedido(sitio,n,datos):
 
 def comprobar_ruta(p,i):
     from base import comprobar
-    from rutas import debajo
-    comprobar(CARPETAS[i] in ACTIVAS and debajo(p,CARPETAS[i]),"PERMISO")
-
-
-def navegar(p):
-    from base import comprobar
-    from rutas import debajo
-    if p==BASE:
-        return {"rutas":[k for k,r in zip(NOMBRES,CARPETAS) if r in ACTIVAS],"mas":False}
-    comprobar(any(debajo(p,r) for r in ACTIVAS),"PERMISO")
+    comprobar(type(i) is int and i in (0,1,2) and type(p) is str and
+              p==CARPETAS[i] and p in ACTIVAS,"PERMISO")
 
 
 def limitar(elementos):
@@ -161,7 +242,7 @@ def asignador():
 
 def selector(vigiladas=()):
     from base import comprobar
-    rutas=[(r,NAVEGAR) for r in ACTIVAS]
+    rutas=[(CARPETAS[0],NAVEGAR)] if CARPETAS[0] in ACTIVAS else []
     rutas.extend((p,ARCHIVO) for p in ("/proc/self/mountinfo","/proc/swaps"))
     for p in vigiladas:
         comprobar(re.fullmatch(r"/sys/block/zram[0-9]{1,10}/backing_dev",p))

@@ -23,9 +23,9 @@ Al iniciarse, el lanzador comprueba el SHA-256 incorporado de `componentes.sha25
 
 ## Alcance del paquete
 
-La tabla siguiente describe el **portable**. Usa únicamente el lanzador de la carpeta íntegra. La **[edición Flatpak](FLATPAK.md)** añade el aislamiento del paquete, una base local y reglas Landlock por función. Se limita a CPU y a tres raíces dedicadas. Flatpak las monta al arrancar, antes de elegir una subcarpeta. El grupo de originales se monta en solo lectura. El paquete necesita escritura en las otras dos raíces, una para catálogos y otra para copias. Mantén fuera de ellas cualquier archivo ajeno a la prueba.
+La tabla siguiente describe el **portable**. Usa únicamente el lanzador de la carpeta íntegra. La **[edición Flatpak](FLATPAK.md)** añade el aislamiento del paquete, el entorno Freedesktop y reglas Landlock por función. Se limita a CPU. Al instalar no tiene permisos de acceso a carpetas personales. Concede como máximo un origen en solo lectura, una ubicación independiente de escritura para el catálogo y otra independiente para las copias. No mezcles las tres funciones ni conserves material ajeno al ensayo en las carpetas autorizadas.
 
-En Flatpak, el selector puede consultar nombres de subcarpetas, sin permiso para abrir los archivos de medios. El lector creado tras confirmar el origen vuelve a restringirse a la subcarpeta elegida. No se piden permisos genéricos sobre la carpeta personal, la red ni los dispositivos. Ambas variantes necesitan leer su propio código, recursos del sistema y la información necesaria para validar el entorno. Esta protección no limita lo que puedan hacer otros programas del escritorio.
+En Flatpak, cada ruta autorizada es exacta. Para limitar el ensayo a una subcarpeta, concede esa subcarpeta únicamente. El selector solo atiende solicitudes de directorios bajo el origen confirmado. El lector se restringe de nuevo con Landlock. Las exclusiones dentro del origen las aplica la aplicación. Mantén fuera de lo concedido todo dato que requiera aislamiento a nivel de núcleo. Ambas ediciones necesitan leer su propio código, recursos del sistema y la información necesaria para validar el entorno. Esta protección no limita lo que puedan hacer otros programas del escritorio.
 
 ## Qué puede hacer cada proceso
 

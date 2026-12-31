@@ -81,7 +81,7 @@ Each row applies to its stated scope. Test identifiers A through K correspond to
 | Jump to a topic in a video | Tested | After authorization, the viewer and page review use the first matching catalog sample. Sixteen of sixteen matched direct timestamp previews on photo sequences. All sixteen unauthorized requests failed. Manual tags never invent a timestamp |
 | Sensitive document coverage | Pending | Text, barcode, document and visual signals may miss a risk or flag an ordinary image. All twelve items in one external set needed private review, reducing face grouping coverage. Document subtypes are not certified |
 | Separate quality measurements | Tested | Per-topic reports distinguish development sets, held-out samples and related variants. In the twelve-image set, both photographs with people were among five candidates. Neither was accepted automatically. See [measurements](RESULTS.md) and [retrieval](BUSCAR.md#english) |
-| Accuracy for an actual family, pet or personal archive | Blocked | No access or personal benchmark. These small sets cannot establish that accuracy |
+| Accuracy on private collections | Blocked | The public and synthetic tests cannot establish it |
 
 ## 07 · Review, search and copies
 
@@ -114,7 +114,7 @@ Each row applies to its stated scope. Test identifiers A through K correspond to
 |---|---|---|
 | Cases A through K and guided sample | Tested | Independent synthetic comparisons, controlled exercises and graphical runs. Outstanding subtests are identified in the [report](RESULTS.md) |
 | Portable x86_64 | Tested | ELF launcher from a path with spaces. X11 lab runs and emulated Arch kernel. In the emulated run the vision check timed out, so classification was unavailable. No first-run installation or download. See [requirements](START.md) |
-| Linux Flatpak x86_64 | Tested | Offline local builds, restricted permissions and role checks in an isolated guest. Seven verified copies. The real-time emulated run reached the vision timeout. The sandbox mounts three dedicated directories before selection. Only the source is read-only. The reader is additionally restricted to the chosen subtree. See [Flatpak](FLATPAK.md) for platform limits |
+| Linux Flatpak x86_64 | Implemented, validation pending | One file including the CPU models. Requires Freedesktop 26.08 and Landlock. The installer may need network access for the shared runtime. No default media access. The reader is confined to the exact read-only source. Saving a catalog and exporting require separate grants. Previous emulated trials had visual failures and abnormal exits. See `FLATPAK.md` and the report for the specific build |
 | Debian 13 and Ubuntu 24.04 x86_64 | Tested | Portable with the respective runtime libraries in minimal roots on Linux 6.18.64 and a synthetic Xorg session. Seven verified copies for each. Full desktops, host-specific policy and other distributions need testing |
 | Windows x86_64 | Pending | Experimental path, isolation and in-memory inventory code. Checked 41 path tests, ten drive assignments and synthetic data on Linux, deterministic cross-build and test PE imports. Native Windows verification is blocked. No Windows GUI, secure production reader, classification, copying or Windows executable delivered |
 | Xwayland | Tested | End-to-end virtual display using Weston 14.0.2 and rootful Xwayland 24.1.6. Integrated KDE and GNOME sessions and desktop-specific double-click behavior remain untested. No native Wayland client |

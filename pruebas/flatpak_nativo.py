@@ -106,8 +106,8 @@ def verificar():
         (laboratorio/a).rename(datos/b)
     antes=mapa(origen)
     assert sum(1 for t in antes.values() if len(t)==12)==9
-    vigilancia=[origen/p for p in ("Familia","Familia/Fondo","Familia/Fondo/A",
-                  "Familia/Fondo/A/oculta.JPG","Privado","notas.txt")]
+    vigilancia=[origen/p for p in ("Lote","Lote/Fondo","Lote/Fondo/A",
+                  "Lote/Fondo/A/oculta.JPG","Reserva","notas.txt")]
     if not aceptar:
         vigilancia=[origen/k for k in antes]+[datos/"Catalogos",datos/"Copias"]
     # Preserve OSTree's hard links and modes on the private tmpfs.
@@ -116,15 +116,24 @@ def verificar():
     flatpak=shutil.which("flatpak")
     assert flatpak in ("/usr/bin/flatpak","/usr/local/bin/flatpak")
     idapp="local.pfsorter.PenguinFrameSorter//1.0-dev"
-    subprocess.run([flatpak,"info","--user","--show-permissions",idapp],check=True)
+    permisos=subprocess.check_output([flatpak,"info","--user","--show-permissions",idapp],text=True)
+    print(permisos,end="")
+    assert permisos.strip()=="[Context]\nsockets=x11;"
+    concedidas=["--filesystem=~/PenguinFrameSorter/Originales:ro",
+                "--filesystem=~/PenguinFrameSorter/Catalogos","--filesystem=~/PenguinFrameSorter/Copias"]
     assert mapa(origen)==antes
     with pantalla() as env,no_acceso(vigilancia):
         valores=dict(os.environ)
         valores.update({k:env[k] for k in ("DISPLAY","XAUTHORITY")})
+        from huella_gestor import huella_gestor
+        subprocess.run([flatpak,"run","--user","--command=/usr/bin/true",idapp],
+                       env=valores,stdin=subprocess.DEVNULL,check=True)
+        sin_programa=huella_gestor(Path.home())
+        print("Flatpak · caché de bibliotecas presente antes de ejecutar la aplicación.")
         registro=laboratorio/"control"
         orden=["/usr/bin/strace","--kill-on-exit","-f","-qq","-s","0","-e","signal=none",
                "-e","trace=execve,execveat,socket,connect,bind,listen,accept,accept4","-o",str(registro),
-               flatpak,"run","--user",idapp]
+               flatpak,"run","--user",*concedidas,idapp]
         p=subprocess.Popen(orden,env=valores,stdin=subprocess.DEVNULL)
         vid=esperar(env,p,aceptar)
         q=Pantalla(env,vid,laboratorio)
@@ -139,6 +148,8 @@ def verificar():
             navegar(env,vid,datos,laboratorio,plano=True)
         cerrar(env,vid)
         assert p.wait(timeout=45)==0
+    assert sin_programa==huella_gestor(Path.home())
+    print("Flatpak · caché de bibliotecas y enlace del gestor sin cambios · archivos añadidos por la aplicación 0")
     despues=mapa(origen)
     assert antes.keys()==despues.keys()
     assert antes==despues,sorted({i for k in antes for i,(a,b) in enumerate(zip(antes[k],despues[k],strict=True)) if a!=b})
@@ -213,7 +224,7 @@ def ejecutar_banco():
             assert reglas.resolve()==reglas
             orden+=["--ro-bind",reglas,reglas]
     for nombre in ("flatpak_nativo.py","arch_grafico.py","recorrido.py","pantalla.py","ensayo.py",
-                   "caso_b.py","xorg-laboratorio.conf"):
+                   "caso_b.py","huella_gestor.py","xorg-laboratorio.conf"):
         f=raiz/"pruebas"/nombre
         assert f.is_file() and f.resolve()==f
         orden+=["--ro-bind",f,base/"pruebas"/nombre]

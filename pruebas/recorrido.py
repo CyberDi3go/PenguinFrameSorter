@@ -346,7 +346,7 @@ def comprobar(base,*,plano=False):
     assert (catalogo/"Catalogo PenguinFrameSorter/memoria.sqlite").is_file()
     def huellas(archivos):
         return sorted((p.name,datos(p)[-1],datos(p)[3]) for p in archivos)
-    incluidos=[p for p in origen.rglob("*") if p.is_file() and p.suffix!=".txt" and "Familia" not in p.parts]
+    incluidos=[p for p in origen.rglob("*") if p.is_file() and p.suffix!=".txt" and "Lote" not in p.parts]
     assert huellas(incluidos)==huellas(salidas)
     print("B mediante X11 · 7/7 medios con nombre, SHA-256 y mtime correctos, 4 principales y 3 repetidas.")
     print("Cero copias en ramas sin analizar o con fallo visual.")

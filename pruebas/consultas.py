@@ -51,8 +51,8 @@ def probar(carpeta):
     m.confirmar()
     for es,en in (("perro junto al ordenador","dog next to the computer"),
                  ("vídeos de loros","videos of parrots"),
-                 ("Fotos de familia","Family pictures"),
-                 ("Videojuegos","Video games"),
+                 ("Fotos de personas","People pictures"),
+                 ("Ocio interactivo","Interactive entertainment"),
                  ("apuntes","notes"),("fotos de viajes","travel photos"),
                  ("documentos sensibles","sensitive documents"),("capturas","screenshots")):
         def resultado(frase):

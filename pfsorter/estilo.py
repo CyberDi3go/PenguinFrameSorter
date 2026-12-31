@@ -417,6 +417,12 @@ class Canal(QObject):
             a=pedir(self.sock,q["op"],**q["datos"])
         except BaseException as e:
             a={"error":codigo(e)}
+        if n==0:
+            # Final FIFO request. Wake no application callbacks during close.
+            # The worker owns the socket until this response is complete.
+            self.cierre.append(not a.get("error"))
+            QThread.currentThread().quit()
+            return
         self.terminado.emit(n,a)
 
 class Puente(QObject):
@@ -427,11 +433,17 @@ class Puente(QObject):
         self.cola={}
         self.hilo=QThread()
         self.canal=Canal(cliente)
+        self.cerrado=False
+        self.cierre=[]
+        self.canal.cierre=self.cierre
         self.canal.moveToThread(self.hilo)
+        self.hilo.finished.connect(self.canal.deleteLater)
         self.tarea.connect(self.canal.enviar)
         self.canal.terminado.connect(self.recibir)
         self.hilo.start()
     def pedir(self,op,fn,**kw):
+        if self.cerrado:
+            raise Fallo("CERRADO")
         self.contador+=1
         self.cola[self.contador]=fn
         self.tarea.emit(self.contador,{"op":op,"datos":kw})
@@ -451,12 +463,14 @@ class Puente(QObject):
             raise Fallo(res["error"])
         return res
     def fin(self):
-        try:
-            self.ahora("fin")
-        except Exception:
-            pass
-        self.hilo.quit()
-        self.hilo.wait()
+        # Never nest a Qt event loop inside closeEvent. Queue the last
+        # operation behind outstanding requests and join the worker before
+        # tearing down widgets. Ignore stale callbacks, not a failed close.
+        if not self.cerrado:
+            self.cerrado=True
+            self.cola.clear()
+            self.tarea.emit(0,{"op":"fin","datos":{}})
+        return self.hilo.wait() and self.cierre==[True]
 
 def seleccion_local(q,ev):
     """Usar los métodos locales de QLineEdit. En X11 la vía normal de teclas

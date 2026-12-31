@@ -13,12 +13,12 @@ import subprocess
 import sys
 
 BASE=Path(__file__).resolve().parents[1]
-RAIZ=BASE/"build/flatpak"
+RAIZ=BASE/"build/flatpak/individual"
+PLATAFORMA=BASE/"build/flatpak/plataforma/data/flatpak"
 CARGA=RAIZ/"carga"
 SALIDA=RAIZ/"paquetes"
 ENSAYO=RAIZ/"verificacion"
-FICHEROS=("PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak",
-          "PenguinFrameSorter-1.0-dev-x86_64.flatpak")
+FICHEROS=("PenguinFrameSorter-1.0-dev-x86_64.flatpak",)
 AMBIENTE={"LANG":"C.UTF-8","PATH":"/usr/bin:/bin","LC_ALL":"C.UTF-8","TZ":"UTC",
           "SOURCE_DATE_EPOCH":"1796060900","PYTHONDONTWRITEBYTECODE":"1",
           "PYTHONNOUSERSITE":"1","HOME":"/inexistente","PYTHONHASHSEED":"0"}
@@ -51,28 +51,19 @@ export DBUS_SYSTEM_BUS_ADDRESS
 flatpak --version
 """
 PERMISOS=r"""
-flatpak build-finish --unshare=network --unshare=ipc --socket=x11 \
-    '--filesystem=~/PenguinFrameSorter/Originales:ro' \
-    '--filesystem=~/PenguinFrameSorter/Catalogos' \
-    '--filesystem=~/PenguinFrameSorter/Copias' /destino
-"""
-RUNTIME=r"""
-flatpak build-export --runtime --files=usr --timestamp=2026-12-30T17:00:00Z \
-    /destino/repositorio /carga/base 1.0-dev
-flatpak build-bundle --runtime /destino/repositorio \
-    /destino/PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak local.pfsorter.Base 1.0-dev
+flatpak build-finish --unshare=network --unshare=ipc --socket=x11 /destino
 """
 APLICACION=r"""
 flatpak build-export --timestamp=2026-12-30T17:20:00Z \
     /destino/repositorio /carga/app 1.0-dev
-flatpak build-bundle /destino/repositorio \
+flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo /destino/repositorio \
     /destino/PenguinFrameSorter-1.0-dev-x86_64.flatpak local.pfsorter.PenguinFrameSorter 1.0-dev
 """
 INSTALAR=r"""
-flatpak install --noninteractive --user --no-deps --no-related --bundle \
-    /carga/PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak
+cp -a --no-preserve=ownership /plataforma "$XDG_DATA_HOME/flatpak"
 flatpak install --noninteractive --user --no-deps --no-related --bundle \
     /carga/PenguinFrameSorter-1.0-dev-x86_64.flatpak
+flatpak info --user --show-runtime local.pfsorter.PenguinFrameSorter//1.0-dev |grep -Fx org.freedesktop.Platform/x86_64/26.08
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0-dev
 """
 
@@ -101,7 +92,7 @@ def python(programa,*args):
 
 def aislado(operacion,destino,origen=None):
     """Only the disposable output folder is writable. Never run the package."""
-    exigir(operacion in (PERMISOS,RUNTIME+APLICACION,INSTALAR))
+    exigir(operacion in (PERMISOS,APLICACION,INSTALAR))
     carpeta(destino)
     orden=["/usr/bin/bwrap","--unshare-all","--die-with-parent","--new-session",
            "--ro-bind","/usr","/usr","--symlink","usr/lib","/lib","--symlink","usr/lib64","/lib64",
@@ -111,6 +102,9 @@ def aislado(operacion,destino,origen=None):
     if origen is not None:
         carpeta(origen)
         orden.extend(("--ro-bind",origen,"/carga"))
+    if operacion==INSTALAR:
+        carpeta(PLATAFORMA)
+        orden.extend(("--ro-bind",PLATAFORMA,"/plataforma"))
     datos="/destino/data" if operacion==INSTALAR else "/tmp/data"
     entorno=dict(AMBIENTE,HOME="/tmp/home",XDG_DATA_HOME=datos,XDG_CACHE_HOME="/tmp/cache",
                  XDG_RUNTIME_DIR="/run/build",XDG_CONFIG_HOME="/tmp/config",GIO_USE_VFS="local",
@@ -121,7 +115,6 @@ def aislado(operacion,destino,origen=None):
 
 def preparar():
     CARGA.mkdir(mode=0o700)
-    python("util/flatpak.py","base",CARGA/"base")
     python("util/portable.py","--flatpak",CARGA/"app/files/bin")
     python("util/flatpak.py","app",CARGA/"app")
     aislado(PERMISOS,CARGA/"app")
@@ -130,33 +123,26 @@ def preparar():
 
 def cotejar():
     carpeta(CARGA)
-    exigir({p.name for p in CARGA.iterdir()}=={"base","app"})
-    for k,nombre in (("base","base-flatpak"),("app","menu-flatpak")):
-        d=CARGA/k
-        carpeta(d)
-        referencia=(BASE/"terceros"/(nombre+".sha256")).read_text("ascii").splitlines()
-        esperado={s[66:]:s[:64] for s in referencia}
-        exigir(len(esperado)==(17 if k=="base" else 3) and "metadata" in esperado)
-        if k=="app":
-            for ruta,h in list(esperado.items()):
-                if ruta.startswith("files/share/"):
-                    esperado["export/"+ruta[6:]]=h
-        for p in d.rglob("*"):
-            t=p.lstat()
-            if stat.S_ISDIR(t.st_mode):
-                carpeta(p)
-                continue
-            exigir(stat.S_ISREG(t.st_mode))
-            if k=="app" and p.is_relative_to(d/"files/bin"):
-                continue
-            ruta=str(p.relative_to(d))
-            if k=="base" and ruta!="metadata":
-                exigir(ruta.startswith("usr/"))
-                ruta="files/"+ruta[4:]
-            ejecutar=k=="base" and ruta=="files/lib64/ld-linux-x86-64.so.2"
-            exigir(bool(t.st_mode&0o111)==ejecutar)
-            exigir(ruta in esperado and archivo(p)==esperado.pop(ruta))
-        exigir(not esperado)
+    exigir({p.name for p in CARGA.iterdir()}=={"app"})
+    d=CARGA/"app"
+    carpeta(d)
+    referencia=(BASE/"terceros/menu-flatpak.sha256").read_text("ascii").splitlines()
+    esperado={s[66:]:s[:64] for s in referencia}
+    exigir(len(esperado)==len(referencia)==3 and "metadata" in esperado)
+    for ruta,h in list(esperado.items()):
+        if ruta.startswith("files/share/"):
+            esperado["export/"+ruta[6:]]=h
+    for p in d.rglob("*"):
+        t=p.lstat()
+        if stat.S_ISDIR(t.st_mode):
+            carpeta(p)
+            continue
+        exigir(stat.S_ISREG(t.st_mode))
+        if p.is_relative_to(d/"files/bin"):
+            continue
+        ruta=str(p.relative_to(d))
+        exigir(not t.st_mode&0o111 and ruta in esperado and archivo(p)==esperado.pop(ruta))
+    exigir(not esperado)
     carpeta(CARGA/"app/files/bin")
     python("util/auditar.py","--flatpak",CARGA/"app/files/bin")
     print("COTEJO_FLATPAK_OK",flush=True)
@@ -165,7 +151,7 @@ def cotejar():
 def exportar():
     cotejar()
     SALIDA.mkdir(mode=0o700)
-    aislado(RUNTIME+APLICACION,SALIDA,CARGA)
+    aislado(APLICACION,SALIDA,CARGA)
     sumas="".join(archivo(SALIDA/n)+"  "+n+"\n" for n in FICHEROS)
     with (SALIDA/"SHA256SUMS").open("x",encoding="ascii") as f:
         f.write(sumas)
@@ -178,6 +164,9 @@ def probar():
     exigir((SALIDA/"SHA256SUMS").lstat().st_size==len(sumas))
     archivo(SALIDA/"SHA256SUMS")
     exigir((SALIDA/"SHA256SUMS").read_text("ascii")==sumas)
+    exigir(not os.path.lexists(ENSAYO))
+    carpeta(PLATAFORMA)
+    python("pruebas/despliegue.py","--plataforma")
     ENSAYO.mkdir(mode=0o700)
     with (ENSAYO/".ensayo-local").open("x",encoding="ascii") as f:
         f.write("PenguinFrameSorter-1.0-dev\n")
@@ -192,6 +181,8 @@ def main():
     exigir(__debug__ and os.getuid()==os.geteuid()!=0 and BASE==Path.cwd() and sys.platform=="linux")
     os.umask(0o077)
     carpeta(BASE/"build")
+    RAIZ.parent.mkdir(exist_ok=True,mode=0o700)
+    carpeta(RAIZ.parent)
     RAIZ.mkdir(exist_ok=True,mode=0o700)
     carpeta(RAIZ)
     if a.operacion=="todo":

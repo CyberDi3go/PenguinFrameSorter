@@ -18,13 +18,13 @@ def video_prueba():
     return subprocess.check_output(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=size=480x320:rate=15","-t","2","-c:v","libx264","-threads","1","-metadata","creation_time=2016-05-04T07:08:09Z","-f","mov","-movflags","frag_keyframe+empty_moov","pipe:1"])
 
 def preparar(base):
-    for k in ["origen","origen/Familia/Fondo/A","origen/Privado","origen/Familia antigua","catalogo","copias"]:
+    for k in ["origen","origen/Lote/Fondo/A","origen/Reserva","origen/Lote adicional","catalogo","copias"]:
         (base/k).mkdir(parents=True,exist_ok=True)
     mov=video_prueba()
     a=foto("JPEG")
-    for j,(k,d) in enumerate([("a.jpeg",a),("z.JpG",a),("Familia antigua/ü 3",a),
-      ("edicion.png",foto("JPEG",True)),("a.mov",mov),("Familia antigua/b.mov",mov),
-      ("sol.png",foto("PNG")),("Familia/Fondo/A/oculta.JPG",a)]):
+    for j,(k,d) in enumerate([("a.jpeg",a),("z.JpG",a),("Lote adicional/ü 3",a),
+      ("edicion.png",foto("JPEG",True)),("a.mov",mov),("Lote adicional/b.mov",mov),
+      ("sol.png",foto("PNG")),("Lote/Fondo/A/oculta.JPG",a)]):
         p=base/"origen"/k
         p.write_bytes(d)
         os.utime(p,ns=(1000000000000000003,1410000000123456789+j))
@@ -57,7 +57,7 @@ if __name__=="__main__":
         preparar(base)
         antes=mapa(base/"origen")
         from ensayo import no_acceso
-        with no_acceso([base/"origen"/k for k in ("Familia","Familia/Fondo","Familia/Fondo/A","Familia/Fondo/A/oculta.JPG","Privado")]):
+        with no_acceso([base/"origen"/k for k in ("Lote","Lote/Fondo","Lote/Fondo/A","Lote/Fondo/A/oculta.JPG","Reserva")]):
             c=subprocess.run([sys.argv[1]],env={"PFSORTER_QA":base.name.split("pfsorter-qa-")[1]},capture_output=True,timeout=160)
         print("INOTIFY_OK · cero eventos de apertura, lectura o cambio en exclusiones",flush=True)
         print(c.stderr.decode(),flush=True)
@@ -71,7 +71,7 @@ if __name__=="__main__":
         # Check each path, including duplicates. Bytes and dates must belong
         # to that path even when another representative has identical bytes.
         originales={Path(k).name:v for k,v in antes.items() if len(v)>5
-                    and not k.startswith("Familia/") and not k.endswith(".txt")}
+                    and not k.startswith("Lote/") and not k.endswith(".txt")}
         assert len(originales)==7 and set(originales)=={p.name for p in salidas}
         inodos={v[4] for v in originales.values()}
         diferencias=collections.Counter()

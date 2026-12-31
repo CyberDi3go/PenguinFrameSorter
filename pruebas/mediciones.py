@@ -142,7 +142,7 @@ def grupos_juegos(texto):
     return grupos,etiquetas
 
 
-def comparar_juegos(datos,english=False):
+def comparar_juegos(datos,english=False,*,resumen=False):
     """Same 70 images. Overlapping positives, separate retrieval and tagging."""
     from busqueda_medidas import medidas
     grupos,etiquetas=grupos_juegos(datos["juegos"])
@@ -158,13 +158,24 @@ def comparar_juegos(datos,english=False):
             "Tema","Aciertos de búsqueda","FP de búsqueda","Aciertos automáticos","FP automáticos","Positivas en duda","Dudas totales")
     def fila(valores):
         return "| "+" | ".join(map(str,valores))+" |"
-    lineas=[fila(titulos),fila(["---"]+["---:"]*6)]
+    if resumen:
+        titulos=("Topic","Search hits","Search false positives","Automatic hits","Automatic false positives",
+                 "Awaiting review") if english else ("Tema","Aciertos de búsqueda","Falsos positivos en búsqueda",
+                 "Aciertos automáticos","Falsos positivos automáticos","Pendientes de revisión")
+    lineas=[fila(titulos),fila(["---"]+["---:"]*(len(titulos)-1))]
     for j,(automaticos,busqueda) in enumerate(zip(etiquetas,medidas("juegos"),strict=True)):
         k,pos,v,f,o,d,t,m=automaticos
         consulta,conocidos,_,vp,fp,*_=busqueda
         assert k==j+4 and consulta==("capturas de pantalla","equipos informáticos","videojuegos")[j]
         assert pos==conocidos
-        lineas.append(fila((TEMAS[k][int(english)],f"{vp}/{pos}",fp,f"{v}/{pos}",f,t,d)))
+        if resumen:
+            # Both README files show two representative topics with a direct
+            # link to the full evaluation, including every excluded row.
+            if k in (4,5):
+                nombre={4:("Capturas de pantalla","Screenshots"),5:("Equipos electrónicos","Electronic equipment")}
+                lineas.append(fila((nombre[k][int(english)],f"{vp}/{pos}",fp,f"{v}/{pos}",f,d)))
+        else:
+            lineas.append(fila((TEMAS[k][int(english)],f"{vp}/{pos}",fp,f"{v}/{pos}",f,t,d)))
     return "\n".join(lineas)
 
 
@@ -248,10 +259,10 @@ def comprobar_resoluciones(datos):
 def comprobar(datos):
     for english,sufijo,manual in [(False,"","RESULTADOS"),(True,".en","RESULTS")]:
         texto=(base/("README"+sufijo+".md")).read_text("utf-8")
-        assert texto.count(portada(datos,english))==1
         doc=(base/"manual"/(manual+".md")).read_text("utf-8")
         assert doc.count(comparar_juegos(datos,english))==1
-        assert texto.count(comparar_juegos(datos,english))==1
+        assert doc.count(portada(datos,english))==1
+        assert texto.count(comparar_juegos(datos,english,resumen=True))==1
         for grupo in (PRINCIPALES,ADICIONALES,AJUSTE,("juegos",)):
             assert doc.count(tabla(datos,grupo,english))==1
         assert doc.count(componentes(datos,english))==1

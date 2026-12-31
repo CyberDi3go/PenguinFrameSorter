@@ -55,6 +55,60 @@ def pegar():
             raise AssertionError("Faltó un límite")
     print("Rutas literales ·",len(invalidas),"rechazos, dos límites y varias altas sin accesos")
 
+def perfiles(idioma):
+    """No opener or real paths. Cross every supported grant profile with swap."""
+    elegir_idioma(idioma)
+    for n in range(4):
+        for swap in (False,True):
+            padre=QWidget()
+            padre.bus=Bus()
+            padre.info_modelos=lambda:None
+            padre.destino=LIMITES[2] if n==3 else ""
+            padre.galeria=SimpleNamespace(res=dict(principales=1,adicionales=0,tipos={},privadas=0))
+            rutas=tuple(r if i<n else "" for i,r in enumerate(LIMITES))
+            padre.info=dict(carpetas_fp=rutas,montadas_fp=list(map(bool,rutas)),swap=swap,
+                modelos={"clip.f16":True,"bpe.gz":True,"yunet.onnx":True,"sface.onnx":True},
+                cpu=4,ram=4*2**30,ocr=True,gpu=[])
+            p=Portada(padre)
+            p.origen.setText(rutas[0])
+            p.trabajo.setText(rutas[1])
+            p.cargar(padre.info)
+            b=EntradaIA(padre)
+            b.cargar(padre.info)
+            b.frase.setText("playa al atardecer" if idioma=="es" else "beach at sunset")
+            assert not b.avanzar.isEnabled() and not p.avanzar.isEnabled()
+            assert p.elegir_origen.text()==b.elegir.text()==("Permisos" if idioma=="es" else "Permissions")
+            assert p.ram.isChecked()==(n==1 and not swap)
+            assert p.ram.isEnabled()!=swap
+            if n==1 and swap:
+                assert "Catalogos" in p.advertencia.text()
+            for w in (p.origen,p.trabajo,b.origen):
+                antes=w.text()
+                QTest.keyClick(w,Qt.Key_Backspace)
+                assert w.isReadOnly() and w.text()==antes
+            p.solo.setChecked(True)
+            b.solo.setChecked(True)
+            assert b.avanzar.isEnabled()==(n>0 and not swap)
+            assert p.avanzar.isEnabled()==(n>=2 or (n==1 and not swap))
+            if n>=2 and not swap:
+                p.ram.click()
+                assert p.ram.isChecked() and p.avanzar.isEnabled() and not p.trabajo.text()
+                p.ram.click()
+                assert p.trabajo.text()==rutas[1] and p.avanzar.isEnabled()
+            c=Copias(padre)
+            assert c.destino.isReadOnly() and c.ok.isEnabled()==(n==3)
+            for w in (p.origen,b.origen,c.destino):
+                w.setText(HIJA)
+            assert not b.avanzar.isEnabled() and not p.avanzar.isEnabled() and not c.ok.isEnabled()
+            if n==3:
+                padre.info["montadas_fp"]=[False]*3
+                p.origen.setText(BASE)
+                b.origen.setText(BASE)
+                assert not b.avanzar.isEnabled() and not p.avanzar.isEnabled()
+                assert not Copias(padre).ok.isEnabled()
+            assert not padre.bus.peticiones
+    print(idioma,"· cuatro perfiles Flatpak con y sin intercambio. Sin aperturas. Origen, catálogo, búsqueda y copias.")
+
 def comprobar(idioma):
     elegir_idioma(idioma)
     padre=QWidget()
@@ -115,6 +169,18 @@ def comprobar(idioma):
         c.destino.setText(ruta)
         c.simular()
         assert not c.ok.isEnabled() and not c.result()
+    p.trabajo.setText(LIMITES[1])
+    for fuera in (BASE+"/sub",BASE+"2",LIMITES[2],"/"):
+        p.origen.setText(fuera)
+        assert not p.avanzar.isEnabled()
+    p.origen.setText(BASE)
+    for fuera in (LIMITES[1]+"/sub",BASE,LIMITES[2],"/"):
+        p.trabajo.setText(fuera)
+        assert not p.avanzar.isEnabled()
+    for fuera in (LIMITES[2]+"/sub",BASE,LIMITES[1],"/"):
+        c.destino.setText(fuera)
+        c.simular()
+        assert c.destino.isReadOnly() and not c.ok.isEnabled() and not c.result()
     p.trabajo.setText(LIMITES[1])
     c.destino.setText(LIMITES[2])
     assert c.ok.isEnabled() and p.avanzar.isEnabled()
@@ -284,7 +350,7 @@ def filtros(idioma):
     owner.peticion=peticion
     g=Galeria(owner)
     resumen=dict(rutas=20,principales=20,adicionales=0,privadas=20,
-                 categorias=[(1,"Personas y familia",.68),(13,"Loro",.68)],
+                 categorias=[(1,"Personas y retratos",.68),(13,"Loro",.68)],
                  por_categoria={"1":1,"13":20},candidatas={"13":15})
     g.actualizar_resumen(resumen)
     g.cargar()
@@ -328,10 +394,12 @@ with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
     from seleccion import Selector,Portada,rutas_escritas
     from dialogos import Copias
     from galeria import Galeria
+    from explorar import EntradaIA
     app=QApplication([])
     pegar()
     for idioma in ("es","en"):
         comprobar(idioma)
+        perfiles(idioma)
         filtros(idioma)
         arbol(idioma)
     print("SELECTOR_OK")

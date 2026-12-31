@@ -1,0 +1,66 @@
+Comprobando gui --sonda
+GRUPO_COMPLETO_OK
+LISTA_PRIVADA_VACIA_OK
+LISTA_FILTROS_OK
+HERENCIA_OK · cancelación, cambio de idioma y exclusiones heredadas
+CAMBIO_PERFIL_OK
+GUI_OK
+estado 0
+SONDAS_OK 12 ['asignador', 'catalogo', 'catalogo-fd', 'catalogo-ram', 'clasificador', 'decodificador', 'interfaz-qt', 'lector', 'modelos', 'ocr', 'selector', 'validacion']
+GUI_INTEGRIDAD_OK
+Comprobando gui --muestra
+ELECCION_CARPETA_OK
+VISOR_OK
+REPRODUCCION_OK
+EXPORTACION_GUI_OK 28 medios y 2 auxiliares · árbol, autorización privada e informe
+GUI_OK
+estado 0
+Carpetas nuevas Organizadas Repetidas Privadas
+TEMAS_OK · 30 rutas, sin carpetas de fecha, con repetidas aparte.
+30/30 nombres, SHA-256 y mtime correctos por verificación externa.
+GUI_INTEGRIDAD_OK
+Comprobando gui --memoria
+HERENCIA_OK · cancelación, cambio de idioma y exclusiones heredadas
+GUI_OK
+estado 0
+RAM · Sin cambios en la carpeta de prueba, sin catálogo ni copias.
+GUI_INTEGRIDAD_OK
+Comprobando gui --fallo
+estado 107
+Cierre anómalo de la interfaz detectado sin catálogo, exportación ni cambios en el origen.
+Comprobando gui --interrumpir
+RUPTURA_CONFIRMADA
+estado 107
+Cierre anómalo de la interfaz detectado sin catálogo, exportación ni cambios en el origen.
+Comprobando gui --sonda --ingles
+IDIOMA_TEMA_OK · sin cambios de rutas, umbrales, identidad ni consentimiento
+GRUPO_COMPLETO_OK
+FILTRO_BILINGUE_OK
+LISTA_PRIVADA_VACIA_OK
+LISTA_FILTROS_OK
+HERENCIA_OK · cancelación, cambio de idioma y exclusiones heredadas
+CAMBIO_PERFIL_OK
+GUI_OK
+estado 0
+SONDAS_OK 12 ['asignador', 'catalogo', 'catalogo-fd', 'catalogo-ram', 'clasificador', 'decodificador', 'interfaz-qt', 'lector', 'modelos', 'ocr', 'selector', 'validacion']
+GUI_INTEGRIDAD_OK
+Comprobando gui --muestra --ingles
+IDIOMA_TEMA_OK · sin cambios de rutas, umbrales, identidad ni consentimiento
+ELECCION_CARPETA_OK
+VISOR_OK
+REPRODUCCION_OK
+EXPORTACION_GUI_OK 28 medios y 2 auxiliares · árbol, autorización privada e informe
+GUI_OK
+estado 0
+Carpetas nuevas Organized Duplicates Private
+TEMAS_OK · 30 rutas, sin carpetas de fecha, con repetidas aparte.
+30/30 nombres, SHA-256 y mtime correctos por verificación externa.
+GUI_INTEGRIDAD_OK
+Comprobando gui --memoria --ingles
+IDIOMA_TEMA_OK · sin cambios de rutas, umbrales, identidad ni consentimiento
+HERENCIA_OK · cancelación, cambio de idioma y exclusiones heredadas
+GUI_OK
+estado 0
+RAM · Sin cambios en la carpeta de prueba, sin catálogo ni copias.
+GUI_INTEGRIDAD_OK
+GRUPO_GUI_OK

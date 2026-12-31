@@ -15,6 +15,55 @@ Las observaciones corresponden al ciclo de desarrollo de diciembre de 2026. **No
 | ¿Se probó con 200.000 entradas? | [Escala y recursos](#h--escala-y-recursos) |
 | ¿Se conservaron los datos de las fotos? | [Metadatos](#i--metadatos-de-extremo-a-extremo) y [pruebas de privacidad](#k--ausencia-de-transcripciones) |
 
+## Comprobaciones tras restringir las carpetas
+
+### Qué se repitió y qué salió mal
+
+El registro `controles-actuales.txt` separa el primer intento de las repeticiones. En el ensayo sintético con archivos de distintas épocas se conservaron nombre, tamaño, SHA-256, atime y mtime de 23 copias independientes. Las exclusiones vigiladas registraron cero eventos. De 22 contenidos diferentes, uno quedó sin analizar. Verificar una copia no acredita el acierto de la etiqueta.
+
+| Incidencia | Cómo se comprobó después |
+|---|---|
+| El observador agotó la espera durante un cierre forzado al probar la privacidad del texto. | Con el mismo límite de tiempo se repitieron siete escenarios, incluido el cierre forzado y el reinicio. No aparecieron marcadores de texto en los ficheros examinados. El muestreo no cubre todo el almacenamiento del sistema. |
+| Una prueba de búsqueda indicó una ruta antigua. La interfaz la rechazó y el guion dejó de avanzar. | Se corrigió la ruta de prueba. Pasaron dos búsquedas y cuatro recorridos de etiquetado en español e inglés, con y sin catálogo. |
+| En la máquina emulada con núcleo de Arch, el observador externo de ventanas recibió `BadWindow` de X11 al consultar una ventana que desapareció. El invitado terminó con estado 81. | Ese intento no verifica la exportación. El observador ahora agrupa la enumeración y la consulta bajo un bloqueo breve del servidor de pantalla. Se conserva el error original. |
+
+Estos resultados proceden de una compilación de laboratorio y del intento de emulación indicado. El incidente del observador se investiga por separado de las terminaciones anteriores de la interfaz con estado 107.
+
+### Portable de este ensayo
+
+**Objetivo.** Extraer el portable publicado para la prueba y su muestra con herramientas de Arch, ejecutar el lanzador real y comprobar desde fuera el árbol resultante, la actividad de red y las exclusiones.
+
+| Recorrido en el entorno de Arch | Resultado observado | Registros |
+|---|---|---|
+| Análisis, simulación y copia en X11 y en Xwayland | Ambos verificaron 7 de 7 medios, con cuatro principales y tres copias adicionales. Cero rutas con fallo visual o sin analizar. | `copiar-actual-x11.txt`, `copiar-actual-xwayland.txt` |
+| Búsqueda sin catálogo en X11 y en Xwayland | En ambas sesiones se cambió de tema. Cada consulta acabó con cinco fotos, dos vídeos y siete tarjetas ocultas. El árbol quedó idéntico. | `buscar-actual-x11.txt`, `buscar-actual-xwayland.txt` |
+
+En las cuatro ejecuciones se registraron dos conexiones al socket UNIX de la pantalla por sesión, cero accesos a las ramas excluidas y cierre con código cero. El ensayo de búsqueda mantuvo el portapapeles y la selección primaria bajo control del verificador. El número de tarjetas incluye las coincidencias débiles y no expresa precisión.
+
+`sistemas-actuales.txt` documenta cuatro recorridos adicionales con el mismo portable, dos con bibliotecas de Debian 13, uno con Ubuntu 24.04 y uno con Arch. Los cuatro conservaron las siete copias correctas y cerraron con código cero. Se usaron raíces mínimas, pantalla virtual y el núcleo Linux 6.18.64 del constructor. Quedan sin comprobar los escritorios completos y el gestor de energía de cada distribución.
+
+### Interfaz en ambos idiomas
+
+En el programa de laboratorio, el objetivo era comprobar la navegación, el visor, la reproducción, la vista previa y el informe con la misma muestra en ambos idiomas. En cada recorrido de copia, un verificador externo confirmó los 30 nombres, contenidos por SHA-256 y fechas de modificación de 28 medios y 2 auxiliares. La salida se agrupó por temas, con las repeticiones aparte. Se comprobaron también doce funciones de acceso y una sesión sin catálogo en cada idioma. Los seis recorridos normales terminaron con código cero. Los dos cierres anómalos provocados expresamente devolvieron 107 y dejaron el origen sin cambios. `interfaz-actual.txt` conserva los marcadores del banco de pruebas, sin capturas ni texto privado.
+
+### Reconstrucción del portable
+
+Se extrajo el kit en un directorio nuevo. Tras verificar los modelos de la distribución de referencia y los insumos fijados se repitió la compilación, incluidos los componentes multimedia y OCR, sin conexión. Se esperaba reproducir el archivo distribuido completo. La comparación binaria de ambos archivos comprimidos resultó idéntica. También coincidieron por separado el lanzador, el inventario de componentes y el inventario completo. `reconstruccion-actual.txt` registra las cuatro sumas. Es una reproducción en el mismo constructor. Sigue pendiente una reproducción por otra persona en un entorno independiente.
+
+### Instalación de la aplicación en un único Flatpak
+
+**Qué se esperaba.** Distribuir un solo archivo de aplicación, instalar sin red con la plataforma ya verificada y reproducir los mismos archivos que al desplegar el repositorio OSTree directamente.
+
+**Qué se observó.** El archivo `PenguinFrameSorter-1.0-dev-x86_64.flatpak` ocupó 423.330.696 bytes. Flatpak 1.16.6 lo instaló por usuario en una cuenta de laboratorio sin red ni instalación de dependencias o extensiones. El perfil declaró solo `sockets=x11;`. No hubo permisos fijos para carpetas personales. Se cotejaron 964 archivos y los metadatos de instalación. Se verificaron también las 961 entradas del inventario de la aplicación, 778 componentes, 16 guías y 6 archivos de modelos y vocabulario. El identificador de OSTree coincidió con el despliegue directo.
+
+El control previo de Freedesktop 26.08 para x86_64 y el cotejo posterior abarcaron 13.797 archivos con metadatos, 1.949 directorios y 2.520 enlaces sin seguir. Se contrastó una copia ya aprovisionada en el laboratorio. Esa plataforma se gestiona por separado. El programa no descarga modelos.
+
+`flatpak-actual.txt` y `flatpak-origen.txt` registran las dos vías de instalación. `portable-actual.txt` permite diferenciar las sumas del portable. Las cuatro referencias de `terceros/ensayo.sha256` corresponden al Flatpak, el portable, la muestra artificial y el documento SPDX. La suma del instalador es la que verifican las órdenes de ambos README. El paquete carece de firma independiente y estos cotejos por sí solos no autorizan el uso de una colección privada.
+
+### Bloqueo si falta Landlock
+
+Cuando el núcleo no permite utilizar Landlock se espera detener el acceso antes de abrir una colección. En la prueba nativa de la instalación se confirmó el aviso de bloqueo en español e inglés. El verificador independiente observó nueve entradas intactas y cero eventos en origen, catálogo y destino. Solo aparecieron dos conexiones UNIX a la pantalla de prueba. El gestor había creado una caché de bibliotecas y un enlace antes de ejecutar el programa. Ambos quedaron sin cambios y la aplicación no añadió archivos en los lugares vigilados. Véase `flatpak-bloqueo-actual.txt`. Es una prueba del bloqueo. El recorrido con Landlock activo requiere otro núcleo.
+
 ## Banco de pruebas
 
 - Constructor x86_64 con Debian 13, Linux 6.18.64, cuota equivalente a cuatro CPU, límite de memoria de 16 GiB y sin GPU física disponible para las pruebas. Los ensayos generan material artificial. En `ejemplos.txt` se emplean además archivos de prueba de tres paquetes fuente verificados. El ensayo `camaras.txt` usa ejemplos de dos paquetes fuente adicionales de Debian sin incluirlos en la distribución. La medición `escenas.txt` utiliza material de referencia de TorchVision y scikit-image reservado para evaluar las categorías. Los casos con almacenamiento en tmpfs no miden el rendimiento de discos físicos.
@@ -48,11 +97,27 @@ Hay tres identificadores adicionales respecto al cotejo anterior. La revisión d
 
 Los registros de familia no establecen que una ruta concreta esté afectada. Tampoco una versión al día demuestra que sea segura. La revisión de aplicabilidad, las dependencias ajenas a Debian y una evaluación independiente siguen pendientes. Usa solo las pruebas artificiales.
 
+#### Qué se incluyó de cada familia
+
+El [cruce de avisos con el inventario](../pruebas/evidencia/composicion.txt) parte de los 338 registros pendientes del segundo cotejo. Se compararon el paquete fuente y la versión de referencia de cada registro con los [125 paquetes](../terceros/portable/componentes.tsv) y los [731 archivos copiados directamente de Debian](../terceros/portable/archivos.tsv). Los dos paquetes de la aplicación usan ese mismo inventario. La presencia de un archivo no demuestra que incluya el código señalado en un aviso ni que esté en uso.
+
+| Procedencia | Registros | Qué revisar |
+|---|---:|---|
+| 35 familias con archivos directos | 310 | Las 622 entradas de estas familias abarcan bibliotecas, módulos y datos. Examina el componente concreto, los parches de su distribución y las rutas de uso |
+| Tesseract y ZBar | 17 | Compilaciones propias a partir de fuentes. Comprueba las opciones y parches aplicados en el constructor |
+| glibc | 11 | La versión del sistema o de la plataforma Freedesktop puede diferir de la versión de referencia de Debian |
+
+Los dos primeros grupos con más registros son SQLite y Pillow. La revisión de seguridad debe atender también la exposición, la urgencia, las compilaciones propias, los modelos y los componentes externos al inventario. El número de avisos no establece un orden de gravedad.
+
 ### Matrices y memoria nativa
 
 Se compararon 80 productos de matrices con referencias de doble precisión. También se esperaba rechazar longitudes incorrectas, desalineaciones, solapamientos y formas incompatibles antes de escribir en las salidas. Se comprobaron 33 rechazos en CPU, 32 en la entrada de Vulkan sin activar el dispositivo y 27 en la interfaz ONNX. Una inferencia válida produjo 128 elementos. Los 567 avisos del proveedor por doble registro de esquemas se contaron en el banco. En la aplicación se redirigen las salidas antes de procesar medios. Este control de argumentos cubre las funciones ensayadas. No acredita la seguridad del código de terceros ni comprueba una tarjeta física. Evidencia en `multiplicacion.txt` y `aceleracion.txt`.
 
-### Preparación local de Flatpak
+### Pruebas anteriores a la descarga individual
+
+Los ensayos de este apartado documentan prototipos que incluían una base propia o tres ubicaciones predeterminadas. Las sumas originales están en [sellos históricos](../pruebas/evidencia/sellos-historicos.txt). Las diferencias entre esos paquetes, las repeticiones de instalación y los registros de cierres son útiles para detectar regresiones. Para instalar la edición actual sigue [Flatpak](FLATPAK.md) y comprueba su suma en [archivos de ensayo](../terceros/ensayo.sha256).
+
+#### Preparación local de Flatpak
 
 El comprobador aceptó dos contextos previstos y rechazó 31 alteraciones. Flatpak 1.16.6 generó por separado nueve perfiles reales. Pasó el perfil esperado y se rechazaron los ocho con red, IPC compartido, escritura en originales, otra ubicación, persistencia, permisos en uno de los dos buses o variables de entorno adicionales. La evaluación de un perfil es previa a abrir una colección. Véanse `contexto-flatpak.txt` y `permisos-reales.txt`.
 
@@ -132,7 +197,7 @@ El verificador registra su propia referencia del material sintético antes de in
 
 ### Verificar las siete copias de la muestra
 
-Usa solo `1 Recuento` de la muestra artificial. Excluye `Familia` y `Privado` y conserva `Familia antigua`. Si has autorizado todas las copias de prueba, incluidas las protegidas, puedes comprobar el resultado sin entregar ningún dato a otra persona.
+Usa solo `1 Recuento` de la muestra artificial. Excluye `Lote` y `Reserva` y conserva `Lote adicional`. Si has autorizado todas las copias de prueba, incluidas las protegidas, puedes comprobar el resultado sin entregar ningún dato a otra persona.
 
 1. Busca los siete nombres en la carpeta nueva de la exportación. Hay cuatro copias principales y tres adicionales en `Repetidas`. Las siete suman **251.920 bytes** de contenido. Deja aparte el manifiesto. El nombre `ü 3` lleva un espacio y no tiene extensión.
 2. En las propiedades de cada copia, consulta el tamaño exacto en bytes. Si tu gestor de archivos ofrece SHA-256 local, compara el valor completo con su fila. Como alternativa, abre una terminal en la carpeta que contiene la copia y usa `sha256sum -- 'ü 3'` para ese nombre. Los tres archivos de la primera fila coinciden entre sí y los dos de la segunda también.
@@ -367,6 +432,14 @@ Añadimos 30 fotos de ajuste a los 46 controles de `programas-ajuste` y 28 de re
 | Reserva | Monitores | 13 | 10 | 3 | 0 | 0 | 1 | 5 |
 | Reserva | Otros equipos | 15 | 11 | 4 | 0 | 1 | 1 | 2 |
 
+Clasificación automática del lote de 81 imágenes, con todas las categorías evaluadas.
+
+| Tema | Aciertos automáticos | Falsos positivos | Aciertos posibles al revisar | Dudas totales |
+| --- | ---: | ---: | ---: | ---: |
+| Capturas | 27/32 | 0 | 3 | 4 |
+| Equipos | 29/37 | 0 | 8 | 9 |
+| Juegos | 3/4 | 2 | 1 | 11 |
+
 De las 28 fotos de reserva, el clasificador reconoció 21 como equipos y propuso revisar las otras siete. No aceptó ninguna como captura. Dos recibieron además una etiqueta incorrecta de videojuego. Con los 53 ejemplos anteriores suman tres aciertos y dos errores automáticos de videojuegos. Las cifras de un ensayo pequeño con programas no permiten anticipar los errores en fotos de aparatos físicos.
 
 ### Datos usados en el desarrollo
@@ -405,12 +478,12 @@ Las pruebas que siguen en esta sección G incluyen conjuntos sintéticos, contro
 
 | Categoría | VP | FP | FN | Precisión | Exhaustividad | Pendientes |
 |---|---:|---:|---:|---:|---:|---:|
-| Personas y familia | 1 | 0 | 0 | 100 % | 100 % | 12,5 % |
+| Personas y retratos | 1 | 0 | 0 | 100 % | 100 % | 12,5 % |
 | Aves de referencia | — | — | — | — | — | — |
 | Perro de referencia | — | — | — | — | — | — |
 | Capturas y recortes | 3 | 2 | 0 | 60 % | 100 % | 31,2 % |
-| Informática y setup | 1 | 0 | 1 | 100 % | 50 % | 12,5 % |
-| Videojuegos | 2 | 0 | 0 | 100 % | 100 % | 37,5 % |
+| Tecnología y equipos | 1 | 0 | 1 | 100 % | 50 % | 12,5 % |
+| Ocio interactivo | 2 | 0 | 0 | 100 % | 100 % | 37,5 % |
 | Documentos y apuntes | 1 | 0 | 1 | 100 % | 50 % | 6,2 % |
 | Paisajes y viajes | 1 | 0 | 1 | 100 % | 50 % | 6,2 % |
 | Memes e imágenes de Internet | 0 | 0 | 1 | — | 0 % | 37,5 % |
@@ -669,7 +742,7 @@ No se ha probado el comportamiento de Windows al resolver las rutas ni se ha com
 
 Se esperaba probar selección múltiple, biblioteca, vistas de datos privados, visor, comparación, vídeo, confirmación y verificación de copias. En `gui.txt` y `recorrido.txt` se ejercitaron la pantalla compacta y la panorámica, los atajos, la navegación, las incidencias, la simulación, el árbol de destino y la autorización privada. En la galería sintética se contaron 28 medios, 26 contenidos, dos adicionales y dos auxiliares. El cotejo externo comprobó 30/30 nombres, SHA-256 y fechas de modificación.
 
-El segundo recorrido se hizo también en inglés. En `gui-en.txt` y `gui-ram-en.txt` se probó el cambio de idioma y tema, sin conservar la contraseña ni traducir las rutas. En `recorrido-en.txt` se verificaron otras 30 de 30 salidas por nombre, fecha y SHA-256. El cambio entre idiomas está disponible al elegir la biblioteca. Las pruebas estáticas comprobaron 756 traducciones, 608 literales y 132 mensajes dinámicos, con sus argumentos y sin claves ausentes en las listas comprobadas. Las ocho parejas de búsquedas equivalentes y los filtros se ensayan en `consultas.txt`. Una revisión profesional de estilo y accesibilidad sigue pendiente.
+El segundo recorrido se hizo también en inglés. En `gui-en.txt` y `gui-ram-en.txt` se probó el cambio de idioma y tema, sin conservar la contraseña ni traducir las rutas. En `recorrido-en.txt` se verificaron otras 30 de 30 salidas por nombre, fecha y SHA-256. El cambio entre idiomas está disponible al elegir la biblioteca. Las pruebas estáticas comprobaron 762 traducciones, 614 literales y 132 mensajes dinámicos, con sus argumentos y sin claves ausentes en las listas comprobadas. Las ocho parejas de búsquedas equivalentes y los filtros se ensayan en `consultas.txt`. Una revisión profesional de estilo y accesibilidad sigue pendiente.
 
 En un primer ejercicio de evaluación por lote el verificador reaccionó durante una consulta pendiente. Se modificó para esperar el título y la visibilidad del diálogo adecuado. Al revisar las capturas se observó que, al cambiar de corrección a reserva, se cortaba el texto de ayuda y que los nombres de categorías ocupaban muy poco en ventanas estrechas. Se reservó espacio suficiente para ambas explicaciones y se habilitó el desplazamiento horizontal de la tabla. Un ensayo intermedio en RAM que todavía usaba el controlador anterior terminó con código cero, pero no produjo la captura compacta que exigía el verificador actualizado. Ese recorrido se descartó.
 

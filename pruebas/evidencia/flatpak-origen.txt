@@ -1,0 +1,9 @@
+app/local.pfsorter.PenguinFrameSorter/x86_64/1.0-dev 9c9389839ee62809dc04b6ecfc1fb3659cf5867b627c54a1af78e7bce0000c98
+Flatpak 1.16.6
+Installing app/local.pfsorter.PenguinFrameSorter/x86_64/1.0-dev
+[Context]
+sockets=x11;
+9c9389839ee62809dc04b6ecfc1fb3659cf5867b627c54a1af78e7bce0000c98
+Freedesktop 26.08 · 13797 archivos con metadatos, 1949 directorios, 2520 enlaces sin seguir
+local.pfsorter.PenguinFrameSorter 964 archivos y metadatos de instalación cotejados
+DESPLIEGUE_REPOSITORIO_OK

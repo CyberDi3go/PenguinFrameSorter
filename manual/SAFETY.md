@@ -19,9 +19,9 @@ An independent trusted reference is essential. If a third party replaces both an
 
 ## Package scope
 
-The table below describes the **portable** build. Only run the launcher from a complete, verified folder. The **[Flatpak build](FLATPAK.md#english)** adds package isolation, a local runtime and role-specific Landlock restrictions. It is CPU-only. Flatpak mounts three dedicated directories on startup, before you choose a subfolder. The original media directory is read-only. Catalogs and copies require two other, writable directories. Keep unrelated items outside them.
+The table below describes the **portable** build. Only run the launcher from a complete, verified folder. The **[Flatpak build](FLATPAK.md#english)** adds package isolation, the Freedesktop runtime and role-specific Landlock restrictions. It is CPU-only. There is no initial permission to access personal folders. Grant at most one read-only source and separate writable locations for the catalog and export. Keep the roles separate and unrelated data outside the granted folders.
 
-Within the Flatpak, the picker may list folder names without opening media files. A separate reader is restricted again to the source you confirm. The package requests no blanket home, network or device permissions. Both builds need access to their own code, system resources and the information needed to check the environment. The restrictions do not extend to other desktop applications.
+Each granted Flatpak path is exact. For a test with a subfolder, grant only that subfolder. The selector only serves directory requests under the confirmed source. The reader is further confined by Landlock. Exclusions within the source are enforced in the application. For kernel-level separation keep data outside the granted roots. Both builds need access to their own code, system resources and the information needed to check the environment. These restrictions do not extend to other desktop applications.
 
 Opening the picker or editing the path does not enumerate folders. **Open**, Enter or an explicit navigation action requests one level. The exclusions tree also expands on demand.
 

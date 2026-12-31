@@ -10,7 +10,7 @@ Consulta [Empezar](EMPEZAR.md), [Seguridad](SEGURIDAD.md) y [Avisos de dependenc
 |---|---|
 | 1. Antes de abrir | Las sumas SHA-256 del portátil y de la muestra coinciden con una referencia que hayas podido verificar. El paquete se extrae completo, sin instalar nada ni solicitar permisos de administrador. |
 | 2. Inicio | Solo se abre el lanzador **PenguinFrameSorter**. Se ve **Red bloqueada**, sin carpeta seleccionada. Revisa motores y memoria. Si el arranque se bloquea, déjalo así y consulta la guía. |
-| 3. Sesión desechable | En **Solo en memoria**, abre `1 Recuento/origen` y excluye **Familia** y **Privado** en una sola operación. Conserva **Familia antigua**. El análisis completo debe contar siete rutas, cuatro contenidos y tres copias adicionales. Si la protección de memoria no está disponible, esta prueba queda pendiente. |
+| 3. Sesión desechable | En **Solo en memoria**, abre `1 Recuento/origen` y excluye **Lote** y **Reserva** en una sola operación. Conserva **Lote adicional**. El análisis completo debe contar siete rutas, cuatro contenidos y tres copias adicionales. Si la protección de memoria no está disponible, esta prueba queda pendiente. |
 | 4. Cierre | Cierra la aplicación. En la prueba en memoria, las carpetas `catalogo` y `copias` siguen vacías. No debe quedar un proceso de PenguinFrameSorter. El escritorio y el propio sistema pueden mantener sus propios rastros. |
 | 5. Reanudación opcional | Con otra muestra y un catálogo en disco, conserva las mismas exclusiones. Interrumpe el análisis desde la interfaz, vuelve a abrir el mismo catálogo y reanuda. Confirma la selección anterior y el recuento final. |
 | 6. Copias opcionales | Antes de confirmar, `copias` está vacía. La rama privada pide autorización independiente. Si autorizas todo, comprueba **7 verificadas y 0 pendientes**. Sigue habiendo ocho medios y un documento en el origen. Si quedan privados sin autorizar, el informe indica una entrega incompleta. |
@@ -29,7 +29,7 @@ Read [Start](START.md), [Safety](SAFETY.md) and [Dependency review](AVISOS.md). 
 |---|---|
 | 1. Before opening | Both archive hashes match a trusted reference. Extraction completes without installation or administrator privileges. |
 | 2. Start | Open only **PenguinFrameSorter**. Select **English**. Check **Network blocked**, the empty source field, engines and memory. Leave a blocked startup blocked. |
-| 3. Disposable session | Select **Memory only** and `1 Recuento/origen`. Exclude **Familia** and **Privado** together. Keep **Familia antigua**. Expect 7 media paths, 4 distinct contents and 3 additional copies. If the memory guard blocks the session, leave it pending. |
+| 3. Disposable session | Select **Memory only** and `1 Recuento/origen`. Exclude **Lote** and **Reserva** together. Keep **Lote adicional**. Expect 7 media paths, 4 distinct contents and 3 additional copies. If the memory guard blocks the session, leave it pending. |
 | 4. Close | In the memory-only run, `catalogo` and `copias` remain empty. No PenguinFrameSorter process should remain. System and desktop traces are outside the app’s control. |
 | 5. Optional resume | With another sample and an on-disk catalog, interrupt the scan through the interface and reopen the same catalog. Check the exclusions and final counts. |
 | 6. Optional copies | Preview leaves `copias` empty. Private output requires separate consent. With all copies authorized, expect 7 verified and 0 pending. All eight media paths and the document remain in the source. Withholding private files leaves the export incomplete. |

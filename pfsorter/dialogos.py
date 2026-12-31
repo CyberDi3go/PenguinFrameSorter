@@ -51,6 +51,11 @@ class Copias(QDialog):
         self.setMinimumWidth(580)
         self.destino=campo(tr("Carpeta local independiente"))
         self.destino.setText(owner.destino)
+        self.ruta_autorizada=None
+        if owner.info.get("carpetas_fp"):
+            self.ruta_autorizada=owner.info["carpetas_fp"][2] if owner.info["montadas_fp"][2] else ""
+            self.destino.setReadOnly(True)
+            self.destino.setPlaceholderText(tr("Sin carpeta autorizada"))
         self.anio=QCheckBox(tr("Crear subcarpetas por año y mes de captura"))
         self.carpetas_en=QCheckBox(tr("Carpetas en inglés"))
         self.carpetas_en.setToolTip(tr("Solo para las carpetas nuevas. Conserva los nombres de los archivos. Al reanudar, usa la misma opción."))
@@ -65,7 +70,9 @@ class Copias(QDialog):
         datos=(formato(r["principales"])+tr(" principales   ·   ")+formato(r["adicionales"])+tr(" adicionales   ·   ")+
                 formato(r["tipos"].get("aux",0))+tr(" auxiliares"))
         self.setLayout(caja([etiqueta(tr("Simular la exportación"),"h2"),etiqueta(datos,"texto",True),
-            etiqueta(tr("Destino de las copias"),"h3"),fila(self.destino,boton(tr("Elegir…"),lambda:owner.elegir(self.destino,tr("Destino local")))),
+            etiqueta(tr("Destino de las copias"),"h3"),fila(self.destino,boton(
+                tr("Permisos") if self.ruta_autorizada is not None else tr("Elegir…"),
+                lambda:owner.elegir(self.destino,tr("Destino local")))),
             fila(self.anio,1,self.carpetas_en),linea(),etiqueta(formato(r["privadas"])+tr(" contenidos protegidos"),"h3"),
             fila(self.priv,1,self.temas),etiqueta(tr("Sin autorización quedarán pendientes. Las copias conservan la ubicación si existe. Ni las copias ni los nombres de las carpetas están cifrados."),"menor",True),
             etiqueta(tr("La colección completa puede necesitar tanto espacio como todas sus rutas juntas. La simulación no escribe en el destino."),"cuidado",True),
@@ -75,11 +82,13 @@ class Copias(QDialog):
             self.temas.setChecked(False)
         self.temas.setEnabled(incluir)
     def validar_destino(self):
-        valida=ruta_valida(self.destino.text())
+        valida=ruta_valida(self.destino.text()) and (
+            self.ruta_autorizada is None or self.destino.text()==self.ruta_autorizada)
         self.ok.setEnabled(valida)
         self.destino.setToolTip("" if valida else ayuda_ruta())
     def simular(self):
-        if not ruta_valida(self.destino.text()):
+        self.validar_destino()
+        if not self.ok.isEnabled():
             return
         self.owner.destino=self.destino.text().rstrip("/")
         self.accept()

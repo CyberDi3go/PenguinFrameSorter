@@ -50,7 +50,7 @@ INGLES = {
     "Confirmar búsqueda local": "Confirm local search",
     "Describe lo que se ve. Por ejemplo, «playa al atardecer» o «vídeos de un perro». Algunas palabras se interpretan mejor en inglés.": "Describe what is visible. Try “beach at sunset” or “videos of a dog”. Some words work better in English.",
     "Editar exclusiones": "Edit exclusions",
-    "Ej. perro junto al ordenador": "E.g. dog next to a computer",
+    "Ej. playa al atardecer": "E.g. beach at sunset",
     "En pausa": "Paused",
     "Encuentra fotos y momentos de vídeo.": "Find photos and moments in videos.",
     "Escribe un tema breve y pulsa Buscar.": "Enter a short topic and press Search.",
@@ -117,16 +117,28 @@ INGLES = {
     "Proyecto de CyberDi3go · Código propio generado íntegramente por IA.\nGPL v3 o posterior · Sin garantía en la medida permitida por la ley.":
         "A project by CyberDi3go · Original project code generated entirely by AI.\nGPL v3 or later · No warranty to the extent allowed by law.",
     "●  Flatpak · Sin red · Landlock activo": "●  Flatpak · Offline · Landlock active",
-    "Crea en ~/PenguinFrameSorter las carpetas que faltan y vuelve a abrir la aplicación. Faltan {0}.":
-        "Create the missing folders in ~/PenguinFrameSorter and reopen the app. Missing folders include {0}.",
-    "Versión de prueba · Usa solo copias desechables en ~/PenguinFrameSorter/Originales.":
-        "Test build · Use only disposable copies in ~/PenguinFrameSorter/Originales.",
+    "Permisos":
+        "Permissions",
+    "Sin carpeta autorizada":
+        "No folder granted",
+    "Sin acceso a colecciones. Pulsa Permisos para autorizar una carpeta de prueba en solo lectura.":
+        "No collection access. Click Permissions to grant read-only access to one test folder.",
+    "La prueba en memoria no está disponible. Concede acceso por separado a Catalogos para continuar.":
+        "Memory-only trial unavailable. Grant separate access to Catalogos to continue.",
+    "Prueba de solo lectura. Autoriza Catalogos por separado para guardar el análisis.":
+        "Read-only trial. Grant Catalogos separately to save the analysis.",
+    "Prueba con catálogo. Autoriza Copias por separado para exportar.":
+        "Catalog trial. Grant Copias separately to export.",
+    "Versión de prueba · Comprueba las rutas exactas. Usa solo copias desechables.":
+        "Test build · Check the exact paths. Use disposable copies only.",
+    "Permite una sola carpeta de prueba en lectura. Cierra la aplicación antes de cambiar los permisos.":
+        "Allow read access to a single test folder. Close the app before changing permissions.",
+    "El acceso de Flatpak se limita a las rutas exactas autorizadas al arrancar. Pulsa Permisos junto a la ruta para cambiar de carpeta.":
+        "Flatpak access is limited to the exact paths granted at startup. Click Permissions by the path to learn how to switch folders.",
+    "1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la carpeta de prueba en lectura. Por ejemplo, ~/Fotos de prueba:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md.":
+        "1. Close the app. In your desktop’s Flatpak permissions, grant read-only access to the full path of one test folder. For example, ~/Test photos:ro. Never grant your entire home folder.\n\n2. To save the catalog, add a separate writable folder named Catalogos. For export only, add another named Copias. Use empty private folders outside the source.\n\n3. Reopen the app and check the paths. Remove the permissions on your desktop when finished. To grant them for one run only, see FLATPAK.md.",
     "Flatpak · cálculo por CPU": "Flatpak · CPU processing",
-    "Crea esta carpeta local antes de abrir Flatpak y reinicia la aplicación.\n{0}":
-        "Create this local folder first, then restart the Flatpak app.\n{0}",
     "Carpetas de Flatpak": "Flatpak folders",
-    "En ~/PenguinFrameSorter usa Originales para las pruebas de lectura, Catalogos para los datos privados y Copias para exportar. No muevas tus originales. El menú y los modelos se incluyen en el paquete.":
-        "In ~/PenguinFrameSorter use Originales for read-only trials, Catalogos for private data and Copias for exports. Keep your originals in place. The bundle includes the menu entry and models.",
     "Selección": "Selection",
     "Oscuro": "Dark",
     "Claro": "Light",
@@ -857,12 +869,12 @@ INGLES = {
         "Disk swap could not be ruled out. Memory-only sessions are unavailable.",
     "La prueba en memoria admite hasta 5.000 entradas y 128 MiB de catálogo. Prueba con una carpeta más pequeña.":
         "Memory-only sessions support up to 5,000 entries and a 128 MiB catalog. Try a smaller folder.",
-    "Personas y familia": "People and family",
+    "Personas y retratos": "People and portraits",
     "Aves de referencia": "Reference birds",
     "Perro de referencia": "Reference dog",
     "Capturas y recortes": "Screenshots and clips",
-    "Informática y setup": "Computers and setups",
-    "Videojuegos": "Video games",
+    "Tecnología y equipos": "Computers and devices",
+    "Ocio interactivo": "Interactive entertainment",
     "Documentos y apuntes": "Documents and notes",
     "Paisajes y viajes": "Landscapes and travel",
     "Memes e imágenes de Internet": "Memes and web images",
@@ -872,7 +884,7 @@ INGLES = {
     "Loro": "Parrot",
     "Otras aves": "Other birds",
     "Coincidencia visual": "Visual match",
-    "Comparación de interfaces, juegos y aparatos": "Comparison of software, games and hardware",
+    "Comparación de interfaces y dispositivos": "Comparison of interfaces and devices",
     "Comparación visual entre animales": "Comparison with other animals",
     "Detector de caras": "Face detector",
     "Indicios de texto o documento": "Signs of text or a document",

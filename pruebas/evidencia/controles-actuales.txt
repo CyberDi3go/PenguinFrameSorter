@@ -1,0 +1,69 @@
+Primera pasada · Laboratorio con el cambio de permisos, antes de la revisión final de la interfaz.
+Los mensajes de las pruebas se resumen sin volcar datos, nombres de pruebas o texto del OCR.
+INOTIFY_OK · cero eventos de apertura, lectura o cambio en exclusiones
+PERFIL_CAMBIADO_OK · Dos raíces pendientes, revisión por separado y cero accesos vigilados.
+PLAN_OK ES · Sin heredar autorizaciones ni reanudar en otro idioma.
+TEMAS_OK
+CATORCE_RECHAZOS_OK
+12 imágenes, 10 vídeos, 1 repetida y 1 exclusión. Años simulados de 2009 a 2026.
+['rutas', 23, 'principales', 22, 'adicionales', 1, 'sin analizar', 1]
+23/23 copias independientes. Nombres, tamaños, atime, mtime y SHA-256 correctos.
+Temas privados por elección, adicionales aparte. Cero eventos en la rama excluida.
+ARCHIVO_HISTORICO_OK
+22 contenidos · 21 con análisis y uno sin análisis. No son mediciones de precisión por tema.
+BUSQUEDA_MIXTA_OK · 200000 fichas, 7 muestras por vídeo y presupuesto de 512 MiB.
+EXCLUSIONES_OK · Rutas por lotes, nombres próximos, altas parciales denegadas y diez cambios de identidad.
+BUSQUEDA_PRIVADA_OK · Cierre y cancelación. Sin cambios en los árboles vigilados.
+Incidencias que impidieron completar controles de esta primera pasada.
+1. texto · Espera agotada en el observador del cierre forzado. El intento no acreditó ese cierre.
+2. gui --buscar · La automatización escribió una ruta de prueba obsoleta. El árbol la rechazó y se interrumpió el ensayo.
+3. Flatpak · Núcleo de Arch en emulación. X11 BadWindow, solicitud 3, estado del invitado 81 tras abrir el diálogo de exportación.
+No se validó la exportación de ese intento. Para la siguiente prueba se agruparon enumeración y foco en el Xvfb aislado.
+
+Repetición con la nueva compilación de laboratorio. Tiempo de espera de texto sin cambios.
+Las rutas escritas de la prueba de búsqueda se actualizaron para que coincidan con el árbol artificial.
+K exito frases reconocidas 4 hallazgos persistentes 0 archivos inspeccionados 12 escrituras SQLite observadas 434 marcadores neutros True
+K erroneo frases reconocidas 4 hallazgos persistentes 0 archivos inspeccionados 12 escrituras SQLite observadas 434 marcadores neutros True
+K fallo frases reconocidas 4 hallazgos persistentes 0 archivos inspeccionados 6 escrituras SQLite observadas 265 marcadores neutros True
+K cancelar frases reconocidas 2 hallazgos persistentes 0 archivos inspeccionados 6 escrituras SQLite observadas 255 marcadores neutros True
+K matar frases reconocidas 2 hallazgos persistentes 0 archivos inspeccionados 6 escrituras SQLite observadas 245 marcadores neutros True
+K reinicio frases reconocidas 3 hallazgos persistentes 0 archivos inspeccionados 12 escrituras SQLite observadas 421 marcadores neutros True
+K apagado frases reconocidas 0 hallazgos persistentes 0 archivos inspeccionados 6 escrituras SQLite observadas 265 marcadores neutros True
+K · 0 coincidencias. El ensayo del diario se ejecuta por separado con diario.py.
+demora OK
+Tiempo límite real del control de CPU. Hijo sin respuesta detenido y función visual inactiva.
+Una imagen intacta y protegida, una pendiente, cero copias. Cierre limpio.
+swap_ram OK
+ram_sonda OK
+Filtro de solo lectura y denegación de red verificados en dos catálogos en memoria.
+ram_matar SIGKILL del supervisor
+ram_nuevo OK
+Sin cambios tras cierre normal, terminación forzada y reinicio. Dos rutas de un contenido. Perfil y marcas descartados.
+Intercambio a disco simulado, carpeta de trabajo, contraseña, copias, informe de destino y acceso de menú rechazados.
+Traza de todos los descendientes · 0 aperturas de escritura persistente y 0 cambios aceptados en archivos o directorios.
+ram_tope OK
+Más de 5.000 entradas · detenido durante el inventario antes de abrir medios. Cero entradas nuevas en el árbol.
+Coincidencias persistentes con marcas de control 0
+Contenidos 24 rutas 48 protegidos 24 OCR activo 24
+Etiqueta aceptada o sugerida 24 aceptada 24 grupos de personas 0
+Marcadores en todos los duplicados. Cero entradas de caras, similitud o listas de filtros. Destino vacío.
+Control funcional con textos grandes y dibujos. Precisión en documentos reales · No ejecutada.
+RUTAS_ESCRITAS_OK
+GUI_BUSCAR_OK · 7 vistas privadas, 2 vídeos, 1 tras ampliar exclusiones, sin catálogo
+BUSCAR_GUI_OK ES · Sin cambios en los tres directorios.
+GUI_INTEGRIDAD_OK
+RUTAS_ESCRITAS_OK
+GUI_BUSCAR_OK · 7 vistas privadas, 2 vídeos, 1 tras ampliar exclusiones, sin catálogo
+BUSCAR_GUI_OK EN · Sin cambios en los tres directorios.
+GUI_INTEGRIDAD_OK
+ETIQUETAS_OK ES · Origen sin cambios y destino vacío.
+GUI_INTEGRIDAD_OK
+ETIQUETAS_OK EN · Origen sin cambios y destino vacío.
+GUI_INTEGRIDAD_OK
+ETIQUETAS_OK ES · Origen sin cambios y destino vacío.
+RAM · Sin cambios en la carpeta de prueba, sin catálogo ni copias.
+GUI_INTEGRIDAD_OK
+ETIQUETAS_OK EN · Origen sin cambios y destino vacío.
+RAM · Sin cambios en la carpeta de prueba, sin catálogo ni copias.
+GUI_INTEGRIDAD_OK
+GRUPO_GUI_OK

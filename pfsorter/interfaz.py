@@ -287,15 +287,10 @@ class Ventana(QMainWindow):
         self.idioma.setToolTip(tr("Elige el idioma antes de abrir una colección.") if not self.origen else
             tr("Para cambiar el idioma, vuelve a Selección y pulsa Cambiar origen."))
     def elegir(self,campo,titulo):
-        p=campo.text() or self.info.get("inicio","/")
-        limite=""
         if self.info.get("carpetas_fp"):
-            indice=0 if campo in (self.portada.origen,self.entrada.origen) else 1 if campo is self.portada.trabajo else 2
-            limite=self.info["carpetas_fp"][indice]
-            if not self.info["montadas_fp"][indice]:
-                mensaje(self,titulo,tr("Crea esta carpeta local antes de abrir Flatpak y reinicia la aplicación.\n{0}",mostrar(limite)))
-                return
-        d=Selector(self,titulo,p,limite)
+            mensaje(self,tr("Carpetas de Flatpak"),tr("1. Cierra la aplicación. En los permisos de Flatpak de tu escritorio, concede solo la ruta completa de la carpeta de prueba en lectura. Por ejemplo, ~/Fotos de prueba:ro. Nunca concedas toda tu carpeta personal.\n\n2. Para guardar el catálogo, añade una carpeta independiente llamada Catalogos con escritura. Solo para exportar, añade otra llamada Copias. Usa carpetas privadas y vacías fuera del origen.\n\n3. Vuelve a abrir la aplicación y comprueba las rutas. Retira los permisos en el escritorio al terminar. Para usarlos una sola vez, consulta FLATPAK.md."))
+            return
+        d=Selector(self,titulo,campo.text() or self.info.get("inicio","/"))
         if d.exec_():
             campo.setText(d.actual)
     def nuevo(self,para_buscar=False):
@@ -583,8 +578,8 @@ class Ventana(QMainWindow):
             etiqueta(tr("Usa estas opciones antes de elegir una colección. Desinstalar el acceso no borra el catálogo ni las copias."),"menor",True),
             fila(instalar,quitar)]
         if self.info.get("carpetas_fp"):
-            integracion=[linea(),etiqueta(tr("Carpetas de Flatpak"),"h3"),etiqueta(tr(
-                "En ~/PenguinFrameSorter usa Originales para las pruebas de lectura, Catalogos para los datos privados y Copias para exportar. No muevas tus originales. El menú y los modelos se incluyen en el paquete."),"menor",True)]
+            integracion=[linea(),etiqueta(tr("Carpetas de Flatpak"),"h3"),etiqueta(
+                tr("El acceso de Flatpak se limita a las rutas exactas autorizadas al arrancar. Pulsa Permisos junto a la ruta para cambiar de carpeta."),"menor",True)]
         d.setLayout(caja([etiqueta(tr("Datos y privacidad"),"h2"),
             etiqueta(tr("Originales de solo lectura y sin red. Sin historial, miniaturas persistentes ni registros de diagnóstico."),"texto",True),
             etiqueta(tr("No se guardan búsquedas, miniaturas ni un catálogo. Sin OCR, identificación de personas ni exportación.") if self.buscar else tr(ERRORES["SOLO_RAM"]) if self.memoria else
@@ -603,18 +598,25 @@ class Ventana(QMainWindow):
             "3. En Biblioteca usa Ctrl, Mayús o Todo el filtro para decidir por lote. Las flechas del visor marcan Apartar, Después o Conservar. Ctrl+Z deshace.\n\n"
             "4. Para reanudar, vuelve a elegir el mismo origen y catálogo. Una exclusión nueva requiere recalcular el perfil.\n\n"
             "5. Simula las copias en otra carpeta. La autorización del grupo privado va por separado. Consulta después Informes."))
+    def detener(self):
+        if not self.cerrando:
+            self.cerrando=True
+            self.timer.stop()
+            self.visual.vaciar()
+            self.galeria.vaciar()
+        return self.bus.fin()
+
     def closeEvent(self,ev):
+        if self.cerrando:
+            ev.accept()
+            return
         texto=(tr("Se detendrá la búsqueda y se descartarán los resultados en memoria.") if self.buscar
                else tr("El perfil, las decisiones y el progreso de esta sesión se perderán al cerrar.") if self.memoria
                else tr("Se detendrá el trabajo y se conservará lo verificado."))
         if (self.memoria or self.trabajando) and not confirmar(self,tr("Cerrar Penguin Frame Sorter"),texto,tr("Cerrar")):
             ev.ignore()
             return
-        self.cerrando=True
-        self.timer.stop()
-        self.visual.vaciar()
-        self.galeria.vaciar()
-        self.bus.fin()
+        self.detener()
         ev.accept()
 
 def mostrar_interfaz(sock,fallo):
@@ -645,4 +647,13 @@ def mostrar_interfaz(sock,fallo):
         return
     w=Ventana(sock)
     w.show()
-    comprobar(app.exec_()==0,"INTERNO")
+    try:
+        estado=app.exec_()
+    finally:
+        # Keep QApplication alive while the widget tree and the event
+        # filter are released, including termination outside closeEvent.
+        cerrado=w.detener()
+        app.removeEventFilter(escudo)
+        w.deleteLater()
+        app.sendPostedEvents(None,QEvent.DeferredDelete)
+    comprobar(estado==0 and cerrado,"INTERNO")

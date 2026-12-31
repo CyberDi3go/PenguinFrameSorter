@@ -8,7 +8,7 @@
 
 Usa una extracción nueva de `Muestra-PenguinFrameSorter.tar.zst`. En `Prueba PenguinFrameSorter/2 Galería` elige `origen`, activa **Solo en memoria** si está disponible y confirma que usas datos de prueba. En esta modalidad perderás los cambios al salir. Si necesitas repetir el análisis conservando las decisiones, elige en otra sesión la carpeta vacía `catalogo` situada junto a `origen`. Es un catálogo persistente.
 
-Excluye **Familia** y **Privado**. Conserva **Familia antigua**. Elige **Toda la selección** y **Ahorro**. El recuento debe mostrar 28 rutas de medios, 26 contenidos y 2 copias adicionales. Si no coincide, revisa las carpetas antes de continuar. **No necesitas exportar.**
+Excluye **Lote** y **Reserva**. Conserva **Lote adicional**. Elige **Toda la selección** y **Ahorro**. El recuento debe mostrar 28 rutas de medios, 26 contenidos y 2 copias adicionales. Si no coincide, revisa las carpetas antes de continuar. **No necesitas exportar.**
 
 Abre **Biblioteca**. Haz doble clic para comprobar el nombre y usa **Rutas y componentes** si hay varias copias. Cierra el visor antes de seleccionar varias entradas con Ctrl. Un marcador privado oculta el contenido. Ábrelo solo si estás en una pantalla privada. Algunos equipos pueden proteger más dibujos.
 
@@ -21,11 +21,11 @@ Abre **Biblioteca**. Haz doble clic para comprobar el nombre y usa **Rutas y com
 
 Las reservas dejan intactas las sugerencias. Cuatro dibujos permiten comprobar el recuento, aunque ofrecen muy poca información sobre el rendimiento con fotografías.
 
-### 2 · Corrige los dibujos de una mascota
+### 2 · Compara ilustraciones de referencia
 
-- Selecciona `Coco.png` y `Mañana.png`. La primera imagen puede aparecer representada por `Mi favorito.png`. Las dos rutas de esa imagen idéntica cuentan como un único ejemplo.
-- En **Etiquetar**, elige **Perro de referencia → Corregir las sugerencias → Sí corresponde**. Selecciona después solo `Paseo.png`, el dibujo de otro perro, y usa **No corresponde** para la misma categoría. Una decisión sobre la identidad es distinta de una etiqueta general **Perro**.
-- Para ensayar el descarte de referencias, reserva ahora `Coco.png` como positivo de **Perro de referencia**. El informe de esa categoría debería mostrar **N = 0** y **Fuera = 1**. La corrección previa lo excluye de la medición.
+- Selecciona `Figura A.png` y `Figura C.png`. La primera imagen puede aparecer representada por `Vista adicional.png`. Las dos rutas de esa imagen idéntica cuentan como un único ejemplo.
+- En **Etiquetar**, elige **Perro de referencia → Corregir las sugerencias → Sí corresponde**. Selecciona después solo `Figura B.png`, el dibujo de otro perro, y usa **No corresponde** para la misma categoría. Una decisión sobre la identidad es distinta de una etiqueta general **Perro**.
+- Para ensayar el descarte de referencias, reserva ahora `Figura A.png` como positivo de **Perro de referencia**. El informe de esa categoría debería mostrar **N = 0** y **Fuera = 1**. La corrección previa lo excluye de la medición.
 - Pulsa **↶** una vez para retirar la última reserva, otra para deshacer la corrección negativa y una tercera para retirar juntas las dos positivas. Si no hiciste otros cambios, los cuatro ejemplos de **Loro** seguirán reservados.
 
 Para probar referencias en un catálogo guardado, conserva las correcciones y vuelve a analizar. Hacen falta al menos dos contenidos positivos públicos distintos para sugerir una identidad de mascota. Añadir ejemplos negativos parecidos ayuda a descartar coincidencias dudosas. El ajuste utiliza referencias locales y mantiene las decisiones manuales. Las sugerencias de identidad quedan como candidatas hasta que las confirmes. Una corrección no retira por sí sola el bloqueo preventivo del contenido.
@@ -60,7 +60,7 @@ Un guion indica que falta un denominador. Un cero es un resultado medido. Para e
 
 Extract `Muestra-PenguinFrameSorter.tar.zst` to a fresh folder. Select **English** before opening a catalog. Under `Prueba PenguinFrameSorter/2 Galería` choose `origen` and enable **Memory only** if available. Confirm that you are using test data. Closing this session discards your changes. To keep decisions across scans, use a separate session with the empty `catalogo` folder next to `origen`. This creates a persistent catalog.
 
-Exclude **Familia** and **Privado**. Keep **Familia antigua**. Choose **Entire selection** and **Low resource use**. Expect 28 media paths, 26 distinct contents and 2 additional copies. Check your folders if the counts differ. **No export is needed.**
+Exclude **Lote** and **Reserva**. Keep **Lote adicional**. Choose **Entire selection** and **Low resource use**. Expect 28 media paths, 26 distinct contents and 2 additional copies. Check your folders if the counts differ. **No export is needed.**
 
 Open **Library**. Double-click to check a name. Use **Paths and components** for items with multiple copies. Close the viewer before selecting several items with Ctrl. Open private placeholders only on a private screen. Some systems may protect more drawings than others.
 
@@ -73,11 +73,11 @@ Open **Library**. Double-click to check a name. Use **Paths and components** for
 
 These answers leave suggestions unchanged. Four drawings are enough to check the counts. They tell you little about accuracy with photographs.
 
-### 2 · Correct a pet label
+### 2 · Compare reference illustrations
 
-- Select `Coco.png` and `Mañana.png`. The first image may appear as `Mi favorito.png`. Both paths to the same content count as one example.
-- Click **Tag** and choose **Reference dog → Correct suggestions → Applies**. Then select only `Paseo.png`, the drawing of a different dog, and choose **Does not apply** for the same category. A decision about identity is separate from the general **Dog** label.
-- To check that references are excluded, mark `Coco.png` as a positive evaluation example for **Reference dog**. Expect **N = 0** and **Excluded = 1** in that row. The previous correction keeps it out of the measurement.
+- Select `Figura A.png` and `Figura C.png`. The first image may appear as `Vista adicional.png`. Both paths to the same content count as one example.
+- Click **Tag** and choose **Reference dog → Correct suggestions → Applies**. Then select only `Figura B.png`, the drawing of a different dog, and choose **Does not apply** for the same category. A decision about identity is separate from the general **Dog** label.
+- To check that references are excluded, mark `Figura A.png` as a positive evaluation example for **Reference dog**. Expect **N = 0** and **Excluded = 1** in that row. The previous correction keeps it out of the measurement.
 - Click **↶** once to remove the last evaluation answer, again to undo the negative correction and a third time to undo both positives together. If you made no other changes, the four **Parrot** evaluation examples remain.
 
 To try references in a saved catalog, keep your corrections and run the analysis again. A pet identity suggestion requires at least two distinct public positive examples. Similar negative examples help rule out uncertain matches. Local references inform suggestions. Manual decisions remain in effect. Confirm each suggested identity yourself. A correction alone does not lift a precautionary privacy block.

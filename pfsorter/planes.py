@@ -95,6 +95,10 @@ class Planes:
         self.sql("DELETE FROM directorios")
         self.sql("INSERT INTO planes VALUES(?,?,?,?,?,?,?,?)",(ident,self.cod(q["destino"]),"",int(admitir),int(anio),None,"SIMULADO",int(time.time())))
         firma=hashlib.sha256(serializar([self.cargar("perfil"),q["destino"],admitir,anio]))
+        # Bind the full folder vocabulary to the plan, even if an updated
+        # default category currently has no files. Never resume an older
+        # consent after a change to any of the built-in output names.
+        firma.update(serializar(["layout-v2",CATEGORIAS_EN if en else CATEGORIAS]))
         # A previous consent must never carry over from another privacy
         # setting, even with no labeled private media in that particular plan.
         if temas:

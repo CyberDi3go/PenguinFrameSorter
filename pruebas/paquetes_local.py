@@ -15,28 +15,22 @@ def preparar(base):
     p.CARGA=base/"carga"
     p.SALIDA=base/"salida"
     p.ENSAYO=base/"verificacion"
+    p.PLATAFORMA=base/"simulada"
     base.mkdir()
+    p.PLATAFORMA.mkdir(mode=0o700)
     (base/"terceros").mkdir()
     (p.CARGA/"app/files/bin").mkdir(parents=True)
-    for k,nombre in (("app","menu-flatpak"),("base","base-flatpak")):
-        archivos=["metadata"]
-        if k=="base":
-            archivos+=["usr/lib64/ld-linux-x86-64.so.2"]+[f"usr/lib/muestra{i}" for i in range(15)]
-        else:
-            archivos+=["files/share/icono","files/share/menu"]
-        inventario=[]
-        for s in archivos:
-            d=p.CARGA/k/s
-            d.parent.mkdir(parents=True,exist_ok=True)
-            d.write_text("test")
-            if s.startswith("usr/lib64/"):
-                d.chmod(0o755)
-            inventario.append(p.archivo(d)+"  "+s.replace("usr/","files/")+"\n")
-            if s.startswith("files/"):
-                e=p.CARGA/k/("export/"+s[6:])
-                e.parent.mkdir(parents=True,exist_ok=True)
-                e.write_text("test")
-        (base/"terceros"/(nombre+".sha256")).write_text("".join(inventario))
+    inventario=[]
+    for s in ("metadata","files/share/icono","files/share/menu"):
+        d=p.CARGA/"app"/s
+        d.parent.mkdir(parents=True,exist_ok=True)
+        d.write_text("test")
+        inventario.append(p.archivo(d)+"  "+s+"\n")
+        if s.startswith("files/"):
+            e=p.CARGA/"app"/("export/"+s[6:])
+            e.parent.mkdir(parents=True,exist_ok=True)
+            e.write_text("test")
+    (base/"terceros/menu-flatpak.sha256").write_text("".join(inventario))
     p.SALIDA.mkdir()
     lista=""
     for n in p.FICHEROS:
@@ -62,10 +56,14 @@ def comprobar():
         with patch.object(subprocess,"run") as ejecutar:
             p.cotejar()
             p.probar()
-            assert len(ejecutar.call_args_list)==3
-            llamada=ejecutar.call_args_list[1]
+            assert len(ejecutar.call_args_list)==4
+            assert ejecutar.call_args_list[1].args[0][-1]=="--plataforma"
+            assert len(p.FICHEROS)==1 and p.APLICACION.count("flatpak build-bundle ")==1
+            assert "--runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo " in p.APLICACION
+            llamada=ejecutar.call_args_list[2]
             args=llamada.args[0]
             assert args[0]=="/usr/bin/bwrap" and "--unshare-all" in args
+            assert args[args.index(p.PLATAFORMA)-1]=="--ro-bind"
             assert args.count("--bind")==1 and args[args.index("--bind")+1]==p.ENSAYO
             assert args[-1]==p.INICIO+p.INSTALAR and "--share-net" not in args
             entorno=llamada.kwargs["env"]
@@ -82,12 +80,12 @@ def comprobar():
             if i==1: m.chmod(0o755)
             if i==2: (b/"files/share/icono").chmod(0o622)
             if i==3: (b/"export/share/menu").write_text("diferente")
-            if i==4: (p.CARGA/"base/usr/extra").write_text("no")
+            if i==4: (b/"files/share/extra").write_text("no")
             if i==5: (base/"otro").hardlink_to(m)
             if i==6: (p.CARGA/"otra").mkdir()
             if i==7: (b/"archivo").symlink_to(m)
             if i==8: (b/"alias").symlink_to(b/"files",target_is_directory=True)
-            if i==9: (p.CARGA/"base/usr/lib64/ld-linux-x86-64.so.2").chmod(0o600)
+            if i==9: (p.CARGA/"base").mkdir()
             if i==10: (b/"export/share/icono").rename(base/"omitido")
             if i==11: os.mkfifo(b/"especial")
             rechaza(p.exportar)

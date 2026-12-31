@@ -1,7 +1,7 @@
 """Conceptos revisables de la interfaz y anclas de CLIP, nunca textos de la colección."""
 CATEGORIAS = [
-    "Personas y familia", "Aves de referencia", "Perro de referencia", "Capturas y recortes",
-    "Informática y setup", "Videojuegos", "Documentos y apuntes", "Paisajes y viajes",
+    "Personas y retratos", "Aves de referencia", "Perro de referencia", "Capturas y recortes",
+    "Tecnología y equipos", "Ocio interactivo", "Documentos y apuntes", "Paisajes y viajes",
     "Memes e imágenes de Internet", "Comida y bebida", "Documentos sensibles y privados",
     "Perro", "Loro", "Otras aves",
 ]
@@ -10,8 +10,8 @@ CATEGORIAS = [
 # dictionary, user edits, OCR or the current desktop locale. A change to the
 # layout must also change the plan fingerprint and its compatibility tests.
 CATEGORIAS_EN=(
-    "People and family", "Reference birds", "Reference dog", "Screenshots and clips",
-    "Computers and setups", "Video games", "Documents and notes", "Landscapes and travel",
+    "People and portraits", "Reference birds", "Reference dog", "Screenshots and clips",
+    "Computers and devices", "Interactive entertainment", "Documents and notes", "Landscapes and travel",
     "Memes and web images", "Food and drink", "Sensitive and private documents",
     "Dog", "Parrot", "Other birds",
 )
@@ -143,5 +143,5 @@ RAZONES = {1:"Coincidencia visual",2:"Detector de caras",3:"Indicios de texto o 
            4:"Imagen de pantalla",5:"Ejemplos locales",6:"Corrección manual",
            7:"Protección preventiva",8:"Coincidencia probable con referencias",
            9:"Controles de interfaz alineados",10:"Comparación visual entre animales",
-           11:"Comparación de interfaces, juegos y aparatos"}
+           11:"Comparación de interfaces y dispositivos"}
 VERSION="pfsorter-r14-clip.b32.0615a2ec-yunet.202303-sface.202112-ocr.spa.6f2e04d0.eng.7d4322bd"

@@ -31,7 +31,7 @@ def crear(i,tema,marca,ingles=False):
     for y in range(340,461,27):
         d.line((70,y,440+(i*19+y)%70,y),fill="#8d9ba4",width=3)
     if i<4:
-        a.paste(escena("familia",106+i).resize((305,206)),(533,277))
+        a.paste(escena("grupo",106+i).resize((305,206)),(533,277))
     p=Image.Exif()
     p[272]="Test camera" if ingles else "Camara inventada"
     p[36867]="2024:07:31 23:59:59"

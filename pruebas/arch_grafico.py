@@ -97,13 +97,13 @@ def test(carpeta,completo,wayland=False,denegar=False,menu=False,memoria=False,p
         exigir(lib.mount(b"tmpfs",os.fsencode(fuente),b"tmpfs",32|1|6,None))
         assert os.statvfs(fuente).f_flag & os.ST_RDONLY
         antes=mapa(fuente)
-        vigilante=no_acceso([fuente/x for x in ("Familia","Familia/Fondo","Familia/Fondo/A","Familia/Fondo/A/oculta.JPG","Privado")])
+        vigilante=no_acceso([fuente/x for x in ("Lote","Lote/Fondo","Lote/Fondo/A","Lote/Fondo/A/oculta.JPG","Reserva")])
         if denegar:
             vigilante=no_acceso([fuente,*fuente.rglob("*")])
         elif memoria or buscar:
             datos=raiz/"datos"
-            vigilante=no_acceso([fuente/x for x in ("Familia","Familia/Fondo","Familia/Fondo/A",
-                      "Familia/Fondo/A/oculta.JPG","Privado")]+[datos/"catalogo",datos/"copias"])
+            vigilante=no_acceso([fuente/x for x in ("Lote","Lote/Fondo","Lote/Fondo/A",
+                      "Lote/Fondo/A/oculta.JPG","Reserva")]+[datos/"catalogo",datos/"copias"])
             estado_datos=mapa(datos)
         elif menu:
             datos=raiz/"datos"

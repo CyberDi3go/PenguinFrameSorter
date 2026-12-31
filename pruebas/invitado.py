@@ -12,8 +12,8 @@ plano=Path("/ensayo/flatpak-prueba").is_file()
 assert plano or os.uname().release=="7.3.11-arch1-2"
 app="/PenguinFrameSorter 1.0-dev/PenguinFrameSorter"
 hogar=Path("/datos/home")
-datos=hogar/"PenguinFrameSorter" if plano else Path("/datos")
-origen=datos/"Originales" if plano else Path("/origen")
+datos=hogar/"Muestra local" if plano else Path("/datos")
+origen=datos/"Álbum de ensayo" if plano else Path("/origen")
 catalogos=datos/("Catalogos" if plano else "catalogo")
 copias=datos/("Copias" if plano else "copias")
 
@@ -86,7 +86,7 @@ def montar():
     antes=mapa(origen)
     fd=lib.inotify_init1(os.O_NONBLOCK|os.O_CLOEXEC)
     assert fd>=0
-    for p in ("Familia","Familia/Fondo","Familia/Fondo/A","Familia/Fondo/A/oculta.JPG","Privado","notas.txt"):
+    for p in ("Lote","Lote/Fondo","Lote/Fondo/A","Lote/Fondo/A/oculta.JPG","Reserva","notas.txt"):
         assert lib.inotify_add_watch(fd,os.fsencode(origen/p),0xfff|0x02000000)>=0
     with open("/tmp/autoridad","xb") as f:
         f.write(b"\xff\xff")
@@ -111,7 +111,26 @@ class Panel:
         self.pid=pid
         self.root=U(X.XDefaultRootWindow(d))
         self.atomo=U(X.XInternAtom(d,b"_NET_WM_NAME",0))
-    def estados(self):
+    def estados(self,esperada=None):
+        # Only the disposable Xvfb guest. A Qt dialog can disappear between
+        # XQueryTree and XGetWindowAttributes (BadWindow, request 3). Read
+        # the list and focus the selected window as one X11 transaction.
+        # Release immediately, before any wait or simulated input. Keep the
+        # default Xlib error handler so every unexpected failure is fatal.
+        X.XGrabServer(self.d)
+        try:
+            vistas=self._consultar()
+            if esperada is not None:
+                for s,v,z in vistas:
+                    if esperada(s,len(vistas)):
+                        X.XSetInputFocus(self.d,v,2,0)
+                        break
+            return vistas
+        finally:
+            X.XUngrabServer(self.d)
+            X.XSync(self.d,0)
+
+    def _consultar(self):
         a,b=U(),U()
         nodos=C.POINTER(U)()
         n=C.c_uint()
@@ -141,13 +160,15 @@ class Panel:
         aviso=180
         while True:
             activo(self.pid)
-            estados=self.estados()
+            def elegida(titulo,cantidad):
+                if k:
+                    return titulo==k
+                return titulo.startswith("Penguin Frame Sorter") and "Archivo local" in titulo and cantidad==1
+            estados=self.estados(elegida)
             for s,v,z in estados:
-                if ((s.startswith("Penguin Frame Sorter") and "Archivo local" in s and len(estados)==1) if not k else s==k):
+                if elegida(s,len(estados)):
                     self.z=z
                     self.vid=v
-                    X.XSetInputFocus(self.d,v,2,0)
-                    X.XSync(self.d,0)
                     print("Ventana",s,z.w,z.h,flush=True)
                     time.sleep(1)
                     return
@@ -180,7 +201,7 @@ class Panel:
             assert T.XTestFakeKeyEvent(self.d,k,a,18)
         X.XSync(self.d,0)
     def editar(self,x,y,cadena):
-        assert cadena in ("/origen","/datos/catalogo","/datos/copias")
+        assert cadena in ("/origen","/datos/catalogo","/datos/copias","playa","edificio")
         self.clic(x,y)
         self.tecla("Control_L",[1])
         self.tecla("a")
@@ -263,7 +284,7 @@ class Panel:
         print("Barra aproximada",progreso,"· procesos con memoria",activos,
           "· suma RSS MiB",rss//256,"· CPU acumulada s",cpu//os.sysconf("SC_CLK_TCK"))
         print("Procesos con al menos dos segundos de CPU (pid, estado, CPU, RSS MiB)",sorted(ocupados))
-    def salida(self):
+    def salida(self,confirmar=False):
         m=Mensaje()
         m.tipo=33
         m.display=self.d.value
@@ -273,11 +294,20 @@ class Panel:
         m.datos[0]=X.XInternAtom(self.d,b"WM_DELETE_WINDOW",0)
         assert X.XSendEvent(self.d,self.vid,0,0,ref(m))
         X.XFlush(self.d)
+        if confirmar:
+            self.ventana("Penguin Frame Sorter")
+            self.esperar_accion()
+            self.clic(-60,-40)
         # Observe exit separately from the copy and network checks. Preserve
         # both findings even if one of the checks fails. A failed exit is fatal.
-        _,estado=os.waitpid(self.pid,0)
-        return os.waitstatus_to_exitcode(estado)
-    def actuar(self):
+        limite=time.monotonic()+300
+        while time.monotonic()<limite:
+            terminado,estado=os.waitpid(self.pid,os.WNOHANG)
+            if terminado:
+                return os.waitstatus_to_exitcode(estado)
+            time.sleep(.5)
+        raise TimeoutError("La ventana no completó el cierre en el invitado")
+    def iniciar(self):
         # A software CPU under concurrent rebuilds can take over 20 minutes
         # to verify the runtime. Only the external startup observer waits.
         self.ventana(limite=3000 if plano else 900)
@@ -286,6 +316,80 @@ class Panel:
             activo(self.pid)
             assert time.monotonic()-inicio<600
             time.sleep(1)
+    def hasta(self,motivo,condicion,segundos=150):
+        ini=time.monotonic()
+        aviso=180
+        while True:
+            activo(self.pid)
+            if condicion():
+                return
+            t=time.monotonic()-ini
+            if t>segundos:
+                raise TimeoutError(motivo)
+            if t>aviso:
+                print("Esperando la búsqueda en CPU emulada",int(t),"s",flush=True)
+                aviso+=180
+            time.sleep(1)
+    def finalizada(self):
+        # The pause button is disabled both during preparation and after
+        # completion. Check it together with the spans of the final Spanish
+        # status line (five images, two videos) on this fixed test display.
+        # Only the synthetic status label is sampled. Do not retain pixels.
+        if self.pixel(926,91)!=(27,34,40):
+            return False
+        im=P(X.XGetImage(self.d,self.vid,241,185,280,19,U(0xffffffff),2))
+        assert im.value
+        grupos=[]
+        try:
+            for x in range(280):
+                if any(((X.XGetPixel(im,x,y)>>8)&255)>150 for y in range(19)):
+                    if not grupos or grupos[-1][1]+4<x:
+                        grupos.append([x,x])
+                    grupos[-1][1]=x
+        finally:
+            X.XDestroyImage(im)
+        esperado=((1,68),(82,83),(99,104),(110,142),(157,158),(174,179),(185,227))
+        return len(grupos)==len(esperado) and all(abs(x-a)<=2 and abs(y-b)<=2
+            for (x,y),(a,b) in zip(grupos,esperado))
+    def buscar(self):
+        assert plano
+        self.iniciar()
+        assert (self.z.w,self.z.h)==(1340,855)
+        self.clic(115,139)
+        self.editar(364,343,"playa")
+        self.clic(250,-41)
+        self.esperar_accion()
+        self.clic(-80,-41)
+        self.esperar_accion()
+        self.clic(375,295)
+        self.tecla("Control_L",[1])
+        self.clic(376,358)
+        self.tecla("Control_L",[0])
+        def dos(x,rgb):
+            return [self.pixel(x,y)==rgb for y in (296,328,360)]==[True,False,True]
+        self.hasta("Selección de dos carpetas",lambda:dos(800,(35,80,70)))
+        self.clic(330,548)
+        self.hasta("Dos exclusiones",lambda:dos(309,(118,223,188)))
+        self.clic(-80,-41)
+        self.ventana("Penguin Frame Sorter")
+        self.esperar_accion()
+        self.clic(-61,-42)
+        self.ventana()
+        print("Búsqueda en origen de solo lectura con dos exclusiones",flush=True)
+        self.hasta("Fin del análisis visual",self.finalizada,3600)
+        self.clic(1030,195)
+        def tarjetas():
+            return sum(self.pixel(x,y)==(37,49,58) for x in (259,532,804,1078) for y in (263,530))
+        self.hasta("Primera página protegida",lambda:tarjetas()==7)
+        print("Primer tema · siete tarjetas ocultas",flush=True)
+        self.editar(343,148,"edificio")
+        self.hasta("Cambio de tema",lambda:tarjetas()==0 and self.pixel(1261,138)==(121,223,189))
+        self.clic(-65,148)
+        self.hasta("Segunda página protegida",lambda:tarjetas()==7 and self.finalizada(),600)
+        print("Segundo tema · siete tarjetas ocultas",flush=True)
+        return self.salida(confirmar=True)
+    def actuar(self):
+        self.iniciar()
         if not plano:
             self.elegir_origen()
             self.editar(393,469,"/datos/catalogo")
@@ -363,7 +467,7 @@ def comprobar(fd,antes):
         assert all("Privadas" in p.parts for p in salidas)
         assert sum("No se pudo analizar" in p.parts for p in salidas)==4
         print("Sin modelos. Los cuatro contenidos sin análisis se guardan bajo protección con sus tres copias adicionales.")
-    incluidos=[origen/k for k in antes if (origen/k).is_file() and not k.startswith("Familia/") and not k.endswith(".txt")]
+    incluidos=[origen/k for k in antes if (origen/k).is_file() and not k.startswith("Lote/") and not k.endswith(".txt")]
     def firma(p):
         z=mapa(p)["."]
         return p.name,z[-1],z[4],z[5],z[6]
@@ -373,12 +477,54 @@ def comprobar(fd,antes):
     print("B · 7 medios, 4 principales, 3 adicionales. 7/7 nombres, tamaño, SHA-256, atime y mtime.")
     print("Origen intacto. Exclusiones y documento con cero eventos.")
     if plano:
-        privados=hogar/".var/app/local.pfsorter.PenguinFrameSorter"
-        elementos=list(privados.rglob("*"))
-        assert not any(p.is_symlink() or not p.is_dir() for p in elementos)
-        print("Flatpak · directorios de la plataforma",len(elementos),"· archivos en la carpeta privada al cerrar 0")
+        al_cerrar=huella_gestor(hogar)
+        assert al_cerrar==sin_programa
+        print("Flatpak · directorios de la plataforma",sum(v[0]=="D" for v in al_cerrar.values()),
+              "· caché de bibliotecas y enlace del gestor sin cambios · archivos añadidos por la aplicación 0")
     else:
         print("HOME y memoria compartida vacíos.")
+
+def vigilar_lectura(antes):
+    visto=lib.inotify_init1(os.O_NONBLOCK|os.O_CLOEXEC)
+    assert visto>=0
+    medios=set()
+    for nombre_relativo,datos in antes.items():
+        if stat.S_ISREG(datos[0]) and not nombre_relativo.startswith("Lote/") and nombre_relativo!="notas.txt":
+            n=lib.inotify_add_watch(visto,os.fsencode(origen/nombre_relativo),0xfff|0x02000000)
+            assert n>0
+            medios.add(n)
+    assert len(medios)==7
+    for p in (catalogos,copias):
+        n=lib.inotify_add_watch(visto,os.fsencode(p),0xfff|0x02000000)
+        assert n>0 and n not in medios
+    return visto,medios
+
+def verificar_busqueda(fd,antes,visto,medios):
+    assert not select.select([fd],[],[],0)[0]
+    os.close(fd)
+    leidos=set()
+    abiertos=set()
+    while select.select([visto],[],[],0)[0]:
+        datos=os.read(visto,65536)
+        pos=0
+        while pos<len(datos):
+            n,mascara,_,largo=struct.unpack_from("=iIII",datos,pos)
+            assert n in medios and not mascara&~0x31 and largo==0
+            if mascara&1:
+                leidos.add(n)
+            if mascara&32:
+                abiertos.add(n)
+            pos+=16+largo
+        assert pos==len(datos)
+    os.close(visto)
+    assert abiertos==leidos==medios
+    assert antes==mapa(origen)
+    assert not list(catalogos.iterdir()) and not list(copias.iterdir())
+    assert not list(Path("/home/prueba").iterdir()) and not list(Path("/dev/shm").iterdir())
+    assert huella_gestor(hogar)==sin_programa
+    print("Siete medios abiertos y leídos · cero eventos en exclusiones, documento, catálogo y destino.")
+    print("Origen intacto. Memoria compartida vacía y archivos de la plataforma sin cambios.")
+    print("CONSULTA_FLATPAK_OK")
 
 def comprobar_red(ruta):
     # The disposable guest also runs the external Flatpak package manager.
@@ -406,34 +552,86 @@ def comprobar_red(ruta):
     print("Conexiones solo al socket UNIX de la pantalla local",conexiones)
     print("RED_FLATPAK_OK")
 
+def inicios_sin_analisis(d,principal,permisos,nombre,antes):
+    """Cold entry, read-only and catalog grants. No analysis, no selected library."""
+    assert plano and len(permisos)==3
+    for cantidad in range(3):
+        alerta=lib.inotify_init1(os.O_NONBLOCK|os.O_CLOEXEC)
+        assert alerta>=0
+        try:
+            n=0
+            for nombre_relativo,datos in antes.items():
+                if stat.S_ISREG(datos[0]):
+                    assert lib.inotify_add_watch(alerta,os.fsencode(origen/nombre_relativo),0xfff|0x02000000)>=0
+                    n+=1
+            assert n==9
+            p=Panel(d,lanzar(principal+permisos[:cantidad]+[nombre]))
+            p.iniciar()
+            # Checking the disposable-material box alone cannot open a library.
+            p.clic(250,-41)
+            if cantidad:
+                p.esperar_accion()
+            else:
+                time.sleep(2)
+                r,g,b=p.pixel(p.z.w-35,p.z.h-42)
+                assert not (g>180 and r<160 and b>150)
+            assert p.salida()==0
+            assert not select.select([alerta],[],[],0)[0]
+            assert not list(catalogos.iterdir()) and not list(copias.iterdir())
+            assert huella_gestor(hogar)==sin_programa and temp()==inicial
+            print("Inicio y cierre sin análisis con",cantidad,
+                  "rutas · cero eventos sobre nueve archivos · catálogo y destino vacíos.",flush=True)
+        finally:
+            os.close(alerta)
+    print("INICIOS_FLATPAK_OK")
+
 d,x,fd,antes=montar()
 temp=lambda:{str(p):p.lstat().st_mtime_ns for p in Path("/tmp").rglob("*")}
 inicial=temp()
 orden=[app]
 observar=plano and Path("/ensayo/observar-red").is_file()
+consulta=plano and Path("/ensayo/consulta-lectura").is_file()
+assert not consulta or observar
 if plano:
+    sys.path.insert(0,"/ensayo")
+    from huella_gestor import huella_gestor
     nombre="local.pfsorter.PenguinFrameSorter//1.0-dev"
     principal=["/usr/bin/flatpak","run","--user"]
+    # Independent runtime baseline. This invokes only the verified platform's
+    # /usr/bin/true before the application or any evaluation sidecar starts.
+    pre=lanzar(principal+["--command=/usr/bin/true",nombre])
+    assert os.waitpid(pre,0)[1]==0
+    sin_programa=huella_gestor(hogar)
+    print("Flatpak · caché de bibliotecas presente antes de ejecutar la aplicación.")
     sonda=principal+["--no-a11y-bus","--no-session-bus","--no-documents-portal",
                     "--app-path=/datos/evaluacion","--command=testigo"]
+    permisos=["--filesystem=~/Muestra local/Álbum de ensayo:ro",
+              "--filesystem=/datos/home/Muestra local/Catalogos","--filesystem=~/Muestra local/Copias"]
+    for i,modo in enumerate(("vacio","lectura","catalogo")):
+        pre=lanzar(sonda+permisos[:i]+[nombre,modo])
+        assert os.waitpid(pre,0)[1]==0
+    sonda+=permisos
     pre=lanzar(sonda+[nombre])
     assert os.waitpid(pre,0)[1]==0
-    for extra in ("--share=network","--filesystem=~/PenguinFrameSorter/Originales:rw","--filesystem=~/Extra:ro",
+    for extra in ("--share=network","--filesystem=~/Muestra local/Álbum de ensayo:rw","--filesystem=~/Extra:ro",
                   "--persist=.personal","--talk-name=org.example.Prueba","--env=ESCENARIO=desechable"):
         pre=lanzar(sonda+[extra,nombre,"negativo"])
         assert os.waitpid(pre,0)[1]==0
     print("Flatpak. Red, escritura en el origen y acceso a otra carpeta rechazados.")
     print("Flatpak. Persistencia, política de bus de sesión y entorno adicionales rechazados.")
-    # Real uninstrumented launch from the private installation. No --app-path,
-    # no --command and no extra flags. Network unavailable to the entire guest.
-    orden=principal+[nombre]
+    if Path("/ensayo/inicios-sin-analisis").is_file():
+        inicios_sin_analisis(d,principal,permisos,nombre,antes)
+    # No --command or --app-path. Network unavailable to the entire guest.
+    orden=principal+(permisos[:1] if consulta else permisos)+[nombre]
+    if consulta:
+        visto,medios=vigilar_lectura(antes)
     if observar:
         registro=Path("/datos/run/traza-de-prueba")
         assert not registro.exists() and not registro.is_symlink()
         orden=["/usr/bin/strace","--kill-on-exit","-f","-qq","-s","0","-e","signal=none",
                "-e","trace=execve,execveat,socket,connect,bind,listen,accept,accept4,exit_group,exit,wait4,waitid,kill,tgkill","-o",str(registro)]+orden
 p=Panel(d,lanzar(orden))
-estado_salida=p.actuar()
+estado_salida=p.buscar() if consulta else p.actuar()
 print("Código de salida al cerrar",estado_salida,flush=True)
 if estado_salida and observar:
     # Only numeric exit statuses of the disposable process tree. Never
@@ -459,7 +657,10 @@ if estado_salida and observar:
     print("Estados de hijos recogidos por el supervisor",fallos[-16:],flush=True)
     fatales=re.findall(r"killed by (SIG[A-Z0-9]{2,9})","\n".join(lineas))
     print("Señales fatales observadas",sorted(-int(getattr(signal,s)) for s in fatales)[-24:],flush=True)
-comprobar(fd,antes)
+if consulta:
+    verificar_busqueda(fd,antes,visto,medios)
+else:
+    comprobar(fd,antes)
 if observar:
     comprobar_red(registro)
 assert inicial==temp()

@@ -1,0 +1,46 @@
+f924d50446bd4c791146fe818e566e008e6c0f11ab43a41b0ca227569f41e610  PenguinFrameSorter-1.0-dev-arch-x86_64.tar.zst
+09e31b6f6a9752d06493731952ffa492f8ab870784480f8b906c099b560b4903  Muestra-PenguinFrameSorter.tar.zst
+bsdtar 3.8.11 - libarchive 3.8.11 zlib/1.4 liblzma/5.8.4 bz2lib/1.0.8 liblz4/1.11.1 libzstd/1.6.0 libxml2/2.15.4 openssl/4.1.0 libb2/bundled libacl/2.4.0
+sha256sum (GNU coreutils) 9.12
+PenguinFrameSorter-1.0-dev-arch-x86_64.tar.zst: OK
+Muestra-PenguinFrameSorter.tar.zst: OK
+Inventario interior de PenguinFrameSorter 1.0-dev correcto
+Inventario interior de Prueba PenguinFrameSorter correcto
+Muestra en C y C.UTF-8 · 59 ficheros con 16 guías verificadas, UTF-8, carpetas vacías, SHA-256 y mtime ns correctos
+Sumas correctas SHA256SUMS 961
+Sumas correctas componentes.sha256 778
+Inventario general fijado en el kit · 6 directorios vacíos, 2 permisos de ejecución del propietario
+Guías locales cotejadas con el kit 16
+Sello y lanzador coinciden con el kit. Módulos Python idénticos 31
+Modelos y vocabulario 6 verificados
+Ejecutables PIE, bibliotecas reubicables y GNU_RELRO. Sin segmentos LOAD de escritura y ejecución simultáneas.
+Siete lectores de Pillow autorizados. Ausentes 11 módulos no utilizados de red, depuración o escritorio.
+ELF del núcleo 202 · sin pila ejecutable ni TEXTREL · GLIBC máxima requerida por símbolos 2.39
+DT_NEEDED del sistema ['ld-linux-x86-64.so.2', 'libc.so.6', 'libm.so.6']
+Lanzador estático sin modo de ensayos · SHA-256 28ede1a25695d7dc3a59d7ddee9994e2b015b80c26dcec7870846aa7a476a3cf
+Paquete y muestra extraídos con las herramientas de Arch Linux
+Weston headless con Pixman y Xwayland rootful 1440 × 900. Sin pantalla física.
+Archivos de la pantalla en el tmpfs de pruebas antes del arranque 1
+NAME="Arch Linux"
+Se sigue esperando la ventana
+Ventana X11 nativa abierta
+Búsqueda en origen de solo lectura con dos exclusiones
+Tema 1 · estado finalizado · 5 fotos y 2 vídeos · 7 tarjetas ocultas
+Tema 2 · estado finalizado · 5 fotos y 2 vídeos · 7 tarjetas ocultas
+Consulta cambiada en la misma sesión, sin tomar PRIMARY ni CLIPBOARD
+Código de salida al cerrar 0
+Cierre limpio
+AF_INET 0
+AF_INET6 0
+AF_PACKET 0
+AF_NETLINK 0
+bind( 0
+listen( 0
+accept( 0
+accept4( 0
+Todas las conexiones son al socket UNIX del servidor gráfico local 2
+Archivos en HOME al terminar 0
+Solo en memoria. Sin accesos a catálogo ni copias. Árbol idéntico al inicial.
+BUSQUEDA_ARCH_OK
+Origen montado de solo lectura intacto. Exclusiones sin aperturas, lecturas ni cambios.
+Restos en HOME, temporales de la aplicación y memoria compartida del laboratorio · 0

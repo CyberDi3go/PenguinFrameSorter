@@ -14,6 +14,9 @@
 - **EN** A CyberDi3go project. The public repository contains experimental development work on `main`. **1.0** is reserved for the first stable version. `1.0-dev` identifies test builds. Verify permissions, visibility and destination before an authorized push. Force pushes, tags, releases and visibility changes each require separate authorization.
 - **ES / EN** Solo código, documentación, licencias, inventarios y resultados revisados de laboratorio. / Only reviewed project code, documentation, licenses, manifests and laboratory results belong in Git. Never include personal paths, media, OCR samples extracted from user files, hashes of private files, models, catalogs, tokens, crash dumps, local logs, build outputs or chat history. Keep development tools and tests out of the production runtime.
 
+- **ES** Usa ejemplos impersonales y de alcance general. No atribuyas consultas, categorías ni material de prueba al autor. No transcribas conversaciones. Conserva el nombre público del proyecto y la atribución solicitada. El paquete instalable no incluye material de ensayo.
+- **EN** Use general-purpose, impersonal examples. Never attribute queries, labels or test fixtures to the author. Do not copy chat transcripts. Preserve the public project name and attribution. Test fixtures do not belong in the installable app.
+
 ## Recorrido del programa / Runtime map
 
 Las rutas de Python de la tabla son relativas a `pfsorter/`. Las claves internas están en español. / Python paths below are relative to `pfsorter/`. Internal identifiers use Spanish.
@@ -33,7 +36,7 @@ Las rutas de Python de la tabla son relativas a `pfsorter/`. Las claves internas
 | `galeria.py`, `visor.py`, `dialogos.py` | Páginas, miniaturas efímeras, revisión privada, comparación, vídeo, etiquetas e informes | Pages, ephemeral thumbnails, private review, comparison, video, tags and reports |
 | `planes.Planes` y `exportar.Exportador` | Separa simulación y autorización de la escritura en destino. Verifica antes y después de publicar cada copia | Separates planning and authorization from destination writes. Verifies each copy before and after publication |
 | `idioma.py`, `ingles.py`, `paleta.py`, `estilo.py` | Traducciones y temas de sesión. El español y el tema oscuro son iniciales | Session-only translation and theme. Spanish and dark are the defaults |
-| `plataformas/flatpak/` | Variante de Linux con directorios fijos, Landlock y seccomp. Mantén separados el selector de directorios, el lector acotado y las áreas de escritura. Sin acceso general al directorio personal | Linux backend with fixed directory grants, Landlock and seccomp. Keep directory listing separate from the scoped reader and the writing roles. Never request blanket home access |
+| `plataformas/flatpak/` | Variante de Linux sin carpetas predeterminadas. Autorizaciones por ruta exacta, Landlock y seccomp. Mantén separados el selector de directorios, el lector acotado y las áreas de escritura. Sin acceso general al directorio personal | Linux backend with no default folder grants. Exact paths, Landlock and seccomp. Keep directory listing separate from the scoped reader and the writing roles. Never request blanket home access |
 | `plataformas/windows/` | Prueba C separada de aislamiento, sin acceso a colecciones. Solo fuentes | Separate C containment lab with no collection access. Source only |
 
 ## Reglas que debe conservar cada cambio / Invariants for every change

@@ -71,7 +71,8 @@ def comprobar():
         assert all(t.replace(".",decimal) in doc for t in ("0.0966","0.8750","0.9161"))
         portada=(base/("README"+sufijo+".md")).read_text()
         for marca in ("buscar-equipos-previo.txt","buscar-juegos.txt","buscar-equipos.txt"):
-            assert marca in doc and marca in portada
+            assert marca in doc
+        assert "(manual/"+nombre+".md)" in portada and "(manual/BUSCAR.md#" in portada
     texto=(base/"manual/BUSCAR.md").read_text()
     es,en=texto.split("\n## English\n")
     assert es.count(tabla(False))==en.count(tabla(True))==1

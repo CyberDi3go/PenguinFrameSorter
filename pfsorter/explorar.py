@@ -7,7 +7,7 @@ from estilo import *
 from frases import interpretar
 
 def entrada_tema():
-    q=campo(tr("Ej. perro junto al ordenador"))
+    q=campo(tr("Ej. playa al atardecer"))
     q.setInputMethodHints(Qt.ImhSensitiveData|Qt.ImhNoPredictiveText|Qt.ImhNoAutoUppercase)
     q.setAccessibleName(tr("Tema visual"))
     q.setMaxLength(121)
@@ -52,6 +52,10 @@ class EntradaIA(QWidget):
         self.setMinimumWidth(690)
 
     def cargar(self,a):
+        if a.get("carpetas_fp"):
+            self.origen.setReadOnly(True)
+            self.origen.setPlaceholderText(tr("Sin carpeta autorizada"))
+            self.elegir.setText(tr("Permisos"))
         self.origen.setText(a.get("carpetas_fp",[""])[0])
         self.validar()
 
@@ -63,7 +67,7 @@ class EntradaIA(QWidget):
 
     def fijar(self,anterior):
         self.heredar=anterior
-        self.origen.setReadOnly(anterior is not None)
+        self.origen.setReadOnly(anterior is not None or bool(self.owner.info.get("carpetas_fp")))
         self.elegir.setEnabled(anterior is None)
         self.validar()
 
@@ -81,8 +85,9 @@ class EntradaIA(QWidget):
         elif not all(info["modelos"].get(k) for k in ("clip.f16","bpe.gz")):
             aviso=tr("La búsqueda requiere el modelo CLIP y su vocabulario verificados.")
             valida=False
-        elif info.get("carpetas_fp") and not info["montadas_fp"][0]:
-            aviso=tr("Crea esta carpeta local antes de abrir Flatpak y reinicia la aplicación.\n{0}",info["carpetas_fp"][0])
+        elif info.get("carpetas_fp") and (not info["montadas_fp"][0] or
+                self.origen.text()!=info["carpetas_fp"][0]):
+            aviso=tr("Permite una sola carpeta de prueba en lectura. Cierra la aplicación antes de cambiar los permisos.")
             valida=False
         elif not valida and self.origen.text():
             aviso=ayuda_ruta()
@@ -374,7 +379,7 @@ class ResultadosIA(QWidget):
 
     def preparar(self,texto):
         self.vaciar()
-        self.frase.setPlaceholderText(tr("Ej. perro junto al ordenador"))
+        self.frase.setPlaceholderText(tr("Ej. playa al atardecer"))
         self.frase.setText(texto)
         self.frase.setEnabled(False)
         self.tipo.setEnabled(False)

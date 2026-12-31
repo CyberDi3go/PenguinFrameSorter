@@ -109,7 +109,7 @@ class Laboratorio:
 def alcance(lanzador):
     with Laboratorio(lanzador) as l:
         o=l.fotos
-        excluidos=["Familia","Extensa/Separada","Oficina/Archivo"]
+        excluidos=["Lote","Extensa/Separada","Oficina/Archivo"]
         vigilar=[]
         for rama in excluidos:
             p=o/rama
@@ -120,7 +120,7 @@ def alcance(lanzador):
             archivo=p/"invisible.JPG"
             archivo.write_bytes(foto("JPEG"))
             vigilar.append(archivo)
-        for k in ("Representante","Familia antigua"):
+        for k in ("Representante","Lote adicional"):
             (o/k).mkdir()
             (o/k/"mismo.jpg").write_bytes(foto("JPEG"))
         (o/"dibujo.png").write_bytes(foto("PNG"))
@@ -145,13 +145,13 @@ def alcance(lanzador):
                     l.hacer(op,limite=480)
             assert inicial==mapa(o)
         # Cambio hecho por el verificador con la aplicación cerrada.
-        (o/"Familia").rename(o/"Renombrada")
-        (o/"Familia").mkdir()
+        (o/"Lote").rename(o/"Renombrada")
+        (o/"Lote").mkdir()
         (o/"Extensa/Separada").rename(o/"Extensa/Reubicada")
-        movidas=[o/"Renombrada"/p.relative_to(o/"Familia") for p in vigilar[:8]]
+        movidas=[o/"Renombrada"/p.relative_to(o/"Lote") for p in vigilar[:8]]
         movidas+=[o/"Extensa/Reubicada"/p.relative_to(o/"Extensa/Separada") for p in vigilar[8:16]]
         despues=mapa(o)
-        with no_acceso(vigilar[16:]+[o/"Familia"]+movidas):
+        with no_acceso(vigilar[16:]+[o/"Lote"]+movidas):
             assert b"PERFIL_CAMBIADO_OK" in l.hacer("c_cambio")
         assert mapa(o)==despues
         print("PERFIL_CAMBIADO_OK · Dos raíces pendientes, revisión por separado y cero accesos vigilados.")

@@ -22,7 +22,7 @@ def run(lanzador):
         rutas=[p for p in destino.rglob("*") if p.is_file() and p!=filas[0]]
         assert len(rutas)==len(piezas) and {p.name for p in rutas}==piezas.keys()
         for p in rutas:
-            assert p.parent.name=="Videojuegos" and p.parent.parent.name=="Organizadas"
+            assert p.parent.name=="Ocio interactivo" and p.parent.parent.name=="Organizadas"
             assert p.read_bytes()==piezas[p.name]
             if p.suffix==".mp4":
                 assert p.relative_to(destino).parts[0]=="Privadas"

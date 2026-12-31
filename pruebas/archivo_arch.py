@@ -94,7 +94,7 @@ def medir_recuento(carpeta):
     """Known demo tree only. Cross-check the seven inputs with the reader's guide."""
     from procedencia import sha
     origen=carpeta/"1 Recuento/origen"
-    grupos=(("a.jpeg","z.JpG","Familia antigua/ü 3"),("a.mov","Familia antigua/b.mov"),
+    grupos=(("a.jpeg","z.JpG","Lote adicional/ü 3"),("a.mov","Lote adicional/b.mov"),
             ("edicion.png",),("sol.png",))
     sellos=set()
     resumen=[]
@@ -154,7 +154,7 @@ def probar_conjunto():
                 assert medir_recuento(a/"Prueba PenguinFrameSorter")==resumen
                 arch("sha256sum","--check","--quiet","SHA256SUMS",sub=str(a.relative_to(p)),locale=idioma)
                 assert not any(f.stat().st_mode&0o111 for f in a.rglob("*") if f.is_file())
-                print(idioma,"· ambos Flatpak idénticos, muestra sin cambios, cero ficheros ejecutables",flush=True)
+                print(idioma,"· único Flatpak idéntico, muestra sin cambios, cero ficheros ejecutables",flush=True)
     print("CONJUNTO_ARCH_OK",flush=True)
 
 

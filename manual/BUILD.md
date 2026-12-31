@@ -14,9 +14,7 @@
 | `PenguinFrameSorter-1.0-dev-terceros.tar.zst` | Corresponding sources of packaged third-party components, for audit and further rebuilding |
 | `PenguinFrameSorter-1.0-dev.spdx.json` | Machine-readable inventory, also in `terceros/inventario.spdx.json` |
 | `Muestra-PenguinFrameSorter.tar.zst` | Two disposable collections with their own checklist |
-| `PenguinFrameSorter-1.0-dev-flatpak-x86_64.tar.zst` | Single archive with the two bundles, bilingual instructions and both unpacked test sets |
-| `PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak` | Local minimal runtime |
-| `PenguinFrameSorter-1.0-dev-x86_64.flatpak` | Application for this runtime. Both bundles are needed |
+| `PenguinFrameSorter-1.0-dev-x86_64.flatpak` | One application with private dependencies, models, licenses and guides. The manager uses Freedesktop 26.08 |
 | `PenguinFrameSorter-1.0-dev.bundle` | Git history of the public branch for review |
 | `PenguinFrameSorter-1.0-dev-guia.pdf` | Illustrated bilingual trial guide |
 | `SHA256SUMS` | Transport checksums. Compare with a separately trusted reference |
@@ -29,13 +27,13 @@ The reference toolchain includes GCC and G++ 14, GNU Make 4.4.1, binutils 2.44, 
 
 ## 1. Validate the delivery and rebuild the portable reference
 
-[The trial checksums](../terceros/ensayo.sha256) cover the portable archive, sample, two Flatpak bundles, their combined archive and the SPDX file for this build. If you have an independently checked copy of that list named `ensayo.sha256`, run this command in the private download directory **before extracting anything**.
+[The trial checksums](../terceros/ensayo.sha256) cover the portable archive, sample, single Flatpak bundle and SPDX file for this build. If you have an independently checked copy of that list named `ensayo.sha256`, run this command in the private download directory **before extracting anything**.
 
 ```sh
 sha256sum --strict --check --ignore-missing ensayo.sha256
 ```
 
-Look for an explicit `OK` on **each** file you intend to use. The command can succeed if some files are absent. An unsigned list cannot authenticate a publisher. The bundle checksums identify these specific exports. Other exports may differ in timestamps and OSTree metadata. Compare their deployed contents, too.
+Look for an explicit `OK` on **each** file you intend to use. The command can succeed if some files are absent. An unsigned list cannot authenticate a publisher. The bundle checksums identify this specific export. Other exports may differ in timestamps and OSTree metadata. Compare their deployed contents, too.
 
 Follow [the pre-execution checklist](VERIFY.md) first. Review archive paths, types, permissions, hashes and expected root names before extraction. Begin in a fresh directory containing the verified archives. If any verification fails, stop and investigate before continuing.
 
@@ -60,39 +58,44 @@ cmp terceros/fuentes-kit.tsv build/cotejo.tsv
 
 Toolchain versions, linked libraries, CPU arithmetic and locale can affect the build. Preserve the external pins while checking a reproduction. For an intentional change, review differences in a separate tree and repeat the evidence checks before approving new pins. Updating reference digests from an unchecked build defeats their purpose.
 
-## 2. Make both offline Flatpak bundles
+## 2. Build the single offline Flatpak application
 
-Continue in the same freshly rebuilt tree without the lab flag. The builder also needs the official Flatpak command, Bubblewrap, `desktop-file-validate` and `dbus-daemon`. The reference builder used Flatpak 1.16.6. No remote or SDK download is configured. See [installation and permissions](FLATPAK.md#english) for the actual desktop requirements.
+Use the same freshly rebuilt tree in a disposable builder environment. Leave `--laboratorio` off. The reference lab uses Debian Flatpak 1.16.6, Bubblewrap, OSTree, `desktop-file-validate` and `dbus-daemon`. Verified model files and dependencies must already be prepared for the portable build. The first three commands run offline and do not require a platform installation.
 
 ```sh
 /usr/bin/python3 -B util/paquetes.py preparar
 /usr/bin/python3 -B util/paquetes.py cotejar
 /usr/bin/python3 -B util/paquetes.py exportar
-/usr/bin/python3 -B util/paquetes.py probar
-(cd build/flatpak/paquetes && sha256sum --check --strict SHA256SUMS)
+(cd build/flatpak/individual/paquetes && sha256sum --strict --check SHA256SUMS)
 ```
 
-| Stage | Output and checks |
-|---|---|
-| `preparar` | Stages a minimal runtime with nine libc6 objects, its inventory and licenses. Builds the application with the Flatpak launcher, Landlock controls and desktop entry. Validates the desktop file and exports only the declared permissions |
-| `cotejar` | Checks runtime and both copies of the desktop entry and icon against `terceros/base-flatpak.sha256` and `terceros/menu-flatpak.sha256`. Audits the binary tree against `terceros/publicacion-flatpak.sha256` |
-| `exportar` | Repeats the audit. Produces a local OSTree repository, both bundles and their transport hashes in `build/flatpak/paquetes` |
-| `probar` | Rechecks the transport hashes. Deploys both files to a disposable profile. `pruebas/despliegue.py` checks installed metadata, execution permissions and file data independently. It never starts the app |
+`preparar` stages the app in `build/flatpak/individual/carga` with Landlock rules, menu entry and icon. The profile requests the local X11 socket and no folder access. `cotejar` checks menu data, icon, permissions, manifests and components against the kit references. `exportar` repeats the audit and creates the OSTree repository and one application bundle. The export includes Flathub's descriptor URL so the end user's software manager can resolve `org.freedesktop.Platform/x86_64/26.08`. It does not fetch the runtime during packaging. Flatpak commands run with network isolation, a private bus and only their stage output as a writable work folder.
 
-`todo` runs the complete sequence including the audit. Generated stages reject pre-existing output directories. Each Flatpak command group is contained by Bubblewrap with private namespaces, an isolated bus and temporary settings. Only the stage output is mounted writable. It never mounts the builder's home or real Flatpak profile. The test deployment in `build/flatpak/verificacion` remains available for examination and guest testing.
+### Verified runtime for the installation test
 
-The two files are `PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak` and `PenguinFrameSorter-1.0-dev-x86_64.flatpak`. Both are required. OSTree export times are pinned. The Flatpak container also records its own creation time. Three builds of the base produced the same OSTree ID and differed only within that time field. Verify the precise delivery with its own file hashes. Compare deployed contents and metadata when assessing independent builds. Never patch timestamps inside the bundle.
-
-### Single-download Flatpak trial
-
-After `probar`, with the sample-generation tools available (FFmpeg with libx264 and libx265, Python, Pillow, DejaVu Sans regular and bold, GNU tar and Zstandard), you can combine both exact bundles, a bilingual guide and two synthetic test sets in one file. Allow room for a copy of the packages and the final archive. There is no external installer. Installation still requires two per-user steps and a permissions check.
+The installation check needs a **lab-only** deployment provisioned separately. Prepare a clean disposable account or VM without personal data, and verify Flathub's key and URL against an independent trusted reference. The provisioning commands below use the network. Only run them in that separate environment if you need to obtain the platform.
 
 ```sh
-/usr/bin/python3 -B util/conjunto.py
-/usr/bin/python3 -B util/distribuir.py build/flatpak/conjunto/PFS-Flatpak dist/PenguinFrameSorter-1.0-dev-flatpak-x86_64.tar.zst --fechas --solo-cotejo
+flatpak remote-add --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user --no-deps --no-related flathub org.freedesktop.Platform/x86_64/26.08
+flatpak info --user --show-commit org.freedesktop.Platform/x86_64/26.08
 ```
 
-The packager checks the disposable deployment and export hashes, generates fresh fixtures, reads the archive back and compares content, structure, file modes and modification times. Expect 63 files and 23 directories. Run `sha256sum --check SHA256SUMS` from a freshly extracted `PFS-Flatpak` directory of known origin. Comparison detects transport errors. Authenticity requires a trusted external reference. OSTree export timestamps may differ between builds.
+The reference used key `6E5C05D979C76DAF93C081354184DD4D907A7CAE` with signature verification for distribution summaries and commits. The deployment was `55c0997eecae4eeeb6701b6f95c830388eee17280bb4d9e48f5e50368200188b`. The branch can advance. Stop comparing if the commit differs and review and retest the new contents. Never downgrade an everyday installation to match a lab test.
+
+Back on the offline builder, copy only that fresh test account's installation (`$XDG_DATA_HOME/flatpak`, usually `~/.local/share/flatpak`) to `build/flatpak/plataforma/data/flatpak`. Use a new tree of private directories under the unprivileged builder account. Preserve file modes, symlinks without following them and internal hard links. There must be no installed applications or other runtimes. Create the lab marker in the new directory. It does not replace content verification.
+
+```sh
+umask 077
+(set -C && printf '%s\n' Freedesktop-26.08-PenguinFrameSorter > build/flatpak/plataforma/.ensayo-local)
+/usr/bin/python3 -B -I pruebas/despliegue.py --plataforma
+/usr/bin/python3 -B util/paquetes.py probar
+/usr/bin/python3 -B -I pruebas/despliegue.py
+```
+
+`probar` first verifies the platform, copies it into an isolated test profile and installs with `--bundle --no-deps --no-related`. Post-install checks include manifests, executables, files, runtime links and deployment metadata. The test profile remains in `build/flatpak/individual/verificacion` for further tests. The builder's main account is untouched. Pre-existing output paths are rejected. `todo` runs all four stages and requires a prepared platform. Never regenerate trust references in the check that consumes them.
+
+`util/conjunto.py` optionally archives a bundle with a sample for testing. The resulting archive is not required for installation. The former local base inventory is retained only for reviewing historical results.
 
 ## 3. Run the developer tests
 
@@ -133,14 +136,6 @@ Run `/usr/bin/python3 -B pruebas/informe.py` to check consistency of the evidenc
 
 Run `/usr/bin/python3 -B pruebas/serie.py busqueda_arch` to drive the unpacked portable on X11 and Xwayland. The external test observer also needs `/usr/bin/tesseract` and its `eng` data to read synthetic UI labels. It uses case B with two queries and two exclusions. The app does not run library OCR during search.
 
-### Verify the single archive with Arch tools
-
-If you have prepared the Arch test environment, also create the separate specimen with `/usr/bin/python3 -B util/crear_muestra.py` if it does not exist yet. Both sets must come from the same build environment. After `util/conjunto.py`, check and extract the archive to a private RAM filesystem using Arch tools under two locales. The test has no network and installs nothing.
-
-```sh
-unshare -cmfinp --mount-proc --keep-caps --propagation private /usr/bin/python3 -B pruebas/archivo_arch.py --conjunto
-```
-
 ### Flatpak on the builder CPU
 
 After `util/paquetes.py probar`, this optional Debian 13 x86_64 builder test uses the verified disposable deployment. It needs Flatpak, Bubblewrap, util-linux, strace, D-Bus, Xorg with its dummy driver, xauth, xwininfo, ImageMagick, Python with Pillow, FFmpeg with libx264 and system Tesseract with English. Run in an isolated lab from the project root. The test only uses a synthetic display and fixtures.
@@ -153,7 +148,7 @@ The test stages the installation, two private buses and a display inside a tempo
 
 ### Two Flatpak guests
 
-These optional tests require an isolated lab and the throwaway installation created by `util/paquetes.py probar` in `build/flatpak/verificacion`. Never copy a real user's Flatpak profile.
+These optional tests require an isolated lab and the throwaway installation created by `util/paquetes.py probar` in `build/flatpak/individual/verificacion`. Never copy a real user's Flatpak profile.
 
 1. Prepare the verified QEMU, SeaBIOS and Xvfb tools with `util/virtualizacion.py` as described in the [guest instructions](COMPILAR.md#pruebas-externas-con-arch). Use a normal test account with UID 1000. Allow space for two new ext4 images per guest and disposable copies. GCC and `mke2fs` are required. Guest names must be unused.
 2. Place the additional [Flatpak lab packages](../terceros/flatpak-laboratorio.tsv) and [Debian boot inputs](../terceros/nucleo-debian.tsv) in `build/debian/debs` as `<sha256>.deb`. Check the original signed repository indexes. The builder checks the two manifests against the local indexes before extracting selected files. The tests never fetch packages.
@@ -169,6 +164,14 @@ unshare -cmfinp --mount-proc --keep-caps --propagation private /usr/bin/python3 
 ```
 
 The [permission probe](../pruebas/cercas_flatpak.py) uses a separate staging directory inside the guest. The [end-to-end run](../pruebas/invitado.py) starts the installed app using `flatpak run --user`. The network trace starts at the application launcher. The virtual machine has no external network interface. This does not measure performance on a real desktop. Record missing inputs or emulation timeouts as outstanding checks or analysis failures. Keep all protections enabled.
+
+#### Partial grants and analysis time
+
+Add `--perfiles` when creating a fresh guest to test three additional launches of the installed Flatpak before the full run. The first has no folder grants, the second has only the read-only source and the third also has the catalog. For each launch the external observer checks the state of the main action after ticking the trial box, the exit code, nine watched files, the empty catalog and destination, and the manager's private state. It never clicks the action. The detailed network trace applies to the full run only.
+
+Use `--traza --buscar` on a separate fresh guest to test direct search. This option is incompatible with `--perfiles`. The installed executable gets only a read-only source grant. The observer enters two synthetic queries on the 1340 × 855 display, keeps cards masked and verifies that all seven included media files were read. It monitors the document, both exclusions, catalog and destination separately. Unexpected geometry or font rendering can invalidate the observation. This checks access scope and UI behavior. See the report for separate relevance measurements.
+
+To separate emulation timeouts from potential functional errors, repeat the boot on another disposable layer using `probar-instrucciones` in place of `probar`. QEMU uses one virtual CPU with its instruction clock. The program, its limits and the integrity checks remain unchanged. Record the result separately. Avoid inferring timings, accuracy or performance on an end user's machine. A run with analysis errors can verify the copies without establishing that classification works.
 
 ### External benchmark inputs
 

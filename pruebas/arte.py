@@ -385,7 +385,7 @@ def escena(tipo,n):
     if tipo=="ave": return ave(n,True)
     if tipo=="perro": return can(n,True)
     if tipo=="mascota": return can(n)
-    if tipo=="familia": return can(n,False,True)
+    if tipo=="grupo": return can(n,False,True)
     if tipo=="pantalla": return pantalla(n)
     if tipo=="setup": return setup(n)
     if tipo=="partida": return pantalla(n,True)
@@ -405,7 +405,7 @@ def escena(tipo,n):
         return im
     raise ValueError(tipo)
 
-TEMAS=("paisaje","loro","ave","perro","mascota","persona","familia","pantalla",
+TEMAS=("paisaje","loro","ave","perro","mascota","persona","grupo","pantalla",
         "setup","partida","monitor","apuntes","privada","comida","meme")
 
 def jpeg_sintetico(tipo,n):

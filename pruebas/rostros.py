@@ -5,7 +5,7 @@ from arte import escena
 def ejecutar(lanzador):
     with Laboratorio(lanzador) as l:
         for i in range(106,118):
-            escena("familia",i).save(l.fotos/f"{i}.png")
+            escena("grupo",i).save(l.fotos/f"{i}.png")
         escena("privada",112).save(l.fotos/"control.png")
         antes=mapa(l.fotos)
         for k in ("rostros_inicio","rostros_apagados","rostros_reanudar"):

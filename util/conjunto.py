@@ -21,7 +21,7 @@ def conjunto():
     destino=BASE/"dist/PenguinFrameSorter-1.0-dev-flatpak-x86_64.tar.zst"
     raiz=RAIZ/"conjunto"
     exigir(not os.path.lexists(raiz) and not os.path.lexists(destino))
-    # Check the disposable deployment against source pins and the two bundles
+    # Check the disposable deployment against source pins and the single bundle
     # against the local export receipt. Neither check authenticates a publisher.
     cotejar(lugar())
     archivos={n:archivo(SALIDA/n) for n in FICHEROS}
@@ -31,7 +31,7 @@ def conjunto():
     archivo(recibo)
     exigir(recibo.read_text("ascii")==sumas)
 
-    # Solo se incluyen los dos paquetes exactos, una guía, una muestra creada
+    # Solo se incluyen el paquete exacto, una guía, una muestra creada
     # de cero y las sumas. No se recorre el directorio de trabajo del usuario.
     raiz.mkdir(mode=0o700)
     arbol=raiz/"PFS-Flatpak"

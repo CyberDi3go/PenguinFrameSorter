@@ -111,6 +111,7 @@ class Portada(QWidget):
         self.ram=QCheckBox(tr("Solo en memoria"))
         self.ram.setEnabled(False)
         self.ram.toggled.connect(self.cambiar_catalogo)
+        self.elegir_origen=boton(tr("Elegir…"),lambda:owner.elegir(self.origen,tr("Elegir carpeta de origen")),nombre="origen")
         self.elegir_cat=boton(tr("Elegir…"),lambda:owner.elegir(self.trabajo,tr("Elegir carpeta para el catálogo")),nombre="catalogo")
         self.aviso_cat=etiqueta("","menor",True)
         self.aviso_clave=etiqueta("","menor",True)
@@ -122,7 +123,7 @@ class Portada(QWidget):
         self.cambiar_catalogo(False)
         rutas=panel(etiqueta(tr("Ubicaciones"),"h2"),
             etiqueta(tr("Carpeta de origen"),"h3"),
-            fila((self.origen,1),boton(tr("Elegir…"),lambda:owner.elegir(self.origen,tr("Elegir carpeta de origen")),nombre="origen")),
+            fila((self.origen,1),self.elegir_origen),
             etiqueta(tr("Solo lectura. Se respetarán tus exclusiones."),"menor",True),
             fila(etiqueta(tr("Catálogo privado"),"h3"),1,self.ram),
             fila((self.trabajo,1),self.elegir_cat),self.aviso_cat,
@@ -162,8 +163,12 @@ class Portada(QWidget):
             invalida=campo_ruta.text() and not ruta_valida(campo_ruta.text())
             campo_ruta.setToolTip(ayuda_ruta() if invalida else "")
         if self.owner.info.get("carpetas_fp"):
-            origen,catalogo,_=self.owner.info["montadas_fp"]
-            ubicacion=ubicacion and origen and (catalogo or self.ram.isChecked())
+            origen,catalogo,_=self.owner.info["carpetas_fp"]
+            lectura,escritura,_=self.owner.info["montadas_fp"]
+            guardado=bool(catalogo) and escritura and self.trabajo.text()==catalogo
+            en_ram=self.ram.isChecked() and self.ram.isEnabled() and not self.trabajo.text()
+            ubicacion=lectura and self.origen.text()==origen and ubicacion and (
+                en_ram or (not self.ram.isChecked() and guardado))
         self.avanzar.setEnabled(bool(self.owner.info and ruta_valida(self.origen.text()) and ubicacion and
             self.solo.isChecked() and (not self.asegurar.isChecked() or len(self.clave.text())>=8)))
     def cargar(self,a):
@@ -173,9 +178,19 @@ class Portada(QWidget):
         self.seg.setText(tr("●  Red bloqueada · procesos aislados"))
         if a.get("carpetas_fp"):
             self.seg.setText(tr("●  Flatpak · Sin red · Landlock activo"))
-            faltan=[k for k,m in zip(("Originales","Catalogos","Copias"),a["montadas_fp"]) if not m]
-            self.advertencia.setText(tr("Crea en ~/PenguinFrameSorter las carpetas que faltan y vuelve a abrir la aplicación. Faltan {0}.",", ".join(faltan))
-                if faltan else tr("Versión de prueba · Usa solo copias desechables en ~/PenguinFrameSorter/Originales."))
+            for entrada,bot in ((self.origen,self.elegir_origen),(self.trabajo,self.elegir_cat)):
+                entrada.setReadOnly(True)
+                entrada.setPlaceholderText(tr("Sin carpeta autorizada"))
+                bot.setText(tr("Permisos"))
+            origen,catalogo,copias=a["montadas_fp"]
+            aviso=(tr("Sin acceso a colecciones. Pulsa Permisos para autorizar una carpeta de prueba en solo lectura.") if not origen else
+                   tr("La prueba en memoria no está disponible. Concede acceso por separado a Catalogos para continuar.") if not catalogo and a["swap"] else
+                   tr("Prueba de solo lectura. Autoriza Catalogos por separado para guardar el análisis.") if not catalogo else
+                   tr("Prueba con catálogo. Autoriza Copias por separado para exportar.") if not copias else
+                   tr("Versión de prueba · Comprueba las rutas exactas. Usa solo copias desechables."))
+            self.advertencia.setText(aviso)
+            if origen and not catalogo and not a["swap"]:
+                self.ram.setChecked(True)
         modelos=a["modelos"]
         clip=tr("CLIP · imagen y texto") if modelos["bpe.gz"] else tr("CLIP · solo imagen")
         self.modelo.setText(clip if modelos["clip.f16"] else tr("CLIP no disponible"))

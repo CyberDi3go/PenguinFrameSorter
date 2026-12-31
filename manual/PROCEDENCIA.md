@@ -43,7 +43,7 @@ Las revisiones completas de distribución están en `componentes.tsv`. Los 125 r
 
 ### Variante Flatpak
 
-El entorno `local.pfsorter.Base` contiene nueve objetos ELF de `libc6` de Debian 13, los textos de licencia y un inventario del entorno. El código de la aplicación declara exactamente este entorno en la rama `1.0-dev`. La compilación enlaza su propia barrera Landlock y selecciona otro módulo de aislamiento. La variante usa CPU. Las publicaciones de prueba usan archivos locales. No hay un remoto de Flathub ni una firma de un editor reconocido. `terceros/base-flatpak.sha256`, `terceros/menu-flatpak.sha256` y `terceros/publicacion-flatpak.sha256` permiten cotejar los archivos fijados. Los componentes externos del gestor de paquetes están en `terceros/flatpak-laboratorio.tsv`. No están incluidos dentro de la aplicación.
+La aplicación y los modelos se distribuyen en un solo `.flatpak` para CPU. El entorno compartido `org.freedesktop.Platform/x86_64/26.08` procede de Flathub y se instala por separado mediante el gestor cuando sea necesario. La fuente del entorno no acredita la autoría ni la seguridad de la aplicación. La prueba fijó el commit de plataforma `55c0997eecae4eeeb6701b6f95c830388eee17280bb4d9e48f5e50368200188b` y contrastó el árbol instalado. La compilación enlaza su propia barrera Landlock. `terceros/menu-flatpak.sha256` y `terceros/publicacion-flatpak.sha256` identifican los ficheros propios. El entorno compartido y los componentes del gestor indicados en `terceros/flatpak-laboratorio.tsv` son externos al programa. La aplicación carece de firma de un editor reconocido.
 
 ## Arranque de CPython
 

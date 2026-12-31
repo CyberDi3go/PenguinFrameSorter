@@ -1,0 +1,14 @@
+Registros de laboratorio con núcleo Debian en TCG. Ensayos previos al perfil sin rutas.
+Perfil antiguo, despliegue del repositorio · cierre 107 · 7/7 copias · 4 rutas con fallo visual.
+Estados de hijos recogidos por el supervisor [0, 0, 0, -11]. Rechazo del ensayo.
+Perfil antiguo, instalación del par · cierre 107 · 7/7 copias · 4 rutas con fallo visual.
+Estados de hijos recogidos por el supervisor [0, 0, 0, -11]. Rechazo del ensayo.
+Diagnóstico privado, primera ejecución · cierre 0 · 7/7 copias · 4 rutas con fallo visual.
+Siete hitos alcanzados en la copia instrumentada. Sin conclusión causal.
+Diagnóstico privado, segunda ejecución · cierre 0 · 7/7 copias · 4 rutas con fallo visual.
+Siete hitos alcanzados en la copia instrumentada. Sin conclusión causal.
+Primera revisión del cierre, plataforma Freedesktop y permisos fijos · cierre 0 · 7/7 copias · 4 rutas con fallo visual.
+Rechazo del ensayo por objetos en la carpeta privada. La verificación posterior de red no llegó a ejecutarse.
+Control separado en CPU nativa sin Landlock. La caché del gestor precede al arranque y se conserva.
+Cero archivos añadidos en el perfil tras la denegación. Sin conexiones externas observadas.
+Los ensayos del perfil antiguo no validan los permisos de la compilación actual.

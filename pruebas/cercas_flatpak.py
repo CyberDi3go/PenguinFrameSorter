@@ -1,7 +1,7 @@
 """Private, networkless VM test of production roles, with synthetic fixtures only.
 
 This script is placed under a private /app override for one process only.
-It must not be included in the exported application or Base runtime.
+It must not be included in the exported application or platform.
 """
 import os,sys,errno,socket
 assert __debug__ and os.getuid()==1000 and os.geteuid()==1000 and os.getcwd()=="/app/bin"
@@ -42,9 +42,9 @@ def rol(caso):
         rutas.montajes()
         with open("/proc/swaps",encoding="ascii") as f:
             assert len(f.readlines())==1
-        for p in (origen,privado,copias):
-            ver(p)
-        negar(nucleo)
+        ver(origen)
+        for p in (privado,copias,nucleo):
+            negar(p)
         # A regular file under the chosen source remains unreadable to the
         # component that can enumerate directory names.
         infranqueable(os.open,origen+"/a.jpeg",os.O_RDONLY|NA)
@@ -102,7 +102,7 @@ def rol(caso):
             negar(p)
     elif caso==7:
         assert not B.sin_conexiones() and not B.solo_lectura()
-        elegida=origen+"/Familia antigua"
+        elegida=origen+"/Lote adicional"
         fd=os.open(elegida,RUTA)
         recinto.solo_origen()
         recinto.datos(fd,recinto.LECTURA)
@@ -118,6 +118,46 @@ def rol(caso):
     for familia in (socket.AF_INET,socket.AF_INET6,socket.AF_UNIX):
         infranqueable(socket.socket,familia,socket.SOCK_STREAM)
 
+def perfiles_parciales(cantidad):
+    """Check all three roles even when a role receives an empty ruleset."""
+    origen,catalogo,_=recinto.CARPETAS
+    for i in range(3):
+        pid=os.fork()
+        if pid:
+            assert os.waitpid(pid,0)[1]==0,(cantidad,i)
+            continue
+        try:
+            assert not B.sin_conexiones()
+            if i==2:
+                recinto.asignador()
+                if cantidad>=2:
+                    ver(catalogo)
+                if cantidad:
+                    negar(origen)
+            else:
+                assert not B.solo_lectura()
+                if i==0:
+                    recinto.selector()
+                    rutas.montajes()
+                else:
+                    recinto.solo_origen()
+                if cantidad:
+                    ver(origen)
+                    if i==0:
+                        infranqueable(os.open,origen+"/a.jpeg",os.O_RDONLY|NA)
+                    else:
+                        with cerrar(os.open(origen+"/a.jpeg",os.O_RDONLY|NA)) as f:
+                            assert os.fstat(f).st_size>0
+                if cantidad>=2:
+                    negar(catalogo)
+            negar(nucleo)
+            negar("/usr")
+            os._exit(0)
+        except BaseException as e:
+            informe(e,i)
+            os._exit(94)
+    print("Flatpak. Accesos por función con",cantidad,"rutas · selector, lector y asignador verificados.")
+
 def probar():
     assert not B.solo_ficheros_nss()
     if sys.argv[1:]==["negativo"]:
@@ -128,9 +168,27 @@ def probar():
             print("Permiso adicional rechazado antes de autorizar ubicaciones.")
             return
         raise AssertionError("El recinto ha admitido permisos adicionales")
-    assert len(sys.argv)==1
     recinto.preparacion()
-    assert len(recinto.ACTIVAS)==3
+    cantidad=3 if len(sys.argv)==1 else ("vacio","lectura","catalogo").index(sys.argv[1])
+    raices=tuple("/datos/home/Muestra local/"+r for r in ("Álbum de ensayo","Catalogos","Copias"))
+    assert recinto.CARPETAS==tuple(p if i<cantidad else "" for i,p in enumerate(raices))
+    assert set(recinto.ACTIVAS)==set(raices[:cantidad])
+    # Existing unshared siblings are invisible even before per-role Landlock.
+    assert not any(os.path.lexists(p) for p in (*raices[cantidad:],"/datos/home/Extra","/datos/home/.pf-local"))
+    for i,p in enumerate(raices):
+        if i<cantidad:
+            recinto.comprobar_ruta(p,i)
+        for otra in (p+"/sub",p+"/..",p+"2","/",raices[(i+1)%3],""):
+            try:
+                recinto.comprobar_ruta(otra,i)
+            except Fallo as error:
+                assert error.codigo=="PERMISO"
+            else:
+                raise AssertionError("El permiso debía limitarse a la ruta exacta")
+    if cantidad<3:
+        perfiles_parciales(cantidad)
+        print("Flatpak. Rutas de trabajo visibles",cantidad,"· resto ausentes y cambios de ruta denegados.")
+        return
     assert [bool(os.statvfs(p).f_flag&os.ST_RDONLY) for p in recinto.CARPETAS]==[True,False,False]
     print("Flatpak. NNP, seccomp, Landlock, tres montajes en el modo previsto, solo interfaz de bucle local.")
     for i in range(8):

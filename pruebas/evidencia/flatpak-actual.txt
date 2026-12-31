@@ -1,0 +1,37 @@
+1f2e6e592a0717ad096015c1c2c1422fc8cc137de272aac51bd7aa98e370c53b  PenguinFrameSorter
+424eadb1070b2deeb1832eda9017ec18bdd7c29fb4979696269b759fbbc3d49e  componentes.sha256
+13734d7de8a9ff27d440ae3407e6f9d017e61e6192fc16abb1585555ff912b0c  SHA256SUMS
+d3ca2229d8ff38a7f8d3970ffd08c530238f3bc693dd092205b44d14f41a679a  metadata
+43622869d67e835caeac5d7d73acb7559bf9722134957ecd54d565dc2a16ce2e  files/share/applications/local.pfsorter.PenguinFrameSorter.desktop
+3371fdf985566f3ae807e524deb9726d2a597547bfd3a801092d4a5ca20be89c  files/share/icons/hicolor/scalable/apps/local.pfsorter.PenguinFrameSorter.svg
+Sumas correctas SHA256SUMS 961
+Sumas correctas componentes.sha256 778
+Inventario general fijado en el kit · 6 directorios vacíos, 2 permisos de ejecución del propietario
+Guías locales cotejadas con el kit 16
+Sello y lanzador coinciden con el kit. Módulos Python idénticos 31
+Modelos y vocabulario 6 verificados
+Ejecutables PIE, bibliotecas reubicables y GNU_RELRO. Sin segmentos LOAD de escritura y ejecución simultáneas.
+Siete lectores de Pillow autorizados. Ausentes 11 módulos no utilizados de red, depuración o escritorio.
+ELF del núcleo 202 · sin pila ejecutable ni TEXTREL · GLIBC máxima requerida por símbolos 2.39
+DT_NEEDED del sistema ['ld-linux-x86-64.so.2', 'libc.so.6', 'libm.so.6']
+Lanzador estático sin modo de ensayos · SHA-256 1f2e6e592a0717ad096015c1c2c1422fc8cc137de272aac51bd7aa98e370c53b
+COTEJO_FLATPAK_OK
+Flatpak 1.16.6
+Commit: 9c9389839ee62809dc04b6ecfc1fb3659cf5867b627c54a1af78e7bce0000c98
+Metadata Total: 179
+Metadata Written: 80
+Content Total: 967
+Content Written: 923
+Content Bytes Written: 751778932 (751.8 MB)
+PAQUETES_FLATPAK_OK
+Freedesktop 26.08 · 13797 archivos con metadatos, 1949 directorios, 2520 enlaces sin seguir
+DESPLIEGUE_OK
+Flatpak 1.16.6
+Installing app/local.pfsorter.PenguinFrameSorter/x86_64/1.0-dev
+org.freedesktop.Platform/x86_64/26.08
+[Context]
+sockets=x11;
+Freedesktop 26.08 · 13797 archivos con metadatos, 1949 directorios, 2520 enlaces sin seguir
+local.pfsorter.PenguinFrameSorter 964 archivos y metadatos de instalación cotejados
+DESPLIEGUE_OK
+f16f3c7766ecf407c0f3992d3a9390c1616634535a7bc59a9330f4d70a406535  PenguinFrameSorter-1.0-dev-x86_64.flatpak

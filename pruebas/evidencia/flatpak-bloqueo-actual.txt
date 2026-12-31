@@ -1,0 +1,23 @@
+Freedesktop 26.08 · 13797 archivos con metadatos, 1949 directorios, 2520 enlaces sin seguir
+local.pfsorter.PenguinFrameSorter 964 archivos y metadatos de instalación cotejados
+Flatpak 1.16.6
+Landlock ABI no disponible
+[Context]
+sockets=x11;
+Flatpak · caché de bibliotecas presente antes de ejecutar la aplicación.
+Aviso de bloqueo en español e inglés confirmado antes de abrir una colección.
+Flatpak · caché de bibliotecas y enlace del gestor sin cambios · archivos añadidos por la aplicación 0
+Las nueve entradas de prueba siguen intactas. Sin eventos de acceso en origen, catálogo y destino.
+Catálogo y destino sin archivos.
+Observación externa desde la ejecución del lanzador hasta el fin de todos los procesos.
+AF_INET 0
+AF_INET6 0
+AF_NETLINK 0
+AF_PACKET 0
+bind( 0
+listen( 0
+accept( 0
+accept4( 0
+Conexiones solo al socket UNIX de la pantalla local 2
+RED_FLATPAK_OK
+BLOQUEO_FLATPAK_OK

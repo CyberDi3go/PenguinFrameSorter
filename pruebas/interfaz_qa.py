@@ -97,10 +97,10 @@ def paso(w):
     root=a.arbol.topLevelItem(0)
     for i in range(root.childCount()):
         item=root.child(i)
-        if item.data(0,Qt.UserRole) in ("Familia","Privado"):
+        if item.data(0,Qt.UserRole) in ("Lote","Reserva"):
             item.setSelected(True)
     a.lote(True)
-    assert set(a.raices)=={"Familia","Privado"}
+    assert set(a.raices)=={"Lote","Reserva"}
     a.perfil.setCurrentIndex(0)
     captura(w,"seleccion")
     QTimer.singleShot(100,confirmar)
@@ -121,7 +121,7 @@ def paso(w):
     g=w.galeria
     if en_ingles():
         assert g.titulo.text()=="Duplicates" and len(g.nombres)==14
-        assert g.nombres[1]=="People and family"
+        assert g.nombres[1]=="People and portraits"
         w.tema.click()
         assert not tema_claro() and g.total==3
         w.tema.click()
@@ -164,7 +164,7 @@ def paso(w):
     contar("LISTA_FILTROS_OK")
     g.buscar.setText("prueba de cambio")
     w.ir("Selección")
-    a.aplicar(a.raices|{"Familia antigua"})
+    a.aplicar(a.raices|{"Lote adicional"})
     assert not w.disponible and not g.buscar.text() and not g.nombres and not g.res and not g.filtros
     assert g.total==0 and not g.filas and not g.pix and not g.pendientes and not g.ultimo_filtro
     assert not w.expo.isVisible() and not w.reportes.isVisible()
@@ -218,7 +218,7 @@ def herencia(w):
         assert e.origen.isReadOnly() and not e.elegir.isEnabled()
         assert e.frase.text()=="perro" and e.avanzar.isEnabled()
     # Even a programmatic mismatch must not silently drop inherited exclusions.
-    e.origen.setText(origen+"/Familia")
+    e.origen.setText(origen+"/Lote")
     assert not e.avanzar.isEnabled()
     e.origen.setText(origen)
     e.avanzar.click()
@@ -250,27 +250,29 @@ def busqueda(w):
     root=a.arbol.topLevelItem(0)
     for i in range(root.childCount()):
         item=root.child(i)
-        if item.data(0,Qt.UserRole) in ("Familia","Privado"):
+        if item.data(0,Qt.UserRole) in ("Lote","Reserva"):
             item.setSelected(True)
     a.lote(True)
-    assert a.raices=={"Familia","Privado"}
+    assert a.raices=={"Lote","Reserva"}
     # Rebuild the same scope by mixing relative and absolute input.
     assert a.aplicar(set()) and not a.raices
     def escribir():
         from seleccion import AgregarRutas
         d=QApplication.activeModalWidget()
         assert isinstance(d,AgregarRutas) and not d.sumar.isEnabled()
-        d.texto.setPlainText("Familia\n../catalogo")
+        d.texto.setPlainText("Lote\n../catalogo")
         assert not d.sumar.isEnabled()
-        d.texto.setPlainText("Familia\n"+w.origen+"/Privado\nFamilia/Fondo\nFamilia")
+        # Only names from caso_b.preparar. A parent covers its descendants.
+        rutas="Lote\n"+w.origen+"/Reserva\nLote/Fondo\nLote"
+        d.texto.setPlainText(rutas)
         assert d.sumar.isEnabled()
-        d.texto.setPlainText("Familia\nPrivado\nFamilia/Fondo")
+        d.texto.setPlainText("Lote\nReserva\nLote/Fondo")
         captura(d,"buscar-por-ruta")
-        d.texto.setPlainText("Familia\n"+w.origen+"/Privado\nFamilia/Fondo\nFamilia")
+        d.texto.setPlainText(rutas)
         d.sumar.click()
     QTimer.singleShot(170,escribir)
     a.anadir.click()
-    assert a.raices=={"Familia","Privado"} and a.excluidas.count()==2 and len(a.ambito)==64
+    assert a.raices=={"Lote","Reserva"} and a.excluidas.count()==2 and len(a.ambito)==64
     contar("RUTAS_ESCRITAS_OK")
     a.perfil.setCurrentIndex(0)
     captura(w,"buscar-exclusiones")
@@ -366,8 +368,8 @@ def busqueda(w):
     contar("NAVEGAR_MUESTRAS_OK · Teclado, botones, cierre, respuesta tardía y temporizador")
     b.volver.click()
     assert w.stack.currentIndex()==1 and not b.pagina and not b.frase.text()
-    assert a.raices=={"Familia","Privado"} and a.frase.text()
-    a.aplicar(a.raices|{"Familia antigua"})
+    assert a.raices=={"Lote","Reserva"} and a.frase.text()
+    a.aplicar(a.raices|{"Lote adicional"})
     QTimer.singleShot(100,confirmar)
     a.arrancar.click()
     hasta(lambda:not w.trabajando,210)
@@ -412,10 +414,10 @@ def memoria(w):
     root=a.arbol.topLevelItem(0)
     for i in range(root.childCount()):
         item=root.child(i)
-        if item.data(0,Qt.UserRole) in ("Familia","Privado"):
+        if item.data(0,Qt.UserRole) in ("Lote","Reserva"):
             item.setSelected(True)
     a.lote(True)
-    assert set(a.raices)=={"Familia","Privado"}
+    assert set(a.raices)=={"Lote","Reserva"}
     a.perfil.setCurrentIndex(0)
     captura(w,"exclusiones-ram")
     QTimer.singleShot(100,confirmar)
@@ -453,10 +455,10 @@ def escala(w):
         root=a.arbol.topLevelItem(0)
         for i in range(root.childCount()):
             item=root.child(i)
-            if item.data(0,Qt.UserRole) in ("Familia","Privado"):
+            if item.data(0,Qt.UserRole) in ("Lote","Reserva"):
                 item.setSelected(True)
         a.lote(True)
-    assert set(a.raices)=={"Familia","Privado"}
+    assert set(a.raices)=={"Lote","Reserva"}
     a.perfil.setCurrentIndex(0)
     contar(["modo",a.modo.currentIndex()])
     QTimer.singleShot(100,confirmar)
@@ -532,10 +534,10 @@ def muestra(w):
     root=a.arbol.topLevelItem(0)
     for i in range(root.childCount()):
         item=root.child(i)
-        if item.data(0,Qt.UserRole) in ("Familia","Privado"):
+        if item.data(0,Qt.UserRole) in ("Lote","Reserva"):
             item.setSelected(True)
     a.lote(True)
-    assert set(a.raices)=={"Familia","Privado"}
+    assert set(a.raices)=={"Lote","Reserva"}
     a.perfil.setCurrentIndex(0)
     a.caras.setChecked(True)
     captura(w,"prueba-seleccion")
@@ -778,9 +780,9 @@ def lotes(w):
     raiz=a.arbol.topLevelItem(0)
     for i in range(raiz.childCount()):
         item=raiz.child(i)
-        item.setSelected(item.data(0,Qt.UserRole) in ("Familia","Privado"))
+        item.setSelected(item.data(0,Qt.UserRole) in ("Lote","Reserva"))
     a.lote(True)
-    assert set(a.raices)=={"Familia","Privado"}
+    assert set(a.raices)=={"Lote","Reserva"}
     a.perfil.setCurrentIndex(0)
     QTimer.singleShot(100,confirmar)
     a.arrancar.click()
@@ -798,13 +800,13 @@ def lotes(w):
         for _,ruta in detalle(r)["rutas"]:
             assert ruta not in local
             local[ruta]=r["gid"]
-    coco="Mascotas/Coco.png"
-    otro="Mascotas/Paseo.png"
-    manana="Mascotas/Mañana.png"
-    aves=["Mascotas/"+s+".png" for s in ("Alas de limón","Cielo","Sombra")]
-    visita="Mascotas/Visita.png"
+    figura_a="Naturaleza/Figura A.png"
+    otro="Naturaleza/Figura B.png"
+    figura_c="Naturaleza/Figura C.png"
+    aves=["Naturaleza/"+s+".png" for s in ("Alas de limón","Cielo","Sombra")]
+    visita="Naturaleza/Visita.png"
     assert len(local)==28 and len(set(local.values()))==26
-    assert local[coco]==local["Viajes/Mi favorito.png"]
+    assert local[figura_a]==local["Viajes/Vista adicional.png"]
     def fila(ruta):
         return next(r for r in g.filas if r["gid"]==local[ruta])
     def etiquetas(ruta):
@@ -909,7 +911,7 @@ def lotes(w):
         hecho=al_abrir(tr("Informes del catálogo"),abrir)
         w.reportes.click()
         assert hecho
-    originales={x:etiquetas(x) for x in aves+[visita,coco,otro,manana]}
+    originales={x:etiquetas(x) for x in aves+[visita,figura_a,otro,figura_c]}
     comprobar_tabla(13,(0,0,0,0,0,0))
     marcar(aves,13,True,0)
     assert medidas(13)["n"]==0
@@ -929,18 +931,18 @@ def lotes(w):
     comprobar_tabla(13,esperado,True)
     contar(["Rótulos de prueba, sin medir precisión real","n vp fp fn pendientes fuera",list(esperado)])
     # La reserva no es una corrección. Un ejemplo corregido se excluye al medir.
-    marcar([coco,manana],3,False,1)
-    for ruta in (coco,manana):
+    marcar([figura_a,figura_c],3,False,1)
+    for ruta in (figura_a,figura_c):
         assert [3,1.,6,1] in etiquetas(ruta)
     marcar([otro],3,False,-1)
     assert not any(t[0]==3 for t in etiquetas(otro))
-    marcar([coco],3,True,1)
+    marcar([figura_a],3,True,1)
     assert medidas(3)["n"]==0 and medidas(3)["excluidos"]==1
     comprobar_tabla(3,(0,0,0,0,0,1))
     g.deshacer.click()
-    assert medidas(3)["excluidos"]==0 and [3,1.,6,1] in etiquetas(coco)
+    assert medidas(3)["excluidos"]==0 and [3,1.,6,1] in etiquetas(figura_a)
     g.deshacer.click()
-    assert etiquetas(otro)==originales[otro] and [3,1.,6,1] in etiquetas(manana)
+    assert etiquetas(otro)==originales[otro] and [3,1.,6,1] in etiquetas(figura_c)
     g.deshacer.click()
     assert all(etiquetas(x)==originales[x] for x in originales)
     assert medidas(13)["n"]==4

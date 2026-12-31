@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Flatpak instalado por un usuario ficticio en un invitado QEMU TCG.
 
-Only the throwaway installation created under build/flatpak/verificacion
+Only the throwaway installation created under build/flatpak/individual/verificacion
 is eligible. Never export, copy, or inspect a real Flatpak home. No host
 services, devices, user files, or network in the guest. See COMPILAR.md.
 """
@@ -77,6 +77,7 @@ def poblar(root,libdir):
     """)
     shutil.copyfile(base/"pruebas/invitado_flatpak.sh",root/"ensayo/invitado.sh")
     shutil.copyfile(base/"pruebas/invitado.py",root/"ensayo/invitado.py")
+    shutil.copyfile(base/"pruebas/huella_gestor.py",root/"ensayo/huella_gestor.py")
     (root/"ensayo/flatpak-prueba").touch()
     from maquina import bibliotecas,binarios,usr
     for a in ("xkbcomp","Xvfb"):
@@ -109,7 +110,8 @@ def poblar(root,libdir):
         assert p.returncode==0,p.stderr[:120]
     print("Cargador y dependencias oficiales de las cuatro herramientas y pantalla cotejados",flush=True)
 
-def crear(nombre,debian,traza):
+def crear(nombre,debian,traza,perfiles=False,buscar=False):
+    assert not buscar or (traza and not perfiles)
     assert __debug__ and os.getuid()==os.geteuid()==1000 and Path.cwd()==base and b.resolve()==b
     img=carpeta(nombre)
     img.mkdir(mode=0o700)
@@ -130,9 +132,9 @@ def crear(nombre,debian,traza):
         (datos/"home/.pf-local").touch()
         (datos/"home/Extra").mkdir(mode=0o700)
         from caso_b import preparar
-        muestra=datos/"home/PenguinFrameSorter"
+        muestra=datos/"home/Muestra local"
         preparar(muestra)
-        for k,n in (("origen","Originales"),("catalogo","Catalogos"),("copias","Copias")):
+        for k,n in (("origen","Álbum de ensayo"),("catalogo","Catalogos"),("copias","Copias")):
             (muestra/k).rename(muestra/n)
         # Private installation of a local build. Preserve the OSTree hardlinks.
         from despliegue import lugar,cotejar
@@ -148,6 +150,10 @@ def crear(nombre,debian,traza):
         poblar(so,libdir)
         if traza:
             (so/"ensayo/observar-red").touch()
+        if buscar:
+            (so/"ensayo/consulta-lectura").touch()
+        if perfiles:
+            (so/"ensayo/inicios-sin-analisis").touch()
         etapa=datos/"evaluacion"
         shutil.copytree(origen,etapa,copy_function=os.link)
         (etapa/".ensayo-privado-pf").touch(exist_ok=False)
@@ -164,7 +170,7 @@ def crear(nombre,debian,traza):
                 assert any("=> "+str(l)+"/" in linea for l in (libdir,so/u))
         print("Instalación cotejada. Sonda de permisos separada del programa instalado.",flush=True)
         ext4(img/"so.img",so,320)
-        ext4(img/"datos.img",datos,1800)
+        ext4(img/"datos.img",datos,2350)
     (img/"SHA256SUMS").write_text("".join(sha(img/n)+"  "+n+"\n" for n in imagenes(img)))
     print("Preparada máquina",nombre,flush=True)
 if __name__=="__main__":
@@ -173,5 +179,9 @@ if __name__=="__main__":
     p.add_argument("maquina")
     p.add_argument("--debian",action="store_true")
     p.add_argument("--traza",action="store_true")
+    p.add_argument("--perfiles",action="store_true",help="Additional GUI checks without analysis using 0, 1 or 2 folder grants")
+    p.add_argument("--buscar",action="store_true",help="Run a read-only two-query search instead of library and export")
     args=p.parse_args()
-    crear(args.maquina,args.debian,args.traza)
+    if args.buscar and (not args.traza or args.perfiles):
+        p.error("--buscar requires --traza and cannot be combined with --perfiles")
+    crear(args.maquina,args.debian,args.traza,args.perfiles,args.buscar)

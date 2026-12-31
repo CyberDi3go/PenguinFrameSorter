@@ -43,7 +43,7 @@ CyberDi3go directs this project. AI generated all original project code. Other c
 
 ### Flatpak variant
 
-The `local.pfsorter.Base` runtime carries nine ELF objects from Debian 13 `libc6`, license files and a runtime inventory. The app specifies this runtime on branch `1.0-dev`. Its build selects the Flatpak isolation backend and links its own Landlock rules. It uses CPU inference. Local bundles do not imply Flathub publication or trusted signatures. Compare the pinned files in `terceros/base-flatpak.sha256`, `terceros/menu-flatpak.sha256` and `terceros/publicacion-flatpak.sha256`. The host packaging and test components listed in `terceros/flatpak-laboratorio.tsv` are separate from the application.
+The CPU application and models ship in a single `.flatpak`. The shared `org.freedesktop.Platform/x86_64/26.08` runtime comes from Flathub and the package manager installs it separately when needed. The runtime source does not authenticate the application or certify its safety. The lab pinned platform commit `55c0997eecae4eeeb6701b6f95c830388eee17280bb4d9e48f5e50368200188b` and checked the deployed tree. The application links its own Landlock barrier. `terceros/menu-flatpak.sha256` and `terceros/publicacion-flatpak.sha256` identify the app files. The shared runtime and host packaging components in `terceros/flatpak-laboratorio.tsv` are external. The app has no trusted publisher signature.
 
 ## CPython startup
 

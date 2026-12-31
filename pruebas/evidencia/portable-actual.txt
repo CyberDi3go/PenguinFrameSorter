@@ -1,0 +1,23 @@
+Inventario de procedencia reproducido. 137 entradas con SHA-256 y 137 relaciones, incluido el documento.
+Cotejo local de contenido y enlaces. Sin consultas de red ni evaluación de vulnerabilidades.
+Sumas correctas SHA256SUMS 961
+Sumas correctas componentes.sha256 778
+Inventario general fijado en el kit · 6 directorios vacíos, 2 permisos de ejecución del propietario
+Guías locales cotejadas con el kit 16
+Sello y lanzador coinciden con el kit. Módulos Python idénticos 31
+Modelos y vocabulario 6 verificados
+Ejecutables PIE, bibliotecas reubicables y GNU_RELRO. Sin segmentos LOAD de escritura y ejecución simultáneas.
+Siete lectores de Pillow autorizados. Ausentes 11 módulos no utilizados de red, depuración o escritorio.
+ELF del núcleo 202 · sin pila ejecutable ni TEXTREL · GLIBC máxima requerida por símbolos 2.39
+DT_NEEDED del sistema ['ld-linux-x86-64.so.2', 'libc.so.6', 'libm.so.6']
+Lanzador estático sin modo de ensayos · SHA-256 28ede1a25695d7dc3a59d7ddee9994e2b015b80c26dcec7870846aa7a476a3cf
+28ede1a25695d7dc3a59d7ddee9994e2b015b80c26dcec7870846aa7a476a3cf  PenguinFrameSorter
+6e6b4813634460712e4350afe0d0b220d7ea1e0086a694ed46e4e56e140487e9  componentes.sha256
+1335d53cfa2e604ca9cd0b518ff4e934244889369863865f402b6a9bb4cd51f5  SHA256SUMS
+Inventario correcto PenguinFrameSorter 1.0-dev
+Cotejados 962 archivos y 74 directorios
+f924d50446bd4c791146fe818e566e008e6c0f11ab43a41b0ca227569f41e610  PenguinFrameSorter-1.0-dev-arch-x86_64.tar.zst
+Inventario correcto Prueba PenguinFrameSorter
+Cotejados 59 archivos y 22 directorios
+09e31b6f6a9752d06493731952ffa492f8ab870784480f8b906c099b560b4903  Muestra-PenguinFrameSorter.tar.zst
+05c63367c6d4949500b93f4e688549c12b3e756250f9ceabe64de5c28f656491  PenguinFrameSorter-1.0-dev.spdx.json

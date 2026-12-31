@@ -1,123 +1,91 @@
 <p align="center">
-  <img src="assets/PenguinFrameSorter.svg" width="116" alt="Penguin in a photo frame">
+  <img src="assets/PenguinFrameSorter.svg" width="116" alt="A penguin inside a photo frame">
 </p>
 
 <h1 align="center">Penguin Frame Sorter</h1>
-
-<p align="center"><strong>Organize photos and videos by topic with on-device AI.</strong><br>
-A project by <strong>CyberDi3go</strong> · Original project code written entirely by AI</p>
-
-<p align="center"><a href="README.md">Español</a> · <strong>English</strong> · <a href="NOTICE.md">Credits and licensing</a></p>
+<p align="center"><strong>Find photos and videos by what they show.</strong><br>
+Organize copies by topic in folders you can open in your file manager.</p>
+<p align="center">A project by <strong>CyberDi3go</strong> · Original project code generated entirely by AI</p>
+<p align="center"><a href="README.md">Español</a> · <strong>English</strong> · <a href="manual/FLATPAK.md#english">Flatpak</a> · <a href="manual/RESULTS.md">Test results</a> · <a href="NOTICE.md">Licensing</a></p>
 
 > [!WARNING]
-> **In development · Disposable test files only.** The first planned stable version is **1.0**. There is no release yet. Isolation, copying and classification are under validation.
->
-> The Arch portable build passed the search, exclusions and copy tests on synthetic fixtures. Two emulated Flatpak runs had an [abnormal exit after export](manual/RESULTS.md#abnormal-exit-in-the-debian-guest), one with status 107. The cause is still under investigation. Read the [latest dependency review](manual/RESULTS.md#second-security-check-on-31-december) before testing.
+> **1.0-dev · Experimental development.** Use disposable synthetic fixtures only. **1.0** is reserved for the first stable release. This repository publishes development code. There is no signed stable release. Read the [known limitations](manual/STATUS.md), [dependency advisories](manual/AVISOS.md) and [test report](manual/RESULTS.md).
 
-[Try on Linux](#try-on-linux) · [Search](#search-a-folder-on-demand) · [Measurements](#what-the-tests-found) · [Safety](manual/SAFETY.md) · [Development](CONTINUAR.md#continue-development)
+A picture named `IMG_0427.JPG` might show mountains at sunset. With **AI search**, describe the scene even if you have forgotten the name and date. Use the **Library** to review topics and duplicates, correct suggestions and plan a folder export.
 
-A photo by the sea may belong to a trip and also show a group of people. Gameplay footage may also be a screen recording. Find a file by more than one topic and choose one folder for the primary copy. **Content** is the default. Date folders are optional.
+Examples are fictional. Tests use synthetic fixtures or documented public datasets. Available topics, benchmark queries and test names do not describe anyone.
 
-| My goal | Where to start | What remains after closing |
+### Choose a workflow
+
+| Goal | Feature | What remains after closing |
 | --- | --- | --- |
-| Find a photo or video now | [AI search](manual/BUSCAR.md#english) | The app discards the phrase and its in-memory index |
-| Try a collection without a saved catalog | [Memory only](manual/START.md) | The session discards the scope and review decisions |
-| Resume another day, review suggestions or compare duplicates | [Library](manual/START.md) | A catalog in the folder you chose, with an optional password |
-| Browse organized files from my file manager | [Preview and export copies](manual/START.md) | A new folder of verified copies and its manifest |
+| Find a scene | [AI search](manual/BUSCAR.md#english) | The query and temporary index are discarded |
+| Explore a small sample | [Memory only](manual/START.md) | The scope and session decisions are discarded |
+| Continue another day | Library with a catalog | A local catalog in the chosen folder. Field encryption is optional |
+| Browse organized files outside the app | Preview and export copies | New copies and their manifests |
 
-The app starts in Spanish with a dark theme. Select **English** before opening the library. You can switch to light mode during the session. Your filenames stay in their original language.
-
-### How it works
-
-1. **Choose the scope.** Select a local folder and exclude the branches you want to keep out.
-2. **Review suggestions.** Analysis runs on your computer. Uncertain suggestions and technical failures are separate. Identifying a person or a pet requires your confirmation.
-3. **Preview the output.** Review destinations, duplicates and storage needs. Protected material requires additional authorization.
-4. **Create verified copies.** Originals stay in place. The application compares sizes, SHA-256 and file bytes. Exact duplicates retain their own copies.
-
-![Seven included paths, four distinct items, three exact repeats and seven verified copies](assets/workflow.en.svg)
-
-Select a topic and choose **To confirm** to limit the view to suggestions for that topic. If you are reviewing possible dog photos, a confirmed dog photo stays out of the list even when another tag is uncertain. Check the selection count before correcting a group.
+The app starts in Spanish with a dark theme. You can switch to English and a light theme. The language of new export folders is a separate choice.
 
 ### Try on Linux
 
-This branch is for development. There is no installer on GitHub. The [build guide](manual/BUILD.md) lists the verified inputs required for an offline build. Avoid running individual Python files. The full build and its launcher establish the isolation boundaries.
-
-| Package | Requirements and permissions |
+| Build | Requirements and scope |
 | --- | --- |
-| [Flatpak x86_64](manual/FLATPAK.md#english) | CPU. Requires Landlock ABI 5 or later, seccomp and local X11 or Xwayland. Install the runtime and app from two local files. No broad access to your home directory |
-| [Portable x86_64](manual/START.md) | No installation. Select separate local folders. Requires the isolation features described in the guide. Lab environments included Arch, Debian 13 and Ubuntu 24.04 |
-| [Windows](plataformas/windows/README.md) | Isolation and path research only. No Windows application is ready to install |
+| [Flatpak x86_64](manual/FLATPAK.md#english) | One file for the app and its models. CPU, Landlock ABI 5 or later, seccomp and local X11 or Xwayland. No personal folder grants by default |
+| [Portable x86_64](manual/START.md) | Laboratory build without installation. Its picker has wider visibility for path validation. Review [containment](manual/SAFETY.md) |
+| [Windows](plataformas/windows/README.md) | Research on path handling and isolation. No Windows installer |
 
-**Offline Flatpak trial.** First read the [verification guide](manual/VERIFY.md) and authenticate both files and their checksums through a trusted channel. Stop if any protection fails. Development packages have no trusted publisher signature and are not on Flathub. Compare downloads against this revision’s [trial checksums](terceros/ensayo.sha256). The [combined archive guide](manual/LEEME-FLATPAK.txt) covers both packages and sample data in one download.
+This repository provides [build instructions](manual/BUILD.md). If you have a test bundle, authenticate its source and compare its SHA-256 with a trusted reference. A checksum delivered with the file can detect damage or differences. The app is independent of Linux distributions and Flathub.
+
+**Check the file.** In your downloads directory, verify the package against [this revision’s checksum](terceros/ensayo.sha256). Stop if verification fails or the source is untrusted.
 
 ```sh
-flatpak install --user --bundle --no-related --no-deps ./PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak
-flatpak install --user --bundle --no-related --no-deps ./PenguinFrameSorter-1.0-dev-x86_64.flatpak
+printf '%s\n' 'f16f3c7766ecf407c0f3992d3a9390c1616634535a7bc59a9330f4d70a406535  PenguinFrameSorter-1.0-dev-x86_64.flatpak' | sha256sum --check --strict -
+```
+
+**Per-user installation.** Open the file with a compatible software center or run these commands from the download directory. The package manager may need to download the shared Freedesktop 26.08 platform from Flathub. The app runs offline. For [offline installation](manual/FLATPAK.md#english), check first that the platform is already installed.
+
+```sh
+flatpak install --user --bundle ./PenguinFrameSorter-1.0-dev-x86_64.flatpak
 flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0-dev
 ```
 
-Flatpak makes three dedicated folders available **before** you select a subfolder. Create all three in a test account. The first is read-only and the other two allow writes. The app further restricts its reader to the selected source. Use the synthetic test set and leave your personal archive where it is.
+Only the local `x11` socket is expected. Follow the [exact folder guide](manual/FLATPAK.md#english) for the first trial. You can open the app without granting any personal folders. To search, grant only the exact source folder read-only. To save a catalog or export, grant each necessary writable folder separately. The one-run examples in the guide do not create persistent grants.
 
-```text
-~/PenguinFrameSorter/
-├── Originales/       ← only the contents of “1 Recuento/origen”
-├── Catalogos/        ← initially empty
-└── Copias/           ← initially empty
-```
+### From sample files to verified folders
 
-Open the app from the menu. Check isolation. In the counting test exclude `Familia` and `Privado` and keep `Familia antigua` included. Expect seven paths, four primary items and three extra exact copies. **Preview** leaves the destination untouched. If you confirm this sample export, [check all seven names, sizes and hashes](manual/RESULTS.md#check-the-seven-sample-copies). The [Flatpak guide](manual/FLATPAK.md#english) covers permissions, limitations and uninstallation.
+1. **Check the source.** Use the [seven-item sample](manual/COMPROBAR.md). Exclude `Lote` and `Reserva`. Keep `Lote adicional`. Review exclusions before starting.
+2. **Review suggestions.** A picture can have more than one topic. The **To confirm** filter shows uncertain suggestions. Read or analysis failures require attention and remain protected.
+3. **Preview the output.** Review paths, duplicate groups, storage requirements and warnings. Leave year and month unchecked to sort by topic alone.
+4. **Approve the copies.** Confirm the destination separately. Existing files are never intentionally overwritten. Verification compares sizes, SHA-256 and bytes. Check the attribute report as well.
+
+![Seven included paths, four distinct items, three exact duplicates and seven verified copies](assets/workflow.en.svg)
+
+A landscape photo might appear in `Organizadas/Paisajes y viajes/lago.png` or `Organized/Landscapes and travel/lago.png`. Each distinct item has one main path. **Duplicates** keeps one copy per additional path. Protected items require separate approval and remain in their own branch. Copies retain potentially sensitive metadata and are unencrypted.
 
 ### Search a folder on demand
 
-In **[AI search](manual/BUSCAR.md#english)** enter *beach at sunset* or *videos of a dog*. Pick the source folder, click **Review exclusions** and check the branches to leave out, including their descendants. You can also click **Add paths** and paste several folders, one per line. The scan starts only after confirmation. Results are ranked as they arrive. You can try another topic without creating a disk catalog and open a video at the frame closest to your description.
+Enter `mountains at sunset` or `barcos en un lago`, review exclusions and confirm the scope. You can change the phrase or include weaker matches while the search runs. Samples stay hidden until you choose to view them. Editing exclusions discards the index and lets you review the new scope. Direct search runs in memory without OCR or facial identification. It is disabled if the application cannot rule out disk-backed swap.
 
-During a search the picker [can only browse within the source](pruebas/evidencia/buscador.txt). The app [checks excluded roots](pruebas/evidencia/exclusiones.txt) before starting, when the query changes, before a preview and before planning or making copies. A detected replacement blocks the operation. When reopening a catalog, any missing or replaced excluded folder [needs a separate review](pruebas/evidencia/alcance.txt). A general confirmation cannot start the scan.
-
-Images stay hidden until you select one or approve **Show page**. When a result has multiple samples, use **Previous** and **Next** or the arrow keys. **Best match** returns to the moment selected by the AI. Use **Edit exclusions** to discard results and change the scope. There is no search history. The temporary index requires memory without disk-backed swap. The [guide](manual/BUSCAR.md#english) explains the limits and what happens if the index fills up.
-
-Use a short description of the image. If the results are sparse, enable **Include weak matches** and check the whole list. The local model can misinterpret a scene. A similarity score does not confirm the identity of a person or animal.
+**Videos.** Search uses selected frames. A brief appearance can fall between samples. In a [half-second appearance test](pruebas/evidencia/breves.txt), the Balanced profile sampled the scene in 4 of 8 positive videos. Maximum precision sampled it in 6 of 8. Use a visual match as a starting point for reviewing the video.
 
 ### Which AI runs here
 
-[OpenAI CLIP ViT-B/32](https://github.com/openai/CLIP) compares images and selected video frames with prepared topic descriptions. The classifier combines visual signals, text and local rules. **Tesseract** looks for sensitive content in English and Spanish. When you enable **Group faces**, **YuNet** detects faces and **SFace** compares their appearance without assigning names. Face grouping skips private items. Running the program requires no account, API key or connection.
-
-### What gets written to disk
-
-The dry run shows the proposed paths before copying. A game screenshot with *Video games* as its primary topic might go to `Organized/Video games/partida.png` with **English folder names** selected. The default Spanish layout uses `Organizadas/Videojuegos/partida.png`. The original filename stays intact. Dates are optional. Including the topic in a folder for a video or other protected item needs permission to copy private items and a separate choice to show topics. Copies retain embedded sensitive data.
-
-The [format table](manual/FORMATS.md) separates detection, analysis and copying. A [full CR2 and three AVI files](pruebas/evidencia/movimiento.txt) passed all six copy checks, including two duplicates. [Interruption tests](pruebas/evidencia/cortes-en.txt) preserved verified output and rejected inherited consent and folder language changes on resume.
+[OpenAI CLIP ViT-B/32](https://github.com/openai/CLIP) compares images with text locally. The classifier combines visual signals, rules and, when enabled, Spanish and English OCR with Tesseract. Optional face grouping uses OpenCV YuNet and SFace. Identity decisions require human review. See [model and library provenance](manual/PROVENANCE.md) and [supported formats](manual/FORMATS.md).
 
 ### What the tests found
 
-**AI search.** In a [set of 70 images](pruebas/evidencia/buscar-juegos.txt), the Spanish query “videojuegos” (video games) found **16 of 20** held-out game screenshots. It included one incorrect result and missed four. The remaining examples were ten application screenshots and forty controls shared with the next test.
+Search orders results by resemblance. The classifier may accept a tag, suggest it for review or abstain. This comparison shows two topics on the same public set of 70 images. Hits count how many of the relevant images were found.
 
-On [81 images](pruebas/evidencia/buscar-equipos.txt), “capturas de pantalla” (screenshots) found **31 of 32**, with six false positives. “Equipos informáticos” (computer equipment) found **27 of 37**, with one false positive. For “videojuegos”, adjusting the topic description improved on the [initial test](pruebas/evidencia/buscar-equipos-previo.txt) from zero to three matches out of four. Both runs also returned two incorrect images.
+| Topic | Search hits | Search false positives | Automatic hits | Automatic false positives | Awaiting review |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Screenshots | 29/30 | 6 | 28/30 | 0 | 3 |
+| Electronic equipment | 20/28 | 1 | 21/28 | 0 | 10 |
 
-**Library tags.** The classifier uses different criteria. This table shows [automatic tags for those same 81 images](pruebas/evidencia/monitores.txt). An image can have several topics. The last column counts all suggestions awaiting review. The previous column counts the correct suggestions within that queue.
+All seven equipment photographs missing the automatic label appeared among the ten suggestions for review. These results describe that sample. See the [search measurements](manual/BUSCAR.md#english) and [classifier report](manual/RESULTS.md) for all topics, errors and test conditions.
 
-| Topic | Correct automatic tags | False positives | Further matches to confirm | Review queue |
-| --- | ---: | ---: | ---: | ---: |
-| Screenshots | 27/32 | 0 | 3 | 4 |
-| Hardware | 29/37 | 0 | 8 | 9 |
-| Games | 3/4 | 2 | 1 | 11 |
+### Large collections
 
-For example, the classifier recognized 21 of the 28 new hardware photos and suggested the other seven for review. It also tagged two hardware photos as games by mistake. The sets are small. See the [full report](manual/RESULTS.md) and [search measurements](manual/BUSCAR.md#what-direct-search-found) before drawing conclusions about your own collection.
-
-**What changes in the library?** We tried both features on the [same 70 images](pruebas/evidencia/juegos.txt) as the first search test. Games also count as screenshots. FP means false positives. Check pending suggestions before accepting them.
-
-| Topic | Search hits | Search FP | Correct automatic tags | Tag FP | True pending | Review queue |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Screenshots | 29/30 | 6 | 28/30 | 0 | 2 | 3 |
-| Hardware | 20/28 | 1 | 21/28 | 0 | 7 | 10 |
-| Games | 16/20 | 1 | 13/20 | 2 | 3 | 12 |
-
-To find a screenshot from a game, start with **AI search**. On this set, search found three more games than automatic tagging. Reviewing the twelve pending game suggestions in the library could recover three correct tags. Four games remained outside that filter even with pending tags included. If something is missing, try another description or expand the search list.
-
-### Finding a scene in a video
-
-When filtering by topic, the viewer can open a video at the first matching sample once you allow viewing. In [16 test clips](pruebas/evidencia/cortes-fauna.txt), the engine sampled all 48 segments and all 16 previews matched direct time queries. The clips were made from still images. Sampling can miss brief events and assign incorrect topics.
-
-In a separate [test of half-second appearances](pruebas/evidencia/breves.txt), search sampled the target scene in **4/8** positive videos on Balanced and **6/8** on High accuracy. Sampling a scene does not guarantee the AI recognizes it.
+Start with a small test batch. **Memory only** is capped at 5,000 entries and a 128 MiB catalog. A saved catalog supports resuming. Before export, allow room for all copies, repetitions and associated files. Time depends on unique content, storage, resolution, clip duration and processor. File counting and search over precomputed vectors do not measure first-pass classification time.
 
 ### Explore the code
 
@@ -141,6 +109,10 @@ For both human contributors and coding assistants, start with **[CONTINUAR.md](C
 The app has no telemetry and never downloads models. Its launcher confines processes and blocks networking before media processing starts. The [isolation tests](pruebas/evidencia/aislamiento.txt) cover specific cases. The operating system, desktop and storage must be trusted. Other X11 clients in the same session might observe the screen. A folder synchronized by another application could expose your copies.
 
 A persistent library retains private data. If you choose a password at creation, fields such as paths and embeddings are encrypted. Other fields, including file sizes, counts and category numbers, remain visible. Review [which fields are protected](manual/SAFETY.md). Copies keep embedded metadata, including location where present, and remain unencrypted. Flatpak retains its installation and can keep runtime data. Use the in-memory mode for a trial without a saved library.
+
+**Before testing the package**, review [the exit incident](CONTINUAR.md#exit-status-still-under-investigation) and [the checks for this build](manual/RESULTS.md#checks-after-restricting-folder-access). An earlier Flatpak build terminated unexpectedly after export. Changes to the shutdown path need validation on real desktops.
+
+The [second Debian check](manual/RESULTS.md#second-security-check-on-31-december) found 337 open advisories and one undetermined record across 38 source package families. These figures update the previous day’s snapshot in the bundled guides. Applicability to the application remains under review.
 
 **Accuracy on private collections and freedom from vulnerabilities are unverified.** Review of security advisories, independent auditing and real desktop testing remain open. Keep a separate backup.
 

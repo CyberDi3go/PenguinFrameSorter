@@ -63,7 +63,7 @@ class Cliente:
 
     def alcance(self):
         op=self.op
-        ramas=["Familia","Extensa/Separada","Oficina/Archivo"]
+        ramas=["Lote","Extensa/Separada","Oficina/Archivo"]
         if op=="c_error_clave":
             self.rechazo("CLAVE","abrir",origen=self.origen,trabajo=self.trabajo,clave="contraseña de error")
             return
@@ -74,7 +74,7 @@ class Cliente:
         if op=="c_cambio":
             assert a["cambio"] is True and not a["ambito"]
             r=set(a["exclusiones"])
-            assert {a["exclusiones"][i] for i in a["pendientes"]}=={"Familia","Extensa/Separada"}
+            assert {a["exclusiones"][i] for i in a["pendientes"]}=={"Lote","Extensa/Separada"}
             for revisado in (True,False):
                 self.rechazo("REVISAR_RAICES","iniciar",ramas=sorted(r),confirmado=True,
                              revisado=revisado,modo="todo",opciones=PERFIL)
@@ -82,9 +82,9 @@ class Cliente:
             self.rechazo("REVISAR_RAICES","marcar",ramas=[])
             self.rechazo("REVISAR_RAICES","marcar",ramas=[],resolver=True)
             self.rechazo("REVISAR_RAICES","marcar",ramas=sorted(r|{"Renombrada"}),resolver=True)
-            self.rechazo("REVISAR_RAICES","marcar",ramas=sorted(r-{"Familia"}),resolver=True,agregar=True)
-            self.rechazo("SELECCION","marcar",ramas=sorted(r-{"Familia"}),resolver=1)
-            r.remove("Familia")
+            self.rechazo("REVISAR_RAICES","marcar",ramas=sorted(r-{"Lote"}),resolver=True,agregar=True)
+            self.rechazo("SELECCION","marcar",ramas=sorted(r-{"Lote"}),resolver=1)
+            r.remove("Lote")
             d=self.p("marcar",ramas=sorted(r),resolver=True)
             assert not d["ambito"] and [d["ramas"][i] for i in d["pendientes"]]==["Extensa/Separada"]
             self.rechazo("REVISAR_RAICES","iniciar",ramas=sorted(r),confirmado=True,
@@ -93,13 +93,13 @@ class Cliente:
             r.remove("Extensa/Separada")
             d=self.p("marcar",ramas=sorted(r),resolver=True)
             assert not d["pendientes"] and d["ambito"] and d["cambio"]
-            r.update(("Familia","Renombrada","Extensa/Reubicada"))
+            r.update(("Lote","Renombrada","Extensa/Reubicada"))
             d=self.p("marcar",ramas=sorted(r))
             assert set(d["ramas"])==r and d["cambio"] and len(d["ambito"])==64
             self.rechazo("PERFIL","iniciar",ramas=d["ramas"],ambito=d["ambito"],
                          confirmado=True,revisado=False,modo="todo",opciones=PERFIL)
             visitas=self.p("carpetas",ruta=self.origen)["rutas"]
-            assert not set(visitas)&r and "Familia antigua" in visitas
+            assert not set(visitas)&r and "Lote adicional" in visitas
             self.rechazo("REVISION","estado")
             contar("PERFIL_CAMBIADO_OK")
             return
@@ -108,12 +108,12 @@ class Cliente:
             assert a["reanudar"] and set(a["exclusiones"])>=set(ramas)
         if op in ("c_excluir","c_ultima"):
             ramas.append("Representante")
-        e=self.p("marcar",ramas=ramas+["Familia/Una","Familia"])
+        e=self.p("marcar",ramas=ramas+["Lote/Una","Lote"])
         assert set(e["ramas"])==set(ramas)
         for k in ramas:
             self.rechazo("EXCLUIDA","carpetas",ruta=self.origen+"/"+k)
         visitas=self.p("carpetas",ruta=self.origen)["rutas"]
-        assert "Familia" not in visitas and "Familia antigua" in visitas
+        assert "Lote" not in visitas and "Lote adicional" in visitas
         self.iniciar(ramas,"reanudar" if a["reanudar"] else "todo")
         if op in ("c_cancelar","c_matar"):
             assert self.p("pausa",valor=True)["pausa"]
@@ -133,7 +133,7 @@ class Cliente:
         assert t["rutas"]==3+adicional and t["principales"]==3 and t["adicionales"]==adicional
         filas=self.p("consulta",filtro=dict(vista="Todas las rutas"))["filas"]
         datos=[self.p("detalle",u=r["u"],revelar=True) for r in filas]
-        assert any(z["ruta"].startswith("Familia antigua/") for z in datos)
+        assert any(z["ruta"].startswith("Lote adicional/") for z in datos)
         if op=="c_iniciar":
             z=next(z for z in datos if z["ruta"].startswith("Representante/"))
             self.p("accion",accion="principal",grupos=[z["gid"]],valor=z["u"])
@@ -148,7 +148,7 @@ class Cliente:
             c=self.p("consulta",filtro=dict(vista="Conservadas",buscar="perro junto al ordenador"))
             assert c["total"]==1
             z=self.p("detalle",u=c["filas"][0]["u"],revelar=True)
-            assert z["ruta"].startswith("Representante/" if adicional else "Familia antigua/")
+            assert z["ruta"].startswith("Representante/" if adicional else "Lote adicional/")
             assert len(z["rutas"])==1+adicional
             if op in ("c_excluir","c_ultima"):
                 assert not any(z["ruta"].startswith("Representante/") for z in datos)
@@ -623,7 +623,7 @@ class Cliente:
             assert probables and not any(3 in etiquetas(i,False) for i in range(16,n))
             assert all(1 not in etiquetas(i,False) for i in (9,10))
             assert {1,3}<=set(etiquetas(6,False))
-            assert self.p("consulta",filtro=dict(buscar="familia con un perro"))["total"]>0
+            assert self.p("consulta",filtro=dict(buscar="retrato con un perro"))["total"]>0
             assert all(not x["n"] for x in self.p("medicion")["filas"])
 
     def independientes(self):
@@ -843,9 +843,9 @@ class Cliente:
             return self.p("accion",accion="deshacer")["cambios"]
         if self.op=="rostros_inicio":
             n=len(lista)
-            accion("nombrar",nombre="Ensayo familiar")
+            accion("nombrar",nombre="Grupo de ensayo")
             assert deshacer()>=n and not self.p("consulta",filtro={"buscar":"Ensayo"})["total"]
-            accion("nombrar",nombre="Ensayo familiar")
+            accion("nombrar",nombre="Grupo de ensayo")
             assert self.p("consulta",filtro={"buscar":"Ensayo"})["total"]==n
             antes={g["p"] for g in grupos}
             actual=accion("separar",grupos=gids)
@@ -859,7 +859,7 @@ class Cliente:
             accion("error",grupos=gids)
             contar(["correcciones","nombre","separar","unir","error","deshacer"])
         else:
-            assert grupos[0]["nombre"]=="Ensayo familiar"
+            assert grupos[0]["nombre"]=="Grupo de ensayo"
             n=len(lista)
             self.p("accion",accion="etiqueta",k=7,valor=1,grupos=gids)
             assert len(fichas(p))==n-1
@@ -1368,7 +1368,7 @@ class Cliente:
         else:
             temas(6)
             s=planes()
-            assert sum(s["arbol"].values())==2 and all(r.endswith("/Videojuegos") for r in s["arbol"])
+            assert sum(s["arbol"].values())==2 and all(r.endswith("/Ocio interactivo") for r in s["arbol"])
             self.exportar(s)
             informe=self.esperar()["informe"]
             assert informe["estado"]=="COMPLETO" and informe["verificados"]==2
@@ -1499,9 +1499,9 @@ class Cliente:
         assert sin["cuentas"]["sin_autorizar"]>=12 and not sin["temas_privados"]
         reservado=self.simular(True,False)
         assert not reservado["temas_privados"]
-        assert all(not k.startswith("Privadas/Organizadas/Videojuegos") for k in reservado["arbol"])
+        assert all(not k.startswith("Privadas/Organizadas/Ocio interactivo") for k in reservado["arbol"])
         s=self.simular(True,False,True)
-        assert s["temas_privados"] and s["arbol"].get("Privadas/Organizadas/Videojuegos",0)>=10
+        assert s["temas_privados"] and s["arbol"].get("Privadas/Organizadas/Ocio interactivo",0)>=10
         assert s["arbol"]["Privadas/Repetidas/‹grupo›"]==1
         # Any intervening edit must invalidate even an otherwise correct plan.
         assert self.p("accion",accion="deshacer")["cambios"]==10
@@ -1631,7 +1631,7 @@ class Cliente:
         def frase(n):
             return hashlib.sha256(f"frase-{n}-{self.nombre}".encode()).hexdigest()[:16]
         self.p("abrir",origen=self.origen,trabajo="",memoria=True,buscar=True)
-        self.p("iniciar",modo="busqueda",ramas=["Familia","Privado"],opciones=dict(PERFIL,ocr=False),
+        self.p("iniciar",modo="busqueda",ramas=["Lote","Reserva"],opciones=dict(PERFIL,ocr=False),
                frase=frase(0),confirmado=True,revisado=True)
         if self.op=="cancelar_buscar":
             assert self.p("pausa",valor=True)["pausa"]

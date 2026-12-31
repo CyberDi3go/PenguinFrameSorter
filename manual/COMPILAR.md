@@ -9,9 +9,7 @@ Este manual se dirige a quien vaya a **auditar o reconstruir** el programa. La a
 | Archivo | Contenido |
 |---|---|
 | `PenguinFrameSorter-1.0-dev-arch-x86_64.tar.zst` | Directorio `PenguinFrameSorter 1.0-dev` con el lanzador, dependencias, pesos, avisos legales y documentación |
-| `PenguinFrameSorter-1.0-dev-flatpak-x86_64.tar.zst` | Una descarga con ambos Flatpak, instrucciones y las dos muestras listas para probar |
-| `PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak` | Entorno de ejecución mínimo local |
-| `PenguinFrameSorter-1.0-dev-x86_64.flatpak` | Aplicación para ese entorno. Se necesitan los dos paquetes |
+| `PenguinFrameSorter-1.0-dev-x86_64.flatpak` | Una aplicación con dependencias privadas, modelos, licencias y guías. El gestor utiliza Freedesktop 26.08 |
 | `Muestra-PenguinFrameSorter.tar.zst` | Directorio `Prueba PenguinFrameSorter`, dos árboles sintéticos y guía de uso |
 | `PenguinFrameSorter-1.0-dev-revision.tar.zst` | Directorio `Revision-PenguinFrameSorter` para lectura, solo texto UTF-8 sin permisos de ejecución. Código de PenguinFrameSorter, ensayos, manuales, avisos e inventarios. Sin binarios, pesos ni paquetes externos |
 | `PenguinFrameSorter-1.0-dev-fuentes.tar.zst` | Directorio `PenguinFrameSorter` con el código, pruebas, resultados, herramientas de construcción, índices firmados, paquetes locales y fuentes de las bibliotecas recompiladas |
@@ -24,13 +22,13 @@ El kit de fuentes utiliza los pesos de la carpeta portable. El complemento de te
 
 ## Cotejo de los archivos
 
-[Las sumas de ensayo](../terceros/ensayo.sha256) cubren el portable, la muestra, los dos Flatpak, su archivo conjunto y el inventario SPDX de esta compilación. Si dispones de una copia independiente y verificada de esa lista, guárdala como `ensayo.sha256` y ejecuta el siguiente comando en el directorio privado de descargas **antes de extraer nada**.
+[Las sumas de ensayo](../terceros/ensayo.sha256) cubren el portable, la muestra, el Flatpak único y el inventario SPDX de esta compilación. Si dispones de una copia independiente y verificada de esa lista, guárdala como `ensayo.sha256` y ejecuta el siguiente comando en el directorio privado de descargas **antes de extraer nada**.
 
 ```sh
 sha256sum --strict --check --ignore-missing ensayo.sha256
 ```
 
-Exige una confirmación explícita de **cada** archivo que vayas a utilizar. El comando admite ausencias. Una lista sin firma no autentica a quien la publica. Las sumas de Flatpak corresponden a estas exportaciones concretas. En otras exportaciones pueden cambiar las fechas y los metadatos de OSTree. Compara también los contenidos instalados.
+Exige una confirmación explícita de **cada** archivo que vayas a utilizar. El comando admite ausencias. Una lista sin firma no autentica a quien la publica. Las sumas de Flatpak corresponden a esta exportación concreta. En otras exportaciones pueden cambiar las fechas y los metadatos de OSTree. Compara también los contenidos instalados.
 
 Haz este primer control con herramientas de confianza. Si la suma publicada no coincide, no abras el programa ni ejecutes sus scripts. Desde la carpeta donde están las descargas, en un directorio de trabajo vacío y privado, estos comandos corresponden a una extracción completa.
 
@@ -93,35 +91,42 @@ No uses una suma distinta sin averiguar el motivo. El código de los modelos, la
 
 ## Reconstrucción de Flatpak sin red
 
-Usa el mismo árbol recién reconstruido, sin la opción `--laboratorio`. El constructor necesita Bubblewrap, `desktop-file-validate`, `dbus-daemon` y las herramientas oficiales de Flatpak. El entorno de referencia utiliza Flatpak 1.16.6 sobre Debian 13. El equipo que ejecuta la aplicación solo necesita los requisitos de [FLATPAK.md](FLATPAK.md). No hace falta registrar un repositorio remoto.
+Usa el mismo árbol recién reconstruido en un entorno desechable del constructor. No utilices `--laboratorio`. El banco de referencia emplea Flatpak 1.16.6 de Debian, Bubblewrap, OSTree, `desktop-file-validate` y `dbus-daemon`. Los modelos y las dependencias verificadas deben haberse preparado para el portable. Los tres primeros pasos son locales y no necesitan instalar la plataforma.
 
 ```sh
 /usr/bin/python3 -B util/paquetes.py preparar
 /usr/bin/python3 -B util/paquetes.py cotejar
 /usr/bin/python3 -B util/paquetes.py exportar
-/usr/bin/python3 -B util/paquetes.py probar
-(cd build/flatpak/paquetes && sha256sum --check SHA256SUMS)
+(cd build/flatpak/individual/paquetes && sha256sum --strict --check SHA256SUMS)
 ```
 
-- **Preparar** crea en `build/flatpak/carga` una base de ejecución pequeña con nueve bibliotecas de libc6, inventario y licencias. La aplicación incluye el control Landlock, un lanzador distinto del portable y el perfil de permisos. Se valida la entrada de escritorio. Los tres directorios autorizados se detallan en [la guía de instalación](FLATPAK.md).
-- **Cotejar** comprueba la base y los dos ejemplares del menú y del icono frente a `terceros/base-flatpak.sha256` y `terceros/menu-flatpak.sha256`. Después ejecuta el control independiente de inventario y ELF con `terceros/publicacion-flatpak.sha256`. No ejecuta el programa.
-- **Exportar** repite el cotejo. Crea un repositorio local y los dos paquetes en `build/flatpak/paquetes`. Las fechas de exportación de OSTree son fijas. El contenedor final incluye además la hora de creación de Flatpak. Tres construcciones de la base dieron el mismo identificador OSTree pero tres sumas de archivo distintas. Solo se observó una diferencia en el campo de tiempo. Compara los contenidos instalados por separado y utiliza las sumas de la entrega concreta para verificar la descarga.
-- **Probar** verifica las sumas recién calculadas, instala los dos archivos en un perfil de laboratorio y llama a `pruebas/despliegue.py`. Contrasta los metadatos, los permisos de ejecución y cada archivo con las referencias del kit. No abre la aplicación. La prueba funcional requiere además un núcleo con Landlock, una sesión gráfica de prueba y la muestra artificial.
+`preparar` crea la aplicación en `build/flatpak/individual/carga`, con las reglas Landlock, el menú y el icono. El perfil declara el socket local X11. No hay concesiones de carpetas. `cotejar` contrasta el menú, el icono, los permisos, los manifiestos y los componentes con las referencias del kit. `exportar` repite la auditoría y crea el repositorio OSTree y el único paquete. La exportación especifica el descriptor de Flathub para que el gestor del usuario pueda resolver `org.freedesktop.Platform/x86_64/26.08`. No descarga el entorno durante la construcción. Los procesos de Flatpak se ejecutan sin red, con un bus privado y solo la salida de su etapa como carpeta de trabajo escribible.
 
-Cada invocación a Flatpak funciona en un recinto nuevo de Bubblewrap, con otro espacio de red, directorios efímeros y un bus privado. Solo puede escribir en la salida de esa etapa. La instalación de ensayo queda en `build/flatpak/verificacion` para poder inspeccionarla y usarla en una máquina virtual. No se monta el perfil de Flatpak del constructor. El comando `todo` encadena las tres fases que producen archivos e incluye el cotejo. Una carpeta de salida preexistente detiene la fase en vez de reemplazar archivos. Usa una extracción nueva al repetir todo el proceso.
+### Entorno verificado para la prueba de instalación
 
-La comparación necesita referencias independientes. Regenerar las huellas en el mismo paso que se quiere verificar anularía esa comprobación. Al cambiar una biblioteca, el lanzador, el código, la ayuda integrada o los pesos, revisa el cambio en otro árbol, repite el banco y actualiza expresamente las referencias antes de compartir el kit.
-
-### Una descarga de prueba de Flatpak
-
-Después de `probar`, si ya tienes los requisitos de generación de la muestra (FFmpeg con libx264 y libx265, Python, Pillow, DejaVu Sans normal y negrita, GNU tar y Zstandard), puedes reunir los dos paquetes exactos, una guía bilingüe y los dos conjuntos de ensayo en un único archivo. Se necesita espacio adicional para una copia de los paquetes y el archivo final. No contiene un instalador externo. La instalación sigue siendo por usuario, en dos pasos, con revisión de permisos.
+La verificación de instalación requiere una copia **de laboratorio**, obtenida por separado. Prepara una cuenta o una máquina virtual nueva, sin datos personales, con la clave y la dirección de Flathub comprobadas por un canal de confianza. Estas órdenes de aprovisionamiento usan red. Ejecútalas únicamente en ese entorno independiente si necesitas obtener la plataforma.
 
 ```sh
-/usr/bin/python3 -B util/conjunto.py
-/usr/bin/python3 -B util/distribuir.py build/flatpak/conjunto/PFS-Flatpak dist/PenguinFrameSorter-1.0-dev-flatpak-x86_64.tar.zst --fechas --solo-cotejo
+flatpak remote-add --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user --no-deps --no-related flathub org.freedesktop.Platform/x86_64/26.08
+flatpak info --user --show-commit org.freedesktop.Platform/x86_64/26.08
 ```
 
-El programa de empaquetado valida la instalación desechable y las sumas de la exportación, genera una muestra nueva, vuelve a leer el archivo y comprueba contenido, estructura, modos y fechas de los ficheros. Espera 63 archivos y 23 directorios. Ejecuta `sha256sum --check SHA256SUMS` desde la carpeta `PFS-Flatpak` recién extraída y de procedencia conocida. La comparación detecta daños de transporte. La autenticidad depende de una referencia externa de confianza. Las fechas de exportación de OSTree pueden variar al reconstruir.
+La referencia utilizó la clave `6E5C05D979C76DAF93C081354184DD4D907A7CAE`, con verificación de firmas de resúmenes y objetos de la distribución. El identificador de despliegue fue `55c0997eecae4eeeb6701b6f95c830388eee17280bb4d9e48f5e50368200188b`. La rama puede avanzar. Ante otra versión, interrumpe la comparación y revisa y vuelve a probar los cambios. No rebajes una plataforma de uso normal para reproducir un ensayo.
+
+Vuelve al constructor sin red. Copia únicamente la instalación de esa cuenta desechable (`$XDG_DATA_HOME/flatpak`, normalmente `~/.local/share/flatpak`) como `build/flatpak/plataforma/data/flatpak`. Usa un árbol nuevo de directorios privados, bajo el usuario sin privilegios del constructor. Conserva los permisos, los enlaces simbólicos sin seguirlos y los enlaces físicos internos. No debe existir ninguna aplicación instalada ni otro entorno. Crea la marca de laboratorio en ese directorio nuevo. La marca no reemplaza la comprobación de contenido.
+
+```sh
+umask 077
+(set -C && printf '%s\n' Freedesktop-26.08-PenguinFrameSorter > build/flatpak/plataforma/.ensayo-local)
+/usr/bin/python3 -B -I pruebas/despliegue.py --plataforma
+/usr/bin/python3 -B util/paquetes.py probar
+/usr/bin/python3 -B -I pruebas/despliegue.py
+```
+
+`probar` verifica primero la plataforma, copia el entorno en un perfil temporal e instala con `--bundle --no-deps --no-related`. El cotejo posterior incluye manifiestos, ejecutables, archivos, enlaces del entorno y metadatos de instalación. El perfil queda en `build/flatpak/individual/verificacion` para las pruebas. No se usa la cuenta real. Los destinos preexistentes se rechazan. `todo` encadena las cuatro etapas y requiere la plataforma preparada. No regeneres las referencias en el mismo paso que las comprueba.
+
+`util/conjunto.py` sirve para archivar un paquete junto con la muestra en un ensayo opcional. El archivo comprimido resultante no es un requisito de instalación. El inventario de la antigua base local se conserva solo para revisar resultados históricos.
 
 ## Contrastar el complemento de código fuente
 
@@ -248,14 +253,6 @@ unshare -cmfinp --mount-proc --keep-caps --propagation private /usr/bin/python3 
 
 El grupo `/usr/bin/python3 -B pruebas/serie.py busqueda_arch` recorre el portable extraído, primero en X11 y después en Xwayland. Requiere también `/usr/bin/tesseract` y sus datos `eng` en el laboratorio para comprobar los rótulos sintéticos de la interfaz. Usa el caso B, dos frases y las dos exclusiones. La aplicación no ejecuta el OCR de biblioteca en la búsqueda.
 
-### Comprobar la descarga única con las herramientas de Arch
-
-Si ya preparaste el entorno de Arch, genera también la muestra independiente mediante `/usr/bin/python3 -B util/crear_muestra.py` si aún no existe. Las dos muestras deben proceder del mismo entorno de generación. Tras `util/conjunto.py`, este control coteja el archivo y lo extrae en una memoria temporal de un recinto sin red usando las herramientas de Arch en dos configuraciones regionales. No instala nada.
-
-```sh
-unshare -cmfinp --mount-proc --keep-caps --propagation private /usr/bin/python3 -B pruebas/archivo_arch.py --conjunto
-```
-
 ### Control de Flatpak en la CPU del constructor
 
 Tras `util/paquetes.py probar`, el ensayo opcional para un constructor Debian 13 x86_64 usa el despliegue desechable ya cotejado. Requiere Flatpak, Bubblewrap, util-linux, strace, D-Bus, servidor Xorg con controlador dummy, xauth, xwininfo, ImageMagick, Python con Pillow, FFmpeg con libx264 y Tesseract con inglés del sistema. Ejecútalo en un laboratorio aislado desde la raíz del proyecto. Ningún comando usa tu pantalla ni tus datos.
@@ -268,7 +265,7 @@ El programa de prueba prepara la instalación, dos buses privados y una pantalla
 
 ### Dos invitados de Flatpak
 
-Estas pruebas opcionales requieren un entorno de laboratorio aislado y la instalación desechable de `util/paquetes.py probar` en `build/flatpak/verificacion`. El comprobador solo acepta esa ubicación. No copies el perfil de Flatpak de un usuario real.
+Estas pruebas opcionales requieren un entorno de laboratorio aislado y la instalación desechable de `util/paquetes.py probar` en `build/flatpak/individual/verificacion`. El comprobador solo acepta esa ubicación. No copies el perfil de Flatpak de un usuario real.
 
 1. Prepara las herramientas verificadas de QEMU, SeaBIOS y Xvfb descritas en esta sección con `util/virtualizacion.py`. Usa una cuenta normal de prueba con UID 1000. Se necesitan GCC, `mke2fs`, espacio para dos imágenes ext4 nuevas por invitado y sus copias temporales. Los nombres de las máquinas deben estar libres.
 2. Añade a `build/debian/debs` los archivos de [flatpak-laboratorio.tsv](../terceros/flatpak-laboratorio.tsv) y [nucleo-debian.tsv](../terceros/nucleo-debian.tsv) con el nombre `<sha256>.deb`. Son entradas adicionales de laboratorio. Verifica los índices firmados de origen. El constructor coteja estos inventarios con los índices locales antes de extraer archivos concretos. Los ensayos no descargan paquetes.
@@ -284,6 +281,14 @@ unshare -cmfinp --mount-proc --keep-caps --propagation private /usr/bin/python3 
 ```
 
 La sonda de [permisos](../pruebas/cercas_flatpak.py) se coloca en otra carpeta dentro del invitado. El [recorrido final](../pruebas/invitado.py) usa la instalación original con `flatpak run --user`. La observación de red empieza en el lanzamiento de la aplicación. La máquina carece de interfaz externa. El ensayo no mide el rendimiento de un escritorio instalado. Si faltan los insumos o la emulación agota el tiempo, conserva el resultado como pendiente o fallo de análisis. No desactives las protecciones para completar el ensayo.
+
+#### Permisos parciales y tiempo de análisis
+
+Añade `--perfiles` a la creación de una máquina nueva para comprobar tres arranques adicionales del Flatpak instalado antes del recorrido completo. La primera vez no se concede ninguna carpeta, en la segunda se concede el origen en lectura y en la tercera también el catálogo. En cada caso se comprueba desde fuera el estado de la interfaz tras marcar la casilla de prueba, el código de salida, nueve archivos vigilados, la ausencia de catálogo y copias, y la huella privada del gestor. No se pulsa el botón de apertura. La traza de red detallada solo corresponde al recorrido completo.
+
+Usa `--traza --buscar` en otra máquina recién creada para probar la búsqueda independiente. Es incompatible con `--perfiles`. Concede al ejecutable instalado solo el origen en lectura. El verificador introduce dos consultas ficticias en la pantalla de 1340 × 855, deja ocultas las tarjetas y comprueba la lectura de los siete medios admitidos. Vigila aparte el documento, las dos exclusiones, el catálogo y el destino. Una geometría o tipografía inesperada puede invalidar la observación. Esta prueba evalúa el alcance del acceso y la interfaz. Para la relevancia de los resultados consulta las mediciones del informe.
+
+Para separar las limitaciones de tiempo de la emulación de un posible error funcional, repite el arranque en otra capa desechable con `probar-instrucciones` en vez de `probar`. QEMU usa una CPU virtual y su reloj de instrucciones. Se conservan el programa, sus límites y las pruebas de integridad. Registra el resultado por separado, sin deducir tiempos, precisión o rendimiento del equipo final. Un recorrido con errores de análisis puede comprobar las copias sin demostrar que el clasificador funciona.
 
 ### Interrupción del invitado durante una escritura
 

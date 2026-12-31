@@ -205,8 +205,8 @@ def packages():
                              "A full export must preserve all seven files."), 14, "#FFD485", BOLD, BODY-34)
     for i,(tag,title,body) in enumerate((
         ("FLATPAK", xlate("Instalar en tu cuenta", "Install for your account"),
-         xlate("Dos paquetes locales. Carpetas dedicadas, CPU y Landlock. Para Linux x86_64 con Flatpak. Sigue la página 2.",
-               "Two local bundles. Dedicated folders, CPU and Landlock. For x86_64 Linux with Flatpak. See page 9.")),
+         xlate("Un archivo con la IA. Solo las carpetas autorizadas. Para Linux x86_64 con Flatpak. Sigue la página 2.",
+               "One file includes the AI. Only explicitly granted folders. For x86_64 Linux with Flatpak. See page 9.")),
         ("PORTABLE", xlate("Extraer y abrir", "Extract and open"),
          xlate("Sin instalación. Elige carpetas locales independientes. En Arch Linux x86_64 empieza en la página 3.",
                "No installation. Choose separate local folders. For x86_64 Arch Linux, start on page 10.")))):
@@ -218,8 +218,8 @@ def packages():
         para(x+14, 406, body, w-28, 4, 11.6, 15.3)
     steps(518,[
         (xlate("Usa solo la muestra desechable", "Use the disposable sample only"),
-         xlate("PFS-Flatpak ya incluye la muestra. Para el portable, extrae Muestra-PenguinFrameSorter.tar.zst en privado. Evita carpetas compartidas o sincronizadas.",
-               "PFS-Flatpak includes the sample. For the portable build, extract Muestra-PenguinFrameSorter.tar.zst privately. Avoid shared or synced folders.")),
+         xlate("La muestra es opcional y va aparte. Para el ensayo usa Muestra-PenguinFrameSorter.tar.zst. Evita carpetas compartidas o sincronizadas.",
+               "The optional sample is distributed separately. For this trial use Muestra-PenguinFrameSorter.tar.zst. Avoid shared or synced folders.")),
         (xlate("Verifica antes de abrir o instalar", "Check before opening or installing"),
          xlate("Lee SEGURIDAD.md y AVISOS.md. Coteja SHA-256 con una referencia de confianza. Una suma suministrada junto al archivo no prueba por sí sola quién lo publicó.",
                "Read SAFETY.md and AVISOS.md. Compare SHA-256 with a trusted reference. A checksum delivered with a file cannot by itself establish the publisher.")),
@@ -233,45 +233,43 @@ def packages():
 
 
 def flatpak():
-    page(2, "FLATPAK", xlate("Instala sin conexión", "Install offline"),
-         xlate("Usa Flatpak de tu distribución, X11 o Xwayland local y Landlock ABI 5 o superior.",
-               "Use your distribution's Flatpak, local X11 or Xwayland and Landlock ABI 5 or later."))
-    label(LEFT, 172, xlate("En la carpeta con los dos paquetes verificados", "In the folder with both verified bundles"),
+    page(2, "FLATPAK", xlate("Un archivo para Linux", "One file for Linux"),
+         xlate("Requiere Flatpak, X11 o Xwayland local, Landlock ABI 5+ y Freedesktop 26.08.",
+               "Requires Flatpak, local X11 or Xwayland, Landlock ABI 5+ and Freedesktop 26.08."))
+    label(LEFT, 172, xlate("Instalar sin red con la plataforma ya disponible", "Install offline with the platform already present"),
           14, TEAL, BOLD)
-    para(LEFT, 192, xlate("Abre una terminal en esa carpeta. Lee cada petición antes de aceptar. Instala primero Base y después la aplicación. La tercera orden muestra los permisos.",
-                         "Open a terminal there. Read each prompt before accepting. Install Base first, then the app. The third command displays the permissions."), BODY, 2)
-    box(LEFT, 226, BODY, 92, INK, 7)
+    para(LEFT, 192, xlate("En la carpeta de descarga, comprueba la plataforma. Si falta, consulta FLATPAK.md. Instala el archivo verificado y revisa los permisos. Solo se espera X11.",
+                         "In the download folder, check for the platform. If missing, see FLATPAK.md. Install the verified file and check permissions. Expect only X11."), BODY, 2)
+    box(LEFT, 226, BODY, 84, INK, 7)
     for i,cmd in enumerate([
-        "flatpak install --user --bundle --no-related --no-deps ./PenguinFrameSorter-Base-1.0-dev-x86_64.flatpak",
+        "flatpak info --user org.freedesktop.Platform/x86_64/26.08",
         "flatpak install --user --bundle --no-related --no-deps ./PenguinFrameSorter-1.0-dev-x86_64.flatpak",
         "flatpak info --user --show-permissions local.pfsorter.PenguinFrameSorter//1.0-dev",
     ]):
-        label(LEFT+13, 249+i*25, cmd, 10.2, "#ECFFFC", PLAIN, BODY-26)
-    label(LEFT, 350, xlate("Tres carpetas dentro de ~/PenguinFrameSorter", "Three folders under ~/PenguinFrameSorter"),
+        label(LEFT+13, 249+i*22, cmd, 10.2, "#ECFFFC", PLAIN, BODY-26)
+    label(LEFT, 342, xlate("Autorizar solo la muestra en este inicio", "Grant access just to the sample for this run"),
           14, TEAL, BOLD)
-    para(LEFT, 371, xlate("Crea estas carpetas vacías en tu cuenta de prueba. Flatpak las monta al arrancar. Si ya hay datos, detente. Solo debe haber acceso a X11 y a estas tres ubicaciones.",
-                         "Create these empty folders in your test account. Flatpak mounts them at startup. Stop if they contain data. Expect access only to X11 and these three locations."), BODY, 2)
-    for i,(key,purpose) in enumerate((
-        ("Originales",xlate("Solo lectura. Copia aquí el contenido de 1 Recuento/origen.",
-                            "Read-only. Copy the contents of 1 Recuento/origen here.")),
-        ("Catalogos",xlate("Sin tilde. Permite conservar el progreso y reanudar.",
-                           "Keep this spelling. Stores the catalog so you can resume.")),
-        ("Copias",xlate("Destino vacío para la exportación opcional.",
-                        "Empty destination for the optional export.")))):
-        y=402+30*i
-        box(LEFT, y, BODY, 27, MIST if i==0 else "#EEF3F5", 3)
-        label(LEFT+12, y+18, key, 11.6, TEAL, BOLD, 110)
-        label(LEFT+124, y+18, purpose, 11, INK, PLAIN, BODY-132)
+    para(LEFT, 363, xlate("Extrae la muestra en tu carpeta personal. Crea Catalogos y Copias vacías dentro de Prueba PenguinFrameSorter. Sin permisos previos, inicia así. El origen va en lectura.",
+                         "Extract the sample into your home folder. Create empty Catalogos and Copias folders under Prueba PenguinFrameSorter. Start without prior grants. The source is read-only."), BODY, 2)
+    box(LEFT, 397, BODY, 92, MIST, 7)
+    for i,cmd in enumerate([
+        "flatpak run --user \\",
+        "  '--filesystem=~/Prueba PenguinFrameSorter/1 Recuento/origen:ro' \\",
+        "  '--filesystem=~/Prueba PenguinFrameSorter/Catalogos' \\",
+        "  '--filesystem=~/Prueba PenguinFrameSorter/Copias' \\",
+        "  local.pfsorter.PenguinFrameSorter//1.0-dev",
+    ]):
+        label(LEFT+14, 414+i*15, cmd, 10.7, INK, PLAIN, BODY-28)
     steps(522,[
-        (xlate("Abre la aplicación desde el menú", "Open the app from the menu"),
-         xlate("Verifica Flatpak, Sin red y Landlock. Usa Originales y Catalogos. Deja Solo en memoria desactivado. Confirma la muestra y pulsa Revisar carpetas.",
-               "Select English. Check Flatpak, offline status and Landlock. Choose Originales and Catalogos. Leave Memory only off. Confirm the sample and click Review folders.")),
-        (xlate("Excluye Familia y Privado", "Exclude Familia and Privado"),
-         xlate("Mantén Familia antigua. Pulsa Iniciar para toda la selección. Comprueba el recuento de la página 1. Los fallos de análisis deben aparecer protegidos.",
-               "Keep Familia antigua. Start the entire selection. Check the counts on page 8. Items that could not be analyzed must remain protected.")),
+        (xlate("Comprueba el origen y el catálogo", "Check the source and catalog"),
+         xlate("Verifica Flatpak, Sin red y Landlock. Revisa origen y catálogo. Deja Solo en memoria desactivado. Confirma la muestra y pulsa Revisar carpetas.",
+               "Select English. Check Flatpak, offline status, Landlock, source and catalog. Leave Memory only off. Confirm the sample and click Review folders.")),
+        (xlate("Excluye Lote y Reserva", "Exclude Lote and Reserva"),
+         xlate("Mantén Lote adicional. Pulsa Iniciar para toda la selección. Comprueba el recuento de la página 1. Los fallos de análisis deben aparecer protegidos.",
+               "Keep Lote adicional. Start the entire selection. Check the counts on page 8. Items that could not be analyzed must remain protected.")),
         (xlate("Simula antes de copiar", "Preview before copying"),
-         xlate("Selecciona Copias. Para esta muestra incluye la rama privada. Simula, revisa el árbol y confirma por separado. Espera 7 medios verificados y 0 pendientes.",
-               "Choose Copias. Include private items for this sample. Preview, check the tree and confirm separately. Expect 7 verified media files and 0 pending."))])
+         xlate("Comprueba el destino Copias. Para esta muestra incluye la rama privada. Simula, revisa el árbol y confirma por separado. Espera 7 medios verificados y 0 pendientes.",
+               "Check the Copias destination. Include private items for this sample. Preview, check the tree and confirm separately. Expect 7 verified media files and 0 pending."))])
     note(711,xlate("Las copias conservan la información privada", "Copies retain private data"),
          xlate("Las copias quedan sin cifrar. Revisa los atributos en Informes. FLATPAK.md explica cómo desinstalar y conservar datos. Portable en las páginas 3 a 6. Búsqueda en la 7.",
                "Output is unencrypted. Check attribute differences in Reports. See FLATPAK.md for removal while keeping data. Portable on pages 10 to 13. Search on page 14."),True)
@@ -290,8 +288,8 @@ def search():
            xlate("Abre Buscar con IA, elige el origen de la primera prueba y escribe «montañas al atardecer». Revisa las exclusiones antes de empezar. En Flatpak, usa Originales.",
                  "Open AI search, select the first sample’s source and type “mountains at sunset”. Check exclusions before starting. Use Originales with Flatpak.")),
           (xlate("Excluye las dos carpetas de la prueba", "Exclude both test folders"),
-           xlate("Marca Familia y Privado. Deja incluida Familia antigua. Pulsa Buscar y confirma. Espera cinco fotos y dos vídeos analizados. El filtro puede mostrar menos resultados.",
-                 "Select Familia and Privado. Leave Familia antigua included. Click Search and confirm. Expect five photos and two videos analyzed. The filter may show fewer matches.")),
+           xlate("Marca Lote y Reserva. Deja incluida Lote adicional. Pulsa Buscar y confirma. Espera cinco fotos y dos vídeos analizados. El filtro puede mostrar menos resultados.",
+                 "Select Lote and Reserva. Leave Lote adicional included. Click Search and confirm. Expect five photos and two videos analyzed. The filter may show fewer matches.")),
           (xlate("Abre una vista o cambia la consulta", "Review one item or change your search"),
            xlate("Pulsa una tarjeta para ver la muestra y su ruta. Prueba «vídeos de círculos de colores». Editar exclusiones descarta el orden anterior. Cerrar búsqueda vacía la sesión.",
                  "Select a card to see the sample and relative path. Try “videos of colorful circles”. Edit exclusions discards the previous ranking. Close search clears the session."))],
@@ -302,10 +300,10 @@ def search():
 
 def spanish():
     flow(1, ("PORTABLE", "Prueba Penguin Frame Sorter",
-             "Prueba el organizador de fotos y vídeos con la muestra incluida. Deja tu archivo personal aparte."),
+             "Prueba el organizador con la muestra descargada por separado. Deja tu archivo personal aparte."),
          "portada", "Inicio en español. Cambia el idioma y el tema en la esquina inferior izquierda antes de abrir un catálogo.",
          [("Revisa la procedencia",
-           "Lee SEGURIDAD.md y AVISOS.md. Comprueba el SHA-256 del portátil y de la muestra con una referencia de confianza. Una suma por sí sola no acredita al autor."),
+           "Lee SEGURIDAD.md y AVISOS.md. Comprueba el SHA-256 del paquete y de la muestra con una referencia de confianza. Una suma por sí sola no acredita al autor."),
           ("Separa las carpetas",
            "Extrae el programa y la muestra por separado en un disco local privado, sin sincronización. Necesitas Linux x86_64, glibc 2.39 o posterior y una sesión local X11 o Xwayland."),
           ("Usa tu cuenta habitual",
@@ -315,11 +313,11 @@ def spanish():
 
     flow(2, ("1 RECUENTO", "Comprueba los duplicados",
              "Busca siete rutas de medios y cuatro contenidos distintos en la primera muestra."),
-         "exclusiones-ram", "Selección en memoria. Excluye Familia y Privado. Mantén incluida Familia antigua.",
+         "exclusiones-ram", "Selección en memoria. Excluye Lote y Reserva. Mantén incluida Lote adicional.",
          [("Elige 1 Recuento/origen y marca Solo en memoria",
            "Este modo descarta la sesión al salir y desactiva la exportación. Si no está disponible, detente o inicia la prueba con un catálogo guardado como se explica en la página 5."),
           ("Excluye dos carpetas",
-           "Confirma que usas la muestra desechable y pulsa Revisar carpetas. Con Ctrl elige Familia y Privado. Pulsa Excluir selección y comprueba las dos raíces excluidas."),
+           "Confirma que usas la muestra desechable y pulsa Revisar carpetas. Con Ctrl elige Lote y Reserva. Pulsa Excluir selección y comprueba las dos raíces excluidas."),
           ("Elige Toda la selección y pulsa Iniciar",
            "Repasa la confirmación. Deben aparecer 7 rutas, 4 contenidos distintos y 3 copias adicionales. La foto editada cuenta por separado. El documento se omite.")],
          ("Qué significa una coincidencia",
@@ -367,11 +365,11 @@ def in_english():
 
     flow(2, ("1 RECUENTO", "Count exact duplicates",
              "Check for seven media paths and four distinct items in the first sample."),
-         "exclusiones-ram", "Memory only. Exclude Familia and Privado. Keep Familia antigua in scope.",
+         "exclusiones-ram", "Memory only. Exclude Lote and Reserva. Keep Lote adicional in scope.",
          [("Select 1 Recuento/origen and choose Memory only",
            "In this mode, the session ends on exit and exports are disabled. If it is unavailable, stop or try a saved catalog as described on page 12."),
           ("Exclude two folders",
-           "Confirm that the sample is disposable and click Review folders. Hold Ctrl to select Familia and Privado. Choose Exclude selected and check for exactly two excluded roots."),
+           "Confirm that the sample is disposable and click Review folders. Hold Ctrl to select Lote and Reserva. Choose Exclude selected and check for exactly two excluded roots."),
           ("Choose Entire selection, then Start",
            "Review the confirmation. Expect 7 media paths, 4 distinct items and 3 extra copies. The edited photo counts separately. The text document is skipped.")],
          ("What counts as a match",

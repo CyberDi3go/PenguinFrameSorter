@@ -480,7 +480,7 @@ class Control:
         comprobar("_fd" not in q and "_bin" not in q)
         if op=="inicio":
             if recinto.FLATPAK:
-                return dict(self.info,inicio=recinto.BASE,menu="",carpetas_fp=recinto.CARPETAS,
+                return dict(self.info,inicio=recinto.CARPETAS[0],menu="",carpetas_fp=recinto.CARPETAS,
                             montadas_fp=[r in recinto.ACTIVAS for r in recinto.CARPETAS])
             return dict(self.info,inicio=self.hogar or "/",menu=self.menu)
         if op=="fin":
@@ -495,9 +495,10 @@ class Control:
         if op=="carpetas":
             comprobar(not self.pendientes,"REVISAR_RAICES")
             if recinto.FLATPAK:
-                vista=recinto.navegar(q["ruta"])
-                if vista is not None:
-                    return vista
+                # Flatpak grants specify exact roots. The directory tree
+                # only becomes available after opening that exact source.
+                recinto.comprobar_ruta(self.origen,0)
+                comprobar(type(q.get("ruta")) is str and debajo(q["ruta"],self.origen),"PERMISO")
             origen=None
             if self.origen and debajo(q["ruta"],self.origen):
                 origen=(self.origen,self.ids[self.origen])

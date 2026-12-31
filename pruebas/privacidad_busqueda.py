@@ -24,7 +24,7 @@ def correr(l,op,frases):
           "trace=write,writev,pwrite64,pwritev,pwritev2,execve,execveat,open,openat,openat2,creat,rename,renameat,renameat2,unlink,unlinkat,socketpair,socket,connect,bind,listen,accept,accept4",
           "-o","/proc/self/fd/"+str(fd),*l.orden]
     try:
-        cerradas=[l.fotos/x for x in ("Familia","Familia/Fondo/A","Familia/Fondo/A/oculta.JPG","Privado")]
+        cerradas=[l.fotos/x for x in ("Lote","Lote/Fondo/A","Lote/Fondo/A/oculta.JPG","Reserva")]
         with no_acceso(cerradas):
             r=subprocess.run(args,env=env,capture_output=True,pass_fds=(fd,),start_new_session=True,timeout=420)
         datos=os.pread(fd,os.fstat(fd).st_size,0)

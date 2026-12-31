@@ -15,8 +15,8 @@ En ambos casos se mantienen las exclusiones del perfil activo. Una búsqueda vis
 
 ## Prueba una búsqueda
 
-1. Abre **Buscar con IA** en el lateral. Prueba `playa al atardecer`, `perro junto al ordenador` o `vídeos de paisajes`. Una descripción breve de lo visible funciona mejor que una pregunta. No incluyas datos confidenciales. El modelo visual entiende mejor el inglés. Un vocabulario local adapta expresiones frecuentes del español. Si obtienes pocos resultados, prueba otras palabras o una frase breve en inglés.
-2. En **Buscar dentro de**, elige una carpeta concreta. En Flatpak debe estar dentro de `~/PenguinFrameSorter/Originales`. En el portable el selector comprueba la ruta local. Escribir una ruta no inicia la búsqueda.
+1. Abre **Buscar con IA** en el lateral. Prueba `playa al atardecer`, `paisaje urbano` o `vídeos de paisajes`. Una descripción breve de lo visible funciona mejor que una pregunta. No incluyas datos confidenciales. El modelo visual entiende mejor el inglés. Un vocabulario local adapta expresiones frecuentes del español. Si obtienes pocos resultados, prueba otras palabras o una frase breve en inglés.
+2. En **Buscar dentro de**, elige una carpeta concreta. En [Flatpak](FLATPAK.md) inicia con la ruta exacta en solo lectura y comprueba la ubicación mostrada. En el portable el selector comprueba la ruta local. Escribir una ruta no inicia la búsqueda.
 3. Pulsa **Revisar exclusiones**. Expande solo las ramas necesarias. Marca una carpeta o selecciona varias con Ctrl o Mayús y elige **Excluir selección**. Cada raíz excluye todo su contenido, a cualquier profundidad. Revisa la lista de la derecha. Por ejemplo, excluir `Archivo` deja incluida `Archivo antiguo`. El filtro del árbol solo busca entre las carpetas que has mostrado.
 4. Escoge el perfil de análisis y revisa el número de procesos. **Máxima precisión** examina más momentos por vídeo y puede añadir un encuadre central a las imágenes alargadas. Lleva más tiempo. Pulsa **Buscar** y confirma el alcance. Hasta ese momento solo se ha preparado la navegación, sin analizar imágenes.
 5. Observa los contadores durante el recorrido. **Pausa** detiene el avance entre pasos. Un lector ya iniciado puede terminar. Al reanudar, las posiciones pueden cambiar según se descubran coincidencias mejores.
@@ -30,12 +30,12 @@ Pulsa **Añadir rutas** y escribe o pega una carpeta por línea. Puedes indicar 
 En el primer ejercicio de la muestra puedes escribir estas tres líneas.
 
 ```text
-Familia
-Privado
-Familia/Fondo
+Lote
+Reserva
+Lote/Fondo
 ```
 
-Pulsa **Añadir a exclusiones**. Deben aparecer **dos raíces**. `Familia` ya protege `Familia/Fondo`. `Familia antigua` sigue incluida. Si quitas la exclusión superior, revisa y marca de nuevo las subcarpetas que quieras dejar fuera.
+Pulsa **Añadir a exclusiones**. Deben aparecer **dos raíces**. `Lote` ya protege `Lote/Fondo`. `Lote adicional` sigue incluida. Si quitas la exclusión superior, revisa y marca de nuevo las subcarpetas que quieras dejar fuera.
 
 - Se comprueban las raíces sin enumerar su interior. Si falla una raíz, no se aplica el lote. El límite es de 65.536 caracteres por entrada y hasta 4.096 carpetas, sujeto al tamaño total del perfil. Usa el árbol para nombres con caracteres especiales.
 - La lista final de la derecha determina las excepciones. En una búsqueda nueva sin catálogo debes revisarla en cada sesión. Al pasar directamente desde una colección abierta puedes conservar su origen y exclusiones. Se pide confirmación antes de cerrar la colección.
@@ -131,8 +131,8 @@ Both respect exclusions in the active profile. Visual search leaves labels alone
 
 ### Try a search
 
-1. Select **AI search** in the sidebar. Try `beach at sunset`, `dog next to a computer` or `videos of landscapes`. Describe what you can see in a few words. Avoid confidential details. CLIP generally works best in English. A local vocabulary covers common Spanish expressions. Rephrase in English if necessary.
-2. Under **Search within**, choose one folder. Flatpak uses folders under `~/PenguinFrameSorter/Originales`. The portable picker checks the local path. Typing a path does not start a search.
+1. Select **AI search** in the sidebar. Try `beach at sunset`, `cityscape` or `videos of landscapes`. Describe what you can see in a few words. Avoid confidential details. CLIP generally works best in English. A local vocabulary covers common Spanish expressions. Rephrase in English if necessary.
+2. Under **Search within**, choose one folder. In [Flatpak](FLATPAK.md#english) start with a single exact read-only path and check the folder shown. The portable picker checks the local path. Typing a path does not start a search.
 3. Click **Review exclusions**. Expand only the branches you need. Check a folder or select several with Ctrl or Shift and click **Exclude selected**. Each excluded root covers all its descendants. Check the list on the right. Excluding `Archive` leaves `Archive old` included. The tree filter looks only through folders you have displayed.
 4. Choose an analysis profile and check the process count. **High accuracy** samples more video moments and can add a central crop to wide or tall images. It takes longer. Click **Search** and confirm the scope. Until then the program prepares navigation without analyzing media.
 5. Watch the counters as the scan progresses. **Pause** takes effect between steps. Readers already running may finish. As more results arrive the order can change.
@@ -146,12 +146,12 @@ Click **Add paths** and type or paste one folder per line. Use paths relative to
 Try these three lines with the first sample.
 
 ```text
-Familia
-Privado
-Familia/Fondo
+Lote
+Reserva
+Lote/Fondo
 ```
 
-Click **Add to exclusions**. You should see **two roots**. `Familia` already covers `Familia/Fondo`. `Familia antigua` remains included. If you remove a parent exclusion, review and reselect any children you still want to omit.
+Click **Add to exclusions**. You should see **two roots**. `Lote` already covers `Lote/Fondo`. `Lote adicional` remains included. If you remove a parent exclusion, review and reselect any children you still want to omit.
 
 - The controller checks root identities without listing their contents. An invalid root prevents the entire batch from being applied. Enter up to 65,536 characters at once. The limit of 4,096 folders also depends on total profile size. Use the tree for names with special characters.
 - Review the final list on the right. A fresh search without a catalog starts with a new list. If switching directly from an open collection, you can keep its source and exclusions. You must confirm before closing the collection.
