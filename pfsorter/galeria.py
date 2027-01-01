@@ -346,8 +346,11 @@ class Galeria(QWidget):
         self.como.setToolTip(tr("Busca las fotos que más se parecen a la elegida."))
         self.marcar=boton(tr("Marcar…"),self.marcas)
         self.soltar=simbolo(boton("",self.quitar_seleccion,"plano"),"cerrar",tr("Quitar la selección"))
-        self.barra=panel(fila(self.seleccionadas,1,self.confirmar,self.negar,self.mover,self.ver,self.comparar,
-                              self.como,self.serie,self.marcar,self.soltar,espacio=6),estilo="flotante",margen=8)
+        self.barra=QFrame()
+        self.barra.setObjectName("flotante")
+        # Con el asistente abierto y la ventana pequeña no caben en una línea.
+        self.barra.setLayout(Renglones((self.seleccionadas,self.confirmar,self.negar,self.mover,self.ver,self.comparar,
+                                        self.como,self.serie,self.marcar,self.soltar)))
         self.barra.layout().setContentsMargins(16,7,8,7)
         self.anterior=simbolo(boton("",lambda:self.pagina(-1),"plano"),"atras",tr("Página anterior"))
         self.siguiente=simbolo(boton("",lambda:self.pagina(1),"plano"),"sigue",tr("Página siguiente"))
@@ -470,7 +473,11 @@ class Galeria(QWidget):
     def resizeEvent(self,ev):
         super().resizeEvent(ev)
         QTimer.singleShot(0,self.redimensionar)
+    def ajustar_tam(self):
+        # Con poco sitio sobra el tamaño de las miniaturas, no el texto de al lado.
+        self.tam.setVisible(bool(self.filas) and self.width()>=440)
     def redimensionar(self,*_):
+        self.ajustar_tam()
         # Qt reserva el ancho de la barra de desplazamiento al repartir las columnas.
         w=max(100,self.lista.maximumViewportSize().width()-self.lista.style().pixelMetric(QStyle.PM_ScrollBarExtent,None,self.lista.verticalScrollBar())-2)
         lado=int(w/max(1,w//self.tam.value()))
@@ -628,7 +635,7 @@ class Galeria(QWidget):
         self.aviso.clear()
         self.vacio.setVisible(not self.filas)
         self.lista.setVisible(bool(self.filas))
-        self.tam.setVisible(bool(self.filas))
+        self.ajustar_tam()
         for r in self.filas:
             item=QListWidgetItem()
             item.setData(Qt.UserRole,r)

@@ -224,8 +224,11 @@ class Bus:
             t,h,cuerpo=self.mensaje()
             self.avisos=[(h,cuerpo)] if t==4 else []
 
-    def elegir(self,i,ingles,ventana):
-        """Una carpeta o, con i=1, una sola foto. Nunca las dos cosas ni varias."""
+    def elegir(self,i,ingles,ventana,inicio):
+        """Una carpeta o, con i=1, una sola foto. Nunca las dos cosas ni varias.
+
+        The desktop remembers the last folder and complains if it is gone, so the
+        window always starts in one that exists. It grants nothing by itself."""
         titulo,aceptar=TITULOS[i]
         ficha="pfsorter"+os.urandom(12).hex()
         ruta=OBJETO+"/request/"+self.nombre[1:].replace(".","_")+"/"+ficha
@@ -236,7 +239,8 @@ class Bus:
         try:
             r,=self.llamar(SERVICIO,OBJETO,"org.freedesktop.portal.FileChooser","OpenFile","ssa{sv}",
                 "x11:%x"%ventana,titulo[ingles],{"handle_token":Variante("s",ficha),"modal":Variante("b",True),
-                "directory":Variante("b",i!=1),"accept_label":Variante("s",aceptar[ingles])})
+                "directory":Variante("b",i!=1),"accept_label":Variante("s",aceptar[ingles]),
+                "current_folder":Variante("ay",os.fsencode(inicio)+b"\0")})
             comprobar(r==ruta,"VENTANA")
             self.s.settimeout(None)
             estado,datos=self.esperar(ruta)
@@ -281,12 +285,13 @@ def servidor(sock):
                 return bus.mostrar(q["_fd"],q["ventana"])
             except (OSError,ValueError,LookupError,TypeError,struct.error):
                 comprobar(False,"VENTANA")
-        comprobar(q["op"]=="carpeta" and set(q)=={"op","i","ingles","ventana"} and type(q["i"]) is int and
+        comprobar(q["op"]=="carpeta" and set(q)=={"op","i","ingles","ventana","inicio"} and type(q["i"]) is int and
                   q["i"] in (0,1,2) and type(q["ingles"]) is bool and type(q["ventana"]) is int and
-                  0<q["ventana"]<1<<32,"SELECCION")
+                  0<q["ventana"]<1<<32 and type(q["inicio"]) is str and q["inicio"].startswith("/") and
+                  "\0" not in q["inicio"] and len(os.fsencode(q["inicio"]))<4096,"SELECCION")
         comprobar(bus is not None,"VENTANA")
         try:
-            return bus.elegir(q["i"],q["ingles"],q["ventana"])
+            return bus.elegir(q["i"],q["ingles"],q["ventana"],q["inicio"])
         except (OSError,ValueError,LookupError,TypeError,struct.error):
             comprobar(False,"VENTANA")
     atender(sock,resolver)

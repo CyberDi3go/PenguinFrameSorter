@@ -42,6 +42,7 @@ Icon={ID}
 Terminal=false
 Categories=Graphics;Photography;
 StartupNotify=false
+StartupWMClass={ID}
 """)
     subprocess.run(["/usr/bin/desktop-file-validate",escritorio],check=True)
     print("Flatpak · metadatos, icono y entrada de menú revisados")

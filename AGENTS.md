@@ -54,6 +54,7 @@ Los nombres internos están en español. Rutas relativas a `pfsorter/` salvo que
 | `ordenar.py`, `mover.py` | Ordenar en la misma carpeta: plan y diario, y el único proceso que mueve | Organize in place: plan and journal, and the only process that moves |
 | `estadisticas.py`, `guardar_txt.py` | Informe voluntario en intervalos, sin datos personales | Optional report in ranges, no personal data |
 | `interfaz.py`, `seleccion.py`, `carpetas.py`, `galeria.py`, `visor.py`, `dialogos.py` | Ventana, inicio, cuadrícula, visor y diálogos | Window, start page, grid, viewer and dialogs |
+| `puntero.py` | Punteros del ratón propios, con el tamaño del escritorio | Own mouse pointers, at the size the desktop sets |
 | `estilo.py`, `paleta.py`, `simbolos.py`, `papirus.py`, `emblema.py` | Colores, tamaños, iconos y logotipo | Colors, sizes, icons and logo |
 | `idioma.py`, `ingles.py` | Traducción | Translation |
 | `util/insumos.py`, `reconstruir.py`, `portable.py`, `paquetes.py` | Preparar, compilar y empaquetar | Stage, build and package |

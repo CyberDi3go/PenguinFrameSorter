@@ -328,7 +328,6 @@ class ResultadosIA(QWidget):
             b.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
             b.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
             b.setMinimumSize(124,76)
-            b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _,j=i:self.ver(j))
             self.tarjetas.append(b)
             mosaico.addWidget(b,i//4,i%4)

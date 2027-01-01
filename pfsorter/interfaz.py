@@ -3,6 +3,7 @@ import sys
 import os
 from base import B,vigencia,comprobar
 from estilo import *
+import puntero
 from base import recinto
 from conceptos import CHARLA,SIN_TARJETA
 from seleccion import Portada,Alcance,Selector
@@ -12,6 +13,7 @@ from conversacion import Conversacion
 from dialogos import Ordenar,Mudanza,Simulacion,Informe,Etiquetas,Personas,Rendimiento
 
 VERSION="2.0"
+APLICACION="local.pfsorter.PenguinFrameSorter"
 
 class Trabajo(QWidget):
     """Una frase, una barra y el tiempo que falta. Lo técnico, bajo demanda."""
@@ -136,7 +138,6 @@ class Muestra(QAbstractButton):
         self.setFixedSize(46,46)
         self.setToolTip(ayuda)
         self.setAccessibleName(ayuda)
-        self.setCursor(Qt.PointingHandCursor)
         self.clicked.connect(lambda _:funcion())
     def paintEvent(self,_):
         p=QPainter(self)
@@ -1083,8 +1084,14 @@ def vigilar_escala(w):
 
 def mostrar_interfaz(sock,fallo,ajustes={}):
     preparar_pantalla()
-    app=QApplication(["PenguinFrameSorter"])
+    # El escritorio une la ventana con su icono por este nombre, el mismo que
+    # declara el acceso del menú. Sin él no deja fijarla en la barra.
+    app=QApplication([APLICACION])
+    app.setDesktopFileName(APLICACION)
     tamano_inicial(app,ajustes.get("zoom",0))
+    if app.primaryScreen() is not None:
+        puntero.preparar(puntero.del_escritorio(),escala_propia(app.primaryScreen()),
+                         escala_escritorio(app.primaryScreen())/100)
     elegir_idioma(ajustes.get("idioma","es"))
     app.setApplicationName("Penguin Frame Sorter")
     app.setOrganizationName("Penguin Frame Sorter")

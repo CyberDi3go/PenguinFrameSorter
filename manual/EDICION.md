@@ -6,7 +6,7 @@
 
 ### Qué es esta edición
 
-- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0` para que se actualice encima de las anteriores. Revisión OSTree `9435eb52caf6e39a892ab0762e6ff946badfb65a7a251cd27e5f7a676e14bf0b`.
+- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0` para que se actualice encima de las anteriores. Revisión OSTree `1c7907ac25c93f32ea955de7931b4c3f71489549d08a70d40641ac44e897c2bd`.
 - [Suma del archivo](../terceros/flatpak-2.0.sha256) · [Inventario SPDX](../terceros/flatpak-2.0.spdx.json) · [Huellas internas](../terceros/publicacion-2.0.sha256) · [Cómo reconstruirla](RECONSTRUIR.md).
 - Usa el procesador y, si hay una AMD compatible, la tarjeta gráfica. Permisos permanentes: `x11`, `dri` y `~/.penguinFrameSorter`.
 
@@ -30,6 +30,16 @@ Con imágenes sintéticas o públicas. Nunca con una colección personal.
 | Paquete instalado | Instalado desde el mismo archivo `.flatpak` que se publica y probado en Debian 13 y Arch Linux. `flatpak_nativo` analiza, copia 7 de 7 archivos verificados, recupera el progreso al reabrir y no hace ninguna llamada de red. Con el selector de carpetas del escritorio se ordenaron 19 archivos en la misma carpeta, se deshizo y volvieron idénticos. El asistente buscó, movió a una carpeta nueva y deshizo. |
 
 Resultados literales en [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) y [examen-2-0.txt](../pruebas/evidencia/examen-2-0.txt).
+
+### Corregido en la segunda compilación
+
+La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huellas de la primera están en `terceros/historico/` con el nombre `2.0-inicial`.
+
+- **Catálogo de la 1.0.1.** Al abrir una carpeta ya analizada con la 1.0.1 salía el error PERMISO. El proceso que trae ese catálogo cambiaba el nombre de una carpeta y su propia barrera lo impide. Ahora solo cambia nombres de archivos. La barrera es la misma y lo comprueba `traslado`, que no existía.
+- **Barra de GNOME.** La ventana y el acceso del menú comparten nombre y ya se puede fijar.
+- **Puntero.** La app dibuja los suyos con el tamaño del escritorio. Sin los temas del equipo, que no puede leer, salían minúsculos.
+- **Ventana de carpetas.** Empieza siempre en una que existe. Antes el escritorio avisaba de un error si la última ya no estaba.
+- **Botones cortados** al abrir el asistente en una ventana estrecha. El puntero, el nombre de la ventana y estos botones los comprueba ahora `escritorio`.
 
 ### Expectativas que han cambiado
 
@@ -58,7 +68,7 @@ La IA se equivoca a veces. No borres un original por lo que diga la aplicación 
 
 ### What this edition is
 
-- Application `local.pfsorter.PenguinFrameSorter`, branch `1.0` so it updates earlier versions in place. OSTree revision `9435eb52caf6e39a892ab0762e6ff946badfb65a7a251cd27e5f7a676e14bf0b`.
+- Application `local.pfsorter.PenguinFrameSorter`, branch `1.0` so it updates earlier versions in place. OSTree revision `1c7907ac25c93f32ea955de7931b4c3f71489549d08a70d40641ac44e897c2bd`.
 - [File checksum](../terceros/flatpak-2.0.sha256) · [SPDX inventory](../terceros/flatpak-2.0.spdx.json) · [Internal checksums](../terceros/publicacion-2.0.sha256) · [How to rebuild it](RECONSTRUIR.md#english).
 - It uses the processor and, with a compatible AMD card, the graphics card. Permanent permissions: `x11`, `dri` and `~/.penguinFrameSorter`.
 
@@ -82,6 +92,16 @@ With synthetic or public images. Never with a personal collection.
 | Installed package | Installed from the same published `.flatpak` file and tested on Debian 13 and Arch Linux. `flatpak_nativo` analyzes, copies 7 of 7 verified files, resumes saved progress when reopened and makes no network calls. Through the desktop folder picker, 19 files were organized in the same folder, undone and returned identical. The assistant searched, moved to a new folder and undid it. |
 
 Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [examen-2-0.txt](../pruebas/evidencia/examen-2-0.txt).
+
+### Fixed in the second build
+
+2.0 was built again before being published, under the same number. The checksums of the first build are in `terceros/historico/` as `2.0-inicial`.
+
+- **1.0.1 catalog.** Opening a folder already analyzed with 1.0.1 stopped with the PERMISO error. The process that brings that catalog over renamed a folder, which its own barrier forbids. Now it only renames files. The barrier is the same, and `traslado`, which did not exist, checks it.
+- **GNOME dash.** The window and the menu entry share a name, so the app can be pinned.
+- **Mouse pointer.** The app draws its own at the size the desktop sets. Without the computer's themes, which it cannot read, they were tiny.
+- **Folder window.** It always starts in a folder that exists. The desktop used to show an error if the last one was gone.
+- **Clipped buttons** when the assistant is open in a narrow window. `escritorio` now checks these buttons, the pointer and the window name.
 
 ### Expectations that changed
 

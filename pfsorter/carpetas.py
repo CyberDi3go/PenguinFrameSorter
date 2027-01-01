@@ -95,7 +95,6 @@ class Cuadricula(QListWidget):
         self.setGridSize(CELDA)
         self.setItemDelegate(Dibujante(self))
         self.viewport().setAttribute(Qt.WA_Hover)
-        self.viewport().setCursor(Qt.PointingHandCursor)
         self.itemClicked.connect(self.abrir)
         self.pausa=QTimer(self)
         self.pausa.setSingleShot(True)
@@ -173,7 +172,6 @@ class Enlace(QPushButton):
     def __init__(self,titulo,detalle,dibujo,funcion):
         super().__init__()
         self.setObjectName("enlace")
-        self.setCursor(Qt.PointingHandCursor)
         self.setAutoDefault(False)
         self.setAccessibleName(titulo)
         self.cuenta=etiqueta("","menor")

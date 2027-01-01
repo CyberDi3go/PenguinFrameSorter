@@ -21,6 +21,7 @@ from idioma import tr,nombre_categoria,en_ingles,elegir_idioma,decimal
 from paleta import color,tema,tema_claro,hoja,OSCURO,CLARO,NEGRO
 from simbolos import pintar,icono as dibujo_icono
 from emblema import TRAZOS
+from puntero import vestir
 
 # These errors invalidate a page even when it came from an asynchronous
 # thumbnail, comparison, or video request. Never retain the previous image.
@@ -399,7 +400,6 @@ def boton(texto,funcion=None,estilo="",nombre=""):
     b.setObjectName(estilo)
     if nombre:
         b.setProperty("qa",nombre)
-    b.setCursor(Qt.PointingHandCursor)
     b.setAutoDefault(False)
     if funcion:
         b.clicked.connect(lambda _:funcion())
@@ -419,6 +419,72 @@ def caja(items=(),horizontal=False,margen=0,espacio=10):
         elif i is not None:
             layout.addWidget(i)
     return layout
+
+class Renglones(QLayout):
+    """Botones en fila que pasan al renglón siguiente cuando no caben.
+
+    El primero ocupa el hueco que sobra en el suyo. Los ocultos no cuentan."""
+    def __init__(self,widgets,espacio=6):
+        super().__init__()
+        self.piezas=[]
+        self.setSpacing(espacio)
+        for w in widgets:
+            self.addWidget(w)
+    def addItem(self,i):
+        self.piezas.append(i)
+    def count(self):
+        return len(self.piezas)
+    def itemAt(self,i):
+        return self.piezas[i] if 0<=i<len(self.piezas) else None
+    def takeAt(self,i):
+        return self.piezas.pop(i) if 0<=i<len(self.piezas) else None
+    def expandingDirections(self):
+        return Qt.Orientations(Qt.Horizontal)
+    def hasHeightForWidth(self):
+        return True
+    def heightForWidth(self,ancho):
+        return self.colocar(QRect(0,0,ancho,0),False)
+    def setGeometry(self,r):
+        super().setGeometry(r)
+        self.colocar(r,True)
+    def sizeHint(self):
+        v=[i.sizeHint() for i in self.piezas if not i.isEmpty()]
+        m=self.contentsMargins()
+        return QSize(sum(s.width() for s in v)+self.spacing()*max(0,len(v)-1)+m.left()+m.right(),
+                     max((s.height() for s in v),default=0)+m.top()+m.bottom())
+    def minimumSize(self):
+        v=[i.sizeHint() for i in self.piezas if not i.isEmpty()]
+        m=self.contentsMargins()
+        return QSize(max((s.width() for s in v),default=0)+m.left()+m.right(),
+                     max((s.height() for s in v),default=0)+m.top()+m.bottom())
+    def colocar(self,r,mover):
+        m,e=self.contentsMargins(),self.spacing()
+        ancho=r.width()-m.left()-m.right()
+        lineas=[[]]
+        usado=0
+        for i in self.piezas:
+            if i.isEmpty():
+                continue
+            s=i.sizeHint()
+            if lineas[-1] and usado+e+s.width()>ancho:
+                lineas.append([])
+                usado=0
+            usado+=s.width()+(e if lineas[-1] else 0)
+            lineas[-1].append((i,s))
+        y=r.y()+m.top()
+        for linea in lineas:
+            alto=max((s.height() for _,s in linea),default=0)
+            libre=ancho-sum(s.width() for _,s in linea)-e*max(0,len(linea)-1)
+            x=r.x()+m.left()
+            for n,(i,s) in enumerate(linea):
+                w=min(s.width(),ancho)
+                if n==0 and i is self.piezas[0]:
+                    w+=max(0,libre)
+                if mover:
+                    i.setGeometry(QRect(x,y+(alto-s.height())//2,w,s.height()))
+                x+=w+e
+            y+=alto+e
+        return y-e-r.y()+m.bottom()
 
 def fila(*args,espacio=9):
     return caja(args,True,espacio=espacio)
@@ -759,15 +825,22 @@ def tamano_inicial(app,elegido=0):
         return
     _fijar(pantalla,ideal(pantalla))
 
-def ideal(pantalla):
-    """El tamaño que corresponde a la escala del escritorio en esa pantalla.
-    Se descuenta el factor propio para poder volver a él en cualquier momento."""
-    propio=pantalla.devicePixelRatio()/_factor
+def escala_propia(pantalla):
+    """La escala que el escritorio comunica, sin el factor de esta aplicación."""
+    return pantalla.devicePixelRatio()/_factor
+
+def escala_escritorio(pantalla):
+    """Porcentaje. Se descuenta el factor propio para poder volver a él en cualquier momento."""
+    propio=escala_propia(pantalla)
     real=pantalla.devicePixelRatio()
     z=pantalla.availableGeometry()
     # Muchos escritorios no comunican su escala a X11. En una pantalla de 4K
     # sin ese dato, la letra de 13 píxeles no se puede leer.
-    justo=propio*100 if propio>=1.1 else 150 if min(z.width(),z.height())*real>=1900 else 100
+    return propio*100 if propio>=1.1 else 150 if min(z.width(),z.height())*real>=1900 else 100
+
+def ideal(pantalla):
+    """El tamaño que corresponde a la escala del escritorio en esa pantalla."""
+    justo=escala_escritorio(pantalla)
     return min(tamanos(pantalla),key=lambda k:(abs(k-justo),k))
 
 def cambiar_tamano(ventana,pct):
@@ -816,6 +889,8 @@ def ajustar_ventana(obj):
 
 class SinPortapapeles(QObject):
     def eventFilter(self,obj,ev):
+        if ev.type() in (QEvent.Polish,QEvent.CursorChange):
+            vestir(obj)
         if ev.type()==QEvent.Show and isinstance(obj,(QMainWindow,QDialog)) and obj.isWindow():
             ajustar_ventana(obj)
         if ev.type()==QEvent.KeyPress and (ev.matches(QKeySequence.Copy) or

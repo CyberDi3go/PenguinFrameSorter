@@ -6,7 +6,7 @@ base=Path(__file__).resolve().parents[1]
 conjuntos={"basicas":["primer_muro","test_muros","test_fallos","mudanza","ordenar","ordenes","consultas","caso_b","metadatos","color","clasificador","ensayo","detencion","cortes","progreso"],
      "contenidos":["matriz","animaciones","multipagina","codigos","calidad","rostros","reserva","medidas","perfiles","rafagas"],
      "carpetas":["carpetas"],
-     "interfaz":["selector","tamanos","gui --sonda","gui --muestra","gui --memoria","gui --fallo","gui --interrumpir"],
+     "interfaz":["selector","escritorio","tamanos","gui --sonda","gui --muestra","gui --memoria","gui --fallo","gui --interrumpir"],
      "ingles":["idiomas","gui --sonda --ingles","gui --muestra --ingles","gui --memoria --ingles","privados --ingles"],
      "privacidad":["canal","aislamiento","precarga","catalogo","texto","demora","memoria","privados"],
      "pantallas":["superficies --ajuste","superficies --pequenas","superficies",
@@ -14,7 +14,7 @@ conjuntos={"basicas":["primer_muro","test_muros","test_fallos","mudanza","ordena
      "variantes":["variantes"],"escala":["escala","volumen"],"ficheros":["cien_mil"],"grande":["grande","duracion"],
      "ejemplos":["ejemplos"],"camaras":["camaras"],
      "git":["git_local"],
-     "flatpak":["conversor","contexto_flatpak","paquetes_local","protecciones","resumen_local"],"grafica":["grafica"],"movimiento":["movimiento"],
+     "flatpak":["conversor","traslado","contexto_flatpak","paquetes_local","protecciones","resumen_local"],"grafica":["grafica"],"movimiento":["movimiento"],
      "busqueda":["vocabulario","busqueda_ram","exclusiones","buscador","privacidad_busqueda","gui --buscar","gui --buscar --ingles"],
      "breves":["breves"],
      "etiquetas":["gui --etiquetas","gui --etiquetas --ingles",
@@ -27,7 +27,7 @@ def prueba(entrada):
     aislado=["/usr/bin/unshare","-cmfinp","--mount-proc","--keep-caps","--propagation","private"]
     programa=["/usr/bin/python3","-B","pruebas/"+modulo+".py"]
     if modulo in ("primer_muro","test_muros","test_fallos","mudanza","ordenes","color","volumen","consultas","carpetas","idiomas","canal","clasificador",
-                  "agrupaciones","selector","vocabulario","git_local","contexto_flatpak","busqueda_ram","paquetes_local","protecciones","resumen_local","conversor"):
+                  "agrupaciones","selector","vocabulario","git_local","contexto_flatpak","busqueda_ram","paquetes_local","protecciones","resumen_local","conversor","traslado"):
         return aislado+programa
     return aislado+programa+["build/Ensayo/PenguinFrameSorter"]+arg
 

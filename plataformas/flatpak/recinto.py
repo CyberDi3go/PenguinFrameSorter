@@ -276,6 +276,19 @@ def visible(p):
     return p
 
 
+def partida():
+    """Where the desktop window starts: next to the chosen photos, or at home.
+
+    Only a folder known to exist. A name the desktop remembers may be gone.
+    """
+    p=CARPETAS[0]
+    if p in ACTIVAS and os.path.isdir(p):
+        cerca=visible(p).rpartition("/")[0]
+        if sitio_valido(cerca):
+            return cerca
+    return HOGAR if HOGAR.startswith("/") else "/"
+
+
 def interna(p):
     from rutas import debajo
     if type(p) is str:
@@ -332,20 +345,27 @@ def preparar_catalogo():
         os.close(fd)
 
 
+LIBRO="Catalogo PenguinFrameSorter"
+# Copias a medio hacer de un catálogo anterior. «.traslado» es la de la primera 2.0.
+RESTOS=(".traslado-base",".traslado-diario")
+RESTO_ANTIGUO=".traslado"
+
+
 def heredado():
     """A catalog of 1.0.1 for this source that has not been brought here yet."""
     p=CARPETAS[1]
     if _ANTERIOR is None or not p.startswith(PROPIO+"/"):
         return ""
-    antes=PRIVADA+"/Catalogos/"+p[len(PROPIO)+1:]
-    base="/Catalogo PenguinFrameSorter"
-    return antes+base if os.path.isfile(antes+base+"/memoria.sqlite") and not os.path.lexists(p+base) else ""
+    antes=PRIVADA+"/Catalogos/"+p[len(PROPIO)+1:]+"/"+LIBRO
+    return antes if os.path.isfile(antes+"/memoria.sqlite") and not os.path.lexists(p+"/"+LIBRO+"/memoria.sqlite") else ""
 
 
 def mudanza(sock,antes,nuevo):
     """Copy one closed catalog. A role with these two folders and nothing else.
 
-    The old one stays as it was. An interrupted copy never takes the final name.
+    The old one stays as it was. The rules of this role cannot rename a folder,
+    so each file is copied under a temporary name and renamed in its own folder.
+    The database goes last. Until it is there, the whole copy is done again.
     """
     import fcntl
     from base import B,DIR,RUTA,comprobar,cerrar,enviar,proteger
@@ -353,27 +373,51 @@ def mudanza(sock,antes,nuevo):
     proteger(lectura=False)
     with cerrar(os.open(antes,DIR)) as a,cerrar(os.open(nuevo,RUTA|os.O_DIRECTORY)) as b:
         fcntl.flock(a,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        nombres=os.listdir(a)
-        comprobar(set(nombres)<={"memoria.sqlite","memoria.sqlite-journal"},"CATALOGO")
-        # Los restos de una copia cortada tienen nombre propio y se rehacen.
-        temporal=".traslado"
+        base,diario="memoria.sqlite","memoria.sqlite-journal"
+        nombres=set(os.listdir(a))
+        comprobar(base in nombres and nombres<={base,diario},"CATALOGO")
         try:
-            os.mkdir(temporal,0o700,dir_fd=b)
+            os.mkdir(LIBRO,0o700,dir_fd=b)
         except FileExistsError:
             pass
-        with cerrar(os.open(temporal,DIR,dir_fd=b)) as t:
-            for n in nombres:
+        with cerrar(os.open(LIBRO,DIR,dir_fd=b)) as t:
+            comprobar(os.fstat(t).st_uid==os.getuid() and set(os.listdir(t))<={diario,*RESTOS},"CATALOGO")
+            for n in os.listdir(t):
+                os.unlink(n,dir_fd=t)
+            for n,temporal in zip((base,diario),RESTOS):
+                if n not in nombres:
+                    continue
                 with cerrar(os.open(n,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=a)) as x, \
-                     cerrar(os.open(n,os.O_WRONLY|os.O_CREAT|os.O_TRUNC|os.O_NOFOLLOW|os.O_CLOEXEC,0o600,dir_fd=t)) as y:
+                     cerrar(os.open(temporal,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600,dir_fd=t)) as y:
                     comprobar(stat.S_ISREG(os.fstat(x).st_mode) and os.fstat(x).st_uid==os.getuid(),"CATALOGO")
                     while bloque:=os.read(x,1<<20):
                         while bloque:
                             bloque=bloque[os.write(y,bloque):]
                     os.fsync(y)
                     comprobar(os.fstat(x).st_size==os.fstat(y).st_size,"CATALOGO")
+            if diario in nombres:
+                os.rename(RESTOS[1],diario,src_dir_fd=t,dst_dir_fd=t)
+                os.fsync(t)
+            os.rename(RESTOS[0],base,src_dir_fd=t,dst_dir_fd=t)
             os.fsync(t)
-        os.rename(temporal,"Catalogo PenguinFrameSorter",src_dir_fd=b,dst_dir_fd=b)
     enviar(sock,{"hecho":True})
+
+
+def vaciar_resto(raiz):
+    """Empty the unfinished copy left by the first 2.0. It is our own duplicate.
+
+    The folder itself stays, since no role here may remove one.
+    """
+    from base import DIR,cerrar,comprobar
+    try:
+        fd=os.open(RESTO_ANTIGUO,DIR|os.O_NOFOLLOW,dir_fd=raiz)
+    except FileNotFoundError:
+        return
+    with cerrar(fd):
+        nombres=os.listdir(fd)
+        comprobar(set(nombres)<={"memoria.sqlite","memoria.sqlite-journal"},"ESPACIO_PROPIO")
+        for n in nombres:
+            os.unlink(n,dir_fd=fd)
 
 
 VALORES={"tema":("oscuro","claro","negro"),"idioma":("es","en"),"zoom":(0,100,125,150,175,200,250,300),
@@ -696,7 +740,7 @@ def espacio_propio(modo,fd):
         inicial=huella(os.fstat(raiz))
         for i,entrada in enumerate(lista):
             nombre=entrada.name
-            comprobar(i<4096 and (nombre in ("Catalogo PenguinFrameSorter","Informes PenguinFrameSorter") if modo==CATALOGO
+            comprobar(i<4096 and (nombre in (LIBRO,"Informes PenguinFrameSorter",RESTO_ANTIGUO) if modo==CATALOGO
                       else re.fullmatch("PenguinFrameSorter-[0-9a-f]{24}",nombre)),"ESPACIO_PROPIO")
             t=entrada.stat(follow_symlinks=False)
             comprobar(stat.S_ISDIR(t.st_mode) and t.st_uid==os.getuid() and

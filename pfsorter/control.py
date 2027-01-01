@@ -94,7 +94,7 @@ def acceso_menu(sock,fd,quitar,ruta):
           "Comment[es]=Catálogo local y copias verificadas\nTerminal=false\n"
           'Exec="'+ruta+'/PenguinFrameSorter"\nIcon='+ruta+'/nucleo/PenguinFrameSorter.svg\n'
           'Categories=Graphics;Photography;\n'
-          "StartupNotify=false\n").encode("utf-8")
+          "StartupNotify=false\nStartupWMClass=local.pfsorter.PenguinFrameSorter\n").encode("utf-8")
     if quitar:
         with cerrar(os.open(NOMBRE_LANZADOR,SOLO|NA)) as f:
             t=os.fstat(f)
@@ -817,13 +817,13 @@ def supervisar(s_gui,analista,datos,auth,ventanas,vigiladas):
                         copias.append(pid)
                         r={"_fd":sub.detach()}
                     elif q["op"]=="foto":
-                        r=pedir(ventanas,"carpeta",i=1,ingles=q["ingles"],ventana=q["ventana"])
+                        r=pedir(ventanas,"carpeta",i=1,ingles=q["ingles"],ventana=q["ventana"],inicio=recinto.partida())
                         if not r.get("cancelado"):
                             x=r["ruta"].rpartition(".")[2].lower()
                             r={"_fd":recinto.abrir_foto(r["ruta"]),"extension":x if x.isalnum() and len(x)<8 else ""}
                     else:
                         comprobar(q["op"]=="elegir" and q["i"] in (0,2),"SELECCION")
-                        r=pedir(ventanas,"carpeta",i=q["i"],ingles=q["ingles"],ventana=q["ventana"])
+                        r=pedir(ventanas,"carpeta",i=q["i"],ingles=q["ingles"],ventana=q["ventana"],inicio=recinto.partida())
                         if not r.get("cancelado"):
                             recinto.conceder(q["i"],r["ruta"])
                             r={"ruta":recinto.CARPETAS[q["i"]]}

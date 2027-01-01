@@ -63,7 +63,6 @@ Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de proce
 - Probar el motor de la tarjeta en varias AMD físicas.
 - Que `calidad` pase entera. Un dibujo de comida se queda en Dibujos y no enseña Comida como tema posible.
 - Ideas para acertar más, todas sin medir. Aprender mejor de las correcciones, revisar las dudosas por bloques parecidos, señalar las ya colocadas que no encajan en su carpeta y un modo lento en el que una IA mayor repase todas.
-- Con el asistente abierto y la ventana por debajo de unos 1.300 píxeles de ancho, los botones de las fotos elegidas se cortan. Solo afecta al aspecto.
 - Windows. Lo de `plataformas/windows/` es solo un experimento y no abre fotos.
 
 ## English
@@ -127,5 +126,4 @@ Flatpak gives the card to the whole app or to nobody. So every other process los
 - Test the graphics engine on several physical AMD cards.
 - Make `calidad` pass completely. A drawing of food stays in Drawings and Food is not offered as a possible topic.
 - Ideas for better accuracy, none measured yet. Learn more from corrections, review doubtful photos in similar groups, point out filed photos that do not fit their folder, and a slow mode where a larger AI looks at every photo again.
-- With the assistant open and the window narrower than about 1,300 pixels, the buttons for selected photos are clipped. It only affects the look.
 - Windows. `plataformas/windows/` is only an experiment and opens no photos.

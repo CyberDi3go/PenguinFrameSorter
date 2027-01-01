@@ -170,6 +170,7 @@ def iniciar_privado(raiz):
         recinto.datos(raiz,recinto.CATALOGO)
         with cerrar(os.open(".",DIR|NA)) as raiz_privada:
             recinto.espacio_propio(recinto.CATALOGO,raiz_privada)
+            recinto.vaciar_resto(raiz_privada)
     else:
         encerrar(raiz)
     carpeta="Catalogo PenguinFrameSorter"
@@ -212,6 +213,11 @@ class Almacen:
         self.archivo="memoria.sqlite"
         permitido={self.archivo,self.archivo+"-journal"}
         presentes=os.listdir(".")
+        if recinto.FLATPAK and "memoria.sqlite" not in presentes:
+            # Una copia que no acabó, de un catálogo anterior que ya no está.
+            for k in set(presentes)&set(recinto.RESTOS):
+                os.unlink(k)
+                presentes.remove(k)
         for k in presentes:
             comprobar(k in permitido,"CATALOGO")
             seguro(os.stat(k,follow_symlinks=False))
