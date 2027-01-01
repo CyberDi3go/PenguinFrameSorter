@@ -59,8 +59,10 @@ ANTERIORES={"assets/PenguinFrameSorter.svg":("3371fdf985566f3ae807e524deb9726d2a
                                              "67eba0c7c77d62628a371c53043ebfeeb0178f2773b4d5e18c4cc0149a2bd36f",),
             "assets/workflow.en.svg":("1c9ae10be36b3449a4f34f1368470e41401a673d2d0a8f2cc6bd6a8488ebc364",),
             "assets/workflow.es.svg":("87bb57aaf20a46339076ef48a9b56887accc54765e0e1e726feffaf05a3645e3",)}
-# La capa del modelo que se retiró antes de publicar la 2.0.
-BINARIOS_ANTERIORES={"pfsorter/temas-rapido.f16":("c4ad456975c22e85315d92d6d9d08da8c4601563bb9fcb09ef0e03bb9b6da714",)}
+# La capa del modelo que se retiró antes de publicar la 2.0 y la que se volvió a
+# ajustar con fotos estropeadas.
+BINARIOS_ANTERIORES={"pfsorter/temas-preciso.f16":("b7cdda8fbec9fe3d059013c41af8cbe061ad1f6d0e726c3604c1651d09a3dc2d",),
+                     "pfsorter/temas-rapido.f16":("c4ad456975c22e85315d92d6d9d08da8c4601563bb9fcb09ef0e03bb9b6da714",)}
 # Archivos que existieron y ya no están en la versión actual. Solo se admiten en
 # commits anteriores y su contenido pasa la misma revisión.
 RETIRADOS=frozenset((base/"terceros/historico/retirados.lista").read_text("ascii").splitlines())
