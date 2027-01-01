@@ -763,7 +763,8 @@ def comprobar_exportacion(w,base):
             assert isinstance(m,Copias)
             # Con subcarpetas y sin fechas mientras no se pidan. El permiso se pide solo en el resumen.
             assert m.sub.isChecked() and not m.anio.isChecked() and len(m.findChildren(QCheckBox))==2
-            assert not m.ok.isEnabled()
+            # La segunda vez recuerda la carpeta elegida.
+            assert m.ok.isEnabled()==bool(descartada)
             m.destino.setText(base+"/copias")
             assert m.ok.isEnabled()
             captura(m,"crear-copias")
