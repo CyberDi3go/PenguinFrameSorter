@@ -213,7 +213,7 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
     paginas.pos=0
     paginas.show()
     QTest.qWait(2600)
-    assert len(w.lugares)==2
+    assert {q[0] for q in w.lugares[w.sitio]}=={w,paginas}
     assert w.sitio in w.lugares and not w.volviendo
     de_verdad=interfaz.sin_pantalla
     interfaz.sin_pantalla=lambda p:True
