@@ -27,7 +27,7 @@ Con imágenes sintéticas o públicas. Nunca con una colección personal.
 | Cierre inesperado | Se mata el programa a mitad del análisis y al abrirlo sigue donde estaba. |
 | Colección grande | 100.000 archivos sintéticos pequeños. |
 | Formatos | Muestras públicas de cámaras, vídeos y formatos raros, identificadas en `terceros/`. |
-| Paquete instalado | @@INSTALADO_ES@@ |
+| Paquete instalado | Instalado desde el mismo archivo `.flatpak` que se publica y probado en Debian 13 y Arch Linux. `flatpak_nativo` analiza, copia 7 de 7 archivos verificados, recupera el progreso al reabrir y no hace ninguna llamada de red. Con el selector de carpetas del escritorio se ordenaron 19 archivos en la misma carpeta, se deshizo y volvieron idénticos. El asistente buscó, movió a una carpeta nueva y deshizo. |
 
 Resultados literales en [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) y [examen-2-0.txt](../pruebas/evidencia/examen-2-0.txt).
 
@@ -79,7 +79,7 @@ With synthetic or public images. Never with a personal collection.
 | Unexpected exit | The program is killed halfway through the analysis and resumes where it was. |
 | Large collection | 100,000 small synthetic files. |
 | Formats | Public camera, video and uncommon format samples, identified in `terceros/`. |
-| Installed package | @@INSTALADO_EN@@ |
+| Installed package | Installed from the same published `.flatpak` file and tested on Debian 13 and Arch Linux. `flatpak_nativo` analyzes, copies 7 of 7 verified files, resumes saved progress when reopened and makes no network calls. Through the desktop folder picker, 19 files were organized in the same folder, undone and returned identical. The assistant searched, moved to a new folder and undid it. |
 
 Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [examen-2-0.txt](../pruebas/evidencia/examen-2-0.txt).
 

@@ -61,6 +61,8 @@ Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de proce
 - Medir con fotos personales cedidas con permiso, más variadas que las públicas.
 - Revisar uno a uno los [avisos de dependencias](manual/AVISOS.md) y una auditoría independiente.
 - Probar el motor de la tarjeta en varias AMD físicas.
+- Que `calidad` pase entera. Un dibujo de comida se queda en Dibujos y no enseña Comida como tema posible.
+- Ideas para acertar más, todas sin medir. Aprender mejor de las correcciones, revisar las dudosas por bloques parecidos, señalar las ya colocadas que no encajan en su carpeta y un modo lento en el que una IA mayor repase todas.
 - Windows. Lo de `plataformas/windows/` es solo un experimento y no abre fotos.
 
 ## English
@@ -122,4 +124,6 @@ Flatpak gives the card to the whole app or to nobody. So every other process los
 - Measure with consented personal photos, more varied than the public ones.
 - Review [dependency advisories](manual/AVISOS.md) one by one and obtain an independent audit.
 - Test the graphics engine on several physical AMD cards.
+- Make `calidad` pass completely. A drawing of food stays in Drawings and Food is not offered as a possible topic.
+- Ideas for better accuracy, none measured yet. Learn more from corrections, review doubtful photos in similar groups, point out filed photos that do not fit their folder, and a slow mode where a larger AI looks at every photo again.
 - Windows. `plataformas/windows/` is only an experiment and opens no photos.

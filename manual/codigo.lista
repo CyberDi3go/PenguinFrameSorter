@@ -199,6 +199,7 @@ terceros/constructor.tsv
 terceros/fauna.tsv
 terceros/ffmpeg-8.1.4.tar.xz.asc
 terceros/ffmpeg-keys.asc
+terceros/flatpak-2.0.sha256
 terceros/flatpak-2.0.spdx.json
 terceros/fuentes-kit.tsv
 terceros/fuentes.tsv
