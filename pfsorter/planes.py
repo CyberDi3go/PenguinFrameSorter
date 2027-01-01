@@ -105,7 +105,7 @@ class Planes:
         # Bind the full folder vocabulary to the plan, even if an updated
         # default category currently has no files. Never resume an older
         # consent after a change to any of the built-in output names.
-        firma.update(serializar(["layout-v4",CARPETAS,sorted(TEMAS.items())]))
+        firma.update(serializar(["layout-v5",CARPETAS,sorted(TEMAS.items())]))
         # A previous consent must never carry over from another privacy
         # setting, even with no labeled private media in that particular plan.
         if temas:

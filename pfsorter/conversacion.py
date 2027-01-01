@@ -315,7 +315,7 @@ class Conversacion(QFrame):
         for clave,_,_ in CARPETAS:
             r[nombre_carpeta(clave)]=dict(carpeta=clave)
         for k,n in g.nombres.items():
-            if k not in TEMAS or TEMAS[k][3]!="ref":
+            if k not in TEMAS or TEMAS[k][3] not in ("ref","priv"):
                 # Un tema que se llama como su carpeta es la carpeta entera.
                 if n not in r or sum(t[0]==TEMAS.get(k,("",))[0] for t in TEMAS.values())==1:
                     r[n]=dict(k=k,estado="aceptadas")
@@ -325,12 +325,12 @@ class Conversacion(QFrame):
     def destino(self,nombre):
         """Número de la carpeta de destino o cero si todavía no existe."""
         for k,n in self.g.nombres.items():
-            if simple(n)==simple(nombre) and (k not in TEMAS or TEMAS[k][3]!="ref"):
+            if simple(n)==simple(nombre) and (k not in TEMAS or TEMAS[k][3] not in ("ref","priv")):
                 return k
         # Una carpeta con varios temas recibe las fotos en su tema general.
         for clave,_,_ in CARPETAS:
             if simple(nombre_carpeta(clave))==simple(nombre):
-                hojas=[k for k,t in TEMAS.items() if t[0]==clave and t[3]!="ref" and k in self.g.nombres]
+                hojas=[k for k,t in TEMAS.items() if t[0]==clave and t[3] not in ("ref","priv") and k in self.g.nombres]
                 if len(hojas)==1:
                     return hojas[0]
                 return -1
@@ -478,7 +478,7 @@ class Conversacion(QFrame):
                 return self.decir(tr("¿A qué carpeta las llevo? Dime su nombre, aunque todavía no exista."))
             k=self.destino(o["destino"])
             if k<0:
-                hojas=[g.nombres[i] for i,t in TEMAS.items() if nombre_carpeta(t[0])==o["destino"] and t[3]!="ref" and i in g.nombres]
+                hojas=[g.nombres[i] for i,t in TEMAS.items() if nombre_carpeta(t[0])==o["destino"] and t[3] not in ("ref","priv") and i in g.nombres]
                 self.decir(tr("«{0}» tiene varias carpetas dentro. ¿A cuál las llevo?",o["destino"]))
                 return self.ofrecer([(n,lambda n=n:self.cambiar(dict(o,destino=n)),"ficha") for n in hojas],vertical=True)
         elif orden=="quitar":

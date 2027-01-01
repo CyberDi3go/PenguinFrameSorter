@@ -43,8 +43,9 @@ def matriz(nombre):
         rechazar(lambda:c.Clasificador(mala,dim),"MODELO")
     rechazar(lambda:m.reparto(np.zeros(dim-1,dtype="f")),"ANALISIS")
     rechazar(lambda:m.reparto(np.full(dim,np.nan,dtype="f")),"ANALISIS")
-    for v in (m.patron,m.fondo):
-        assert abs(float(v@v)-1)<2e-3
+    assert abs(float(m.patron@m.patron)-1)<2e-3
+    # El fondo es la media de muchas fotos sin estirar, así que se queda corta.
+    assert .8<float(m.fondo@m.fondo)**.5<.95
     # Cada vector da partes entre 0 y 1, un solo tema y su carpeta al frente.
     g=np.random.default_rng(7)
     vistos=set()

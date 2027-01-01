@@ -7,21 +7,15 @@ The text never leaves this process. Keyed word fingerprints allow a later search
 for a given word. They hold no sentence, order or repetition.
 """
 import ctypes as C
-import hashlib
 import re
 import sys
 import os
 from decodificar import firma,P,I,S,Z
 from vision import archivo
 from base import comprobar,Fallo
-from asistente import palabras
+from asistente import huellas
 
 PALABRAS=800    # Por foto o fotograma.
-
-def huellas(texto,clave):
-    """Huellas de 32 bits de las palabras de un texto, sin repetir."""
-    return {int.from_bytes(hashlib.blake2b(p.encode("utf-8"),digest_size=4,key=clave).digest(),"little")
-            for p in palabras(texto)}
 
 PRIVADOS=re.compile(
  r"\b(?:dni|nie|nif|pasaporte|passport|documento nacional|identidad|permiso de conducir|"

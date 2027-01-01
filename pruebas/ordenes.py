@@ -17,6 +17,7 @@ CASOS=(
  # Buscar no cambia nada aunque la red proponga mover.
  (0,0,"sácame fotos donde haya nieve y montañas de fondo",dict(orden="ver",busca="nieve",carpeta="Montaña"),dict(orden="ver",fotos="todas",busca="nieve y montañas de fondo")),
  (0,0,"enséñame los perros",dict(orden="mover",busca="perros",destino="Perros"),dict(orden="ver")),
+ (0,0,"coches rojos pero que no sean de juguete",dict(orden="ver",busca="coches rojos",sin="juguetes"),dict(orden="ver",fotos="todas",busca="coches rojos",sin="juguetes")),
  # Calidad.
  (0,0,"fotos de la luna con poco detalle",dict(orden="ver",busca="luna con poco detalle"),dict(orden="ver",fotos="todas",busca="luna",calidad="baja")),
  (0,0,"fotos de astrofotografía con baja calidad",dict(orden="ver",carpeta="Astrofotografía",calidad="pequeña"),dict(orden="ver",fotos="todas",carpeta="Astrofotografía",calidad="baja")),
@@ -34,8 +35,20 @@ CASOS=(
  (30,3,"estas muévelas a Viajes",dict(orden="mover",fotos="estas",destino="Viajes"),dict(orden="mover",fotos="elegidas",destino="Viajes")),
  (30,3,"mueve todas las de la pantalla a Viajes",dict(orden="mover",fotos="estas",destino="Viajes"),dict(orden="mover",fotos="estas",destino="Viajes")),
  (30,0,"de estas enséñame las que salga un árbol",dict(orden="ver",fotos="estas",busca="árbol"),dict(orden="ver",fotos="estas",busca="árbol")),
+ (0,0,"crea una carpeta Setup con las fotos de mi escritorio y el monitor",dict(orden="mover",destino="Setup"),dict(orden="mover",fotos="todas",busca="escritorio y el monitor",destino="Setup")),
+ (30,0,"crea una carpeta Setup con estas fotos",dict(orden="mover",destino="Setup"),dict(orden="mover",fotos="estas",destino="Setup")),
+ (0,0,"mete los vídeos de juegos en Gameplays",dict(orden="mover",busca="juegos",tipo="video"),dict(orden="mover",fotos="todas",carpeta="Juegos",tipo="video",destino="Gameplays")),
+ (30,2,"estas son de Telescopios, no de aquí",dict(orden="quitar",fotos="elegidas"),dict(orden="mover",fotos="elegidas",destino="Telescopios")),
+ (30,2,"estas no son de aquí",dict(orden="quitar",fotos="elegidas"),dict(orden="quitar",fotos="elegidas")),
+ (0,0,"ordena mi carpeta",dict(orden="hablar"),dict(orden="copiar",fotos="todas")),
+ (0,0,"ordéname todas las fotos",dict(orden="ver",busca="fotos"),dict(orden="copiar",fotos="todas")),
+ (0,0,"ordenadores",dict(orden="ver",busca="ordenadores"),dict(orden="ver",fotos="todas",busca="ordenadores")),
+ (0,0,"fotos de mi mesa ordenada",dict(orden="ver",busca="mesa ordenada"),dict(orden="ver",fotos="todas",busca="mesa ordenada")),
+ (30,1,"fotos de este verano",dict(orden="ver"),dict(orden="ver")),
+ (30,1,"en qué otras fotos salgo yo aquí",dict(orden="misma_persona"),dict(orden="misma_persona",fotos="elegidas")),
  # Sobre la foto elegida.
  (30,1,"búscame todas las fotos donde salga esta persona",dict(orden="parecidas"),dict(orden="misma_persona",fotos="elegidas")),
+ (30,1,"búscame todas las fotos donde salga este ordenador exactamente",dict(orden="ver",texto="ordenador"),dict(orden="parecidas",fotos="elegidas")),
  (30,1,"busca este ordenador exactamente",dict(orden="misma_persona"),dict(orden="parecidas",fotos="elegidas")),
 )
 

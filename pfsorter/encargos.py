@@ -17,7 +17,6 @@ import numpy as np
 from base import comprobar,enviar,ipc,pedir,recibir
 import asistente
 from formatos import detectar
-from privacidad import huellas
 
 DIM=1152
 # Parecido entre una frase y un fotograma. Medido con 53 cosas y 11 904 fotos
@@ -139,7 +138,7 @@ class Encargos:
                 a,b=p.get("desde") or "0001",p.get("hasta") or "9999"
                 vale&=np.fromiter((bool(f) and a<=f<=b for f in fechas),dtype=bool,count=len(fechas))
             if p.get("texto"):
-                buscadas=huellas(asistente.esenciales(p["texto"]),self.clave_palabras())
+                buscadas=asistente.huellas(asistente.esenciales(p["texto"]),self.clave_palabras())
                 comprobar(buscadas,"FRASE")
                 vale&=np.fromiter((buscadas<=set(np.frombuffer(t,dtype="<u4").tolist()) for t in textos),
                                   dtype=bool,count=len(textos))

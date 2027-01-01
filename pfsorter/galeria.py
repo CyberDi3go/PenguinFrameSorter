@@ -460,7 +460,7 @@ class Galeria(QWidget):
         """Carpetas a las que se puede mover, con su carpeta madre delante."""
         r=[]
         for clave,_,_ in CARPETAS:
-            propias=[k for k,t in TEMAS.items() if t[0]==clave and t[3]!="ref" and k in self.nombres]
+            propias=[k for k,t in TEMAS.items() if t[0]==clave and t[3] not in ("ref","priv") and k in self.nombres]
             for k in propias:
                 madre=nombre_carpeta(clave)
                 r.append((k,self.nombres[k] if self.nombres[k]==madre else madre+"  ›  "+self.nombres[k]))

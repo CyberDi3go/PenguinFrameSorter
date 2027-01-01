@@ -103,7 +103,8 @@ def ruta_copia(k,en=False,juntas=False,nombre=""):
     clave,es,ingles,papel=TEMAS[k]
     nombre=ingles if en else es
     if papel=="priv":
-        return nombre
+        # Lo sensible no se separa. Son papeles y van con los papeles.
+        return ruta_copia(7,en,juntas)
     carpeta=next(c[2 if en else 1] for c in CARPETAS if c[0]==clave)
     return carpeta if juntas or len(HOJAS[clave])==1 else carpeta+"/"+nombre
 

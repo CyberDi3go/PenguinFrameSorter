@@ -39,7 +39,7 @@ Linux x86_64 with Flatpak, X11 or Xwayland and kernel **6.10 or later**. 8 GB of
 2. Join the parts. The script checks the result.
 
 ```sh
-bash unir.sh
+bash join.sh
 ```
 
 3. Add Flathub, used only to download the shared Flatpak platform.

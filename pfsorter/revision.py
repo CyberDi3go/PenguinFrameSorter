@@ -8,7 +8,7 @@ from datetime import datetime
 import numpy as np
 from base import *
 from conceptos import muestra_tema
-from temas import TEMAS,CARPETAS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CARPETA
+from temas import TEMAS,CARPETAS,DOCUMENTOS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CARPETA
 
 # Por debajo no se enseña ni como duda.
 DUDA=.35
@@ -89,7 +89,7 @@ class Revision:
 
         The best automatic topic is accepted above its threshold, shown as a
         question below it, and ignored when the evidence is weak. The
-        sensitive-document signal is kept apart and never competes.
+        sensitive-document signal never sends anything to a place of its own.
         """
         puntos={int(k):list(v) for k,v in res.get("puntos",{}).items()}
         if self.referencias and res.get("vector"):
@@ -109,19 +109,16 @@ class Revision:
         manual={k:int(v) for k,v in self.sql("SELECT k,v FROM manual WHERE gid=? AND k>0",(g,))}
         etiquetas={k:(float(v),6,v) for k,v in manual.items() if k in self.umbrales}
         sensible=puntos.pop(11,None)
-        if sensible and 11 not in manual and sensible[0]>=.31:
-            etiquetas[11]=(*sensible,int(sensible[0]>=self.umbrales.get(11,.68)))
         if not any(v==1 for v in manual.values()):
             libres=[(-v,k,m) for k,(v,m) in puntos.items() if k in self.umbrales and k not in manual
                     and not (k in TEMAS and TEMAS[k][3]=="ref")]
             if libres:
                 valor,k,motivo=min(libres)
                 if -valor>=DUDA:
-                    etiquetas[k]=(-valor,motivo,int(-valor>=self.umbrales[k]))
-        # Cada contenido aparece en un solo sitio. «Documentos sensibles» cede
-        # ante un tema aceptado. La protección va aparte, en grupos.privado.
-        if 11 in etiquetas and 11 not in manual and any(x[2]==1 for k,x in etiquetas.items() if k!=11):
-            del etiquetas[11]
+                    # Un texto de carné, cuenta o contraseña confirma que es un papel o una captura.
+                    # Lo sensible nunca es un sitio aparte. La protección va en grupos.privado.
+                    firme=sensible is not None and sensible[0]>=.68 and k in (4,*DOCUMENTOS)
+                    etiquetas[k]=(-valor,motivo,int(firme or -valor>=self.umbrales[k]))
         self.sql("DELETE FROM etiquetas WHERE gid=?",(g,))
         for k,(valor,motivo,aceptada) in etiquetas.items():
             self.sql("INSERT INTO etiquetas VALUES(?,?,?,?,?)",(g,k,valor,motivo,aceptada))

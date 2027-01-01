@@ -9,6 +9,7 @@ type nobody wrote. Nothing is applied from here.
 """
 import calendar
 import datetime
+import hashlib
 import json
 import re
 import unicodedata
@@ -193,6 +194,11 @@ def palabras(texto):
     """Palabras de un texto leído o pedido, sin acentos, plurales ni letras sueltas."""
     return {_singular(p) for p in simple(texto).split() if 2<=len(p)<=40}
 
+def huellas(texto,clave):
+    """Huellas de 32 bits de las palabras de un texto, sin repetir."""
+    return {int.from_bytes(hashlib.blake2b(p.encode("utf-8"),digest_size=4,key=clave).digest(),"little")
+            for p in palabras(texto)}
+
 def esenciales(texto):
     """«Las facturas de la luz» sin «las», «de» ni «la», si queda algo."""
     return " ".join(p for p in simple(texto).split() if p not in _ARTICULOS) or texto
@@ -202,7 +208,12 @@ _ARTICULOS=set("el la los las lo un una unos unas de del al a en y o e u con por
 def _singular(p):
     if len(p)>4 and p.endswith("es") and p[-3] not in "aeiou":
         return p[:-2]
-    return p[:-1] if len(p)>3 and p.endswith("s") else p
+    if len(p)>3 and p.endswith("s"):
+        p=p[:-1]
+    # «Coche» y «coches», «juguete» y «juguetes» acaban igual.
+    return p[:-1] if len(p)>3 and p.endswith("e") and p[-2] not in "aeiou" else p
+
+_RELLENO|={_singular(p) for p in _RELLENO}
 
 def _raices(s):
     return [_singular(p) for p in simple(s).split()]
@@ -436,7 +447,7 @@ def fechas(frase,hoy):
 
 _GENTE=set("""persona personas chico chica tio tia tipo senor senora hombre mujer nino nina joven chaval chavala muchacho
    muchacha amigo amiga el ella ellos ellas cara rostro alguien hermano hermana primo prima padre madre abuelo abuela hijo
-   hija novio novia pareja bebe him her he she person man woman boy girl guy face friend someone""".split())
+   hija novio novia pareja bebe yo salgo salimos him her he she person man woman boy girl guy face friend someone""".split())
 def de_persona(frase):
     """«Esta persona», «mi hermana» o «búscalo a él», y no una cosa."""
     return bool(set(simple(frase).split())&_GENTE-{"el"} or re.search("\\b(él|a el|de el|con el)$",frase.strip(" ?!.").lower()))
@@ -458,6 +469,8 @@ _ESCRITO=re.compile(r"\b(?:ponga|pone|pongan|ponen|diga|dice|digan|dicen|lea|esc
                     r"\s+(.+)$",re.I)
 _HABLA=re.compile(r"\b(?:documentos?|papel(?:es)?|cartas?|apuntes|escaneos?|documents?|papers?|letters?|notes)\b.*?\b(?:hablen?|traten?|mencionen?|"
                   r"contengan?|talk(?:ing|s)?|mention(?:ing|s)?)\b(?:\s+(?:de|del|sobre|acerca|about|un|una|el|la|los|las|a|an|the))*\s+(.+)$",re.I)
+_CON_LAS=re.compile(r"\b(?:con|with)\s+(?:tod[oa]s\s+|all\s+)?(?:l[ao]s\s+|the\s+)?(?:fotos?|v[ií]deos?|im[aá]genes|capturas|photos?|videos?|pictures?|images?)\s+"
+                    r"(?:del?|donde|en (?:las|los) que|que|of|where|that)\s+(.+)$",re.I)
 _COMILLAS=re.compile(r"[«\"“'‘]([^«»\"“”'‘’]{2,80})[»\"”'’]")
 
 def nombre_nuevo(frase):
@@ -517,12 +530,50 @@ def _fecha(s):
     except ValueError:
         return ""
 
+# Peticiones tan claras que no dependen de lo que entienda la red.
+_ORDENALO=re.compile(r"^(?:(?:por favor|oye|venga|vale|ahora|quiero que|necesito que|puedes|podrias|me|please|can you|now)\s+)*"
+                     r"(?:(?:orden|organiz|clasific|reorganiz)(?:a|e|ar|as|ame|amelo|amela|amelas|amelos|alo|ala|alas|alos|arme|arlas|arlos|arlo)|organi[sz]e|sort|tidy(?: up)?)\b"
+                     r"(?=.*\b(?:carpetas?|fotos?|videos?|imagenes|archivos|coleccion|biblioteca|galeria|todo|disco|folders?|photos?|pictures|files|library|everything)\b"
+                     r"|[^ ]*$|.*(?:me|lo|la|las|los)$)(?!.*\bpor (?:fecha|tamano|nombre)\b)")
+_SON_DE=re.compile(r"\b(?:son|es|va|van|deber[ií]an? (?:ir|estar)|tendr[ií]an? que (?:ir|estar)|belongs?|should (?:go|be)|are|is)\s+"
+                   r"(?:de|del|a|en|to|in|from)\s+(?:la\s+|the\s+)?(?:carpeta\s+|folder\s+)?(?:de\s+)?(.+?)\s*(?:,|;|\bno\b|\by no\b|\bnot\b|[.!?]|$)",re.I)
+_ULTIMO=re.compile(r"^(?:.*\s)?(?:en|a|al|in|into|to)\s+(?:la\s+|el\s+|the\s+)?(?:carpeta\s+|folder\s+)?(?:de\s+)?([^,;]+?)\s*[.!?]*$",re.I)
+_ESTE=re.compile(r"\b(?:est[ea]|es[ea]|aquel(?:la)?|this|that)(?:\s+mism[oa])?\s+(\w+)",re.I)
+_NO_COSA=set("""foto fotos imagen carpeta video verano invierno otono primavera ano mes semana dia fin noche manana tarde vez navidad modo
+   photo picture image folder year month week day weekend morning night summer winter time en de que con is was""".split())
+_MAS=re.compile(r"\b(?:busc\w*|encuentr\w*|otras?|mas|todas|donde|en que|cuales|find|other|more|all|where|every)\b")
+
+def rescatar(frase,r,carpetas,elegidas):
+    """Arreglar los descuidos de la red cuando la frase no deja dudas."""
+    s=simple(frase)
+    if r["orden"] not in ("copiar","mover","deshacer") and _ORDENALO.search(s):
+        r["orden"]="copiar"
+    if r["orden"] in ("quitar","mirar","hablar","ver","mover") and not r["destino"]:
+        x=_SON_DE.search(frase)
+        nombre=x[1].strip(" «»\"'") if x else ""
+        suya=carpeta_de(nombre,carpetas)
+        if nombre and (suya or nombre[:1].isupper()) and re.match(r"(?:est[aeo]s?|es[aeo]s?|ell[ao]s|no|these|those|this|that|they)\b",s) and "?" not in frase:
+            r["orden"],r["destino"]="mover",suya or nombre
+    if r["orden"]=="mover" and not r["destino"] and not nombre_nuevo(frase):
+        # «Mete los vídeos de juegos en Gameplays».
+        x=_ULTIMO.match(frase)
+        nombre=x[1].strip(" «»\"'") if x else ""
+        if nombre and (carpeta_de(nombre,carpetas) or nombre[:1].isupper()) and len(nombre)<=78:
+            r["destino"]=carpeta_de(nombre,carpetas) or nombre
+            r["busca"]=sin_nombres(r["busca"],(nombre,))
+    if elegidas and r["orden"] in ("ver","contar","parecidas","misma_persona","hablar"):
+        x=_ESTE.search(frase)
+        cosa=simple(x[1]) if x else ""
+        if cosa and cosa not in _NO_COSA and _MAS.search(s):
+            r["orden"]="misma_persona" if de_persona(x[0]) else "parecidas"
+
 def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     """Dejar solo lo que la frase dice. Devuelve siempre todos los campos."""
     r=dict(VACIA)
     if type(datos) is not dict or datos.get("orden") not in ORDENES:
         return r
     r.update({k:v for k,v in datos.items() if k in r and type(v) is type(r[k])})
+    rescatar(frase,r,carpetas,elegidas)
     palabras=simple(frase).split()
     juntas=set(palabras)
     if r["fotos"] not in AMBITOS:
@@ -657,6 +708,12 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         for k in ("busca","sin","texto","carpeta","persona","tipo","desde","hasta","calidad"):
             r[k]=""
         r["cuantas"]=0
+    if r["orden"]=="mover" and not any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad")):
+        # «Crea Viajes con las fotos de trenes» dice cuáles, aunque la red lo olvide.
+        x=_CON_LAS.search(frase)
+        if x:
+            r["busca"]=sin_relleno(_COLETA.sub("",x[1]))
+            r["fotos"]="todas"
     if r["orden"] in ("ver","contar") and not any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad","sin")):
         # La red dejó fuera lo que se pide. Se busca con las palabras de la persona.
         r["busca"]=sin_relleno(frase)

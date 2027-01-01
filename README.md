@@ -39,7 +39,7 @@ Linux x86_64 con Flatpak, X11 o Xwayland y núcleo **6.10 o posterior**. 8 GB de
 2. Une las partes. El programa comprueba que el resultado es correcto.
 
 ```sh
-bash unir.sh
+bash join.sh
 ```
 
 3. Añade Flathub, que solo se usa para descargar la plataforma común de Flatpak.

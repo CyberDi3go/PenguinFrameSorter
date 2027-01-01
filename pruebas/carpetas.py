@@ -43,7 +43,9 @@ def tabla():
     todas=[p for d in (temas.PALABRAS,temas.PALABRAS_CARPETA) for x in d.values() for p in x.split()]
     assert len(set(todas))==len(todas),sorted(p for p in set(todas) if todas.count(p)>1)
     for en in (False,True):
-        rutas=[temas.ruta_copia(k,en) for k in temas.TEMAS]
+        # Lo sensible no se separa. Va con los papeles.
+        assert temas.ruta_copia(11,en)==temas.ruta_copia(7,en)
+        rutas=[temas.ruta_copia(k,en) for k in temas.TEMAS if k!=11]
         assert len({r.casefold() for r in rutas})==len(rutas)
         assert all(c==c.strip(" .") and c and len(c)<=40 and not set(c)&set('<>:"\\|?*') for r in rutas for c in r.split("/"))
         assert max(r.count("/") for r in rutas)==1
@@ -55,19 +57,21 @@ def decidir(m):
     c=alta(m,3,{12:[.3,1]})
     d=alta(m,4,{4:[.95,1],11:[.95,3]},privado=1)
     assert estados(m,a)=={12:1} and estados(m,b)=={12:0} and estados(m,c)=={}
-    # Cada foto en un solo sitio. La señal de documento sensible cede ante un
-    # tema aceptado, pero la protección se conserva en el grupo.
+    # Cada foto en un solo sitio y nunca en uno aparte por ser sensible. La
+    # protección se conserva en el grupo. Un texto de carné o de cuenta confirma
+    # una captura o un papel dudosos, pero no decide que una cara sea un papel.
     assert estados(m,d)=={4:1} and m.escalar("SELECT privado FROM grupos WHERE gid=?",(d,))==1
     e=alta(m,6,{4:[.4,1],11:[.95,3]},privado=1)
-    assert estados(m,e)[11]==1 and m.escalar("SELECT privado FROM grupos WHERE gid=?",(e,))==1
+    assert estados(m,e)=={4:1} and m.escalar("SELECT privado FROM grupos WHERE gid=?",(e,))==1
+    assert estados(m,alta(m,57,{1:[.5,1],11:[.95,3]},privado=1))=={1:0}
+    assert estados(m,alta(m,58,{11:[.95,3]},privado=1))=={}
     # Un tema de referencia nunca se asigna solo.
     assert estados(m,alta(m,5,{2:[.9,1],3:[.9,1]}))=={}
     azar=random.Random(20)
     for i in range(400):
         p={k:[round(azar.random(),3),1] for k in azar.sample(sorted(temas.TEMAS),6)}
         e=estados(m,alta(m,100+i,p,privado=int(11 in p)))
-        e.pop(11,None)
-        assert len(e)<=1 and all(p[k][0]==max(v[0] for j,v in p.items() if j!=11 and temas.TEMAS[j][3]!="ref") for k in e)
+        assert 11 not in e and len(e)<=1 and all(p[k][0]==max(v[0] for j,v in p.items() if j!=11 and temas.TEMAS[j][3]!="ref") for k in e)
     print("400 combinaciones al azar. Como mucho un tema por foto y siempre el de más evidencia.")
 
 def aprender(m):

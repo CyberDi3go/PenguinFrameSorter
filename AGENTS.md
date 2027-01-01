@@ -8,14 +8,14 @@ Proyecto de **CyberDi3go** · A **CyberDi3go** project · Rama / branch `main` �
 
 ## Reglas que no se rompen / Invariants
 
-1. **Originales / Originals.** Solo lectura, siempre. Ningún código puede borrar, mover, renombrar o modificar un archivo de la colección, ni su fecha de acceso. / Read-only, always. No code may delete, move, rename or modify a file in the collection, or its access time.
+1. **Originales / Originals.** Nada puede borrar, sobrescribir ni modificar un archivo de la colección, ni su fecha de acceso. Solo `mover.py` puede cambiarlos de carpeta, y solo cuando la persona elige **Ordenar esta misma carpeta**, dice que tiene otra copia y confirma el resumen. Cada cambio se anota antes y se puede deshacer. El resto del programa los abre en solo lectura. / Nothing may delete, overwrite or modify a file in the collection, or its access time. Only `mover.py` may change their folder, and only when the person chooses **Organize this same folder**, states they have another copy and confirms the summary. Every move is logged first and can be undone. Everything else opens them read-only.
 2. **Exclusiones / Exclusions.** Se comprueban antes de abrir o listar nada. Cambiar el alcance invalida lo calculado. / Checked before opening or listing anything. Changing the scope invalidates earlier work.
-3. **Aislamiento / Containment.** Si falta una protección, no se abre. Sin modo inseguro, red, telemetría, servidores, complementos ni descargas. El selector de carpetas del escritorio (`portal.py`) es el único portal y no ve archivos. / Fail closed. No unsafe mode, network, telemetry, servers, plugins or downloads. The desktop folder picker (`portal.py`) is the only portal and sees no files.
+3. **Aislamiento / Containment.** Si falta una protección, no se abre. Sin modo inseguro, red, telemetría, servidores, complementos ni descargas. El selector del escritorio (`portal.py`) es el único portal. Entrega una carpeta, o una foto suelta para el asistente. / Fail closed. No unsafe mode, network, telemetry, servers, plugins or downloads. The desktop picker (`portal.py`) is the only portal. It hands over one folder, or one single photo for the assistant.
 4. **Permisos / Permissions.** Solo `x11`, `dri` y `~/.penguinFrameSorter`. Nunca `home`, `host`, red ni otros dispositivos. Solo el motor de `grafica.c` puede abrir la tarjeta, y nunca ve archivos, nombres ni rutas. / Only `x11`, `dri` and `~/.penguinFrameSorter`. Never `home`, `host`, network or other devices. Only the `grafica.c` engine may open the card, and it never sees files, names or paths.
 5. **Privacidad / Privacy.** El texto leído, las rutas y las búsquedas no salen a registros, mensajes ni archivos. Sin miniaturas en disco. Lo sensible se copia solo si la persona lo incluye. / Recognized text, paths and searches never reach logs, messages or files. No thumbnails on disk. Sensitive items are copied only if the person includes them.
 6. **Repetidas / Duplicates.** Solo tamaño, SHA-256 y bytes iguales. Lo parecido nunca se trata como repetido. / Only equal size, SHA-256 and bytes. Similar is never a duplicate.
 7. **Copias / Copies.** Primero un resumen sin escribir. Después crear en exclusiva, releer, comparar y publicar sin reemplazar. Lo no verificado queda como incompleto. / Dry run first. Then create exclusively, read back, compare and publish without replacing. Anything unverified stays incomplete.
-8. **Decisiones / Decisions.** Lo que corrige la persona manda sobre la IA y sobrevive a un nuevo análisis. / A person's correction overrides the AI and survives a new analysis.
+8. **Decisiones / Decisions.** Lo que corrige la persona manda sobre la IA y sobrevive a un nuevo análisis. El asistente solo propone: `asistente.py` descarta lo que no esté en la petición y nada cambia sin confirmar. / A person's correction overrides the AI and survives a new analysis. The assistant only proposes: `asistente.py` drops anything that is not in the request and nothing changes without confirmation.
 9. **Interfaz / Interface.** Simple, con tres secciones. Textos cortos con `tr("…")` y su traducción en `ingles.py`. Comprueba español, inglés, claro, oscuro, negro y tamaños del 100 % al 300 %. / Simple, three sections. Short texts through `tr("…")` with the translation in `ingles.py`. Check Spanish, English, light, dark, black and sizes from 100% to 300%.
 10. **Dependencias / Dependencies.** Oficiales, fijadas por SHA-256 y con licencia compatible. Un modelo no puede ejecutar código al cargarse. / Official, pinned by SHA-256 and license compatible. Loading a model must not execute code.
 11. **Integridad / Integrity.** No cambies una suma para que algo pase. Averigua la diferencia, regenérala con `util/renovar.py` y guarda la anterior en `terceros/historico/`. / Never change a checksum to make something pass. Find the difference, renew it with `util/renovar.py` and keep the old one in `terceros/historico/`.
@@ -36,6 +36,7 @@ Los nombres internos están en español. Rutas relativas a `pfsorter/` salvo que
 | `seguridad/lanzar.c`, `entrada.c` | Arranque. Comprueba el programa y limita el entorno antes de cargar Python | Startup. Verifies the program and restricts the environment before loading Python |
 | `seguridad/filtro.h`, `barrera.c` | Filtros seccomp y Landlock | seccomp filters and Landlock |
 | `seguridad/redes.c`, `video.c`, `jxl.c` | Puentes a ONNX Runtime, FFmpeg y libjxl | Bridges to ONNX Runtime, FFmpeg and libjxl |
+| `seguridad/charla.cpp` | Puente a llama.cpp para el asistente | Bridge to llama.cpp for the assistant |
 | `seguridad/grafica.c`, `grafica.h` | Motor de la tarjeta gráfica y sus barreras. Programa aparte | Graphics card engine and its barriers. Separate program |
 | `grafica.py` | Reparte imágenes al motor y comprueba sus respuestas | Feeds the engine and checks its answers |
 | `plataformas/flatpak/recinto.py` | Permisos y reglas por proceso en Flatpak | Per-process permissions and rules in Flatpak |
@@ -48,12 +49,15 @@ Los nombres internos están en español. Rutas relativas a `pfsorter/` salvo que
 | `privacidad.py` | Lectura de texto y códigos, solo como señal | Text and code reading, only as a signal |
 | `busqueda.py`, `frases.py`, `explorar.py` | Búsqueda con palabras en memoria | In-memory word search |
 | `almacen.py`, `motor.py`, `revision.py` | Catálogo SQLite con un solo escritor, trabajos, filtros y correcciones | SQLite catalog with one writer, jobs, filters and corrections |
+| `asistente.py`, `conversar.py`, `encargos.py`, `conversacion.py` | Asistente: reglas de las órdenes, proceso de la red, búsqueda y panel | Assistant: order rules, model process, search and panel |
 | `planes.py`, `exportar.py` | Resumen previo y copias verificadas | Dry run and verified copies |
+| `ordenar.py`, `mover.py` | Ordenar en la misma carpeta: plan y diario, y el único proceso que mueve | Organize in place: plan and journal, and the only process that moves |
 | `estadisticas.py`, `guardar_txt.py` | Informe voluntario en intervalos, sin datos personales | Optional report in ranges, no personal data |
 | `interfaz.py`, `seleccion.py`, `carpetas.py`, `galeria.py`, `visor.py`, `dialogos.py` | Ventana, inicio, cuadrícula, visor y diálogos | Window, start page, grid, viewer and dialogs |
 | `estilo.py`, `paleta.py`, `simbolos.py`, `papirus.py`, `emblema.py` | Colores, tamaños, iconos y logotipo | Colors, sizes, icons and logo |
 | `idioma.py`, `ingles.py` | Traducción | Translation |
 | `util/insumos.py`, `reconstruir.py`, `portable.py`, `paquetes.py` | Preparar, compilar y empaquetar | Stage, build and package |
+| `util/charla.sh` | Compilar llama.cpp desde el código de Debian | Build llama.cpp from the Debian source |
 | `util/pesos.py`, `papirus.py`, `icono.py` | Convertir modelos, iconos y logotipo | Convert models, icons and logo |
 | `util/auditar.py`, `inventario.py`, `renovar.py`, `revisar_git.py` | Comprobar paquete, SPDX, sumas e historial | Check package, SPDX, checksums and history |
 
@@ -93,10 +97,12 @@ Los nombres internos están en español. Rutas relativas a `pfsorter/` salvo que
 /usr/bin/python3 -B pruebas/estatico.py
 /usr/bin/python3 -B pruebas/serie.py basicas contenidos carpetas interfaz ingles privacidad flatpak grafica busqueda temas etiquetas
 /usr/bin/python3 -B pruebas/serie.py preciso
+/usr/bin/python3 -B pruebas/serie.py asistente
 ```
 
 - Con solo cambios de Python, `--rapido` ahorra tiempo al rehacer la variante. / For Python-only changes, `--rapido` speeds up the rebuild.
 - No recorras `/dev/shm` ni uses `find /` mientras se prueba. Los ensayos comparan fechas de acceso. / Do not walk `/dev/shm` or run `find /` during tests. They compare access times.
 - `ejemplos`, `camaras`, `movimiento`, `breves` y `busqueda` usan muestras públicas que se preparan aparte y se identifican en `terceros/`. / These groups use public samples prepared separately and identified in `terceros/`.
+- `ordenes` comprueba las reglas del asistente sin la red. `mudanza` y `ordenar` comprueban que mover nunca borra ni pisa y que se puede volver atrás. / `ordenes` checks the assistant rules without the model. `mudanza` and `ordenar` check that moving never deletes or overwrites and can be undone.
 - `progreso` mata el programa a mitad y comprueba que sigue donde estaba. `protecciones` cubre memoria, disco y archivos ilegibles. `tamanos` recorre la interfaz en pantallas de distintas densidades. / `progreso` kills the program halfway and checks it resumes. `protecciones` covers memory, disk and unreadable files. `tamanos` walks the interface at several densities.
 - Resultados de la 2.0 en [EDICION.md](manual/EDICION.md). / 2.0 results in [EDICION.md](manual/EDICION.md#english).
