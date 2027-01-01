@@ -17,7 +17,7 @@ Con imágenes sintéticas o públicas. Nunca con una colección personal.
 | Comprobación | Resultado |
 |---|---|
 | Acierto de la IA | Examen de 2.198 imágenes públicas apartadas antes de ajustar. Cifras por tema en [MODELOS.md](MODELOS.md), también con fotos estropeadas. |
-| Asistente | `ordenes` y `encargos`, y cinco listas de peticiones escritas antes de ver ninguna respuesta. Cifras en [MODELOS.md](MODELOS.md). |
+| Asistente | `ordenes` y `encargos`, y seis listas de peticiones escritas antes de ver ninguna respuesta. Cifras en [MODELOS.md](MODELOS.md). |
 | Ordenar en la misma carpeta | `mudanza` y `ordenar`. Mover nunca borra ni pisa, también si se corta a mitad, y se puede deshacer. |
 | Compilación | Desde un clon limpio, con las 152 entradas externas cotejadas por tamaño y SHA-256. |
 | Aislamiento | `aislamiento`, `test_muros`, `primer_muro`, `contexto_flatpak`, `protecciones` y `canal`. |
@@ -38,11 +38,16 @@ Resultados literales en [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) 
 - **Dos temas a la vez.** El filtro muestra las fotos de cualquiera de los dos, porque ahora cada foto tiene un solo tema.
 - **Permiso `dri`.** Antes se rechazaba cualquier dispositivo. Ahora se admite solo la tarjeta gráfica.
 - **Permisos a mano.** Con la carpeta de progreso fija ya no hace falta conceder otra para el catálogo.
+- **Recorridos con ventana.** `selector`, `interfaz`, `recorrido` y `flatpak_nativo` siguen los pasos y los textos de la interfaz nueva.
+- **Contenido del paquete.** `despliegue` espera también el motor de la tarjeta gráfica y el asistente.
+- **Memoria.** `busqueda_ram` usa los tamaños del modelo nuevo.
+- **Asistente.** `encargos` exige las dos fotos y el vídeo del loro, porque una búsqueda en español encuentra ya lo mismo que en inglés.
 
 ### Qué no se ha probado
 
 - Un escritorio físico, Wayland sin XWayland y varios monitores con escalas distintas.
 - Una colección real de decenas de miles de fotos distintas.
+- `calidad` no pasa entera. Un dibujo de comida se queda en Dibujos y la prueba espera ver también Comida entre los temas posibles. No se ha cambiado la prueba.
 - Una tarjeta gráfica AMD física. Si no pasa la comprobación en tu equipo, trabaja el procesador.
 - Los ensayos de la 1.0 en máquinas virtuales completas, los de Wayland y los de gráfica. Se han retirado porque dependían del modelo o de la interfaz anteriores. Siguen en el historial de Git.
 - Nadie ajeno al proyecto ha auditado el programa. Estas pruebas no demuestran que no tenga fallos.
@@ -64,7 +69,7 @@ With synthetic or public images. Never with a personal collection.
 | Check | Result |
 |---|---|
 | AI accuracy | Exam with 2,198 public images set aside before tuning. Figures per topic in [MODELOS.md](MODELOS.md#english), also with degraded photos. |
-| Assistant | `ordenes` and `encargos`, and five lists of requests written before seeing any answer. Figures in [MODELOS.md](MODELOS.md#english). |
+| Assistant | `ordenes` and `encargos`, and six lists of requests written before seeing any answer. Figures in [MODELOS.md](MODELOS.md#english). |
 | Organizing the same folder | `mudanza` and `ordenar`. Moving never deletes or overwrites, even if interrupted halfway, and can be undone. |
 | Build | From a clean clone, with all 152 external inputs matched by size and SHA-256. |
 | Isolation | `aislamiento`, `test_muros`, `primer_muro`, `contexto_flatpak`, `protecciones` and `canal`. |
@@ -85,11 +90,16 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Two topics at once.** The filter shows photos from either one, because each photo now has a single topic.
 - **`dri` permission.** Any device used to be refused. Now only the graphics card is accepted.
 - **Manual permissions.** With the fixed progress folder, a separate catalog folder no longer has to be granted.
+- **Window walkthroughs.** `selector`, `interfaz`, `recorrido` and `flatpak_nativo` follow the steps and texts of the new interface.
+- **Package contents.** `despliegue` also expects the graphics card engine and the assistant.
+- **Memory.** `busqueda_ram` uses the sizes of the new model.
+- **Assistant.** `encargos` requires both parrot photos and the video, because a search in Spanish now finds the same as in English.
 
 ### What was not tested
 
 - A physical desktop, Wayland without XWayland, and several monitors with different scales.
 - A real collection with tens of thousands of different photos.
+- `calidad` does not pass completely. A drawing of food stays in Drawings and the test also expects Food among the possible topics. The test was not changed.
 - A physical AMD graphics card. If it does not pass the check on your computer, the processor does the work.
 - The 1.0 tests on full virtual machines, and the Wayland and graphics tests. They were removed because they depended on the earlier model or interface. They remain in the Git history.
 - Nobody outside the project has audited the program. These tests do not prove it is free of faults.
