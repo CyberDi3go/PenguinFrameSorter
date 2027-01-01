@@ -805,6 +805,11 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
                 igual=carpeta_de(r["busca"],carpetas)
                 if igual and igual!=r["destino"] and not dentro:
                     r["carpeta"],r["busca"]=igual,""
+    if r["orden"] in ("ver","contar","mover","apartar","conservar") and r["busca"] and not r["desde"] and not r["hasta"]:
+        # «De noche con estrellas» describe la foto. No es una fecha.
+        momento=[p for p in sin_atender(frase,r) if simple(p) in ("noche","night","madrugada","dia","day")]
+        if momento:
+            r["busca"]=completar(lo_movido(frase,(r["destino"],),r["busca"]) if r["destino"] else frase,momento[0]+" "+r["busca"]) or r["busca"]
     partes=("busca","texto","carpeta","persona","tipo","desde","hasta","calidad")
     if r["orden"] in ("ver","contar","mover","apartar","conservar") and not senala(frase):
         # «Mueve las consolas» son todas las consolas, aunque en pantalla haya gatos.

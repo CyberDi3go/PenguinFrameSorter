@@ -75,6 +75,7 @@ CASOS=(
  (4,0,"guarda los mapas antiguos en Mapas",dict(orden="conservar",fotos="estas",destino="Mapas"),dict(orden="mover",fotos="todas",busca="mapas antiguos",destino="Mapas")),
  (4,0,"how many rockets do I have",dict(orden="contar",fotos="estas",busca="rockets"),dict(orden="contar",fotos="todas",busca="rockets")),
  (4,0,"aparta los vídeos",dict(orden="apartar",fotos="estas",tipo="video"),dict(orden="apartar",fotos="estas",tipo="video")),
+ (0,0,"busca fotos de noche con estrellas",dict(orden="ver",busca="estrellas"),dict(orden="ver",fotos="todas",busca="noche con estrellas")),
  # Sobre la foto elegida.
  (30,1,"búscame todas las fotos donde salga esta persona",dict(orden="parecidas"),dict(orden="misma_persona",fotos="elegidas")),
  (30,1,"búscame todas las fotos donde salga este ordenador exactamente",dict(orden="ver",texto="ordenador"),dict(orden="parecidas",fotos="elegidas")),
