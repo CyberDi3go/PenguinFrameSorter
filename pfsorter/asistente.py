@@ -9,6 +9,7 @@ type nobody wrote. Nothing is applied from here.
 """
 import calendar
 import datetime
+import difflib
 import hashlib
 import json
 import re
@@ -206,6 +207,7 @@ _TIEMPO=set((" ".join(_MESES)+""" setiembre ene feb mar abr jun jul ago sep sept
    mes ano anos verano invierno otono primavera navidad navidades today yesterday week month year years summer winter
    autumn fall spring christmas""").split())
 _VIDEO=set("video videos clip clips pelicula peliculas grabacion grabaciones movie movies".split())
+_ANTES=set("antes despues pasado pasada pasados pasadas anterior anteriores posterior posteriores ultimo ultima ultimos ultimas before after last past previous".split())
 _FOTO=set("foto fotos fotografia fotografias imagen imagenes photo photos picture pictures image images".split())
 _CALIDAD={"borrosa":"borros desenfoc movid nitid blur unsharp focus",
           "oscura":"oscur subexpues dark underexp","pequeña":"resolucion pixel low","baja":""}
@@ -340,7 +342,7 @@ def concepto(frase):
 
 _MALA=re.compile(r"""\s*(?:\b(?:con|de|y|que\s+tengan?|with|of|in|having)\s+)*\b(?:muy\s+|very\s+)?(?:
    (?:baja|mala|poca|menos|menor|peor|p[eé]sima|low|bad|poor|worst)\s+(?:calidad|definici[oó]n|nitidez|quality|definition)|
-   (?:poco|menos|little|low|few)\s+details?\b|(?:poco|menos)\s+detalles?\b|poco\s+detallad[oa]s?|
+   (?:poco|menos|little|low|few)\s+details?\b|(?:poco|menos)\s+detalles?\b|poco\s+detallad[oa]s?|pixelad[oa]s?|pixelated|
    que\s+(?:se\s+ve[ai]?n?\s+(?:muy\s+)?mal|no\s+se\s+ve[ai]?n?\s+bien)|that\s+look\s+bad)\b""",re.I|re.X)
 
 def mala_calidad(frase):
@@ -403,6 +405,20 @@ def completar(frase,busca):
     while b>a and simple(trozos[b]) in _RELLENO|{"en","por","in","on","at","with"}:
         b-=1
     return " ".join(trozos[a:b+1])
+
+def corregida(frase,busca):
+    """«Mi coxe azul» es un coche si la red lo lee así y la palabra escrita no existe para el programa."""
+    dichas=_raices(frase)
+    for p in re.findall(r"[^\W\d_]{4,}",busca):
+        if _singular(simple(p)) in dichas or not concepto(p)[0]:
+            continue
+        for q in re.findall(r"[^\W\d_]{4,}",frase):
+            a,b=simple(p),simple(q)
+            if (a[0]==b[0] and b not in _RELLENO|_CORTESIA|_PEDIR|_CORTA and not _VERBO.match(b) and not concepto(q)[0] and
+                    difflib.SequenceMatcher(None,a,b).ratio()>.65):
+                frase=frase.replace(q,p)
+                break
+    return frase
 
 _ULTIMA=lambda a,m:calendar.monthrange(a,m)[1]
 
@@ -606,6 +622,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         return r
     r.update({k:v for k,v in datos.items() if k in r and type(v) is type(r[k])})
     rescatar(frase,r,carpetas,elegidas)
+    frase=corregida(frase,r["busca"])
     palabras=simple(frase).split()
     juntas=set(palabras)
     if r["fotos"] not in AMBITOS:
@@ -756,12 +773,14 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         faltan=[p for p in sin_atender(frase,r) if concepto(p)[0]]
         if faltan:
             resto=sin_nombres(frase,(r["destino"],)) if r["destino"] else frase
-            entera=completar(resto," ".join((r["busca"] or r["carpeta"],*faltan)))
+            # «Los documentos que estén en Memes» son solo los de esa carpeta.
+            dentro=r["carpeta"] if r["orden"]=="mover" and r["carpeta"] and _sitio(frase,r["carpeta"])=="en" else ""
+            entera=completar(sin_nombres(resto,(dentro,)) if dentro else resto," ".join((r["busca"] or "" if dentro else r["busca"] or r["carpeta"],*faltan)))
             entera=" ".join(p for p in entera.split() if not gastadas(simple(p)))
             if entera:
-                r["busca"],r["carpeta"]=sin_relleno(entera),""
+                r["busca"],r["carpeta"]=sin_relleno(entera),dentro
                 igual=carpeta_de(r["busca"],carpetas)
-                if igual and igual!=r["destino"]:
+                if igual and igual!=r["destino"] and not dentro:
                     r["carpeta"],r["busca"]=igual,""
     concreta=any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad"))
     if r["orden"] in CON_FOTOS:
@@ -794,14 +813,16 @@ _CORTESIA={_singular(p) for p in """por favor porfa gracias oye vale venga bueno
    please thanks just only also then now i me my we our you your it its this that these those them they can could would want need like show give find search look get make
    create new folder topic place called named move put take place group set aside remove delete trash keep count how many much which what who where when are is be was were
    there have has had do does all any every some more other another photo picture image video clip file selected screen library collection appear appears showing contain
-   containing taken here out back up so if not but except without""".split()}
+   containing taken here out back up so if not but except without he has ha siempre nada pinta pintan encanta encantan gusta gustan one ones
+   mucho medio buena bueno buenas buenos good quedo quedarme quedamos qiero kiero keep
+   forever nothing love like likes""".split()}
 
 _VERBO=re.compile(r"(?:abr|elimin|borr|quit|sac|muev|mov|pas|pon|met|llev|guard|junt|agrup|apart|separ|cambi|desh|busc|encuentr|ensen|mostr|muestr|conserv|"
-                  r"marc|desmarc|recog|cog|trae|cre|cont|cuent|filtr|list|ve|mir|dej|traslad|coloc)(?:[aeiouy]r?|emos|amos)?n?(?:me|te|se|nos)?(?:l[aoe]s?)?$"
+                  r"marc|desmarc|recog|cog|trae|cre|cont|cuent|filtr|list|ve|mir|dej|traslad|coloc|descart|recuper)(?:[aeiouy]r?|emos|amos)?n?(?:me|te|se|nos)?(?:l[aoe]s?)?$"
                   r"|open(?:s|ed)?$|sav(?:e|ing)$|display$|list$")
-_DE_TEXTO=re.compile(r"(?:documento|papel|carta|cartel|texto|palabra|frase|letrero|habl|trat|mencion|pon|dig|dic|lea|leer|escrit|document|paper|letter|sign|say|word|text|writt|about|talk|mention|note)")
+_DE_TEXTO=re.compile(r"(?:documento|papel|carta|cartel|texto|palabra|frase|letrero|captur|screenshot|habl|trat|mencion|pon|dig|dic|lea|leer|escrit|document|paper|letter|sign|say|word|text|writt|about|talk|mention|note)")
 
-_ESAS_TANTAS=re.compile(r"\b(?:estas|estos|esas|esos|las|los|these|those|the)\s+(\w+)(?:\s+(?:fotos?|videos?|imagenes|photos?|videos?|elegidas|seleccionadas|selected|de)\b|\s*$|\s+(?:a|en|to|into|in)\b)")
+_ESAS_TANTAS=re.compile(r"\b(?:estas|estos|esas|esos|las|los|these|those|the)\s+(\w+)(?:\s+(?:fotos?|videos?|imagenes|photos?|videos?|elegidas|seleccionadas|selected|de)\b|\s*$|\s+(?:a|en|no|son|to|into|in|not|are|do)\b)")
 
 def cuantas(frase):
     """Cuántas dice la persona que ha elegido: «estas tres» es 3. Cero si no lo dice."""
@@ -813,12 +834,16 @@ def sin_atender(frase,r):
     dichas={p for k in ("busca","sin","texto","carpeta","destino","persona") for p in _raices(r[k])}
     if r["calidad"]:
         frase=mala_calidad(frase)[0]
+    frase=corregida(frase,r["busca"])
+    if r["orden"]=="quitar":
+        # «Estas no son gatos» explica por qué. Lo que se pide es quitarlas.
+        frase=re.sub(r"\b(?:no son|no es|no sean|are not|aren'?t|is not|isn'?t) .*","",frase,flags=re.I)
     de_calidad=tuple((_CALIDAD[r["calidad"]]+" calidad definicion quality poca peque small fea").split()) if r["calidad"] else ()
     faltan=[]
     for p in re.findall(r"[\w'-]+",frase):
         q=" ".join(_raices(p))
-        if (not q or len(q)<2 or _VERBO.match(simple(p)) or r["texto"] and _DE_TEXTO.match(simple(p)) or q in dichas or q in _CORTESIA or q in _RELLENO or simple(p) in _ARTICULOS|_PEDIR|_SALIR|_CORTA|_PRONOMBRES or
-                r["tipo"] and simple(p) in _VIDEO|_FOTO or (r["desde"] or r["hasta"]) and (simple(p) in _TIEMPO or any(c.isdigit() for c in p)) or
+        if (not q or len(q)<3 and not q.isdigit() or r["orden"] in ("conservar","desmarcar") and simple(p).startswith("favorit") or _VERBO.match(simple(p)) or r["texto"] and _DE_TEXTO.match(simple(p)) or q in dichas or q in _CORTESIA or q in _RELLENO or simple(p) in _ARTICULOS|_PEDIR|_SALIR|_CORTA|_PRONOMBRES or
+                r["tipo"] and simple(p) in _VIDEO|_FOTO or (r["desde"] or r["hasta"]) and (simple(p) in _TIEMPO|_ANTES or any(c.isdigit() for c in p)) or
                 r["cuantas"] and (p.isdigit() or simple(p) in _NUMEROS) or cuantas(frase) and (p.isdigit() or simple(p) in _NUMEROS) or de_calidad and simple(p).startswith(de_calidad)):
             continue
         faltan.append(p)
@@ -834,6 +859,10 @@ def es_nombre(frase):
             x.startswith(("mueve","pasa","aparta","deshaz","ordena","move","undo","organi")) for x in t):
         return ""
     return p[:78]
+
+def de_repetidas(frase,orden):
+    """«Borra las repetidas». Las copias exactas ya se apartan solas al ordenar."""
+    return orden["orden"] in ("apartar","quitar") and orden["fotos"]!="elegidas" and lugar(frase,dict(orden,orden="ver"))=="Repetidas"
 
 # Sitios de la aplicación que no son carpetas de tema.
 _LUGARES=((r"repetid[oa]s?|duplicad[oa]s?|duplicates?|duplicated","Repetidas"),

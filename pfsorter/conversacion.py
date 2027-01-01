@@ -447,6 +447,9 @@ class Conversacion(QFrame):
     def cumplir(self,frase,o):
         self.anterior=[[frase,{k:v for k,v in o.items() if v}]]
         orden=o["orden"]
+        if asistente.de_repetidas(frase,o):
+            self.decir(tr("No borro nada. Al ordenar en carpetas, una de cada se queda en su tema y las copias exactas van a «Repetidas apartadas». Estas son."))
+            return self.ensenar(self.g.sitio("Repetidas"))
         # Lo que no se ha entendido se dice. Callarlo sería hacer otra cosa.
         faltan=asistente.sin_atender(frase,o) if orden in ("ver","contar","mover","quitar","apartar","conservar","desmarcar") else []
         if faltan:

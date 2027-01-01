@@ -950,6 +950,7 @@ INGLES = {
     "Repasar las dudosas": "Check the unsure ones",
     "Al terminar, una segunda IA las mira. Solo coloca las que las dos ven igual.": "When done, a second AI looks at them. It only files those both see the same way.",
     "Que otra IA mire las dudosas": "Let another AI look at the doubtful ones",
+    "No borro nada. Al ordenar en carpetas, una de cada se queda en su tema y las copias exactas van a «Repetidas apartadas». Estas son.": "I do not delete anything. When organizing into folders, one of each stays in its topic and the exact copies go to “Duplicates set aside”. Here they are.",
     "No sé qué hacer con «{0}» y no lo tengo en cuenta.": "I do not know what to do with “{0}” and I am leaving it out.",
     "Hablas de {0}, pero hay {1} elegidas. Revisa cuáles son y pídemelo otra vez.": "You said {0}, but {1} are selected. Check which ones they are and ask me again.",
     "Lo son todas": "They all are",

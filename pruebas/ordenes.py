@@ -50,6 +50,11 @@ CASOS=(
  (0,0,"memes de gatos",dict(orden="ver",busca="gatos",tipo="video"),dict(orden="ver",fotos="todas",busca="memes de gatos")),
  (0,0,"facturas de 2023",dict(orden="ver",desde="2023-01-01",hasta="2023-12-31"),dict(orden="ver",fotos="todas",busca="facturas",desde="2023-01-01",hasta="2023-12-31")),
  (0,0,"mete los perros y los gatos en Mascotas",dict(orden="mover",carpeta="Perros",destino="Mascotas"),dict(orden="mover",fotos="todas",busca="perros y los gatos",destino="Mascotas")),
+ (0,0,"enseñame fotos d mi coxe azul",dict(orden="ver",busca="coche azul"),dict(orden="ver",fotos="todas",busca="coche azul")),
+ (0,0,"mueve los documentos que estén en Memes a Papeles",dict(orden="mover",busca="Memes",destino="Papeles"),dict(orden="mover",fotos="todas",busca="documentos",carpeta="Memes",destino="Papeles")),
+ (30,0,"estas no son gatos",dict(orden="quitar",fotos="estas"),dict(orden="quitar",fotos="estas")),
+ (0,0,"fotos pixeladas",dict(orden="ver",calidad="baja"),dict(orden="ver",fotos="todas",calidad="baja")),
+ (30,5,"estas cinco no pintan nada aquí",dict(orden="quitar",fotos="elegidas"),dict(orden="quitar",fotos="elegidas")),
  (30,1,"fotos de este verano",dict(orden="ver"),dict(orden="ver")),
  (30,1,"en qué otras fotos salgo yo aquí",dict(orden="misma_persona"),dict(orden="misma_persona",fotos="elegidas")),
  # Sobre la foto elegida.
@@ -90,6 +95,8 @@ def run():
     assert a.sin_atender("mueve estas tres a Viajes",dict(a.VACIA,orden="mover",fotos="elegidas",destino="Viajes"))==[]
     for frase,temas in (("perros y gatos",(12,221)),("coches, motos y aviones",(261,262,263)),("dogs or cats",(12,221)),("nieve y montañas",()),("memes de gatos",())):
         assert a.concepto(frase)==(temas,bool(temas)),(frase,a.concepto(frase))
+    for frase,si in (("borra las fotos repetidas",True),("aparta las repetidas",True),("aparta los perros",False)):
+        assert a.de_repetidas(frase,dict(a.VACIA,orden="apartar",fotos="estas"))==si,frase
     assert a.mala_calidad("coches rojos")==("coches rojos",False)
     assert a.abre_carpeta("abre coches") and a.abre_carpeta("la carpeta de coches") and not a.abre_carpeta("coches")
     print("ORDENES_OK ·",len(CASOS),"peticiones")
