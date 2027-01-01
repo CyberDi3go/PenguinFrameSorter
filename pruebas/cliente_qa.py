@@ -1535,7 +1535,8 @@ class Cliente:
             return [f["ruta"] for f in r["filas"]],r["total"]
         loros,n=buscar(dict(frase="un loro"))
         contar(["loros",loros,n])
-        assert loros and all("guacamayo" in r for r in loros[:2])
+        # Los tres que lo enseñan, y nada más. El vídeo también, aunque salga al final.
+        assert set(loros)=={"guacamayo-0.png","guacamayo-1.png","final.mp4"} and n==3
         uno,n=buscar(dict(frase="un loro",tope=1))
         assert n==1 and uno==loros[:1]
         # Un vídeo sale por cualquiera de sus fotogramas.
