@@ -69,9 +69,9 @@ redondo.close()
 
 # Al avanzar las cifras, la línea no se mueve.
 anchos=set()
-for hechos in (11111,25835,26081,80888):
+for hechos in (11111,24680,27900,80888):
     linea=Cifras("texto",Qt.AlignHCenter)
-    linea.setText(f"{hechos} de 87862")
+    linea.setText(f"{hechos} de 54321")
     anchos.add(linea.sizeHint().width())
 assert len(anchos)==1
 

@@ -38,14 +38,14 @@ Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proye
 
 Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de procesos pierde ese acceso antes de abrir una sola foto y solo queda un motor que puede usarla.
 
-1. **Un programa aparte.** `seguridad/grafica.c` usa ggml con Vulkan, de Debian, y el controlador abierto de AMD que trae la plataforma de Flatpak. `lanzar.c` crea los motores dormidos antes de limitar al resto, y solo los despierta cuando ha comprobado el paquete entero.
+1. **Un programa aparte.** `seguridad/grafica.c` usa ggml con Vulkan, de Debian, y los controladores abiertos de AMD, Intel y NVIDIA (nouveau) que trae la plataforma de Flatpak. Cada uno tiene su lista cerrada de órdenes en `grafica.h`. `lanzar.c` crea los motores dormidos antes de limitar al resto, y solo los despierta cuando ha comprobado el paquete entero.
 2. **No sabe nada.** Recibe cuadrados de píxeles ya reducidos y devuelve números. No tiene carpetas, red ni nombres. Lee los modelos, prepara la tarjeta y después pierde el permiso de abrir archivos o crear procesos.
 3. **No se le cree.** `pfsorter/grafica.py` compara con el procesador un dibujo de control, seis imágenes de prueba, las 20 primeras fotos y una de cada 50. Si algo no coincide, se cierra y sigue el procesador con los mismos resultados.
-4. **Encendida de serie, con interruptor en Opciones.** Sin una AMD compatible, con un fallo o con el permiso quitado, trabaja el procesador.
+4. **Encendida de serie, con interruptor en Opciones.** Sin una tarjeta compatible, con un fallo o con el permiso quitado, trabaja el procesador.
 
-**Riesgo que queda.** El motor habla con el controlador amdgpu del núcleo, que es código enorme. El filtro admite solo las órdenes necesarias, pero un fallo grave de ese controlador podría saltarse el aislamiento. Quien no lo quiera puede retirar el permiso. Está explicado en [SEGURIDAD.md](manual/SEGURIDAD.md#la-tarjeta-gráfica).
+**Riesgo que queda.** El motor habla con el controlador de la tarjeta en el núcleo, que es código enorme. El filtro admite solo las órdenes necesarias, pero un fallo grave de ese controlador podría saltarse el aislamiento. Quien no lo quiera puede retirar el permiso. Está explicado en [SEGURIDAD.md](manual/SEGURIDAD.md#la-tarjeta-gráfica).
 
-**Lo que falta.** Se ha probado con una tarjeta simulada dentro del paquete instalado. Hacen falta ensayos en tarjetas AMD físicas, y el modo de matrices cooperativas solo se acepta si pasa la comprobación. Intel y NVIDIA no están admitidas.
+**Lo que falta.** Se ha probado con una tarjeta simulada dentro del paquete instalado. Los controladores de AMD, Intel (i915) y nouveau de Mesa preparan la red y responden con tarjetas simuladas, usando solo las órdenes permitidas. Intel con `xe` tiene su lista sacada del código de Mesa, sin simular. Hacen falta ensayos en tarjetas físicas, y el modo de matrices cooperativas solo se acepta si pasa la comprobación. Una gráfica integrada se usa solo si no es más lenta que el procesador. El controlador oficial de NVIDIA queda fuera, porque es cerrado, pide otros dispositivos y sus órdenes no se pueden filtrar una a una.
 
 ### Cómo mejorar la IA
 
@@ -60,7 +60,7 @@ Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de proce
 - Repetir la instalación y los recorridos en más escritorios y distribuciones reales.
 - Medir con fotos personales cedidas con permiso, más variadas que las públicas.
 - Revisar uno a uno los [avisos de dependencias](manual/AVISOS.md) y una auditoría independiente.
-- Probar el motor de la tarjeta en varias AMD físicas.
+- Probar el motor en tarjetas físicas de AMD, Intel y NVIDIA con nouveau.
 - Que `calidad` pase entera. Un dibujo de comida se queda en Dibujos y no enseña Comida como tema posible.
 - Ideas para acertar más, todas sin medir. Aprender mejor de las correcciones, revisar las dudosas por bloques parecidos, señalar las ya colocadas que no encajan en su carpeta y un modo lento en el que una IA mayor repase todas.
 - Windows. Lo de `plataformas/windows/` es solo un experimento y no abre fotos.
@@ -101,14 +101,14 @@ Penguin Frame Sorter organizes photos and videos by topic on the user's own comp
 
 Flatpak gives the card to the whole app or to nobody. So every other process loses that access before opening a single photo, and only one engine is left able to use it.
 
-1. **A separate program.** `seguridad/grafica.c` uses ggml with Vulkan, from Debian, and the open AMD driver shipped by the Flatpak platform. `lanzar.c` creates the engines asleep before restricting everything else, and only wakes them once the whole package has been verified.
+1. **A separate program.** `seguridad/grafica.c` uses ggml with Vulkan, from Debian, and the open AMD, Intel and NVIDIA (nouveau) drivers shipped by the Flatpak platform. Each one has its closed list of commands in `grafica.h`. `lanzar.c` creates the engines asleep before restricting everything else, and only wakes them once the whole package has been verified.
 2. **It knows nothing.** It receives squares of already reduced pixels and returns numbers. It has no folders, network or names. It reads the models, prepares the card and then loses the right to open files or create processes.
 3. **It is not trusted.** `pfsorter/grafica.py` compares a control drawing, six test images, the first 20 photos and one in every 50 against the processor. If anything differs it is closed and the processor carries on with the same results.
-4. **On by default, with a switch in Preferences.** Without a compatible AMD card, after a failure or with the permission removed, the processor does the work.
+4. **On by default, with a switch in Preferences.** Without a supported card, after a failure or with the permission removed, the processor does the work.
 
-**Remaining risk.** The engine talks to the kernel's amdgpu driver, which is a huge amount of code. The filter only allows the commands it needs, but a serious flaw in that driver could bypass the isolation. Anyone who prefers not to take it can remove the permission, as explained in [SEGURIDAD.md](manual/SEGURIDAD.md#the-graphics-card).
+**Remaining risk.** The engine talks to the card's kernel driver, which is a huge amount of code. The filter only allows the commands it needs, but a serious flaw in that driver could bypass the isolation. Anyone who prefers not to take it can remove the permission, as explained in [SEGURIDAD.md](manual/SEGURIDAD.md#the-graphics-card).
 
-**What is missing.** It was tested with a simulated card inside the installed package. It needs tests on physical AMD cards, and the cooperative matrix mode is only accepted if it passes the check. Intel and NVIDIA are not supported.
+**What is missing.** It was tested with a simulated card inside the installed package. Mesa's AMD, Intel (i915) and nouveau drivers prepare the network and answer with simulated cards, using only the allowed commands. Intel with `xe` has its list taken from Mesa's source, not simulated. It needs tests on physical cards, and the cooperative matrix mode is only accepted if it passes the check. Integrated graphics are used only if they are not slower than the processor. NVIDIA's official driver is left out, because it is closed, needs other devices and its commands cannot be filtered one by one.
 
 ### Improving the AI
 
@@ -123,7 +123,7 @@ Flatpak gives the card to the whole app or to nobody. So every other process los
 - Repeat installation and journeys on more real desktops and distributions.
 - Measure with consented personal photos, more varied than the public ones.
 - Review [dependency advisories](manual/AVISOS.md) one by one and obtain an independent audit.
-- Test the graphics engine on several physical AMD cards.
+- Test the engine on physical AMD and Intel cards, and NVIDIA with nouveau.
 - Make `calidad` pass completely. A drawing of food stays in Drawings and Food is not offered as a possible topic.
 - Ideas for better accuracy, none measured yet. Learn more from corrections, review doubtful photos in similar groups, point out filed photos that do not fit their folder, and a slow mode where a larger AI looks at every photo again.
 - Windows. `plataformas/windows/` is only an experiment and opens no photos.

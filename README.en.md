@@ -99,7 +99,16 @@ Open it from the application menu. The source code ZIP offered by GitHub does no
 <details>
 <summary><strong>Do I need a graphics card?</strong></summary>
 
-No. It works on any 64-bit processor. With a compatible AMD card it uses it to go faster, and you can turn it off in **Preferences**. So far it has only been tested with a simulated card. If yours does not pass the initial check, the processor does the work. [How the card is isolated](manual/SEGURIDAD.md#the-graphics-card).
+No. It works on any 64-bit Intel or AMD processor. If your card is supported it uses it to go faster, and you can turn it off in **Preferences**.
+
+| Card | What happens |
+|---|---|
+| AMD | Used from 2 GB of its own memory |
+| Intel | Used if it is faster than your processor |
+| NVIDIA with the free driver (nouveau) | Used |
+| NVIDIA with the official driver | The processor does the work. That driver is closed and cannot be isolated the same way |
+
+The project's tests use simulated cards. If yours does not pass the initial check, the processor does the work with the same results. [How the card is isolated](manual/SEGURIDAD.md#the-graphics-card).
 </details>
 
 <details>

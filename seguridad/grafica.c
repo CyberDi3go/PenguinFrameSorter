@@ -24,7 +24,7 @@
 #define PROPIA "/app/bin/nucleo/grafica"
 #define MODELOS "/app/bin/modelos"
 #define SISTEMA "/usr"
-#define ICD "/usr/lib/x86_64-linux-gnu/GL/vulkan/icd.d/radeon_icd.x86_64.json"
+#define ICD "/usr/lib/x86_64-linux-gnu/GL/vulkan/icd.d/%s_icd.x86_64.json"
 #endif
 #define CLAVE 0x50464732u
 #define LOTE 8
@@ -46,7 +46,7 @@ __attribute__((noreturn)) static void fin(int c) {
     if(canal) (void)!write(0,&z,sizeof(z));
     _exit(c);
 }
-typedef struct { char tarjeta[64]; uint64_t memoria; double segundos; } Hola;
+typedef struct { char tarjeta[64]; uint64_t memoria; double segundos; uint64_t dedicada; } Hola;
 
 /* La red de imagen. El resumen es el mismo que comprueba vision.py. */
 typedef struct {
@@ -249,29 +249,38 @@ static void callado(enum ggml_log_level l,const char *t,void *u) {
 #endif
 }
 
-/* La tarjeta AMD con más memoria. Solo lee lo que el núcleo publica de ella. */
-static int elegir(char *dir,size_t n) {
+/* Los controladores libres de Mesa que trae la plataforma de Flatpak. */
+static const struct { const char *nucleo,*mesa; } CONTROLADOR[]={
+    [AMDGPU]={"amdgpu","radeon"},[I915]={"i915","intel"},[XE]={"xe","intel"},[NOUVEAU]={"nouveau","nouveau"},
+};
+static ssize_t dato(int m,const char *nombre,char *b,size_t n) {
+    char p[PATH_MAX]; snprintf(p,sizeof(p),"/sys/dev/char/226:%d/device/%s",m,nombre);
+    int fd=open(p,O_RDONLY|O_CLOEXEC);
+    if(fd<0) return -1;
+    ssize_t k=read(fd,b,n-1); close(fd);
+    b[k>0?k:0]=0;
+    return k;
+}
+/* Prefiere la AMD con más memoria. Después Intel dedicada, NVIDIA con el
+ * controlador libre e Intel integrada. Solo lee lo que el núcleo publica. */
+static int elegir(char *dir,size_t n,int *controlador) {
     int mejor=0; unsigned long long mas=0;
     for(int m=128;m<192;m++) {
-        char p[PATH_MAX],b[512]; struct stat t; ssize_t k; int fd;
+        char p[PATH_MAX],real[PATH_MAX],b[513]="\n",v[32]; struct stat t; int c=-1;
         snprintf(p,sizeof(p),"/dev/dri/renderD%d",m);
-        if(lstat(p,&t) || !S_ISCHR(t.st_mode) || t.st_rdev!=makedev(226,(unsigned)m)) continue;
-        snprintf(p,sizeof(p),"/sys/dev/char/226:%d/device/uevent",m);
-        if((fd=open(p,O_RDONLY|O_CLOEXEC))<0) continue;
-        k=read(fd,b,sizeof(b)-1); close(fd);
-        if(k<=0) continue;
-        b[k]=0;
-        if(strncmp(b,"DRIVER=amdgpu\n",14) && !strstr(b,"\nDRIVER=amdgpu\n")) continue;
-        snprintf(p,sizeof(p),"/sys/dev/char/226:%d/device/mem_info_vram_total",m);
-        if((fd=open(p,O_RDONLY|O_CLOEXEC))<0) continue;
-        k=read(fd,b,31); close(fd);
-        if(k<=0) continue;
-        b[k]=0;
-        unsigned long long v=strtoull(b,NULL,10);
+        if(lstat(p,&t) || !S_ISCHR(t.st_mode) || t.st_rdev!=makedev(226,(unsigned)m) || dato(m,"uevent",b+1,sizeof(b)-1)<=0) continue;
+        for(int i=0;i<=NOUVEAU;i++) { char q[32]; snprintf(q,sizeof(q),"\nDRIVER=%s\n",CONTROLADOR[i].nucleo); if(strstr(b,q)) c=i; }
+        unsigned long long vale=0;
+        if(c==AMDGPU) {
+            if(dato(m,"mem_info_vram_total",v,sizeof(v))<=0) continue;
+            vale=strtoull(v,NULL,10);
+            if(vale<(2ull<<30)-(64<<20)) continue;
+        /* La integrada de Intel ocupa siempre el mismo lugar del bus. */
+        } else if(c==I915 || c==XE) vale=strstr(b,"\nPCI_SLOT_NAME=0000:00:02.0\n")?1:3;
+        else if(c==NOUVEAU) vale=2;
         snprintf(p,sizeof(p),"/sys/dev/char/226:%d/device",m);
-        char real[PATH_MAX];
-        if(v<(2ull<<30)-(64<<20) || v<=mas || !realpath(p,real) || strncmp(real,"/sys/devices/",13) || strlen(real)>=n) continue;
-        mas=v; mejor=m; strcpy(dir,real);
+        if(vale<=mas || !realpath(p,real) || strncmp(real,"/sys/devices/",13) || strlen(real)>=n) continue;
+        mas=vale; mejor=m; *controlador=c; strcpy(dir,real);
     }
     return mejor;
 }
@@ -296,11 +305,12 @@ int main(int argc,char **argv) {
     struct stat t; EXIGE(!fstat(0,&t) && S_ISSOCK(t.st_mode),22);
     canal=1;
     char dir[PATH_MAX]="",nodo[64]="";
-    int menor=elegir(dir,sizeof(dir));
-    const char *icd=ICD;
+    int controlador=AMDGPU,menor=elegir(dir,sizeof(dir),&controlador);
+    char icd[PATH_MAX]; snprintf(icd,sizeof(icd),ICD,CONTROLADOR[controlador].mesa);
 #ifdef LABORATORIO
     int sin_nodo=getenv("PF_ICD")!=NULL;
-    if(sin_nodo) icd=strdup(getenv("PF_ICD"));
+    if(sin_nodo) snprintf(icd,sizeof(icd),"%s",getenv("PF_ICD"));
+    for(int i=0;getenv("PF_CONTROLADOR") && i<=NOUVEAU;i++) if(!strcmp(getenv("PF_CONTROLADOR"),CONTROLADOR[i].nucleo)) controlador=i;
     char *ensayo=getenv("PF_ENSAYO")?strdup(getenv("PF_ENSAYO")):NULL;
     int parar=getenv("PF_FALLO")?atoi(getenv("PF_FALLO")):0,turno=0;
     EXIGE(menor || sin_nodo,26);
@@ -323,7 +333,7 @@ int main(int argc,char **argv) {
     if(menor) EXIGE(!g_regla(rs,"/dev/dri",LANDLOCK_ACCESS_FS_READ_DIR) && !g_regla(rs,nodo,G_NODO) && !g_regla(rs,dir,G_LEER),32);
     EXIGE(!syscall(SYS_landlock_restrict_self,rs,0) && !close(rs),33);
     EXIGE(!clearenv(),33);
-    EXIGE(!g_arranque(),34);
+    EXIGE(!g_arranque(controlador),34);
 
     /* En espera, sin haber abierto la tarjeta, hasta que el análisis la pida. */
     Cab c;
@@ -380,9 +390,9 @@ int main(int argc,char **argv) {
         ggml_backend_tensor_get(sale[k&1],y,0,ggml_nbytes(sale[k&1]));
         una=(ahora()-t0)/lote;
     }
-    EXIGE(!g_servicio(),58);
+    EXIGE(!g_servicio(controlador),58);
     alarm(0);
-    Cab r={CLAVE,0,(uint32_t)lote,(uint32_t)F->salida}; Hola h={"",mem,una};
+    Cab r={CLAVE,0,(uint32_t)lote,(uint32_t)F->salida}; Hola h={"",mem,una,controlador==AMDGPU || ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_GPU};
     snprintf(h.tarjeta,sizeof(h.tarjeta),"%s",ggml_backend_dev_description(dev));
     envia(&r,sizeof(r)); envia(&h,sizeof(h));
     for(uint32_t serie=1;;serie++) {

@@ -13,7 +13,7 @@ Todo se ejecuta en tu equipo. Los modelos van dentro del paquete, se comprueban 
 | Leer texto | Tesseract `tessdata_fast` en español e inglés | Tesseract OCR | Apache-2.0 |
 | Agrupar personas, opcional | YuNet y SFace | OpenCV Zoo | MIT y Apache-2.0 |
 
-SigLIP 2 funciona en el procesador o en una tarjeta AMD compatible, con los mismos resultados. Lo demás, en el procesador. Los pesos oficiales se descargan una sola vez al construir el paquete, de una revisión fija. [util/pesos.py](../util/pesos.py) convierte los de Google a ONNX sin importar PyTorch ni ejecutar nada del archivo original. Los de Qwen se usan tal como los publica su autor.
+SigLIP 2 funciona en el procesador o en una tarjeta compatible, con los mismos resultados. Lo demás, en el procesador. Los pesos oficiales se descargan una sola vez al construir el paquete, de una revisión fija. [util/pesos.py](../util/pesos.py) convierte los de Google a ONNX sin importar PyTorch ni ejecutar nada del archivo original. Los de Qwen se usan tal como los publica su autor.
 
 ### Cómo decide
 
@@ -131,7 +131,7 @@ Everything runs on your computer. Models ship inside the package, are verified b
 | Reading text | Tesseract `tessdata_fast`, Spanish and English | Tesseract OCR | Apache-2.0 |
 | People grouping, optional | YuNet and SFace | OpenCV Zoo | MIT and Apache-2.0 |
 
-SigLIP 2 runs on the processor or a compatible AMD card, with the same results. Everything else runs on the processor. Official weights are fetched once, at build time, from a pinned revision. [util/pesos.py](../util/pesos.py) converts Google's to ONNX without importing PyTorch or executing anything from the original file. Qwen's are used exactly as published by their author.
+SigLIP 2 runs on the processor or a supported card, with the same results. Everything else runs on the processor. Official weights are fetched once, at build time, from a pinned revision. [util/pesos.py](../util/pesos.py) converts Google's to ONNX without importing PyTorch or executing anything from the original file. Qwen's are used exactly as published by their author.
 
 ### How it decides
 

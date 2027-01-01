@@ -1093,9 +1093,10 @@ class Ventana(Marco,QMainWindow):
             return tr("Desactivada. Todo se calcula en el procesador.")
         estado,numero=self.grafica
         if estado=="procesador":
-            return (tr("No hay una tarjeta AMD compatible. Se usa el procesador.") if numero==26 else
+            return (tr("No hay una tarjeta compatible. Se usa el procesador.") if numero==26 else
+                    tr("En este equipo el procesador es más rápido que la gráfica integrada.") if numero==27 else
                     tr("No ha pasado la comprobación ({0}). Se usa el procesador.",numero))
-        return {"":tr("Acelera la IA en tarjetas AMD. Se comprueba al empezar el análisis."),
+        return {"":tr("Acelera la IA en tarjetas compatibles. Se comprueba al empezar el análisis."),
                 "preparando":tr("Preparándose. Mientras tanto trabaja el procesador.")
                 }.get(estado,tr("En uso · {0}",estado))
 

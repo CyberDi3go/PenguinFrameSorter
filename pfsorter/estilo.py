@@ -913,7 +913,8 @@ def sin_pantalla(pantalla):
 
 def lugares_abiertos():
     """Dónde está cada ventana visible, para devolverla ahí si la pantalla se va y vuelve."""
-    return [(w,w.pos(),w.size(),w.isMaximized()) for w in QApplication.topLevelWidgets()
+    # Algunos diálogos guardan en «pos» la página en la que están.
+    return [(w,QWidget.pos(w),QWidget.size(w),w.isMaximized()) for w in QApplication.topLevelWidgets()
             if isinstance(w,(QMainWindow,QDialog)) and w.isVisible() and not w.isMinimized()]
 
 def recolocar(lugares):

@@ -10,6 +10,7 @@ falls back to the processor, for that image and for the rest of the session.
 import select
 import socket
 import struct
+import time
 from PIL import Image
 from base import *
 from base import _exacto
@@ -17,7 +18,7 @@ from clasificador import dibujo_prueba
 from vision import np,norma
 
 CABECERA=struct.Struct("<4I")
-SALUDO=struct.Struct("<64sQd")
+SALUDO=struct.Struct("<64sQdQ")
 CLAVE=0x50464732
 MODELOS=("preciso",)
 LOTE=8
@@ -28,6 +29,8 @@ PRIMERAS,CADA=20,50
 # Segundos que se esperan al preparar, a un lote y a una imagen con cola.
 PLAZOS=[300,45,90]
 IMAGEN,CONFORME,DISTINTO=1,2,3
+# La integrada va bien, pero en este equipo el procesador acaba antes.
+LENTA=27
 
 
 class Motor:
@@ -49,7 +52,7 @@ class Motor:
         comprobar(clave==CLAVE)
         if serie==0xffffffff:
             return {"codigo":a}
-        nombre,_,_=SALUDO.unpack(self.leer(SALUDO.size))
+        nombre,_,self.segundos,self.dedicada=SALUDO.unpack(self.leer(SALUDO.size))
         comprobar(serie==0 and 1<=a<=LOTE and dim==self.red.dim)
         self.lote=a
         nombre=nombre.split(b"\0")[0].decode("ascii","replace")
@@ -86,11 +89,20 @@ def validar(motor,red,temas):
     dibujo=red.reducir(Image.fromarray(dibujo_prueba()))
     comprobar(float(motor.calcular([dibujo.tobytes()])[0]@temas.patron)>=.999,"MODELO")
     ims=[np.asarray(m).astype("u1") for m in muestras(red.red["lado"])]
-    propios=np.stack([red.cuadrado(m) for m in ims])
+    propios,tiempos=[],[]
+    for m in ims:
+        ini=time.perf_counter()
+        propios.append(red.cuadrado(m))
+        tiempos.append(time.perf_counter()-ini)
+    propios=np.stack(propios)
     datos=[m.tobytes() for m in ims]
     solos=np.concatenate([motor.calcular([d]) for d in datos[:2]])
     lotes=np.concatenate([motor.calcular(datos[i:i+motor.lote]) for i in range(0,len(datos),motor.lote)])
     comprobar(((solos*propios[:2]).sum(1)>=IGUAL).all() and ((lotes*propios).sum(1)>=IGUAL).all(),"MODELO")
+    # Una tarjeta con memoria propia siempre compensa. Una integrada comparte la
+    # del procesador y solo se usa si no es más lenta que sus núcleos juntos.
+    hilos=len(os.sched_getaffinity(0))
+    return bool(motor.dedicada) or motor.segundos*(hilos//2 if hilos>4 else hilos)<=min(tiempos)
 
 
 def repartir(sock,motores,red,modelo,temas):
@@ -106,8 +118,13 @@ def repartir(sock,motores,red,modelo,temas):
             # El primer intento usa las matrices de la tarjeta. El segundo no.
             estado=m.iniciar(modelo,bool(motores))
             if "tarjeta" in estado:
-                validar(m,red,temas)
-                motor=m
+                if validar(m,red,temas):
+                    motor=m
+                else:
+                    estado={"codigo":LENTA}
+                    for s in motores:
+                        s.close()
+                    motores=[]
         except (OSError,Fallo) as e:
             detalle_prueba(e)
             estado={"codigo":1 if isinstance(e,Fallo) and e.codigo=="MODELO" else 0}
@@ -213,10 +230,11 @@ class Reparto:
         self.pid=0
         self.listo=False
         self.estado={"grafica":""}
+        self.motivo=0
 
     def empezar(self,red,temas):
         if not self.motores:
-            self.estado={"grafica":"procesador","codigo":0}
+            self.estado={"grafica":"procesador","codigo":self.motivo}
             return
         usados,self.motores=self.motores[:2],self.motores[2:]
         try:
@@ -240,7 +258,8 @@ class Reparto:
                     self.motores.append(ipc(q))
                 if self.listo or "tarjeta" not in q:
                     self.cerrar()
-                    self.estado={"grafica":"procesador","codigo":q.get("codigo",0)}
+                    self.motivo=q.get("codigo",0)
+                    self.estado={"grafica":"procesador","codigo":self.motivo}
                     return None
                 self.estado={"grafica":q["tarjeta"]}
                 self.listo=True

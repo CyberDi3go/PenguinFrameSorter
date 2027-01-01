@@ -208,7 +208,12 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
     import interfaz
     from PyQt5.QtCore import QPoint
     antes=(w.pos(),w.size(),estilo.tamano(w.screen()))
+    # Varios diálogos llaman «pos» al número de su página.
+    paginas=estilo.QDialog(w)
+    paginas.pos=0
+    paginas.show()
     QTest.qWait(2600)
+    assert len(w.lugares)==2
     assert w.sitio in w.lugares and not w.volviendo
     de_verdad=interfaz.sin_pantalla
     interfaz.sin_pantalla=lambda p:True
@@ -220,6 +225,7 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
     interfaz.sin_pantalla=de_verdad
     QTest.qWait(2200)
     assert (w.pos(),w.size(),estilo.tamano(w.screen()))==antes and not w.volviendo,(antes,w.pos(),w.size())
+    paginas.close()
     # La muestra se ajusta a los píxeles reales y al 100 % no se reescala.
     from visor import Lienzo
     im=Lienzo()

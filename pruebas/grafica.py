@@ -55,7 +55,7 @@ def calculo(p):
 TEMAS=SimpleNamespace(patron=calculo(Red().reducir(Image.fromarray(dibujo_prueba()))))
 
 
-def motor(modo="bien",desde=0,lote=8):
+def motor(modo="bien",desde=0,lote=8,segundos=0.,dedicada=1):
     """Proceso aparte, como el de verdad. Devuelve su canal y su número."""
     a,b=socket.socketpair()
     pid=os.fork()
@@ -71,7 +71,7 @@ def motor(modo="bien",desde=0,lote=8):
             os._exit(0)
         if modo=="mudo":
             time.sleep(60)
-        b.sendall(G.CABECERA.pack(G.CLAVE,0,lote,DIM)+G.SALUDO.pack(b"TARJETA DE PRUEBA\x1b[31m",1,0.))
+        b.sendall(G.CABECERA.pack(G.CLAVE,0,lote,DIM)+G.SALUDO.pack(b"TARJETA DE PRUEBA\x1b[31m",1,segundos,dedicada))
         hechas=0
         while True:
             clave,serie,n,cero=G.CABECERA.unpack(_exacto(b,16))
@@ -204,6 +204,15 @@ def rechazos():
     for modo in ("distinto","muere",55):
         r,red,p=montar(modo,"bien")
         assert r.estado["grafica"].startswith("TARJETA") and medios(r,red,30)==20,modo
+        desmontar(r,p)
+    # Una integrada que tarda más que el procesador no se usa. Una rápida, sí.
+    for dedicada,segundos,sirve in ((0,60.,False),(0,0.,True),(1,60.,True),(0,float("nan"),False)):
+        r,red,p=montar(dict(segundos=segundos,dedicada=dedicada),"bien")
+        assert r.estado["grafica"].startswith("TARJETA") if sirve else r.estado=={"grafica":"procesador","codigo":G.LENTA},(dedicada,segundos)
+        if not sirve:
+            assert not r.motores and medios(r,red,3)==3
+            r.empezar(red,TEMAS)
+            assert r.estado["codigo"]==G.LENTA
         desmontar(r,p)
     r=G.Reparto([])
     r.empezar(Red(),TEMAS)

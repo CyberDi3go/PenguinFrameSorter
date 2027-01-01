@@ -387,6 +387,20 @@ class Inventario:
                 if k=="clip" or self.opciones[k]:
                     comprobar(self.motor.get(k) is True,"MODELO")
 
+    def por_turnos(self):
+        """Fotos y vídeos repartidos por igual, y solo fotos en el último tramo.
+
+        Un vídeo tarda mucho más que una foto. Si varios coinciden al final, el
+        análisis acaba con casi todos los procesos y la tarjeta parados."""
+        orden=[n for n, in self.sql("""SELECT fila FROM (SELECT g.rowid AS fila,
+               (row_number() OVER(PARTITION BY r.tipo='video' ORDER BY g.rowid)-.5)
+               /count(*) OVER(PARTITION BY r.tipo='video')*CASE WHEN r.tipo='video' THEN .9 ELSE 1 END AS turno
+               FROM grupos g JOIN rutas r ON r.u=g.primero) ORDER BY turno,fila""")]
+        for n in orden:
+            r=self.sql("SELECT r.*,g.rowid AS fila FROM grupos g JOIN rutas r ON r.u=g.primero WHERE g.rowid=?",(n,)).fetchone()
+            if r:
+                yield r
+
     def analizar(self,muestra):
         cant=self.escalar("SELECT count(*) FROM grupos")
         muestra=min(cant,96) if muestra else 0
@@ -411,8 +425,7 @@ class Inventario:
             seleccion=yield from self.elegir_muestra(cant,muestra)
             cursor=iter(seleccion)
         else:
-            cursor=self.sql("""SELECT r.*,g.rowid AS fila FROM grupos g JOIN rutas r ON r.u=g.primero
-              ORDER BY g.rowid""")
+            cursor=self.por_turnos()
         self.fase("Muestra visual" if muestra else "Clasificando por temas",muestra or cant)
         inicio_visual=self.reloj()
         agotado=False

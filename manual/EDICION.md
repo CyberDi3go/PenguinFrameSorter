@@ -8,7 +8,7 @@
 
 - Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0` para que se actualice encima de las anteriores. Revisión OSTree `1c7907ac25c93f32ea955de7931b4c3f71489549d08a70d40641ac44e897c2bd`.
 - [Suma del archivo](../terceros/flatpak-2.0.sha256) · [Inventario SPDX](../terceros/flatpak-2.0.spdx.json) · [Huellas internas](../terceros/publicacion-2.0.sha256) · [Cómo reconstruirla](RECONSTRUIR.md).
-- Usa el procesador y, si hay una AMD compatible, la tarjeta gráfica. Permisos permanentes: `x11`, `dri` y `~/.penguinFrameSorter`.
+- Usa el procesador y, si hay una compatible, la tarjeta gráfica. Permisos permanentes: `x11`, `dri` y `~/.penguinFrameSorter`.
 
 ### Qué se ha probado
 
@@ -49,6 +49,9 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Botones.** Los de icono son redondos. El borde azul del foco sale al usar el teclado y no con el ratón.
 - **Mosaicos y varios escritorios.** Al volver de otro escritorio, la ventana ya no se va al centro. Cabe también en media pantalla de 1920 puntos, con la barra lateral plegada en iconos.
 - **Monitor apagado.** Al apagarlo y encenderlo con la aplicación abierta, todo quedaba descolocado y con otra escala. Ahora cada ventana recupera su tamaño y su sitio. Comprobado quitando y devolviendo la única pantalla de un GNOME 48, con la ventana normal, maximizada y con un diálogo abierto.
+- **Más tarjetas gráficas.** Además de AMD, el motor admite Intel (i915 y xe) y NVIDIA con el controlador libre. Cada una tiene su lista cerrada de órdenes. Los controladores de AMD, i915 y nouveau prepararon la red y respondieron con tarjetas simuladas, sin calcular de verdad. Una integrada solo se usa si no es más lenta que el procesador. Con el controlador oficial de NVIDIA trabaja el procesador.
+- **Más procesadores.** Las bibliotecas del paquete se cargaron y la red de caras dio el mismo resultado en 13 procesadores emulados de Intel y AMD, desde Core 2 y Opteron hasta Skylake y EPYC.
+- **Final del análisis.** Los vídeos se reparten entre las fotos y los últimos archivos son fotos. Antes podían quedar varios vídeos para el final, con la tarjeta parada.
 - **Barra de KDE y XFCE.** La ventana lleva también el nombre que miran ellos. En GNOME 48 se ha comprobado que deja fijarla. En KDE y XFCE no se ha probado.
 - **Aviso al terminar.** Si estás en otra ventana, el escritorio te avisa. No lleva nombres ni rutas.
 - **Detalles.** La fecha de una foto se lee como «9 ago 2024, 10:11» y el diálogo de ordenar ya no queda recortado por abajo.
@@ -70,7 +73,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - Un escritorio físico, Wayland sin XWayland y varios monitores físicos con escalas distintas.
 - Una colección real de decenas de miles de fotos distintas.
 - `calidad` no pasa entera. Un dibujo de comida se queda en Dibujos y la prueba espera ver también Comida entre los temas posibles. No se ha cambiado la prueba.
-- Una tarjeta gráfica AMD física. Si no pasa la comprobación en tu equipo, trabaja el procesador.
+- Tarjetas gráficas físicas de AMD, Intel y NVIDIA. Si no pasa la comprobación en tu equipo, trabaja el procesador.
 - Los ensayos de la 1.0 en máquinas virtuales completas, los de Wayland y los de gráfica. Se han retirado porque dependían del modelo o de la interfaz anteriores. Siguen en el historial de Git.
 - Nadie ajeno al proyecto ha auditado el programa. Estas pruebas no demuestran que no tenga fallos.
 
@@ -82,7 +85,7 @@ La IA se equivoca a veces. No borres un original por lo que diga la aplicación 
 
 - Application `local.pfsorter.PenguinFrameSorter`, branch `1.0` so it updates earlier versions in place. OSTree revision `1c7907ac25c93f32ea955de7931b4c3f71489549d08a70d40641ac44e897c2bd`.
 - [File checksum](../terceros/flatpak-2.0.sha256) · [SPDX inventory](../terceros/flatpak-2.0.spdx.json) · [Internal checksums](../terceros/publicacion-2.0.sha256) · [How to rebuild it](RECONSTRUIR.md#english).
-- It uses the processor and, with a compatible AMD card, the graphics card. Permanent permissions: `x11`, `dri` and `~/.penguinFrameSorter`.
+- It uses the processor and, with a supported one, the graphics card. Permanent permissions: `x11`, `dri` and `~/.penguinFrameSorter`.
 
 ### What was tested
 
@@ -123,6 +126,9 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Buttons.** Icon buttons are round. The blue focus border shows with the keyboard and not with the mouse.
 - **Tiling and workspaces.** Coming back from another workspace no longer moves the window to the center. It also fits half of a 1920-point screen, with the sidebar folded to icons.
 - **Monitor turned off.** Turning it off and on with the app open left everything out of place and at the wrong scale. Now each window gets its size and place back. Checked by removing and returning the only screen of a GNOME 48 desktop, with the window normal, maximized and with a dialog open.
+- **More graphics cards.** Besides AMD, the engine supports Intel (i915 and xe) and NVIDIA with the free driver. Each one has its closed list of commands. The AMD, i915 and nouveau drivers prepared the network and answered with simulated cards, without real computation. Integrated graphics are used only if they are not slower than the processor. With NVIDIA's official driver the processor does the work.
+- **More processors.** The package's libraries loaded and the face network gave the same result on 13 emulated Intel and AMD processors, from Core 2 and Opteron to Skylake and EPYC.
+- **End of the analysis.** Videos are spread among the photos and the last files are photos. Before, several videos could be left for the end, with the card idle.
 - **KDE and XFCE panels.** The window also carries the name they look at. Pinning was checked on GNOME 48. KDE and XFCE were not tested.
 - **Notice when done.** If you are in another window, the desktop lets you know. It carries no names or paths.
 - **Details.** A photo's date reads "Aug 9, 2024, 10:11" and the organize dialog is no longer cut off at the bottom.
@@ -144,7 +150,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - A physical desktop, Wayland without XWayland, and several physical monitors with different scales.
 - A real collection with tens of thousands of different photos.
 - `calidad` does not pass completely. A drawing of food stays in Drawings and the test also expects Food among the possible topics. The test was not changed.
-- A physical AMD graphics card. If it does not pass the check on your computer, the processor does the work.
+- Physical AMD, Intel and NVIDIA graphics cards. If it does not pass the check on your computer, the processor does the work.
 - The 1.0 tests on full virtual machines, and the Wayland and graphics tests. They were removed because they depended on the earlier model or interface. They remain in the Git history.
 - Nobody outside the project has audited the program. These tests do not prove it is free of faults.
 

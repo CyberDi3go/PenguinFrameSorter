@@ -81,7 +81,7 @@ En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas O
 - **Agrupar rostros.** Junta caras parecidas. Solo tú pones nombres. Si no lo activas, el asistente te lo ofrece la primera vez que busques a una persona, sin repetir el análisis.
 - **Ocultar lo sensible** (Opciones). Tapa documentos e imágenes delicadas hasta que pulses en ellas.
 - **Repasar las dudosas** (Opciones). Al terminar, una segunda IA mira las fotos dudosas y coloca solo las que las dos ven igual. Viene activado y tarda más cuantas más dudas haya.
-- **Usar la tarjeta gráfica** (Opciones). Viene activada. Solo sirve con AMD compatibles y se comprueba en cada análisis. Abajo a la izquierda pone **GPU** mientras se usa.
+- **Usar la tarjeta gráfica** (Opciones). Viene activada. Sirve con AMD, con Intel y con NVIDIA si usa el controlador libre, y se comprueba en cada análisis. Abajo a la izquierda pone **GPU** mientras se usa.
 
 ### Si algo no va
 
@@ -186,7 +186,7 @@ The main menu (`F10`) offers light, dark and OLED black themes, language and siz
 - **Group faces.** Gathers similar faces. Only you provide names. If it is off, the assistant offers it the first time you look for a person, without repeating the analysis.
 - **Hide sensitive content** (Preferences). Covers documents and delicate images until you click them.
 - **Check the unsure ones** (Preferences). At the end, a second AI looks at the unsure photos and files only those both see the same way. On by default. The more doubts, the longer it takes.
-- **Use the graphics card** (Preferences). On by default. Only for compatible AMD cards, and checked on every analysis. The bottom left corner shows **GPU** while it is in use.
+- **Use the graphics card** (Preferences). On by default. For AMD, Intel, and NVIDIA with the free driver, and checked on every analysis. The bottom left corner shows **GPU** while it is in use.
 
 ### Troubleshooting
 

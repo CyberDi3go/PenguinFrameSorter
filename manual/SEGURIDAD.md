@@ -78,9 +78,11 @@ Con **contraseña** se cifran las rutas, los nombres, las huellas y los resultad
 
 ### La tarjeta gráfica
 
-Solo se usa con tarjetas AMD compatibles y solo para la IA.
+Solo se usa con los controladores libres de AMD, Intel y NVIDIA (nouveau), y solo para la IA.
 
 - La maneja un programa aparte que recibe píxeles reducidos y devuelve números. No ve archivos, nombres ni rutas, y no tiene red.
+- Cada controlador tiene su propia lista cerrada de órdenes. Lo demás se niega.
+- El controlador oficial de NVIDIA no se admite. Es cerrado, necesita abrir otros dispositivos y sus órdenes no se pueden filtrar una a una. Con él trabaja el procesador.
 - El resto de procesos pierde el acceso a la tarjeta antes de abrir tus fotos.
 - Sus respuestas se comparan con las del procesador. Si no coinciden, deja de usarse y los resultados no cambian.
 
@@ -185,9 +187,11 @@ A **password** encrypts paths, names, fingerprints and results (libsodium Argon2
 
 ### The graphics card
 
-It is only used with compatible AMD cards and only for the AI.
+It is only used with the free drivers for AMD, Intel and NVIDIA (nouveau), and only for the AI.
 
 - A separate program handles it. It receives reduced pixels and returns numbers. It sees no files, names or paths and has no network.
+- Each driver has its own closed list of commands. Anything else is refused.
+- NVIDIA's official driver is not supported. It is closed, needs other devices opened and its commands cannot be filtered one by one. With it the processor does the work.
 - Every other process loses access to the card before your photos are opened.
 - Its answers are compared with the processor's. If they differ it is no longer used, and results do not change.
 
