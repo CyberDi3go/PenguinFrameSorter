@@ -18,21 +18,21 @@
     "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
   },
   "preciso.onnx": {
-    "proveedor": "Meta",
-    "nombre": "Perception Encoder Core B/16",
-    "version": "PE-Core-B16-224",
+    "proveedor": "Google",
+    "nombre": "SigLIP 2 So400m/14 384",
+    "version": "siglip2-so400m-patch14-384",
     "licencia": "Apache-2.0",
-    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/main/PE-Core-B16-224.pt",
-    "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
+    "origen": "https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/e8e487298228002f3d8a82e0cd5c8ea9c567f57f/model.safetensors",
+    "sha256_original": "9f4f4a49f908ef0c979bce8ff5a5c0e88882dc6c5dc4304387cbbd152558e2c2",
     "conversion": "util/pesos.py",
-    "sha256": "64b05e5b8e39aac5e365ec0701dbfff8da2c2ea89d76bd0c98353fb74868e5a7"
+    "sha256": "0b8e040c9e6e30880075e68225ed333de922a3b2c4153d6f0a1608f9d7e005f3"
   },
   "rapido-fichas.f16": {
     "proveedor": "Meta",
     "nombre": "Perception Encoder Core B/16",
     "version": "PE-Core-B16-224",
     "licencia": "Apache-2.0",
-    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/main/PE-Core-B16-224.pt",
+    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/a16450b46fef32363459920c2685a1b4ef13dcd9/PE-Core-B16-224.pt",
     "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
     "conversion": "util/pesos.py",
     "sha256": "a9c785daacb64cbd7db71781f1e6b9a2141e48d976a27902d3b483daee9c84ab"
@@ -42,7 +42,7 @@
     "nombre": "Perception Encoder Core B/16",
     "version": "PE-Core-B16-224",
     "licencia": "Apache-2.0",
-    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/main/PE-Core-B16-224.pt",
+    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/a16450b46fef32363459920c2685a1b4ef13dcd9/PE-Core-B16-224.pt",
     "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
     "conversion": "util/pesos.py",
     "sha256": "626c1288ec12619c5633abe2b44227aa4f061f7daa20e5400ab73b2b0bcde375"
@@ -52,7 +52,7 @@
     "nombre": "Perception Encoder Core B/16",
     "version": "PE-Core-B16-224",
     "licencia": "Apache-2.0",
-    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/main/PE-Core-B16-224.pt",
+    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/a16450b46fef32363459920c2685a1b4ef13dcd9/PE-Core-B16-224.pt",
     "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
     "conversion": "util/pesos.py",
     "sha256": "280431c5b809d27697725f93b4be3768b3d1d7b5cf00e6ac0023e9268ec0a0d6"

@@ -19,7 +19,7 @@ def muestra_tema(momentos,tema,duracion):
 # todos los procesos. «largo» y «ancho» son de la red de texto de la búsqueda.
 REDES={
  "rapido":dict(lado=224,dim=1024,mb=380,ancho=1024,largo=32),
- "preciso":dict(lado=336,dim=1024,mb=1280),
+ "preciso":dict(lado=384,dim=1152,mb=1800),
 }
 # La búsqueda por frase usa siempre la red rápida.
 BUSQUEDA=("rapido.onnx","rapido-texto.onnx","rapido-fichas.f16","bpe.gz")
@@ -56,4 +56,4 @@ def tope_procesos(cpu,disponible,perfil,modelo="rapido"):
 RAZONES = {1:"Coincidencia visual",2:"Detector de caras",3:"Indicios de texto o documento",
            5:"Ejemplos locales",6:"Corrección manual",
            7:"Protección preventiva",8:"Coincidencia probable con referencias"}
-VERSION="pfsorter-r14-clip.b32.0615a2ec-yunet.202303-sface.202112-ocr.spa.6f2e04d0.eng.7d4322bd"
+VERSION="pfsorter-r20-pe.b16-siglip2.so400m-temas.1-yunet.202303-sface.202112-ocr.spa.6f2e04d0.eng.7d4322bd"

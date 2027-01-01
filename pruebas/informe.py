@@ -589,7 +589,7 @@ def huellas_ensayo(datos):
         return {s[66:]:s for s in lineas}
     actual=lista("ensayo",entregas)
     final="PenguinFrameSorter-1.0.1-x86_64.flatpak"
-    vigente=lista("flatpak-1.0",{final})
+    vigente=lista("flatpak-2.0",{final})
     for n in ("README.md","README.en.md"):
         comprobar="printf '%s\\n' '"+vigente[final]+"' | sha256sum --check --strict -"
         assert (base/n).read_text().splitlines().count(comprobar)==1,n

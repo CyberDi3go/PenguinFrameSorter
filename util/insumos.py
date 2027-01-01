@@ -14,16 +14,16 @@ import stat
 import sys
 import tempfile
 
-from pesos import extraer, oficial
+from pesos import OFICIALES, RECETAS, convertir
 from procedencia import base, repos, sha
 
 # El plan es público. SHA-256 cubre también el orden, los tamaños y las URL.
 # Debian snapshot IDs are locators only. Package verification uses SHA-256
 # and the signed indices checked again by reconstruir.py.
-PLAN = "e2acebddba4d2c1e15e683c04d0fadb9eb110e8f7feddc485e7ddcfafe04cfce"
-TABLA = "1d82e75c9cf0ed86e87e7b035df0c7fbedecaf61e4f965e295241d26ad3c6fb5"
+PLAN = "ca5ea512c36883d4b9dffe4e8517f4b974a2eff445e2d707b3eb4424cdde732f"
+TABLA = "4fd8ea2234d5743c6eac28be5e14f5cf8ae5111a57f5aa2956b22000654613fc"
 FFMPEG = "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
-PESOS = "ViT-B-32.pt"
+CANTIDAD = 146
 
 
 @dataclass(frozen=True)
@@ -63,17 +63,17 @@ def filas(ruta):
 
 
 def plan():
-    tabla = base / "terceros/insumos-1.0.tsv"
+    tabla = base / "terceros/insumos-2.0.tsv"
     archivo(tabla)
     exigir(sha(tabla) == TABLA, "Inventario modificado / Inventory changed")
     aprobados = {k: (int(n), h, ref) for k, n, h, ref in filas(tabla)}
-    entradas = {}
+    entradas, usados = {}, set()
     deb = Path("build/debian")
 
     def agregar(k, destino, url, esperado=None, final=None, indice=False):
         n, h, ref = aprobados.pop(k)
         exigir(esperado is None or h == esperado, k)
-        exigir(re.fullmatch(r"[a-f0-9]{64}", h) and 0 < n <= 353976522, k)
+        exigir(re.fullmatch(r"[a-f0-9]{64}", h) and 0 < n <= 5 << 30, k)
         exigir(not destino.is_absolute() and ".." not in destino.parts, k)
         segunda = "-"
         if destino.is_relative_to(deb):
@@ -82,6 +82,15 @@ def plan():
             if indice:
                 url, segunda = segunda, url
         entradas[k] = Insumo(k, destino, n, h, final or h, url, segunda)
+
+    def red(nombre, info):
+        # Un solo archivo oficial da lugar a varias redes de la aplicación.
+        k, h = OFICIALES[RECETAS[nombre][0]]
+        n, anotada, _ = aprobados[k]
+        exigir(info["sha256_original"] == h == anotada and info["conversion"] == "util/pesos.py", nombre)
+        exigir(re.fullmatch(r"https://huggingface\.co/[\w./-]+", info["origen"]), nombre)
+        usados.add(k)
+        entradas[nombre] = Insumo(nombre, Path("modelos") / nombre, n, h, info["sha256"], info["origen"], "-")
 
     for rama, repo in repos.items():
         for ext, sufijo in (("InRelease", "InRelease"),
@@ -100,20 +109,22 @@ def plan():
     m = base / "modelos/manifest.json"
     archivo(m)
     modelos = json.loads(m.read_text("utf-8"))
-    exigir(set(modelos) == {"clip.f16", "bpe.gz", "yunet.onnx", "sface.onnx",
+    exigir(set(modelos) == {*RECETAS, "bpe.gz", "yunet.onnx", "sface.onnx",
                             "spa.traineddata", "eng.traineddata"}, "Modelos / Models")
     for nombre, info in modelos.items():
-        destino = Path("modelos") / nombre
-        if nombre == "clip.f16":
-            exigir(info["sha256_original"] == oficial, PESOS)
-            agregar(PESOS, destino, info["origen"], oficial, info["sha256"])
+        if nombre in RECETAS:
+            red(nombre, info)
         else:
-            agregar(nombre, destino, info["origen"], info["sha256"])
+            agregar(nombre, Path("modelos") / nombre, info["origen"], info["sha256"])
+    for k in usados:
+        del aprobados[k]
 
     todo = [entradas[k] for k in sorted(entradas)]
-    exigir(not aprobados and len(todo) == len({p.destino for p in todo}) == 160, "Plan incompleto / Incomplete plan")
-    texto = "".join(f"{p.original}\t{p.cantidad}\t{p.url}\t{p.alternativa}\n" for p in todo)
-    exigir(hashlib.sha256(texto.encode("ascii")).hexdigest() == PLAN, "Plan modificado / Plan changed")
+    exigir(not aprobados and len(todo) == len({p.destino for p in todo}) == CANTIDAD, "Plan incompleto / Incomplete plan")
+    lineas = dict.fromkeys(f"{p.original}\t{p.cantidad}\t{p.url}\t{p.alternativa}\n" for p in todo)
+    texto = "".join(lineas)
+    suma = hashlib.sha256(texto.encode("ascii")).hexdigest()
+    exigir(suma == PLAN, "Plan modificado / Plan changed " + suma)
     return todo, texto
 
 
@@ -160,8 +171,8 @@ def preparar(raiz, entradas):
         directorio(destino.parent)
         with tempfile.TemporaryDirectory(dir=destino.parent, prefix=".pfs-") as carpeta:
             tmp = Path(carpeta) / "dato"
-            if p.nombre == PESOS:
-                extraer(original, tmp)
+            if p.nombre in RECETAS:
+                convertir(p.nombre, original, tmp)
             else:
                 with original.open("rb") as src, tmp.open("xb") as dst:
                     shutil.copyfileobj(src, dst, 1 << 20)

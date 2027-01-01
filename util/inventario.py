@@ -8,6 +8,7 @@ BASE=Path(__file__).resolve().parents[1]
 TERCEROS=BASE/"terceros"
 PORTABLE=TERCEROS/"portable"
 REFERENCIA=TERCEROS/"inventario.spdx.json"
+ENTRADAS,RELACIONES=129,131
 
 def filas(p):
     for s in p.read_text(encoding="utf-8").splitlines()[1:]:
@@ -38,7 +39,7 @@ def generar(flatpak=False):
         ps.append(p)
         if tipo:
             relacion("SPDXRef-PenguinFrameSorter",tipo,p["SPDXID"],detalle)
-    pines="publicacion-1.0.sha256" if flatpak else "publicacion.sha256"
+    pines="publicacion-2.0.sha256" if flatpak else "publicacion.sha256"
     sello={n:h for h,n in (s.split("  ",1) for s in
            (TERCEROS/pines).read_text().splitlines())}
     agregar(paquete("PenguinFrameSorter","PenguinFrameSorter","2.0" if flatpak else "1.0-dev","PenguinFrameSorter",sello["PenguinFrameSorter"],"NONE","GPL-3.0-or-later",
@@ -65,7 +66,7 @@ def generar(flatpak=False):
             p["licenseComments"]="Consulte "+", ".join(textos[nombre])+"."
         agregar(p,"GENERATED_FROM" if archivos[nombre] else "OTHER",None if archivos[nombre] else
                "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.")
-    if not archivos.keys()<=nombres or len(nombres)!=125:
+    if not archivos.keys()<=nombres or len(nombres)!=110:
         raise ValueError("Revisar el alcance de la instantánea de Debian")
     agregar(paquete("FFmpeg","FFmpeg","8.1.4","ffmpeg-8.1.4.tar.xz",
         "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac",
@@ -88,12 +89,23 @@ def generar(flatpak=False):
           "NONE" if local else v["origen"],v["licencia"],v["proveedor"]+". "+v.get("conversion","Modelo o vocabulario incluido."))
         agregar(p,"DEPENDS_ON")
         if local:
-            original=paquete("CLIPOriginal",v["nombre"]+" original",v["version"],v["origen"].rsplit("/",1)[1],
-                    v["sha256_original"],v["origen"],v["licencia"],"Origen numérico. No se distribuye el archivo original.")
-            agregar(original,None)
-            relacion(p["SPDXID"],"GENERATED_FROM",original["SPDXID"])
+            # Varias redes pueden salir de un mismo archivo oficial.
+            clave="Pesos-"+v["version"]
+            if clave not in {o["SPDXID"][8:] for o in ps}:
+                agregar(paquete(clave,v["nombre"]+" original",v["version"],v["origen"].rsplit("/",1)[1],
+                    v["sha256_original"],v["origen"],v["licencia"],"Pesos de partida. No se distribuye el archivo original."),None)
+            relacion(p["SPDXID"],"GENERATED_FROM","SPDXRef-"+clave)
+    agregar(paquete("Papirus","Papirus icon theme","20250501","papirus-icon-theme_20250501.orig.tar.gz",
+            "3831a487f813479ad3224fdbfb0c7023f23056899bc78c93737f341aa655558e",
+            "https://deb.debian.org/debian/pool/main/p/papirus-icon-theme/papirus-icon-theme_20250501.orig.tar.gz","GPL-3.0-only",
+            "Veintidós iconos sin cambios en terceros/papirus. util/papirus.py los convierte en los trazos de pfsorter/papirus.py."),"GENERATED_FROM")
+    for modelo in ("preciso","rapido"):
+        datos=(BASE/"pfsorter"/("temas-"+modelo+".f16")).read_bytes()
+        agregar(paquete("Temas-"+modelo,"Capa de temas para el modelo "+modelo,"2.0","temas-"+modelo+".f16",
+            hashlib.sha256(datos).hexdigest(),"NONE","GPL-3.0-or-later",
+            "Ajustada para este proyecto con imágenes públicas. Véase manual/PROCEDENCIA.md."),"DEPENDS_ON")
     ids={p["SPDXID"] for p in ps}
-    if len(ids)!=len(ps) or len(ps)!=137 or len(rel)!=len(ps):
+    if len(ids)!=len(ps) or len(ps)!=ENTRADAS or len(rel)!=RELACIONES:
         raise ValueError("Inventario incompleto")
     for r in rel:
         if r["spdxElementId"] not in ids|{"SPDXRef-DOCUMENT"} or r["relatedSpdxElement"] not in ids:
@@ -116,13 +128,13 @@ def main():
     a.add_argument("--flatpak",action="store_true",help="Flatpak 2.0. Sin esta opción se coteja la referencia portable histórica.")
     op=a.parse_args()
     b=generar(op.flatpak)
-    referencia=TERCEROS/"flatpak-1.0.spdx.json" if op.flatpak else REFERENCIA
+    referencia=TERCEROS/"flatpak-2.0.spdx.json" if op.flatpak else REFERENCIA
     if op.generar:
         sys.stdout.buffer.write(b)
     else:
         if b!=referencia.read_bytes():
             raise SystemExit("El inventario difiere de los datos de referencia.")
-        print("Inventario de procedencia reproducido. 137 entradas con SHA-256 y 137 relaciones, incluido el documento.")
+        print("Inventario de procedencia reproducido.",ENTRADAS,"entradas con SHA-256 y",RELACIONES,"relaciones, incluido el documento.")
         print("Cotejo local de contenido y enlaces. Sin consultas de red ni evaluación de vulnerabilidades.")
 if __name__=="__main__":
     main()

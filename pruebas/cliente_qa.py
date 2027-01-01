@@ -9,6 +9,10 @@ class Cliente:
     def __init__(self,sock):
         self.socket=sock
         self.op,self.nombre=os.environ["PFSORTER_QA"].split("__",1)
+        if self.op.endswith("_preciso"):
+            # El mismo recorrido con la red grande y el perfil más exigente.
+            self.op=self.op.removesuffix("_preciso")
+            PERFIL.update(modelo="preciso",perfil="Máxima precisión")
         assert re.fullmatch(r"[a-z0-9_-]+",self.nombre)
         self.d="/dev/shm/pfsorter-qa-"+self.nombre
         self.origen=self.d+"/origen"

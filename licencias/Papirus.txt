@@ -1,0 +1,16 @@
+Papirus icon theme 20250501
+Copyright (C) 2016-2017 Alexey Varfolomeev <varlesh@gmail.com>
+Copyright (C) 2016-2017 Sergei Eremenko <finalitik@gmail.com>
+Copyright (C) 2016-2025 Papirus Development Team
+https://github.com/PapirusDevelopmentTeam/papirus-icon-theme
+
+License: GNU General Public License, version 3. The full text is in
+PenguinFrameSorter.txt in the installed app and in COPYING in the source tree.
+
+Based on work from Paper Icon Theme by Sam Hewitt (LGPL-3), Numix icon theme
+and Numix Core by the Numix Project (GPL-3) and elementary+ by its
+contributors (GPL-3).
+
+Changes: 22 icons. util/papirus.py turns the unmodified SVG files kept in
+terceros/papirus into the plain outlines drawn by the app. Single-colour
+symbols take the ink of the selected theme.

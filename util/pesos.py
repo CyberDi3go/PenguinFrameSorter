@@ -25,16 +25,15 @@ import numpy as np
 # Archivos oficiales. La huella identifica la publicación de cada autor.
 OFICIALES = {
     "pe-b": ("PE-Core-B16-224.pt", "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce"),
-    "pe-l": ("PE-Core-L14-336.pt", "0cdab5b338cbaa1e7a5dcd1b2fb4c9f4d5df1abd289564658edbab64a650e7e8"),
     "sig-so": ("siglip2-so400m-patch14-384.safetensors", "9f4f4a49f908ef0c979bce8ff5a5c0e88882dc6c5dc4304387cbbd152558e2c2"),
 }
 FORMA = {
     "pe-b": dict(ancho=768, capas=12, cab=12, cabp=8, par=16, lado=224, tancho=1024, tcapas=24, tcab=16),
-    "pe-l": dict(ancho=1024, capas=24, cab=16, cabp=8, par=14, lado=336),
     "sig-so": dict(ancho=1152, capas=27, cab=16, cabp=16, par=14, lado=384),
 }
 # Archivo de la aplicación: pesos de partida, parte de la red y precisión.
 RECETAS = {
+    "preciso.onnx": ("sig-so", "imagen", "f16"),
     "rapido.onnx": ("pe-b", "imagen", "f16"),
     "rapido-texto.onnx": ("pe-b", "texto", "q8"),
     "rapido-fichas.f16": ("pe-b", "fichas", "f16"),
@@ -82,7 +81,7 @@ class Lector(pickle.Unpickler):
 
 def abrir(ruta):
     """Devuelve una función que entrega cada matriz oficial en 32 bits."""
-    if ruta.suffix == ".safetensors":
+    if not zipfile.is_zipfile(ruta):
         with open(ruta, "rb") as f:
             n, = struct.unpack("<Q", f.read(8))
             if not 2 <= n <= 1 << 24:

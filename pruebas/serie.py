@@ -26,7 +26,7 @@ conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso
      "recuperacion":["busqueda_calidad","busqueda_calidad --videos","busqueda_calidad --equipos","busqueda_calidad --juegos"],
      "etiquetas":["gui --etiquetas","gui --etiquetas --ingles",
                   "gui --etiquetas --memoria","gui --etiquetas --memoria --ingles"],
-     "estimacion":["medidas --estimacion"],"historico":["archivo_historico"],"vigencia":["vigencia"],"temas":["temas"],"agrupaciones":["agrupaciones"],
+     "estimacion":["medidas --estimacion"],"historico":["archivo_historico"],"vigencia":["vigencia"],"temas":["temas"],"preciso":["temas --preciso","calidad --preciso","progreso --preciso"],"agrupaciones":["agrupaciones"],
      "mixto":["cien_mil --mixto"],"mixto-corto":["cien_mil --mixto --corto"],
      "paquetes":["arch_grafico --paquete","arch_grafico --paquete --wayland"],
      "busqueda_arch":["arch_grafico --paquete --buscar","arch_grafico --paquete --buscar --wayland"],

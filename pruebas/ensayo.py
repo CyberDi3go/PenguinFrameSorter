@@ -66,7 +66,7 @@ class Laboratorio:
     def __exit__(self,*_):
         self.directorio.cleanup()
     def lanzar(self,op,env=None):
-        e={"PFSORTER_QA":op+"__"+self.nombre}
+        e={"PFSORTER_QA":op+("_preciso" if "--preciso" in sys.argv else "")+"__"+self.nombre}
         e.update(env or {})
         return subprocess.Popen(self.orden,env=e,stderr=subprocess.PIPE,stdout=subprocess.PIPE,start_new_session=True)
     def terminar(self,p,limite=180):

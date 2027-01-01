@@ -199,10 +199,10 @@ def clasificar(sock,fd,q,modelos):
     comprobar(fcntl.fcntl(fd,fcntl.F_GETFL)&os.O_ACCMODE==os.O_RDONLY)
     largo=q["accion"] in ("analizar","buscar")
     # El límite cuenta también los pesos compartidos con el proceso padre.
-    limitar_mb(max(1664,q["mb"])+modelos["peso"],900 if largo else 45)
+    limitar_mb(max(1664,q["mb"])+modelos["peso"]*2,900 if largo else 45)
     # Este hijo no conserva el descriptor durante OCR, comparación o inferencia.
     signal.signal(signal.SIGCHLD,signal.SIG_DFL)
-    flujo,pid=hijo(decodificar.ejecutar,fd,q,conservar=(fd,))
+    flujo,pid=hijo(decodificar.ejecutar,fd,q,modelos["peso"],conservar=(fd,))
     os.close(fd)
     signal.signal(signal.SIGALRM,signal.SIG_DFL)
     signal.alarm(1800 if largo else 60)
@@ -281,7 +281,7 @@ def servidor(sock,fd_modelos,swap):
                         comprobar(recibir(prueba)=={"validado":True},"MODELO")
                     finally:
                         terminar(prueba,pid_prueba)
-                    preparados.update(red=red,temas=temas,modelo=modelo,peso=red.red["mb"]*3)
+                    preparados.update(red=red,temas=temas,modelo=modelo,peso=red.red["mb"]*3//2)
                 except BaseException as e:
                     detalle_prueba(e)
             if q.get("caras"):

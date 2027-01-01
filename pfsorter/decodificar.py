@@ -428,14 +428,17 @@ def fotogramas(fd,q):
             yield None,{"fallo":True}
     estable(fd,verificar)
 
-def ejecutar(sock,fd,q):
+def ejecutar(sock,fd,q,heredado=0):
+    """«heredado» son los MiB de la red que este hijo recibe ya ocupados y no usa.
+    Se suman para que el margen del lector sea el mismo con cualquier modelo."""
     vigencia()
+    tope=q["mb"]+heredado
     # The wall clock includes the time spent waiting for OCR and inference.
     # Match the consumer. The CPU and memory limits stay the same.
     if q["accion"] in ("analizar","buscar"):
-        limitar_mb(q["mb"],75,300)
+        limitar_mb(tope,75,300)
     else:
-        limitar_mb(q["mb"],28)
+        limitar_mb(tope,28)
     comprobar(64<=q["lado"]<=2400 and 0<=q.get("t",0)<=8640000,"LIMITE")
     try:
         for im,m in fotogramas(fd,q):

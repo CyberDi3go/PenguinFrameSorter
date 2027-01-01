@@ -14,7 +14,7 @@ from base import recinto,SOLO,NA,RUTA,Fallo,comprobar,estable,huella,cerrar
 MODELOS = {
     "bpe.gz":"924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
     "eng.traineddata":"7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
-    "preciso.onnx":"64b05e5b8e39aac5e365ec0701dbfff8da2c2ea89d76bd0c98353fb74868e5a7",
+    "preciso.onnx":"0b8e040c9e6e30880075e68225ed333de922a3b2c4153d6f0a1608f9d7e005f3",
     "rapido-fichas.f16":"a9c785daacb64cbd7db71781f1e6b9a2141e48d976a27902d3b483daee9c84ab",
     "rapido-texto.onnx":"626c1288ec12619c5633abe2b44227aa4f061f7daa20e5400ab73b2b0bcde375",
     "rapido.onnx":"280431c5b809d27697725f93b4be3768b3d1d7b5cf00e6ac0023e9268ec0a0d6",
