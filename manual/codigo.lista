@@ -159,6 +159,7 @@ pruebas/progreso.py
 pruebas/protecciones.py
 pruebas/rafagas.py
 pruebas/recorrido.py
+pruebas/repaso.py
 pruebas/reserva.py
 pruebas/resumen_local.py
 pruebas/rostros.py

@@ -1493,6 +1493,38 @@ class Cliente:
         assert not any(v["errores"] for v in vueltas) and cuentas(self.p("resumen"))[:3]==cuentas(antes)[:3]
         contar("ORDEN_DESHECHO")
 
+    def repaso(self):
+        """Solo cambia lo dudoso, y solo al tema que ya se sospechaba."""
+        self.abrir()
+        self.iniciar()
+        self.esperar()
+        def fichas():
+            d={}
+            for f in self.p("consulta",filtro=dict(vista="Todas las rutas",limite=120),revelar=True)["filas"]:
+                d[f["ruta"]]={k:(v,a) for k,v,_,a in self.p("detalle",u=f["u"],revelar=True)["etiquetas"]}
+            return d
+        antes=fichas()
+        dudas={r for r,e in antes.items() if e and not any(a==1 for _,a in e.values())}
+        contar(["dudosas",len(dudas),"de",len(antes)])
+        assert dudas and self.p("rejilla")["repasables"]==len(dudas)
+        self.p("repasar")
+        e=self.esperar(tope=1500)
+        despues=fichas()
+        assert e["operacion"]=="repaso" and e["listo"] and e["progreso"]["hechos"]==len(dudas)
+        assert self.p("rejilla")["repasables"]==0
+        resueltas=[]
+        for r,e in antes.items():
+            if r not in dudas:
+                assert despues[r]==e,r
+                continue
+            assert {k:v for k,(v,_) in despues[r].items()}=={k:v for k,(v,_) in e.items()},r
+            if despues[r]!=e:
+                (k,(v,a)),=despues[r].items()
+                assert a==1 and v>=.385
+                resueltas.append([r,k])
+        contar(["colocadas",len(resueltas),resueltas])
+        contar("REPASO_BIEN")
+
     def encargos(self):
         """Lo que pide el asistente, de principio a fin y con las dos redes reales."""
         a=self.abrir()
@@ -2190,6 +2222,8 @@ class Cliente:
             self.estimacion_mixta()
         elif self.op.startswith("coste"):
             self.medidas()
+        elif self.op=="repaso":
+            self.repaso()
         elif self.op=="rostros_despues":
             self.rostros_despues()
         elif self.op.startswith("rostros"):

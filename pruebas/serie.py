@@ -19,7 +19,7 @@ conjuntos={"basicas":["primer_muro","test_muros","test_fallos","mudanza","ordena
      "breves":["breves"],
      "etiquetas":["gui --etiquetas","gui --etiquetas --ingles",
                   "gui --etiquetas --memoria","gui --etiquetas --memoria --ingles"],
-     "estimacion":["medidas --estimacion"],"historico":["archivo_historico"],"vigencia":["vigencia"],"temas":["temas"],"preciso":["temas","calidad","progreso"],"asistente":["encargos"],"agrupaciones":["agrupaciones"],
+     "estimacion":["medidas --estimacion"],"historico":["archivo_historico"],"vigencia":["vigencia"],"temas":["temas"],"preciso":["temas","calidad","progreso"],"asistente":["encargos","repaso"],"agrupaciones":["agrupaciones"],
      "mixto":["cien_mil --mixto"],"mixto-corto":["cien_mil --mixto --corto"],}
 
 def prueba(entrada):
