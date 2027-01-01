@@ -12,7 +12,7 @@ if not __debug__ or os.getuid()==0 or os.getpid()!=1 or len(Path("/proc/net/dev"
 sys.path.insert(0,"pfsorter")
 os.environ["PFSORTER_LIB"]=os.path.abspath("build/barrera.so")
 from base import Fallo
-from busqueda import Buscador,comprobar_muestras,puntuar,PASO
+from busqueda import Buscador,comprobar_muestras,puntuar,PASO,DIM
 from frases import interpretar
 from conceptos import indice_mb
 import busqueda
@@ -30,7 +30,7 @@ def crear(tamano=256):
                         avance={"fotogramas":0,"n_foto":0,"n_video":0})
     b=Buscador(m,"test",tamano)
     b.pendiente=None
-    b.consulta=np.eye(1,512,dtype=np.float32)[0]
+    b.consulta=np.eye(1,DIM,dtype=np.float32)[0]
     return b
 
 def muestra(v):
@@ -48,7 +48,7 @@ def negativos():
     assert interpretar("Fotos de una bicicleta roja")==("bicycle red","foto")
     assert interpretar("playa al atardecer")==("beach at sunset","")
     assert interpretar("vidEos of dogs")==("dogs","video")
-    for v in (np.zeros(512),np.full(512,np.nan),np.ones(512),np.full(512,np.inf)):
+    for v in (np.zeros(DIM),np.full(DIM,np.nan),np.ones(DIM),np.full(DIM,np.inf)):
         rechazar("ANALISIS",comprobar_muestras,muestra(v))
     for datos in ({"tiempos":[], "_bin":b""},{"tiempos":[True],"_bin":bytes(PASO)},
                   {"tiempos":[-1],"_bin":bytes(PASO)},{"tiempos":[2],"_bin":b"a"},
@@ -92,14 +92,14 @@ def paridad():
     b=crear(512)
     for i in range(593):
         n=1+i%18
-        m=rng.normal(size=(n,512)).astype("f")
+        m=rng.normal(size=(n,DIM)).astype("f")
         m/=np.linalg.norm(m,axis=1,keepdims=True)
         if i%7==0:
             m[:]=m[0]
         b.anotar("r"+str(i),[],("foto" if n==1 else "video"),"jpeg" if n==1 else "mp4",
                  {"tiempos":list(range(n)),"_bin":m.astype("<f2").tobytes()})
     for turno in range(3):
-        q=b.consulta if not turno else rng.normal(size=512).astype("f")
+        q=b.consulta if not turno else rng.normal(size=DIM).astype("f")
         q=q/np.linalg.norm(q)
         individual=[puntuar(v,q) for v in b.vectores]
         assert len(list(b.ordenar(q)))==3
@@ -113,7 +113,7 @@ def paridad():
 def escala(n,mixta=False):
     b=crear(512 if mixta else 256)
     t=time.monotonic()
-    v=np.zeros(512,dtype="f")
+    v=np.zeros(DIM,dtype="f")
     for i in range(n):
         v[0]=i%1024/1024
         v[1]=np.sqrt(1.-v[0]*v[0])
@@ -129,7 +129,7 @@ def escala(n,mixta=False):
     assert b.estado()["repetir"] and len(b.vectores)==n
     if mixta:
         assert b.estado()["limite"]==512<<20 and b.tam_vectores>256<<20 and b.instante[10]==6
-        assert b.m.avance["fotogramas"]==320000
+        assert b.m.avance["fotogramas"]==n*16//10
     assert 0<b.pagina({})["total"]<n
     rechazar("SELECCION",b.pagina,{"ampliar":1})
     p=b.pagina({"pos":0,"ampliar":True})
@@ -144,7 +144,7 @@ def escala(n,mixta=False):
     assert entrada[u["filas"][-1]["i"]]==entrada.min()
     consultas=time.monotonic()
     # Reuse the in-memory descriptors with a second orthogonal query.
-    consultar=np.eye(1,512,1,dtype="f")[0]
+    consultar=np.eye(1,DIM,1,dtype="f")[0]
     for _ in b.ordenar(consultar):
         pass
     b.orden=None
@@ -156,12 +156,13 @@ def escala(n,mixta=False):
         fin-t,consultas-fin,time.monotonic()-consultas))
     print("Presupuesto aplicado",b.estado()["bytes"],"bytes · RSS máximo",resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,"KiB")
     if mixta:
-        print("BUSQUEDA_MIXTA_OK · 200000 fichas, 7 muestras por vídeo y presupuesto de 512 MiB.")
+        print("BUSQUEDA_MIXTA_OK · 160000 fichas, 7 muestras por vídeo y presupuesto de 512 MiB.")
     else:
         print("BUSQUEDA_RAM_OK · Sin imágenes, lectura, decodificación ni tiempos de inferencia.")
 
 if __name__=="__main__":
     negativos()
     paridad()
-    escala(200000)
-    escala(200000,True)
+    # Con 1024 valores por muestra caben 131.000 en 256 MiB y 262.000 en 512.
+    escala(120000)
+    escala(160000,True)

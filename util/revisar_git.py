@@ -11,7 +11,7 @@ import hashlib
 import os
 import re
 import subprocess
-from kit import base, permitidas, GRAFICOS
+from kit import base, permitidas, GRAFICOS, TEMAS
 
 # Only the eight detached Arch package signatures may be binary. Changing this
 # anchor requires first authenticating the new signatures and their signers.
@@ -58,6 +58,9 @@ def firmas():
 
 # Names used before the definitive 1.0. They may only appear in earlier
 # commits, never at the tip. Their contents get the same text review.
+# Dibujos sustituidos que siguen en el historial. Solo se admiten esos bytes.
+ANTERIORES={"assets/PenguinFrameSorter.svg":("3371fdf985566f3ae807e524deb9726d2a597547bfd3a801092d4a5ca20be89c",
+                                            "67eba0c7c77d62628a371c53043ebfeeb0178f2773b4d5e18c4cc0149a2bd36f")}
 RETIRADOS=frozenset("terceros/"+n for n in ("flatpak-1.0.1.sha256","flatpak-1.0.1.spdx.json",
                                          "insumos-1.0.1.tsv","publicacion-1.0.1.sha256"))
 
@@ -105,9 +108,12 @@ def revisar(repo,estricto=False):
                 if k in sellos:
                     if hashlib.sha256(datos).digest()!=sellos[k]:
                         raise ValueError("Firma histórica no reconocida")
+                elif k in TEMAS:
+                    if hashlib.sha256(datos).hexdigest() not in TEMAS[k]:
+                        raise ValueError("Capa de temas no reconocida")
                 else:
                     revisar_texto(datos)
-                    if k.endswith(".svg") and hashlib.sha256(datos).hexdigest()!=GRAFICOS.get(k):
+                    if k.endswith(".svg") and hashlib.sha256(datos).hexdigest() not in (GRAFICOS.get(k),*ANTERIORES.get(k,())):
                         raise ValueError("Gráfico histórico no reconocido")
                 visitados.add((k,obj))
         if not pos and vistos!=admisibles:

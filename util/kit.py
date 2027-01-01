@@ -11,6 +11,17 @@ GRAFICOS={
     "assets/workflow.en.svg":"1c9ae10be36b3449a4f34f1368470e41401a673d2d0a8f2cc6bd6a8488ebc364",
     "assets/workflow.es.svg":"87bb57aaf20a46339076ef48a9b56887accc54765e0e1e726feffaf05a3645e3",
 }
+for _linea in (base/"terceros/papirus.sha256").read_text(encoding="ascii").splitlines():
+    _huella,_ruta=_linea.split("  ")
+    if not re.fullmatch(r"[0-9a-f]{64}",_huella) or not re.fullmatch(r"terceros/papirus/[a-z0-9-]+\.svg",_ruta):
+        raise ValueError("Lista de iconos inesperada")
+    GRAFICOS[_ruta]=_huella
+
+# La capa de temas se ajustó para este proyecto. Es una tabla de números, no un
+# programa. Cada edición admitida se fija aquí, la vigente en primer lugar.
+TEMAS={
+    "pfsorter/temas-rapido.f16":("c4ad456975c22e85315d92d6d9d08da8c4601563bb9fcb09ef0e03bb9b6da714",),
+}
 
 def copiar(p,d,h=None):
     if p.is_symlink() or not p.is_file():
@@ -49,7 +60,7 @@ def permitidas():
                 s="pruebas/evidencia/"+s
             elif s not in (".gitignore",".gitattributes","AGENTS.md","CONTINUAR.md","COPYING","Makefile",
                             "NOTICE.md","README.md","README.en.md","SECURITY.md",*GRAFICOS,
-                            "modelos/manifest.json") and not re.fullmatch(
+                            "modelos/manifest.json",*TEMAS) and not re.fullmatch(
                     r"(?:pfsorter|seguridad|util|licencias|manual|pruebas|plataformas/(?:windows|flatpak)|terceros(?:/(?:portable|laboratorio|historico))?)/"
                     r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*\.(?:py|sh|c|h|map|comp|txt|conf|md|tsv|lista|sha256|json|sig|asc)",s):
                 raise ValueError("Ruta de código inesperada")
@@ -62,6 +73,8 @@ def archivos():
             raise ValueError("Solo se admiten archivos ordinarios independientes del proyecto "+s)
         if s.endswith(".svg") and sha(p)!=GRAFICOS.get(s):
             raise ValueError("Hay que revisar de nuevo el gráfico antes de incluirlo")
+        if s in TEMAS and sha(p)!=TEMAS[s][0]:
+            raise ValueError("Hay que revisar de nuevo la capa de temas antes de incluirla")
         yield p
 
 def codigo(d,revision=False):
