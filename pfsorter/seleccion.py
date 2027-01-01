@@ -579,4 +579,4 @@ class Alcance(QWidget):
         if not avisos or confirmar(self,tr("Antes de empezar"),"\n\n".join(avisos),tr("Empezar")):
             self.owner.ejecutar("iniciar",modo=modo,opciones=o,ramas=sorted(self.raices),
                                   ambito=self.ambito,confirmado=True,revisado=self.cambio,
-                                  grafica=self.owner.usar_grafica())
+                                  grafica=self.owner.usar_grafica(),repaso=self.owner.usar_repaso())

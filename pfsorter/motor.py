@@ -176,7 +176,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
         vigencia()
         op=q["op"]
         if self.memoria:
-            comprobar(op not in ("destino","ordenador","prever_orden","aplicar_orden","deshacer_orden","simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
+            comprobar(op not in ("destino","ordenador","prever_orden","aplicar_orden","deshacer_orden","repasar","simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
         if op=="estado":
             return self.estado()
         if op=="cifras":
@@ -267,7 +267,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
             if op=="destino":
                 self.simulacion=None
             return {}
-        if op in ("simular","exportar","iniciar","prever_orden","aplicar_orden","deshacer_orden"):
+        if op in ("simular","exportar","iniciar","repasar","prever_orden","aplicar_orden","deshacer_orden"):
             self.avance=progreso()
             self.suspendido=None
             self.pausas=0.
@@ -275,7 +275,11 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
             self.pausado=False
             self.operacion={"simular":"simulacion","exportar":"exportacion","iniciar":"analisis"}.get(op,op)
             self.ordenado=None
-            if op=="prever_orden":
+            if op=="repasar":
+                comprobar(self.cargar("listo",False) and self.medios,"REVISION")
+                self.simulacion=self.orden=None
+                self.trabajo=self.repasar()
+            elif op=="prever_orden":
                 self.orden=None
                 self.trabajo=self.prever_orden(q)
             elif op=="aplicar_orden":

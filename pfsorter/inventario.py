@@ -618,3 +618,6 @@ class Inventario:
         self.guardar("muestra",q["modo"]=="muestra")
         self.guardar("pendiente","")
         self.confirmar()
+        # Desde aquí todo está guardado y se puede ver. Repasar las dudas es un añadido.
+        if q.get("repaso") is True and q["modo"]!="muestra" and not self.memoria:
+            yield from self.repasar()

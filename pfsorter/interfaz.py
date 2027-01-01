@@ -28,7 +28,7 @@ class Trabajo(QWidget):
         self.progreso=QProgressBar()
         self.progreso.setTextVisible(False)
         self.pausa=boton(tr("Pausar"),self.pausar)
-        self.pausado=False
+        self.pausado=self.repaso=False
         self.cancelar=boton(tr("Cancelar"),self.parar)
         self.contadores=[etiqueta("0","numero") for _ in range(3)]
         self.incidencia=etiqueta("","texto",True)
@@ -51,7 +51,8 @@ class Trabajo(QWidget):
                     tr("\nContenidos  ")+formato(r["principales"])+tr("\nAdicionales  ")+formato(r["adicionales"])+
                     tr("\nSeguimos comprobando la privacidad. El recuento puede variar."))
     def reiniciar(self):
-        self.pausado=False
+        self.pausado=self.repaso=False
+        self.cancelar.setText(tr("Cancelar"))
         self.pausa.show()
         self.cancelar.show()
         self.volver.hide()
@@ -69,8 +70,13 @@ class Trabajo(QWidget):
         self.pausado=a["pausa"]
         self.pausa.setText(tr("Reanudar") if self.pausado else tr("Pausar"))
         self.titulo.setText(tr({"analisis":"Ordenando tus fotos","simulacion":"Preparando las copias",
-                             "exportacion":"Creando las copias","prever_orden":"Preparando las carpetas",
+                             "exportacion":"Creando las copias","repaso":"Repasando las dudosas","prever_orden":"Preparando las carpetas",
                              "aplicar_orden":"Moviendo tus fotos a sus carpetas","deshacer_orden":"Devolviendo tus fotos a su sitio"}.get(a["operacion"],"Procesando")))
+        if a["operacion"]=="repaso" and not self.repaso:
+            # El análisis ya está guardado. Esto se puede dejar para otro día.
+            self.repaso=True
+            self.cancelar.setText(tr("Ver mis carpetas ya"))
+            self.incidencia.setText(tr("Tus fotos ya están clasificadas. Las que no se repasen ahora seguirán en «Dudosas»."))
         self.fase.setText((tr("En pausa  ·  ") if self.pausado else "")+tr(p["fase"]))
         if p["total"]:
             self.progreso.setRange(0,p["total"])
@@ -108,7 +114,7 @@ class Trabajo(QWidget):
     def parar(self):
         texto=(tr("El progreso de la sesión permanece en memoria hasta que cierres o cambies de origen.") if self.owner.memoria
                else tr("Se conserva el progreso confirmado y todas las copias ya creadas."))
-        if confirmar(self,tr("Cancelar operación"),texto,tr("Detener")):
+        if self.repaso or confirmar(self,tr("Cancelar operación"),texto,tr("Detener")):
             self.fase.setText(tr("Deteniendo la operación y cerrando lectores…"))
             self.owner.peticion("cancelar")
     def regresar(self):
@@ -518,7 +524,7 @@ class Ventana(Marco,QMainWindow):
         self.resumen_posible=(self.disponible or self.resumen_listo) and not self.trabajando
         self.reportes.setVisible(self.resumen_posible)
         self.expo.setVisible(dentro and i==2 and not self.memoria)
-        self.bcharla.setVisible(dentro and i==2 and all(self.info.get("modelos",{}).get(k) for k in CHARLA))
+        self.bcharla.setVisible(dentro and i==2 and self.hay_segunda())
         if not (dentro and i==2) and self.charla.isVisible():
             self.charla.cerrar()
         elif not self.bcharla.isHidden() and self.preferencias.get("asistente") and self.charla.isHidden():
@@ -734,7 +740,7 @@ class Ventana(Marco,QMainWindow):
             self.proceso.incidencia.setText(tr(ERRORES.get(p["error_fase"],"Operación incompleta.")))
             self.fallo(p["error_fase"])
             return
-        if p["fase"]=="Cancelado":
+        if p["fase"]=="Cancelado" and a["operacion"]!="repaso":
             self.proceso.incidencia.setText(tr("Se conservó lo confirmado. Puedes retomar la tarea al volver al perfil."))
             return
         self.disponible=a["listo"]
@@ -947,11 +953,18 @@ class Ventana(Marco,QMainWindow):
                 detalle.setText(self.estado_grafica())
             usar.toggled.connect(elegir)
             tarjeta=renglon(tr("Usar la tarjeta gráfica"),detalle,usar)
+        repaso=None
+        if self.hay_segunda():
+            segunda=QCheckBox()
+            segunda.setAccessibleName(tr("Repasar las dudosas"))
+            segunda.setChecked(self.usar_repaso())
+            segunda.toggled.connect(lambda v:self.recordar(repaso=v))
+            repaso=renglon(tr("Repasar las dudosas"),tr("Al terminar, una segunda IA las mira. Solo coloca las que las dos ven igual."),segunda)
         modelos=boton(tr("Ver"),self.info_modelos)
         piezas=[etiqueta(tr("Opciones"),"h2"),
             lista(renglon(tr("Tamaño de la interfaz"),tr("Sigue la escala de tu escritorio. También puedes usar Ctrl + y Ctrl −."),automatico),
                   renglon(tr("Ocultar lo sensible"),tr("Tapa los documentos y otras imágenes delicadas hasta que pulses en ellas."),ocultar)),
-            lista(progreso,tarjeta,renglon(tr("Modelos y formatos"),tr("Qué lleva la aplicación por dentro."),modelos))]
+            lista(progreso,tarjeta,repaso,renglon(tr("Modelos y formatos"),tr("Qué lleva la aplicación por dentro."),modelos))]
         if not self.info.get("carpetas_fp"):
             piezas+=self.integracion(d)
         piezas.append(etiqueta(tr("Todo se queda en tu equipo. La aplicación no tiene acceso a Internet, abre tus fotos en solo lectura y nunca borra ninguna."),"menor",True))
@@ -967,6 +980,13 @@ class Ventana(Marco,QMainWindow):
         nombre="CPU" if self.grafica[0] in SIN_TARJETA else "GPU"
         self.conexion.setText(tr("Sin conexión · {0}",nombre))
         return nombre
+
+    def hay_segunda(self):
+        return all(self.info.get("modelos",{}).get(k) for k in CHARLA)
+
+    def usar_repaso(self):
+        """Que la segunda IA mire las dudosas al terminar. Activado de fábrica."""
+        return self.hay_segunda() and self.preferencias.get("repaso",True) is not False
 
     def usar_grafica(self):
         return bool(self.info.get("grafica")) and self.preferencias.get("calculo","auto")=="auto"

@@ -378,7 +378,7 @@ def mudanza(sock,antes,nuevo):
 
 VALORES={"tema":("oscuro","claro","negro"),"idioma":("es","en"),"zoom":(0,100,125,150,175,200,250,300),
          "calculo":("auto","cpu"),
-         "ocultar":(False,True),"subcarpetas":(False,True),"asistente":(False,True)}
+         "ocultar":(False,True),"subcarpetas":(False,True),"asistente":(False,True),"repaso":(False,True)}
 
 def leer_ajustes():
     """Interface choices only. Anything unexpected is ignored as a whole."""

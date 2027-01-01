@@ -13,6 +13,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from temas import TEMAS
 
 ORDENES=("ver","contar","mover","quitar","apartar","conservar","desmarcar","deshacer","mirar","parecidas",
          "misma_persona","llamar","copiar","hablar")
@@ -169,6 +170,30 @@ def libre(frase,ingles,foto=None):
     if foto:
         r.append(foto)
     return r+[("\n"+texto+"\n\n"+frase,False),("<|im_end|>\n<|im_start|>assistant\n",True)]
+
+# Segunda mirada a una foto dudosa. Aquí la red no conversa, solo elige un tema.
+REPASO="""Mira la foto y elige la carpeta a la que pertenece por lo que es lo principal en ella. \
+Responde solo con el nombre de la carpeta. Si ninguna le va bien, responde Ninguna."""
+_ACLARAN={4:"captura de pantalla de una aplicación, web, chat o escritorio",
+ 6:"imagen de un videojuego, aunque parezca real",
+ 7:"documento, carta, gráfico o página",
+ 273:"notas escritas a mano",
+ 272:"tique o factura",
+ 9:"imagen con texto de broma",
+ 271:"dibujo, pintura, ilustración o cartel",
+ 281:"ropa, muebles, juguetes y cosas que no están en otra",
+ 253:"electrodomésticos, cámaras, teléfonos y máquinas",
+ 282:"herramientas y material de taller",
+ 8:"campo, bosque, ríos, nieve",
+ 1:"una o pocas personas",
+ 211:"varias personas juntas o un evento"}
+ELEGIBLES={t[1]:k for k,t in TEMAS.items() if t[3] not in ("ref","priv")}
+
+def repaso():
+    """Instrucciones fijas y forma de la respuesta: el nombre de un tema o «Ninguna»."""
+    lista="\n".join("- "+n+(": "+_ACLARAN[k] if k in _ACLARAN else "") for n,k in ELEGIBLES.items())
+    return ([("<|im_start|>system\n",True),(REPASO+"\nCarpetas:\n"+lista,False),("<|im_end|>\n",True)],
+            "root ::= "+" | ".join('"'+n+'"' for n in (*ELEGIBLES,"Ninguna"))+"\n")
 
 def turno(caso,frase):
     return [("<|im_start|>user\n",True),((caso+"\n" if caso else "")+frase,False),

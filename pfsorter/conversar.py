@@ -60,6 +60,16 @@ class Charla:
             self.fijo=(carpetas,gente,hoy)
             self.forma=asistente.gramatica(carpetas,gente)
 
+    def elegir(self,rgb,w,h):
+        """El tema de una foto dudosa según esta red, o 0 si no ve ninguno."""
+        fijo,forma=asistente.repaso()
+        if self.fijo!="repaso":
+            self.fijo=None
+            comprobar(self.lib.charla_base(self.h,*partes(fijo))>0,"CHARLA")
+            self.fijo="repaso"
+        return asistente.ELEGIBLES.get(self.turno([("<|im_start|>user\n",True),(rgb,w,h),
+            ("<|im_end|>\n<|im_start|>assistant\n",True)],forma,40).strip(),0)
+
     def turno(self,lista,forma,maximo):
         b=C.create_string_buffer(8192)
         n=self.lib.charla_turno(self.h,*partes(lista),forma.encode("utf-8"),maximo,b,len(b))
@@ -78,8 +88,11 @@ def conversar(sock,hilos,peso):
             return
         signal.alarm(TURNO)
         q=recibir(sock)
-        c.preparar(q["carpetas"],q["gente"],q["hoy"])
         clase=q["clase"]
+        if clase=="elegir":
+            enviar(sock,{"tema":c.elegir(bytes(q["_bin"]),q["w"],q["h"])})
+            continue
+        c.preparar(q["carpetas"],q["gente"],q["hoy"])
         if clase=="preparar":
             enviar(sock,{"listo":True})
         elif clase=="orden":

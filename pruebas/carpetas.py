@@ -244,11 +244,83 @@ def caso(base,clave):
         decidir(m)
         aprender(m)
         cuadricula(m)
+        segunda_mirada(m)
         m.cerrar()
     else:
         migrar(clave)
         print("Catálogo de la 1.0",("con" if clave else "sin"),"contraseña. Decisiones, nombres y huellas conservados. Corte y versión posterior comprobados.")
     os.close(s)
+
+def segunda_mirada(m):
+    """Las dudosas se cierran solo si las dos redes coinciden. Se puede cortar y seguir."""
+    import encargos,socket
+    from base import enviar,recibir
+    base=[g for g in m.por_repasar()]
+    for g in base:
+        r=m.resultado(g)
+        r["repaso"]=0
+        m.sql("UPDATE resultados SET dato=? WHERE gid=?",(m.cod(r),g))
+    lote=[alta(m,900+i,{12:[.5,1],221:[.1,1]},privado=i%2) for i in range(6)]
+    alta(m,910,{12:[.5,1]},tipo="video")
+    alta(m,911,{12:[.9,1]})
+    respuestas=(12,221,0,12,12,7)
+    assert m.por_repasar()==lote
+    def vista(q):
+        g=m.por_uid(q["u"])["gid"]
+        assert q["revelar"] is True and q["lado"]==512
+        return {"w":1,"h":1,"_bin":bytes([lote.index(g)])}
+    hasta=[3]
+    def red(s):
+        try:
+            for _ in range(hasta[0]):
+                q=recibir(s)
+                # Solo píxeles. Ni rutas, ni nombres, ni lo que creía la primera red.
+                assert q["clase"]=="elegir" and set(q)<={"clase","w","h","_bin"} and len(q["_bin"])==1
+                enviar(s,{"tema":respuestas[q["_bin"][0]]})
+        finally:
+            os._exit(0)
+    hijos=[]
+    def abrir(*_):
+        a,b=socket.socketpair()
+        pid=os.fork()
+        if not pid:
+            a.close()
+            red(b)
+        b.close()
+        hijos.append(pid)
+        return a
+    previos=encargos.pedir,encargos.ipc,m.vista
+    encargos.pedir,encargos.ipc,m.vista=(lambda *a:None),abrir,vista
+    m.guardar("listo",True)
+    try:
+        # La red desaparece a mitad. Lo ya mirado queda y el resto sigue dudoso.
+        epoca=m.cargar("epoca",0)
+        for _ in m.repasar():
+            pass
+        assert m.por_repasar()==lote[3:] and m.cargar("epoca")==epoca+1 and m.cargar("listo")
+        assert [estados(m,g) for g in lote]==[{12:1}]+[{12:0}]*5
+        hasta[0]=9
+        paso=m.repasar()
+        while len(m.por_repasar())>2:
+            next(paso)
+        paso.close()
+        assert m.por_repasar()==lote[4:]
+        for _ in m.repasar():
+            pass
+        assert not m.por_repasar() and [estados(m,g) for g in lote]==[{12:1},{12:0},{12:0},{12:1},{12:1},{12:0}]
+        assert m.escalar("SELECT razon FROM etiquetas WHERE gid=?",(lote[0],))==7
+        # Lo que dice la persona manda también sobre las dos redes juntas.
+        m.sql("INSERT INTO manual VALUES(?,12,'-1')",(lote[0],))
+        m.etiquetar(lote[0],m.resultado(lote[0]))
+        assert estados(m,lote[0]).get(12)!=1
+        m.sql("DELETE FROM manual WHERE gid=? AND k=12",(lote[0],))
+        for _ in m.repasar():
+            raise AssertionError("Ya no queda nada que mirar")
+    finally:
+        encargos.pedir,encargos.ipc,m.vista=previos
+        for h in hijos:
+            os.waitpid(h,0)
+    print("Segunda mirada. Coincidir coloca, discrepar no cambia nada, se corta y sigue, y la persona manda.")
 
 if __name__=="__main__":
     assert __debug__ and os.getuid()!=0 and len(Path("/proc/net/dev").read_text().splitlines())==3

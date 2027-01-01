@@ -15,7 +15,7 @@ import estadisticas
 import guardar_txt
 import portal
 
-ACEPTADOS={"estado","pausa","cancelar","resumen","rejilla","consulta","valores","vista","detalle","componentes","accion",
+ACEPTADOS={"estado","pausa","cancelar","resumen","rejilla","consulta","valores","vista","detalle","componentes","accion","repasar",
            "incidencias","medicion","charla","charla_estado","charla_fin","soltar","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
 ORDENES=("prever_orden","aplicar_orden","deshacer_orden")
 BUSQUEDAS={"estado","pausa","cancelar","nueva_frase","pagina_ia","vista_ia"}
@@ -470,6 +470,7 @@ class Control:
             extra=dict(frase=q.pop("frase"),indice=indice_mb(self.info.get("para_indice"),q["opciones"]["perfil"]))
         # No cambia los resultados. Por eso no forma parte del perfil guardado.
         extra["grafica"]=q.get("grafica") is True and self.info.get("grafica") is True
+        extra["repaso"]=q.get("repaso") is True and not self.buscar
         return pedir(self.cliente,"iniciar",exclusiones=perfil,perfil_id=perfil_id,
                    modo=q["modo"],opciones=q["opciones"],**extra)
 
@@ -675,10 +676,10 @@ class Control:
         if self.buscar:
             comprobar(op in BUSQUEDAS,"SOLO_RAM")
         if self.memoria:
-            comprobar(op not in ("simular","exportar","informe","atributos","prevision",*ORDENES),"SOLO_RAM")
+            comprobar(op not in ("simular","exportar","informe","atributos","prevision","repasar",*ORDENES),"SOLO_RAM")
         if op=="exportar":
             comprobar(self.salida,"SIN_PLAN")
-        if op in ("nueva_frase","vista_ia","vista","detalle","charla","simular","exportar",*ORDENES):
+        if op in ("nueva_frase","vista_ia","vista","detalle","charla","repasar","simular","exportar",*ORDENES):
             # O_PATH checks only. Also verify the exclusions before a preview,
             # even if a different image from the same page was just shown.
             try:

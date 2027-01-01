@@ -943,4 +943,11 @@ INGLES = {
     " con baja calidad": " with low quality",
     "Son demasiadas a la vez. Elige {0} como mucho y pídemelo otra vez.": "That is too many at once. Select {0} at most and ask me again.",
     "No encuentro a una misma persona en todas las fotos elegidas.": "I cannot find the same person in all the selected photos.",
+    "Repasando las dudosas": "Checking the unsure ones",
+    "Una segunda IA mira las dudosas": "A second AI looks at the unsure ones",
+    "Ver mis carpetas ya": "See my folders now",
+    "Tus fotos ya están clasificadas. Las que no se repasen ahora seguirán en «Dudosas».": "Your photos are already sorted. Any that are not checked now stay in “Unsure”.",
+    "Repasar las dudosas": "Check the unsure ones",
+    "Al terminar, una segunda IA las mira. Solo coloca las que las dos ven igual.": "When done, a second AI looks at them. It only files those both see the same way.",
+    "Que las mire otra IA": "Let another AI look",
 }

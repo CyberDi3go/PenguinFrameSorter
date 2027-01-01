@@ -14,8 +14,9 @@ import os
 import re
 import select
 import numpy as np
-from base import comprobar,enviar,ipc,pedir,recibir
+from base import codigo,comprobar,enviar,ipc,pedir,recibir,Fallo
 import asistente
+from revision import VISTAS_REVISAR
 from formatos import detectar
 
 DIM=1152
@@ -301,6 +302,57 @@ class Encargos:
         self.charla["espera"].append((clase,frase,gente,carpetas,*cuantas))
         self.charla.update(clase=clase,hoy=q["hoy"])
         return {}
+
+    def por_repasar(self):
+        """Fotos con un tema dudoso que la segunda IA no ha mirado todavía."""
+        return [g for g,in self.sql("""SELECT g.gid FROM grupos g CROSS JOIN rutas r ON r.u=g.primero
+            WHERE r.tipo='foto' AND """+VISTAS_REVISAR["Por revisar"]+" ORDER BY g.rowid").fetchall()
+                if "repaso" not in self.resultado(g)]
+
+    def repasar(self):
+        """La red del asistente mira cada dudosa sin saber qué creía la primera.
+
+        A doubt is settled only when both agree, and nothing else changes. Each
+        answer is saved, so this can stop at any time and go on another day."""
+        self.operacion="repaso"
+        lista=self.por_repasar()
+        if not lista:
+            return
+        self.fase("Una segunda IA mira las dudosas",len(lista))
+        self.cerrar_charla()
+        canal=ipc(pedir(self.medios,"charla"))
+        try:
+            for i,g in enumerate(lista):
+                try:
+                    v=self.vista(dict(u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)),revelar=True,lado=512))
+                except (Fallo,OSError) as e:
+                    if codigo(e)=="PROTECCION":
+                        raise
+                    self.avance["hechos"]+=1
+                    yield
+                    continue
+                try:
+                    enviar(canal,dict(clase="elegir",w=v["w"],h=v["h"]),bloque=bytes(v["_bin"]))
+                    while not select.select([canal],[],[],.04)[0]:
+                        yield
+                    tema=recibir(canal)["tema"]
+                except (Fallo,OSError,KeyError):
+                    # Sin memoria o sin respuesta. Lo que falta sigue dudoso, sin perder nada.
+                    break
+                comprobar(type(tema) is int and (tema==0 or tema in self.umbrales),"CHARLA")
+                dato=self.resultado(g)
+                dato["repaso"]=tema
+                self.sql("UPDATE resultados SET dato=? WHERE gid=?",(self.cod(dato),g))
+                self.etiquetar(g,dato)
+                self.avance["hechos"]+=1
+                if i%8==7:
+                    self.confirmar()
+                yield
+        finally:
+            canal.close()
+            self.resumen_actual=None
+            self.guardar("epoca",self.cargar("epoca",0)+1)
+            self.confirmar()
 
     def antes_charla(self,antes):
         """Solo la petición anterior y su orden, con los campos conocidos."""

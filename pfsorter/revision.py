@@ -118,6 +118,9 @@ class Revision:
                     # Un texto de carné, cuenta o contraseña confirma que es un papel o una captura.
                     # Lo sensible nunca es un sitio aparte. La protección va en grupos.privado.
                     firme=sensible is not None and sensible[0]>=.68 and k in (4,*DOCUMENTOS)
+                    # Las dos redes, cada una por su lado, han visto lo mismo.
+                    if res.get("repaso")==k and -valor<self.umbrales[k]:
+                        firme,motivo=True,7
                     etiquetas[k]=(-valor,motivo,int(firme or -valor>=self.umbrales[k]))
         self.sql("DELETE FROM etiquetas WHERE gid=?",(g,))
         for k,(valor,motivo,aceptada) in etiquetas.items():
@@ -180,6 +183,7 @@ class Revision:
                          for k,t in TEMAS.items() if t[0]==c and k in hojas]) for c,_,_ in CARPETAS if c in carpetas],
                propias=[dict(fila(hojas[k]),k=k) for k in sorted(hojas) if k not in TEMAS],
                revisar={"dudosas":cuenta("Por revisar"),"sin_tema":cuenta("Sin clasificar"),"fallidas":cuenta("No se pudo analizar")},
+               repasables=len(self.por_repasar()),
                repetidas=self.escalar("SELECT sum(n-1) FROM grupos"),
                repetidas_bytes=self.escalar("""SELECT sum(r.tam) FROM grupos g CROSS JOIN rutas r ON r.gid=g.gid
                     WHERE g.n>1 AND r.activo=1 AND r.u<>g.primero AND r.tipo IN ('foto','video')"""),
@@ -717,7 +721,7 @@ class Revision:
         u=max(.32,min(.96,float(q["umbral"])))
         self.sql("INSERT OR REPLACE INTO categorias VALUES(?,?,?)",(k,self.cod(n),u))
         self.umbrales[k]=u
-        self.sql("""UPDATE etiquetas SET aceptada=(valor>=?) WHERE k=? AND razon<>6""",(u,k))
+        self.sql("""UPDATE etiquetas SET aceptada=(valor>=?) WHERE k=? AND razon NOT IN (6,7)""",(u,k))
         self.guardar("epoca",1+self.cargar("epoca",0))
         self.confirmar()
         return {"k":k,"categorias":self.categorias()}
