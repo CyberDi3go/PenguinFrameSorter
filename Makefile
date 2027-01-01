@@ -4,7 +4,7 @@ F := build/ffmpeg-8.1.4
 CFLAGS := -std=gnu17 -O3 -Wall -Wextra -Werror -fPIC -fstack-protector-strong -D_FORTIFY_SOURCE=3 -ffile-prefix-map=$(CURDIR)=.
 LD := -Wl,-z,relro,-z,now,-z,noexecstack
 SO := $(CFLAGS) $(LD) -shared -Wl,-z,defs
-LIB := build/barrera.so build/video.so build/redes.so build/jxl.so
+LIB := build/barrera.so build/video.so build/redes.so build/jxl.so build/charla.so
 all: $(LIB)
 build:
 	mkdir -p build
@@ -18,6 +18,8 @@ build/redes.so: seguridad/redes.c seguridad/onnxruntime_c_api.h seguridad/limite
 	$(CC) $(SO) $< -o $@ -l:libonnxruntime.so.1.21 -lm
 build/jxl.so: seguridad/jxl.c build/debian/extraido/usr/include/jxl/decode.h | build
 	$(CC) $(SO) -Ibuild/debian/extraido/usr/include $< -o $@ -l:libjxl.so.0.11
+build/charla.so: util/charla.sh seguridad/charla.cpp seguridad/charla.map terceros/llama.cpp_1.1.0+dfsg.orig.tar.xz | build
+	./util/charla.sh
 all: build/libtesseract.so.5 build/libzbar.so.0
 build/libtesseract.so.5: util/ocr.py build/debian/fuentes/tesseract/tesseract_5.5.0.orig.tar.gz
 	/usr/bin/python3 -B util/ocr.py ocr

@@ -1,23 +1,23 @@
 """Redes de imagen y de texto en ONNX Runtime y redes de OpenCV. Sin extensiones."""
 import ctypes as C
-import gzip
 import hashlib
 import os
-import re
 import stat
+import struct
 
 import numpy as np
 from PIL import Image, ImageOps
-from conceptos import REDES
+from conceptos import CHARLA,REDES
 from base import recinto,SOLO,NA,RUTA,Fallo,comprobar,estable,huella,cerrar
 
 MODELOS = {
-    "bpe.gz":"924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+    "charla-ojos.gguf":"30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d",
+    "charla.gguf":"66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a",
     "eng.traineddata":"7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "preciso-fichas.q8":"f564fd75566fc2a6a74c8b756014e6729522b0405d9d5f70733ed188224fda7a",
+    "preciso-palabras.model":"61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2",
+    "preciso-texto.onnx":"f2a60329e6f9439b0a111b9bbbbedb0953cdd5f94747bd2216de651870b3f567",
     "preciso.onnx":"0b8e040c9e6e30880075e68225ed333de922a3b2c4153d6f0a1608f9d7e005f3",
-    "rapido-fichas.f16":"a9c785daacb64cbd7db71781f1e6b9a2141e48d976a27902d3b483daee9c84ab",
-    "rapido-texto.onnx":"626c1288ec12619c5633abe2b44227aa4f061f7daa20e5400ab73b2b0bcde375",
-    "rapido.onnx":"280431c5b809d27697725f93b4be3768b3d1d7b5cf00e6ac0023e9268ec0a0d6",
     "sface.onnx":"2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a",
     "spa.traineddata":"6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464",
     "yunet.onnx":"8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
@@ -30,7 +30,7 @@ def archivo(nombre,leer=True):
         with cerrar(os.open(ruta,RUTA)) as ficha:
             t=os.fstat(ficha)
             comprobar(stat.S_ISREG(t.st_mode) and not t.st_mode&0o022 and
-                      0<t.st_size<=1900<<20,"MODELO")
+                      0<t.st_size<=(3000 if nombre in CHARLA else 1900)<<20,"MODELO")
             if recinto.FLATPAK:
                 # The read-only OSTree deployment may hardlink identical objects.
                 comprobar(t.st_nlink>=1 and os.fstatvfs(ficha).f_flag&os.ST_RDONLY,"MODELO")
@@ -51,11 +51,20 @@ def archivo(nombre,leer=True):
     except OSError:
         raise Fallo("MODELO") from None
 
+def presente(nombre):
+    try:
+        t=os.stat(os.environ.get("PFSORTER_MODELOS","/modelos")+"/"+nombre,follow_symlinks=False)
+        return stat.S_ISREG(t.st_mode) and not t.st_mode&0o022 and t.st_size>1<<20
+    except OSError:
+        return False
+
 def catalogo_modelos():
     r={}
     for k in MODELOS:
         try:
-            r[k]=archivo(k,False)
+            # El asistente pesa mucho y no interviene en el análisis. Aquí solo
+            # consta que está. Se comprueba entero cada vez que se abre.
+            r[k]=presente(k) if k in CHARLA else archivo(k,False)
         except (Fallo,MemoryError):
             r[k]=False
     return r
@@ -71,47 +80,88 @@ def norma(v):
     return v / np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1.e-10)
 
 class Vocabulario:
-    """BPE de OpenAI. Solo recibe los conceptos fijos o consultas efímeras del usuario."""
-    def __init__(self,largo=32):
+    """Palabras del modelo oficial, un BPE con puntuaciones. El archivo solo lleva
+    datos y aquí se leen su texto, su puntuación y su clase. Une siempre la pareja
+    mejor puntuada y lo desconocido va por bytes."""
+    TOTAL,FIN=256000,1
+    def __init__(self,datos,largo=64):
         self.largo=largo
-        b=list(range(33,127))+list(range(161,173))+list(range(174,256))
-        u=list(b)
-        for i in range(256):
-            if i not in b:
-                b.append(i)
-                u.append(256+len(b)-189)
-        self.bytes=dict(zip(b,map(chr,u)))
-        v=list(self.bytes.values())
-        v.extend([s+"</w>" for s in v])
-        pares=gzip.decompress(archivo("bpe.gz")).decode().splitlines()[1:48895]
-        self.pares={tuple(s.split()):i for i,s in enumerate(pares)}
-        v.extend("".join(p) for p in self.pares)
-        self.indice={s:i for i,s in enumerate(v)}
-        comprobar(len(v)==49406,"MODELO")
+        self.indice,self.puntos,self.octeto,self.suelta={},[],{},{}
+        i=0
+        def entero():
+            nonlocal i
+            r=s=0
+            while True:
+                c=datos[i]
+                i+=1
+                r|=(c&127)<<s
+                s+=7
+                if c<128:
+                    return r
+                comprobar(s<=63,"MODELO")
+        while i<len(datos):
+            clase=entero()
+            comprobar(clase&7 in (0,2),"MODELO")
+            n=entero()
+            if clase&7==0:
+                continue
+            fin=i+n
+            comprobar(fin<=len(datos),"MODELO")
+            if clase>>3==1:
+                pieza,valor,tipo=b"",0.,1
+                while i<fin:
+                    k=entero()
+                    if k==10:
+                        m=entero()
+                        pieza=datos[i:i+m]
+                        i+=m
+                    elif k==21:
+                        valor,=struct.unpack_from("<f",datos,i)
+                        i+=4
+                    else:
+                        comprobar(k==24,"MODELO")
+                        tipo=entero()
+                texto=pieza.decode("utf-8")
+                propia=len(self.puntos)
+                self.puntos.append(valor)
+                if tipo==1:
+                    self.indice[texto]=propia
+                elif tipo==4:
+                    self.suelta[texto]=propia
+                elif tipo==6:
+                    self.octeto[int(texto[3:5],16)]=propia
+            i=fin
+        comprobar(len(self.puntos)==self.TOTAL and len(self.octeto)==256,"MODELO")
+        self.mayor=max(map(len,self.suelta))
+
+    def unir(self,t):
+        t=list(t)
+        while len(t)>1:
+            mejor=max((((self.puntos[k],-i) for i in range(len(t)-1)
+                        if (k:=self.indice.get(t[i]+t[i+1])) is not None)),default=None)
+            if mejor is None:
+                break
+            i=-mejor[1]
+            t[i:i+2]=[t[i]+t[i+1]]
+        r=[]
+        for p in t:
+            r+=[self.indice[p]] if p in self.indice else [self.octeto[b] for b in p.encode("utf-8")]
+        return r
 
     def tokens(self,s):
-        r=[49406]
-        for palabra in re.findall(r"[^\W\d_]+|\d|[^\s\w]+",s.lower()[:200]):
-            a=[self.bytes[c] for c in palabra.encode()]
-            a[-1]+="</w>"
-            while len(a)>1:
-                pares=list(zip(a,a[1:]))
-                mejor=min(pares,key=lambda p:self.pares.get(p,10000000))
-                if mejor not in self.pares:
-                    break
-                i=0
-                nueva=[]
-                while i<len(a):
-                    if i+1<len(a) and pares[i]==mejor:
-                        nueva.append("".join(mejor))
-                        i+=2
-                    else:
-                        nueva.append(a[i])
-                        i+=1
-                a=nueva
-            r.extend(self.indice[p] for p in a)
-        comprobar(len(r)<self.largo and len(s)<=200,"FRASE")
-        return r+[49407]
+        comprobar(type(s) is str and 0<len(s)<=200 and s.isprintable(),"FRASE")
+        t=s.lower().replace(" ","\u2581")
+        r=[]
+        a=i=0
+        while i<len(t):
+            k=next((n for n in range(min(self.mayor,len(t)-i),0,-1) if t[i:i+n] in self.suelta),0)
+            if k:
+                r+=self.unir(t[a:i])+[self.suelta[t[i:i+k]]]
+                a=i=i+k
+            else:
+                i+=1
+        r+=self.unir(t[a:])
+        return (r[:self.largo-1]+[self.FIN]+[0]*self.largo)[:self.largo]
 
 redes=nativa("redes")
 redes.cargar.argtypes=[P,Z]
@@ -151,23 +201,33 @@ class Codificador:
 
     def imagen(self,img):
         """La foto entera, llevada al cuadrado que espera la red, sin recortes."""
+        return self.cuadrado(self.reducir(img))
+
+    def reducir(self,img):
         comprobar(self.parte=="imagen","MODELO")
         lado=self.red["lado"]
-        img=img.resize((lado,lado),Image.Resampling.BILINEAR)
-        a=(np.asarray(img,dtype="f")/255-.5)/.5
+        return np.asarray(img.convert("RGB").resize((lado,lado),Image.Resampling.BILINEAR))
+
+    def cuadrado(self,pixeles):
+        lado=self.red["lado"]
+        a=(pixeles.astype("f")/255-.5)/.5
         return self.ejecutar(a.transpose(2,0,1),3,lado,lado)
 
 class Frases:
-    """Red de texto de un modelo. Solo para la frase efímera de una búsqueda."""
+    """Parte de texto de la red. Solo para la frase efímera de una búsqueda."""
     def __init__(self,modelo):
         self.red=Codificador(modelo,"texto")
         self.ancho=self.red.red["ancho"]
-        self.fichas=np.frombuffer(archivo(modelo+"-fichas.f16"),dtype="<f2").reshape(-1,self.ancho)
-        self.bpe=Vocabulario(self.red.red["largo"])
-        comprobar(len(self.fichas)==49408,"MODELO")
+        datos=archivo(modelo+"-fichas.q8")
+        n=Vocabulario.TOTAL
+        comprobar(len(datos)==n*(4+self.ancho),"MODELO")
+        self.escala=np.frombuffer(datos,dtype="<f4",count=n)
+        self.fichas=np.frombuffer(datos,dtype="i1",offset=4*n).reshape(n,self.ancho)
+        self.palabras=Vocabulario(archivo(modelo+"-palabras.model"),self.red.red["largo"])
 
     def vector(self,frase):
-        x=self.fichas[self.bpe.tokens(frase)].astype("f")
+        k=self.palabras.tokens(frase)
+        x=self.fichas[k].astype("f")*self.escala[k,None]
         return self.red.ejecutar(x[None],0,len(x),self.ancho)
 
 class Red:

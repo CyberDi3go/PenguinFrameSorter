@@ -7,6 +7,8 @@ from almacen import Almacen,iniciar_privado
 from inventario import Inventario
 from revision import Revision
 from planes import Planes
+from encargos import Encargos
+from ordenar import Ordenes
 from conceptos import PERFILES,MAX_PROCESOS
 from busqueda import Buscador
 from estadisticas import proyectar
@@ -17,7 +19,7 @@ def validar_opciones(o,buscar):
               {"perfil","procesos","ocr","caras","modelo"},"SELECCION")
     comprobar(type(o["perfil"]) is str and o["perfil"] in PERFILES and
               type(o["procesos"]) is int and 1<=o["procesos"]<=MAX_PROCESOS and
-              o["modelo"] in ("rapido","preciso") and
+              o["modelo"]=="preciso" and
               type(o["ocr"]) is bool and type(o["caras"]) is bool,"SELECCION")
     if buscar:
         comprobar(not o["ocr"] and not o["caras"],"SELECCION")
@@ -27,7 +29,7 @@ def progreso():
                 ia=0.,video=0.,n_foto=0,n_video=0,fotogramas=0,lectura=0.,verificacion=0.,rss=0,
                 reusados=0,parciales=0,plan="",error_fase="")
 
-class Motor(Almacen,Inventario,Revision,Planes):
+class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
     def __init__(self,clave,origen,memoria=False):
         Almacen.__init__(self,clave,origen,memoria)
         self.medios=self.lector=self.destino=self.trabajo=None
@@ -42,7 +44,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
         self.pausas=0.
         self.operacion=""
         self.inicio=self.t0=time.monotonic()
-        inicial={"modelo":"rapido","perfil":"Equilibrado","procesos":1,"caras":False,"ocr":True}
+        inicial={"modelo":"preciso","perfil":"Equilibrado","procesos":1,"caras":False,"ocr":True}
         # Los catálogos de la 1.0 no conocen el modelo y pueden traer «gpu».
         guardadas=self.cargar("opciones",inicial)
         self.opciones={k:guardadas.get(k,v) for k,v in inicial.items()}
@@ -88,7 +90,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
         return dict(progreso=a,trabajando=self.trabajo is not None,pausa=self.pausado,
                     busqueda=self.buscador.estado() if self.buscador else None,
                     listo=self.cargar("listo",False),motor=self.motor,operacion=self.operacion,
-                    simulacion=self.simulacion,informe=self.informe)
+                    simulacion=self.simulacion,informe=self.informe,orden=self.orden,ordenado=self.ordenado)
 
     def recuento_inventario(self):
         n=self.activas()
@@ -138,6 +140,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
         if listo:
             res["rendimiento"]=self.cargar("rendimiento",{})
             res["copia_anterior"]=self.cargar("informe",{})
+            res["ordenadas"]=self.ordenadas()
         return res
 
     def incidencias(self,q):
@@ -173,7 +176,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
         vigencia()
         op=q["op"]
         if self.memoria:
-            comprobar(op not in ("destino","simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
+            comprobar(op not in ("destino","ordenador","prever_orden","aplicar_orden","deshacer_orden","simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
         if op=="estado":
             return self.estado()
         if op=="cifras":
@@ -192,9 +195,12 @@ class Motor(Almacen,Inventario,Revision,Planes):
             return self.estado()
         if op=="cerrar_perfil":
             self.detener()
+            self.cerrar_charla()
+            self.soltar()
             self.sustituir("lector")
             self.sustituir("destino")
-            self.simulacion=None
+            self.sustituir("ordenador")
+            self.simulacion=self.orden=None
             self.informe=None
             self.invalidar()
             return {}
@@ -242,23 +248,42 @@ class Motor(Almacen,Inventario,Revision,Planes):
         comprobar(not self.trabajo,"PENDIENTE")
         if op=="medicion":
             return self.medicion()
+        if op=="charla":
+            return self.asistir(q)
+        if op=="charla_estado":
+            return self.estado_charla()
+        if op=="charla_fin":
+            return self.cerrar_charla()
+        if op=="adjunta":
+            return self.adjuntar(q)
+        if op=="soltar":
+            return self.soltar()
         if op=="rostros":
             return self.galeria_caras(q)
         if op=="prevision":
             return self.prevision(q)
-        if op in ("destino","lector","medios"):
+        if op in ("destino","lector","medios","ordenador"):
             self.sustituir(op,ipc(q))
             if op=="destino":
                 self.simulacion=None
             return {}
-        if op in ("simular","exportar","iniciar"):
+        if op in ("simular","exportar","iniciar","prever_orden","aplicar_orden","deshacer_orden"):
             self.avance=progreso()
             self.suspendido=None
             self.pausas=0.
             self.t0=self.inicio=time.monotonic()
             self.pausado=False
-            self.operacion={"simular":"simulacion","exportar":"exportacion","iniciar":"analisis"}[op]
-            if op=="simular":
+            self.operacion={"simular":"simulacion","exportar":"exportacion","iniciar":"analisis"}.get(op,op)
+            self.ordenado=None
+            if op=="prever_orden":
+                self.orden=None
+                self.trabajo=self.prever_orden(q)
+            elif op=="aplicar_orden":
+                self.trabajo=self.aplicar_orden(q)
+            elif op=="deshacer_orden":
+                self.orden=None
+                self.trabajo=self.deshacer_orden(q)
+            elif op=="simular":
                 self.simulacion=None
                 self.informe=None
                 self.trabajo=self.planificar(q)
@@ -269,8 +294,12 @@ class Motor(Almacen,Inventario,Revision,Planes):
                 comprobar(self.lector and self.medios)
                 self.excluidas=set(q["exclusiones"])
                 self.opciones=q["opciones"]
+                self.grafica=q.get("grafica") is True
                 validar_opciones(self.opciones,q.get("modo")=="busqueda")
-                self.simulacion=self.informe=None
+                # El análisis necesita la memoria que ocupa el asistente.
+                self.cerrar_charla()
+                self.soltar()
+                self.simulacion=self.informe=self.orden=None
                 if q.get("modo")=="busqueda":
                     comprobar(self.memoria,"SOLO_RAM")
                     self.operacion="busqueda"
@@ -281,7 +310,7 @@ class Motor(Almacen,Inventario,Revision,Planes):
             self.paso()
             return self.estado()
         if op in ("accion","cara","categoria"):
-            self.simulacion=None
+            self.simulacion=self.orden=None
             try:
                 return {"accion":self.accion,"cara":self.gestionar_cara,"categoria":self.categoria}[op](q)
             except BaseException:
@@ -347,6 +376,8 @@ def servidor(sock,fd,origen,clave):
                 return
     finally:
         m.detener()
+        m.cerrar_charla()
+        m.soltar()
         m.cerrar()
         if candado is not None:
             os.close(candado)

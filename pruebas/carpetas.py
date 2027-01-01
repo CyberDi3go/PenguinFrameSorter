@@ -71,13 +71,13 @@ def decidir(m):
     print("400 combinaciones al azar. Como mucho un tema por foto y siempre el de más evidencia.")
 
 def aprender(m):
-    """Un ejemplo corregido a mano cuenta según la escala de cada modelo."""
+    """Un ejemplo corregido a mano cuenta según la escala del modelo."""
     import base64,numpy as np
     ejemplo=np.zeros(16,"f");ejemplo[0]=1
     antes=m.opciones
     m.referencias={(12,"1"):ejemplo[None]}
     try:
-        for modelo,coseno,propone in (("rapido",.6,0),("rapido",.75,1),("preciso",.75,0),("preciso",.9,1)):
+        for modelo,coseno,propone in (("preciso",.75,0),("preciso",.9,1)):
             m.opciones=dict(antes,modelo=modelo)
             g=alta(m,7,{})
             v=ejemplo*coseno;v[1]=(1-coseno**2)**.5
@@ -86,7 +86,7 @@ def aprender(m):
             m.sql("DELETE FROM grupos WHERE gid=?",(g,));m.sql("DELETE FROM resultados WHERE gid=?",(g,))
     finally:
         m.opciones,m.referencias=antes,{}
-    print("Ejemplos corregidos a mano, con el umbral propio de cada modelo.")
+    print("Ejemplos corregidos a mano, con el umbral del modelo.")
 
 def cuadricula(m):
     m.sql("DELETE FROM grupos");m.sql("DELETE FROM etiquetas");m.sql("UPDATE rutas SET activo=0")

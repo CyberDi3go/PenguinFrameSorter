@@ -1,5 +1,6 @@
 """Carpetas por tema, mosaicos paginados, filtros y correcciones por lote."""
 from estilo import *
+import asistente
 from carpetas import Cuadricula,PorRevisar
 from idioma import nombre_carpeta
 from temas import TEMAS,CARPETAS
@@ -228,7 +229,7 @@ class Filtros(QDialog):
         self.carpeta_id=g.filtros.get("carpeta_id","")
         for k,n,lista in [
             ("tipo",tr("Tipo"),[(tr("Fotos"),"foto"),(tr("Vídeos"),"video")]),
-            ("calidad",tr("Calidad"),["Oscuras","Borrosa","Resolución baja"]),
+            ("calidad",tr("Calidad"),["Baja calidad","Oscuras","Borrosa","Resolución baja"]),
             ("persona",tr("Persona"),[(n+"  ·  "+str(c),p) for p,n,c in g.res.get("personas",[])]),
             ("fecha",tr("Fecha"),tr("AAAA, AAAA-MM o AAAA-MM-DD")),
             ("carpeta",tr("Carpeta"),tr("Ruta relativa exacta")),
@@ -341,10 +342,12 @@ class Galeria(QWidget):
         self.ver=boton(tr("Ver"),self.abrir)
         self.comparar=boton(tr("Comparar"),self.comparacion)
         self.serie=boton(tr("Ver grupo"),self.mostrar_serie)
+        self.como=boton(tr("Más como esta"),self.mas_como,nombre="masComo")
+        self.como.setToolTip(tr("Busca las fotos que más se parecen a la elegida."))
         self.marcar=boton(tr("Marcar…"),self.marcas)
         self.soltar=simbolo(boton("",self.quitar_seleccion,"plano"),"cerrar",tr("Quitar la selección"))
         self.barra=panel(fila(self.seleccionadas,1,self.confirmar,self.negar,self.mover,self.ver,self.comparar,
-                              self.serie,self.marcar,self.soltar,espacio=6),estilo="flotante",margen=8)
+                              self.como,self.serie,self.marcar,self.soltar,espacio=6),estilo="flotante",margen=8)
         self.barra.layout().setContentsMargins(16,7,8,7)
         self.anterior=simbolo(boton("",lambda:self.pagina(-1),"plano"),"atras",tr("Página anterior"))
         self.siguiente=simbolo(boton("",lambda:self.pagina(1),"plano"),"sigue",tr("Página siguiente"))
@@ -434,8 +437,17 @@ class Galeria(QWidget):
     def encabezar(self,titulo,detalle=""):
         self.owner.encabezar(titulo,detalle,bool(self.camino))
     def titulo_lista(self):
-        if self.buscar.text() and self.vista_actual=="Biblioteca" and not (self.k or self.carpeta):
+        if self.palabra() and self.vista_actual=="Biblioteca" and not (self.k or self.carpeta):
             return tr("Resultados de «{0}»",self.buscar.text())
+        for p in reversed(self.filtros.get("pedidos",[])):
+            if p.get("como"):
+                return tr("Más como esta")
+            if p.get("cara"):
+                return tr("La misma persona")
+            if p.get("frase"):
+                return tr("Resultados de «{0}»",p["frase"])
+            if p.get("texto"):
+                return tr("Donde pone «{0}»",p["texto"])
         if self.k and self.madre():
             return nombre_carpeta(TEMAS[self.k][0])
         if self.k:
@@ -477,6 +489,7 @@ class Galeria(QWidget):
     def descartar_perfil(self):
         self.vaciar()
         self.cuadricula.vaciar()
+        self.owner.charla.olvidar()
         self.datos=None
         self.res={}
         self.nombres={}
@@ -506,18 +519,44 @@ class Galeria(QWidget):
             return
         self.owner.stack.setCurrentIndex(2)
         repetida=self.lugar[0]=="lista" and bool(self.lugar[-1]) and bool(self.camino)
-        if s and repetida:
-            self.colocar(self.sitio(frase=s))
-        elif s:
-            self.ir_a(self.sitio(frase=s))
+        if s:
+            lugar=self.sitio(frase=s)
+            if not self.conocida(s):
+                # Cualquier otra frase se busca por lo que se ve en cada foto y cada vídeo.
+                self.owner.burbuja(tr("Buscando…"))
+                lugar=self.sitio(filtros=self.por_contenido(s),frase=s)
+            self.colocar(lugar) if repetida else self.ir_a(lugar)
         elif repetida:
             self.atras()
+    def por_contenido(self,s):
+        """Una frase escrita en la caja, como filtros. «Con baja calidad» no es algo que se vea."""
+        resto,mala=asistente.mala_calidad(s)
+        resto=asistente.sin_relleno(resto)
+        r=dict(calidad="Baja calidad") if mala else {}
+        if resto:
+            r["pedidos"]=[dict(frase=resto[:200],**asistente.busqueda(resto,self.temas_de(resto)))]
+        return r
+    def conocida(self,s):
+        """Nombre de una persona o de un archivo."""
+        from revision import simple
+        nombres=[n for _,n,_ in self.res.get("personas",[])]
+        return ("." in s.strip(" .") or "_" in s or any(x.isdigit() for x in s) or len(s)<3
+                or simple(s) in {simple(n) for n in nombres if n})
+    def temas_de(self,s):
+        """Carpetas que se llaman justo así. Todo lo suyo responde a la búsqueda."""
+        dentro=[c for c,_,_ in CARPETAS if asistente.carpeta_de(s,[nombre_carpeta(c)])]
+        return [k for k,n in self.nombres.items() if asistente.carpeta_de(s,[n]) or k in TEMAS and TEMAS[k][0] in dentro]
+    def palabra(self):
+        """Lo escrito en la caja, salvo si ya se busca por lo que se ve."""
+        s=self.buscar.text()
+        visto=self.por_contenido(s.strip()[:200]) if s.strip() else {}
+        return "" if visto and all(self.filtros.get(k)==v for k,v in visto.items()) else s
     def filtro(self):
         return dict(self.filtros,vista=self.vista_actual,k=self.k,estado_tema=self.estado,carpeta_tema=self.carpeta,
-                    buscar=self.buscar.text(),pos=self.pos,limite=self.pag)
+                    buscar=self.palabra(),pos=self.pos,limite=self.pag)
     def madre(self):
         """Carpeta abierta con sus temas, si tiene más de uno."""
-        if self.vista_actual!="Biblioteca" or self.estado=="candidatas" or self.buscar.text() or self.filtros:
+        if self.vista_actual!="Biblioteca" or self.estado=="candidatas" or self.palabra() or self.filtros:
             return None
         clave=self.carpeta or (TEMAS[self.k][0] if self.k in TEMAS else "")
         c=next((c for c in self.datos["carpetas"] if c["c"]==clave),None)
@@ -547,6 +586,9 @@ class Galeria(QWidget):
         hoja=next((h for c in (*self.datos["carpetas"],dict(hojas=self.datos["propias"])) for h in c["hojas"] if h["k"]==self.k),None)
         if self.res.get("muestra"):
             texto=tr("Solo se ha analizado una muestra. Reanuda el análisis para ver el resto.")
+        elif {k for k,v in self.filtros.items() if v}=={"pedidos"}:
+            if "como" in self.filtros["pedidos"][-1]:
+                texto=tr("Las más parecidas a la primera, de más a menos.") if self.total>1 else tr("Ninguna otra se le parece bastante.")
         elif self.filtros:
             texto,rotulo,accion=tr("Lista filtrada."),tr("Quitar filtros"),self.quitar_filtros
         elif self.vista_actual=="Repetidas" and self.total:
@@ -566,7 +608,7 @@ class Galeria(QWidget):
         self.banda.setVisible(bool(texto))
     def cargar(self):
         self.vaciar()
-        activos=sum(bool(v) for v in self.filtros.values())
+        activos=sum(bool(v) for k,v in self.filtros.items() if k!="pedidos")
         self.bfiltros.setText(" "+(tr("Filtros · {0}",activos) if activos else tr("Filtros")))
         self.ultimo_filtro=self.filtro()
         d=self.owner.peticion("consulta",filtro=self.ultimo_filtro,revelar=not self.owner.ocultar)
@@ -649,7 +691,7 @@ class Galeria(QWidget):
     def seleccion(self,*_):
         n=len(self.indices())
         todos=self.todos.isChecked()
-        self.todos.setEnabled(bool(self.total) and self.buscar.text()==self.ultimo_filtro.get("buscar",""))
+        self.todos.setEnabled(bool(self.total) and self.palabra()==self.ultimo_filtro.get("buscar",""))
         k=self.total if todos else n
         self.todos.setText(tr("Elegir todo ({0})",formato(self.total)) if self.total else tr("Elegir todo"))
         self.seleccionadas.setText(tr("1 elegida") if k==1 else tr("{0} elegidas",formato(k)))
@@ -661,7 +703,11 @@ class Galeria(QWidget):
         self.ver.setVisible(not todos and n==1)
         self.comparar.setVisible(not todos and n==2)
         self.serie.setVisible(agrupada and not todos and n==1)
+        una=self.filas[self.indices()[0]] if n==1 and not todos else {}
+        self.como.setVisible(una.get("estado")=="OK" and not una.get("privado") and not agrupada and not dudosas)
         self.marcar.setVisible(not dudosas)
+        if hasattr(self.owner,"charla"):
+            self.owner.charla.seleccion()
     def accion(self,accion,valor=0,k=0,grupos=None):
         todos=self.todos.isChecked() and grupos is None
         if todos and (not self.total or self.filtro()!=self.ultimo_filtro):
@@ -702,6 +748,10 @@ class Galeria(QWidget):
             self.owner.resultados()
         elif resultado:
             self.decir(tr("No hay cambios que deshacer."))
+    def mas_como(self):
+        indices=self.indices()
+        if len(indices)==1 and not self.todos.isChecked():
+            self.ir_a(self.sitio(filtros=dict(pedidos=[dict(como=self.filas[indices[0]]["gid"])])))
     def mostrar_serie(self):
         indices=self.indices()
         if len(indices)!=1 or self.todos.isChecked():

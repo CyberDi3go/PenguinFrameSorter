@@ -100,7 +100,7 @@ def modelos(lanzador):
         with Laboratorio(ejecutable) as l:
             datos(l)
             (l.base/"malos").mkdir()
-            (l.base/"malos/rapido.onnx").write_bytes(b"modelo alterado")
+            (l.base/"malos/preciso.onnx").write_bytes(b"modelo alterado")
             (l.base/"malos/sface.onnx").symlink_to(l.fotos/"escena.jpeg")
             l.hacer("sinmodelos",limite=180)
         with Laboratorio(ejecutable) as l:

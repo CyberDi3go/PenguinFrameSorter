@@ -9,12 +9,22 @@ import base64
 import hashlib
 from PIL import Image
 from base import *
-from conceptos import PERFILES,REDES,BUSQUEDA
-from clasificador import ACEPTA,Clasificador,dibujo_prueba,parte
+from conceptos import PERFILES,REDES,BUSQUEDA,CHARLA
+from clasificador import ACEPTA,Clasificador,dibujo_prueba,indicio,parte
 from vision import Codificador,Frases,Red,np,norma,describir,detectar,catalogo_modelos
 from privacidad import iniciar_lector,revisar
 from frases import interpretar
 import decodificar
+import asistente
+import conversar
+import grafica
+
+# El asistente trabaja solo y con pausas. Un hilo por núcleo físico.
+_CPU=len(os.sched_getaffinity(0))
+HILOS=max(1,min(16,_CPU if _CPU<=4 else _CPU//2))
+
+# Un vector de norma 1 en números de 8 bits. Ningún componente llega al tope.
+ESCALA=230
 
 # Partes a partir de las que el contenido se protege aunque el tema sea dudoso.
 PAPEL,PANTALLA,DELICADO=.30,.45,.25
@@ -43,25 +53,25 @@ def codificar_consulta(sock,temas):
     limitar_mb(8192,90)
     q=recibir(sock)
     comprobar(set(q)=={"frase"},"FRASE")
-    termino,tipo=interpretar(q.pop("frase"))
-    if termino=="screenshot":
-        termino="screenshots"
-    red=Frases("rapido")
+    frase=q.pop("frase")
+    tipo=interpretar(frase)[1]
+    termino=asistente.sin_relleno(frase) or frase
+    red=Frases("preciso")
     # Keep both the plain concept and a photographic context. Do not silently
     # discard the tail of a long phrase. Scores are similarities, not odds.
-    v=norma(red.vector(termino)+red.vector("a photo of "+termino))
+    v=norma(red.vector(termino)+red.vector("una foto de "+termino))
     # Subtract a fraction of each image's usual agreement with the fixed
     # topic phrases. By linearity this needs only one dot product per
     # sample, including when a second query reuses RAM-only descriptors.
-    enviar(sock,{"tipo":tipo},bloque=(v-.60*temas.fondo).astype("<f4").tobytes())
+    enviar(sock,{"tipo":tipo},bloque=(v-.90*temas.fondo).astype("<f4").tobytes())
 
-def puntuar(modelos,im,usar_ocr):
+def puntuar(modelos,im,usar_ocr,clave=None,vistas=None,peso=1.):
     """Un fotograma: reparto entre temas, vector, privacidad y señal de documento."""
     privado=not usar_ocr or modelos["red"] is None
     sensible,legible=False,False
     if usar_ocr:
         try:
-            sensible,legible,_=revisar(im,modelos.get("lectores"))
+            sensible,legible,_=revisar(im,modelos.get("lectores"),clave,vistas)
             privado|=sensible or legible
         except BaseException as e:
             detalle_prueba(e)
@@ -71,6 +81,7 @@ def puntuar(modelos,im,usar_ocr):
         return None,None,True,usar_ocr,sensible
     vector=modelos["red"].imagen(im)
     p,delicado=modelos["temas"].reparto(vector)
+    p=modelos["temas"].apoyar(p,peso)
     if parte(p,7,272,273)>=PAPEL or parte(p,4)>=PANTALLA or delicado>=DELICADO:
         privado=True
     return p,vector,privado,usar_ocr,sensible or delicado>=.5
@@ -98,9 +109,12 @@ def combinar(modelos,src,q,control):
     sensibles=0
     marcas=[]
     muestras=[]
+    vistas=set()
+    clave=bytes.fromhex(q["clave"]) if q.get("clave") else None
     dudas=False
     privada=False
     visto=0
+    peso=1.
     vector=None
     ocr=bool(q["ocr"] and modelos["ocr"])
     while True:
@@ -118,6 +132,9 @@ def combinar(modelos,src,q,control):
             continue
         if not visto:
             meta=trama["meta"]
+            exacto=bool(meta.pop("exacto",False))
+            # Solo en fotos. Cualquier cámara graba vídeo a la medida de una pantalla.
+            peso=indicio(meta,exacto) if q.get("tipo")=="foto" and meta.get("cuadros",1)==1 else 1.
         if q["accion"]=="meta":
             continue
         w,h=trama["w"],trama["h"]
@@ -152,7 +169,7 @@ def combinar(modelos,src,q,control):
                         v=describir(modelos["identidad"],lienzo,pts)
                         caras.append([codificar(v),[round(float(a/640),5) for a in rect]])
             return {"caras":caras,"persona":bool(cajas)}
-        p,vec,priv,ocr,delicado=puntuar(modelos,img,ocr)
+        p,vec,priv,ocr,delicado=puntuar(modelos,img,ocr,clave,vistas,peso)
         privada|=priv
         sensibles+=delicado
         if not visto:
@@ -162,6 +179,7 @@ def combinar(modelos,src,q,control):
         if p is not None:
             repartos.append(p)
             vector=vec if vector is None else vector+vec
+            muestras.append(np.rint(norma(vec)*ESCALA).clip(-127,127).astype("i1").tobytes())
             k,valor=modelos["temas"].decidir(p)
             temas=[k]*(valor>=ACEPTA)
         marcas.append([momento,temas])
@@ -192,9 +210,12 @@ def combinar(modelos,src,q,control):
                 estado="FALLO_IA" if modelos["red"] is None else "OK",
                 vector=codificar(norma(vector)) if vector is not None and not privada else "",
                 puntos=puntos,
+                # Para buscar después: un vector por fotograma y las huellas de las palabras.
+                busca=dict(v=base64.b64encode(b"".join(muestras)).decode("ascii"),
+                           p=base64.b64encode(np.array(sorted(vistas)[:2400],dtype="<u4").tobytes()).decode("ascii")),
                 momentos=marcas if visto>1 else [],seg=round(time.monotonic()-ini,4))
 
-def clasificar(sock,fd,q,modelos):
+def clasificar(sock,fd,q,modelos,tarjeta=None):
     vigencia()
     comprobar(fcntl.fcntl(fd,fcntl.F_GETFL)&os.O_ACCMODE==os.O_RDONLY)
     largo=q["accion"] in ("analizar","buscar")
@@ -210,6 +231,8 @@ def clasificar(sock,fd,q,modelos):
         # Ninguna petición puede reactivar un OCR deshabilitado al arrancar.
         if modelos.get("swap"):
             q["ocr"]=False
+        if tarjeta is not None:
+            modelos=dict(modelos,red=grafica.Ayuda(modelos["red"],tarjeta))
         res=combinar(modelos,flujo,q,sock)
         res["rss"]=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     except BaseException as e:
@@ -242,7 +265,7 @@ def probar_vision(sock,modelo,temas):
     comprobar(float(v@temas.patron)>=.999,"MODELO")
     enviar(sock,{"validado":True})
 
-def servidor(sock,fd_modelos,swap):
+def servidor(sock,fd_modelos,swap,motores=()):
     if recinto.FLATPAK:
         recinto.modelos(fd_modelos)
     else:
@@ -262,6 +285,7 @@ def servidor(sock,fd_modelos,swap):
     preparados=dict(red=None,temas=None,modelo="",peso=0,detector=None,identidad=None,
                     ocr=disponibles["spa.traineddata"] and disponibles["eng.traineddata"],swap=swap)
     enviar(sock,{"modelos":disponibles,"ocr":preparados["ocr"] and not swap})
+    reparto=grafica.Reparto(motores)
     def responder_solicitud(q):
         vigencia()
         if q["op"]=="fin":
@@ -270,6 +294,7 @@ def servidor(sock,fd_modelos,swap):
             modelo=q["modelo"]
             comprobar(modelo in REDES,"MODELO")
             if disponibles[modelo+".onnx"] and preparados["modelo"]!=modelo:
+                reparto.cerrar()
                 preparados.update(red=None,temas=None,modelo="",peso=0)
                 try:
                     red=Codificador(modelo)
@@ -284,6 +309,11 @@ def servidor(sock,fd_modelos,swap):
                     preparados.update(red=red,temas=temas,modelo=modelo,peso=red.red["mb"]*3//2)
                 except BaseException as e:
                     detalle_prueba(e)
+            # La tarjeta se prepara aparte. Mientras tanto sigue el procesador.
+            if q.get("grafica") is not True:
+                reparto.cerrar()
+            elif preparados["red"] is not None and reparto.canal is None:
+                reparto.empezar(preparados["red"],preparados["temas"])
             if q.get("caras"):
                 for k,nom in (("detector","yunet.onnx"),("identidad","sface.onnx")):
                     if preparados[k] is None and disponibles[nom]:
@@ -295,10 +325,17 @@ def servidor(sock,fd_modelos,swap):
                     "caras":bool(q.get("caras")) and preparados["detector"] is not None and preparados["identidad"] is not None,
                     "rss":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
         if q["op"]=="consulta_visual":
-            comprobar(set(q)=={"op"} and not swap,"RAM_NO_SEGURA")
-            comprobar(preparados["modelo"]=="rapido" and all(disponibles[k] for k in BUSQUEDA),"MODELO")
-            canal_texto,_=hijo(codificar_consulta,preparados["temas"])
+            # La búsqueda de una sesión en memoria exige que nada pueda pasar al
+            # disco. La de la biblioteca ya trabaja con un catálogo guardado.
+            biblioteca=q.get("biblioteca") is True
+            comprobar(q.keys()<={"op","biblioteca"} and (biblioteca or not swap),"RAM_NO_SEGURA")
+            comprobar(all(disponibles[k] for k in BUSQUEDA),"MODELO")
+            canal_texto,_=hijo(codificar_consulta,preparados["temas"] or cargar_matriz("preciso"))
             return {"_fd":canal_texto.detach()}
+        if q["op"]=="charla":
+            comprobar(set(q)=={"op"} and all(disponibles[k] for k in CHARLA),"MODELO")
+            canal_charla,_=hijo(conversar.conversar,HILOS,preparados["peso"])
+            return {"_fd":canal_charla.detach()}
         comprobar(q["op"]=="medio")
         fd=q["_fd"]
         comprobar(q["accion"] in ("analizar","vista","meta","rostros","estrato","buscar"))
@@ -314,10 +351,14 @@ def servidor(sock,fd_modelos,swap):
                 preparados["lectores"]={k:iniciar_lector(k) for k in ("spa","eng")}
             except Exception as e:
                 detalle_prueba(e)
+        tarjeta=reparto.conectar() if q["accion"] in ("analizar","buscar") else None
         try:
-            trabajo,_=hijo(clasificar,fd,q,preparados,conservar=[fd])
+            trabajo,_=hijo(clasificar,fd,q,preparados,tarjeta,conservar=[fd,tarjeta])
         except OSError as e:
             # Only a failed fork gets here. The catalog retries with fewer jobs.
             raise Fallo("OCUPADO" if e.errno in (errno.EAGAIN,errno.ENOMEM) else codigo(e)) from None
-        return {"_fd":trabajo.detach()}
+        finally:
+            if tarjeta is not None:
+                tarjeta.close()
+        return dict(reparto.estado,_fd=trabajo.detach())
     atender(sock,responder_solicitud)

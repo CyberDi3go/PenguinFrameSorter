@@ -1,0 +1,9 @@
+{
+    global:
+        charla_abrir;
+        charla_base;
+        charla_turno;
+        charla_cerrar;
+    local:
+        *;
+};

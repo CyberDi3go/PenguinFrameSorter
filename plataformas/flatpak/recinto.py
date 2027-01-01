@@ -32,7 +32,7 @@ ENTORNO={
 # must supply individual grants through Flatpak. Do not infer siblings.
 HOGAR=os.environ.get("PFSORTER_USUARIO","")
 CARPETAS=("","","")
-ARCHIVO,LECTURA,CATALOGO,COPIAS,NAVEGAR,RAIZ_PORTAL=range(6)
+ARCHIVO,LECTURA,CATALOGO,COPIAS,NAVEGAR,RAIZ_PORTAL,ORDENAR=range(7)
 ACTIVAS={}
 _VIRTUAL=None
 # Carpeta elegida en la ventana del escritorio y carpeta privada de la aplicación.
@@ -146,7 +146,10 @@ def comprobar_contexto(texto):
     comprobar(all(claves.get(k)==v for k,v in ENTORNO.items()))
     def habilitado(k):
         return {s for s in claves.get(k,"").split(";") if s and not s.startswith("!")}
-    comprobar(not any(habilitado(k) for k in ("shared","devices","features")))
+    comprobar(not any(habilitado(k) for k in ("shared","features")))
+    # The graphics card and no other device. Only the engine started by the
+    # launcher can use it. Every role here has already lost that right.
+    comprobar(habilitado("devices")<={"dri"})
     comprobar(habilitado("sockets")=={"x11"})
     return autorizadas(claves.get("filesystems",""))
 
@@ -374,8 +377,8 @@ def mudanza(sock,antes,nuevo):
 
 
 VALORES={"tema":("oscuro","claro","negro"),"idioma":("es","en"),"zoom":(0,100,125,150,175,200,250,300),
-         "modelo":("rapido","preciso"),"calculo":("auto","cpu"),
-         "ocultar":(False,True),"subcarpetas":(False,True)}
+         "calculo":("auto","cpu"),
+         "ocultar":(False,True),"subcarpetas":(False,True),"asistente":(False,True)}
 
 def leer_ajustes():
     """Interface choices only. Anything unexpected is ignored as a whole."""
@@ -479,6 +482,27 @@ def conceder(i,ruta,resuelta=False):
         comprobar(False,"VENTANA")
     comprobar(sitio_valido(h),"SITIO")
     activar(i,ruta,h,_PORTAL,previas)
+
+
+def abrir_foto(ruta):
+    """One photo the person picked in the desktop window, opened read-only.
+
+    Only its descriptor travels on. Nobody else learns its path and no role
+    gains a rule for it, so closing the descriptor ends the access.
+    """
+    from base import comprobar
+    comprobar(type(ruta) is str and elegible(),"VENTANA")
+    ruta=ruta.replace("/run/user/%d/doc/"%os.getuid(),DOCUMENTOS+"/",1)
+    comprobar(re.fullmatch(re.escape(DOCUMENTOS)+r"/[0-9a-zA-Z_-]{1,64}/[^/\0]+",ruta),"VENTANA")
+    try:
+        fd=os.open(ruta,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC|os.O_NOATIME)
+    except OSError:
+        comprobar(False,"ADJUNTA")
+    t=os.fstat(fd)
+    if not stat.S_ISREG(t.st_mode) or not 0<t.st_size<=512<<20:
+        os.close(fd)
+        comprobar(False,"ADJUNTA")
+    return fd
 
 
 def activar(i,ruta,h,entrada,previas):
@@ -589,7 +613,15 @@ def comprobar_ruta(p,i):
               p==CARPETAS[i] and p in ACTIVAS,"PERMISO")
 
 
-def limitar(elementos):
+SUJETOS=[]
+
+
+def limitar(elementos,sujetos=None):
+    """Apply the rules. Files in /proc get a new inode once the kernel drops
+
+    them from its cache, and the rule would no longer match. `sujetos` keeps
+    their path descriptors open, which cannot read anything by themselves.
+    """
     from base import B,comprobar,RUTA
     abiertos=[]
     fds=[]
@@ -606,6 +638,9 @@ def limitar(elementos):
         n=len(fds)
         vector=C.c_int*n
         comprobar(not B.pf_restringir(n,vector(*fds),vector(*tipos)))
+        if sujetos is not None:
+            sujetos.extend(abiertos)
+            abiertos=[]
     finally:
         for fd in abiertos:
             os.close(fd)
@@ -614,7 +649,7 @@ def limitar(elementos):
 def asignador(indices=(1,2)):
     from base import CORE
     os.chdir(CORE+"/vacio")
-    limitar([(DATOS if CARPETAS[i].startswith(PROPIO+"/") else CARPETAS[i],i+1)
+    limitar([(DATOS if CARPETAS[i].startswith(PROPIO+"/") else CARPETAS[i],(ORDENAR,CATALOGO,COPIAS)[i])
              for i in indices if CARPETAS[i] in ACTIVAS])
 
 
@@ -625,7 +660,16 @@ def selector(vigiladas=()):
     for p in vigiladas:
         comprobar(re.fullmatch(r"/sys/block/zram[0-9]{1,10}/backing_dev",p))
         rutas.append((p,ARCHIVO))
-    limitar(rutas)
+    limitar(rutas,SUJETOS)
+
+
+def ordenable():
+    """Only a folder picked in the desktop window can be sorted in place.
+
+    One granted at launch stays read-only, as its own permission says.
+    """
+    from base import comprobar
+    comprobar(CARPETAS[0] in HUESPED and CARPETAS[0] in ACTIVAS,"ORDEN_SITIO")
 
 
 def solo_origen():

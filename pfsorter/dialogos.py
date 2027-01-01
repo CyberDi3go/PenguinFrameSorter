@@ -1,6 +1,7 @@
 """Diálogos de simulación, informes privados, personas y categorías."""
 from estilo import *
 from conceptos import ramas_copias
+from galeria import cuantas
 
 class Rendimiento(QDialog):
     def __init__(self,owner,res):
@@ -41,6 +42,102 @@ class Rendimiento(QDialog):
             renglon(tr("Contenidos con lectura parcial"),formato(t["parciales"])) if t.get("parciales") else None,
             renglon(tr("Máximo de un proceso de análisis"),bytes_humanos(t["rss"]*1024) if t["rss"] else tr("Sin medición")),
             linea(),*aux,fila(1,boton(tr("Volver"),self.accept,"primario"))],margen=20,espacio=10))
+
+class Ordenar(QDialog):
+    """Dónde quedan las fotos ordenadas. En su propia carpeta o copiadas en otra."""
+    def __init__(self,owner):
+        super().__init__(owner)
+        self.owner=owner
+        self.setWindowTitle(tr("Ordenar en carpetas"))
+        self.setMinimumWidth(600)
+        puede=owner.ordenable()
+        self.aqui,self.fuera=QRadioButton(),QRadioButton()
+        self.aqui.setObjectName("ordenarAqui")
+        self.fuera.setObjectName("ordenarFuera")
+        self.aqui.setAccessibleName(tr("Ordenar esta misma carpeta"))
+        self.fuera.setAccessibleName(tr("Crear copias ordenadas en otra carpeta"))
+        self.grupo=QButtonGroup(self)
+        for b in (self.aqui,self.fuera):
+            self.grupo.addButton(b)
+        self.aqui.setEnabled(puede)
+        (self.aqui if puede else self.fuera).setChecked(True)
+        self.sub=QCheckBox()
+        self.sub.setAccessibleName(tr("Usar subcarpetas"))
+        self.sub.setChecked(owner.preferencias.get("subcarpetas",True))
+        self.anio=QCheckBox()
+        self.anio.setAccessibleName(tr("Separar por año y mes"))
+        self.otra=QCheckBox(tr("Tengo otra copia de estas fotos en otro sitio"))
+        self.otra.setObjectName("otraCopia")
+        self.ok=boton(tr("Siguiente"),self.seguir,"primario","seguirOrden")
+        self.detalles=columna(lista(
+            renglon(tr("Usar subcarpetas"),tr("Animales / Perros. Sin marcar, todos los animales van juntos en Animales."),self.sub),
+            renglon(tr("Separar por año y mes"),tr("Dentro de cada tema, según la fecha de la foto."),self.anio)),
+            etiqueta(tr("Recuerda tener otra copia en otro sitio, por seguridad. Se mueven tus archivos de verdad. No se borra ninguno y después puedes devolverlos a donde estaban."),"ambar",True),
+            self.otra,espacio=14)
+        self.propio=QWidget()
+        self.propio.setLayout(self.detalles)
+        self.detalles.setContentsMargins(0,0,0,0)
+        n=owner.galeria.res.get("ordenadas",0)
+        self.vuelta=boton(tr("Deshacer la última ordenación"),self.volver,"plano","deshacerOrden")
+        self.vuelta.setVisible(bool(n) and puede)
+        self.setLayout(caja([etiqueta(tr("Ordenar en carpetas"),"h2"),
+            lista(renglon(tr("Ordenar esta misma carpeta"),tr("Mueve cada foto y cada vídeo a la carpeta de su tema. No ocupa más espacio.") if puede else
+                          tr(ERRORES["ORDEN_SITIO"]),None,"",self.aqui),
+                  renglon(tr("Crear copias ordenadas en otra carpeta"),tr("Tus fotos se quedan como están. Hace falta espacio libre."),None,"",self.fuera)),
+            self.propio,1,fila(boton(tr("Cancelar"),self.reject),self.vuelta,1,self.ok)],margen=24,espacio=16))
+        self.aqui.toggled.connect(self.refrescar)
+        self.otra.toggled.connect(self.refrescar)
+        self.refrescar()
+    def refrescar(self):
+        aqui=self.aqui.isChecked()
+        self.propio.setVisible(aqui)
+        self.ok.setEnabled(not aqui or self.otra.isChecked())
+        QTimer.singleShot(0,self.adjustSize)
+    def seguir(self):
+        self.accept()
+        if self.fuera.isChecked():
+            QTimer.singleShot(0,lambda:Copias(self.owner).exec_())
+            return
+        juntas=not self.sub.isChecked()
+        self.owner.recordar(subcarpetas=not juntas)
+        anio=self.anio.isChecked()
+        QTimer.singleShot(0,lambda:self.owner.ejecutar("prever_orden",fecha=anio,juntas=juntas,carpetas_en=en_ingles()))
+    def volver(self):
+        if self.owner.devolver_orden(self):
+            self.accept()
+
+class Mudanza(QDialog):
+    """Lo que se va a mover, antes de mover nada."""
+    def __init__(self,owner,d):
+        super().__init__(owner)
+        self.owner=owner
+        self.d=d
+        self.setWindowTitle(tr("Revisar antes de mover"))
+        self.resize(620,620)
+        c=d["cuentas"]
+        notas=[]
+        if c["sin"]:
+            notas.append(tr("{0} sin un tema claro irán a «{1}».",cuantas(c["sin"]),next((p for p in d["arbol"] if p in ("Sin clasificar","Unclassified")),"")))
+        if c["repetidas"]:
+            notas.append(tr("Las {0} copias repetidas irán a «{1}» y en cada tema quedará una sola.",formato(c["repetidas"]),ramas_copias(any(p==ramas_copias(True)[2] for p in d["arbol"]))[2]))
+        if c["fuera"]:
+            notas.append(tr("{0} archivos se quedan donde están, porque su carpeta es una de las que has excluido.",formato(c["fuera"])))
+        if c["pendientes"]:
+            notas.append(tr("{0} archivos se quedan donde están, porque no se pudieron leer o no son fotos ni vídeos.",formato(c["pendientes"])))
+        notas.append(tr("Las carpetas que se queden vacías no se borran."))
+        carpetas=QListWidget()
+        for k,v in sorted(d["arbol"].items()):
+            carpetas.addItem(f"{k.replace('/',' / ')}   ·   {formato(v)}")
+        self.ok=boton(tr("Mover {0} archivos",formato(c["mover"])) if c["mover"]!=1 else tr("Mover 1 archivo"),self.iniciar,"primario","moverYa")
+        self.ok.setEnabled(c["mover"]>0)
+        self.setLayout(caja([etiqueta(tr("Así quedará tu carpeta"),"h2"),
+            etiqueta(tr("Todavía no se ha movido nada. {0} archivos ya están en su sitio.",formato(c["quietos"])) if c["mover"] else
+                     tr("Todo está ya en su sitio. No hay nada que mover."),"texto",True),
+            (carpetas,1),etiqueta("\n".join(notas),"menor",True),
+            fila(boton(tr("Cancelar"),self.reject),1,self.ok)],margen=24,espacio=14))
+    def iniciar(self):
+        self.accept()
+        QTimer.singleShot(0,lambda:self.owner.ejecutar("aplicar_orden",id=self.d["id"],otra_copia=True))
 
 class Copias(QDialog):
     """Paso 1. Qué copiar y dónde. Nothing is written yet."""

@@ -2,12 +2,12 @@
 """Genera un kit de reconstrucción fuera de línea o un árbol de fuentes complementarias."""
 from pathlib import Path
 import argparse,os,re,shutil
-from procedencia import sha,base,datos
+from procedencia import sha,base,datos,repos
 
 # SVG estáticos revisados. No admitir automáticamente imágenes de terceros.
 # Reviewed static SVG only. Recheck markup and paths before updating a digest.
 GRAFICOS={
-    "assets/PenguinFrameSorter.svg":"6588f7f70f6f430b6da83671cfae6955b57ed86c88b359c25b78ae0c60b499d3",
+    "assets/PenguinFrameSorter.svg":"6b6356e6d41429448e2a29422a524b3cfb3dce761145b5d5520858d9621cd8ba",
 }
 for _linea in (base/"terceros/papirus.sha256").read_text(encoding="ascii").splitlines():
     _huella,_ruta=_linea.split("  ")
@@ -18,8 +18,8 @@ for _linea in (base/"terceros/papirus.sha256").read_text(encoding="ascii").split
 # La capa de temas se ajustó para este proyecto. Es una tabla de números, no un
 # programa. Cada edición admitida se fija aquí, la vigente en primer lugar.
 TEMAS={
-    "pfsorter/temas-preciso.f16":("4aaa0b220416ea1f5e3bfe0d0c83c47fbd65b5180c41b4f7fdaecea1833486ed",),
-    "pfsorter/temas-rapido.f16":("c4ad456975c22e85315d92d6d9d08da8c4601563bb9fcb09ef0e03bb9b6da714",),
+    "pfsorter/temas-preciso.f16":("b7cdda8fbec9fe3d059013c41af8cbe061ad1f6d0e726c3604c1651d09a3dc2d",
+                  "4aaa0b220416ea1f5e3bfe0d0c83c47fbd65b5180c41b4f7fdaecea1833486ed",),
 }
 
 # Capturas de los README, hechas con los dibujos de pruebas/arte.py.
@@ -47,7 +47,7 @@ def copiar(p,d,h=None):
         shutil.copyfileobj(f,salida,1<<20)
     if sha(d)!=(h or sha(p)):
         raise ValueError("No verificado "+p.name)
-    d.chmod(0o700 if p.name=="ffmpeg.sh" else 0o600)
+    d.chmod(0o700 if p.name in ("ffmpeg.sh","charla.sh") else 0o600)
 def entradas(nombre):
     for s in (base/"terceros"/nombre).read_text().splitlines()[1:]:
         yield s.split("\t")
@@ -78,7 +78,7 @@ def permitidas():
                             "NOTICE.md","README.md","README.en.md","SECURITY.md",*GRAFICOS,
                             "modelos/manifest.json",*BINARIOS) and not re.fullmatch(
                     r"(?:pfsorter|seguridad|util|licencias|manual|pruebas|plataformas/(?:windows|flatpak)|terceros(?:/(?:portable|laboratorio|historico))?)/"
-                    r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*\.(?:py|sh|c|h|map|comp|txt|conf|md|tsv|lista|sha256|json|asc)",s):
+                    r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*\.(?:py|sh|c|cpp|h|map|comp|txt|conf|md|tsv|lista|sha256|json|asc)",s):
                 raise ValueError("Ruta de código inesperada")
             yield s
 
@@ -115,8 +115,10 @@ def codigo(d,revision=False):
         return
     ffmpeg=Path("terceros/ffmpeg-8.1.4.tar.xz")
     copiar(base/ffmpeg,d/ffmpeg)
+    charla=Path("terceros/llama.cpp_1.1.0+dfsg.orig.tar.xz")
+    copiar(base/charla,d/charla)
     deb=d/"build/debian"
-    for r in ("trixie","trixie-updates","trixie-security"):
+    for r in repos:
         for t in ("InRelease","Packages.xz","Sources.xz"):
             n=r+"."+t
             copiar(datos/n,deb/n)

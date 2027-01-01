@@ -137,7 +137,7 @@ class Portada(QWidget):
             renglon(self.solo,""),
             renglon(tr("Opciones avanzadas"),tr("Dónde guardar el progreso, contraseña y solo memoria"),self.desplegar))
         tarjeta.layout().addWidget(self.avanzadas)
-        lema=etiqueta(tr("Tus originales nunca se modifican. Todo se queda en este equipo."),"texto",True)
+        lema=etiqueta(tr("Nunca se borra nada. Todo se queda en este equipo."),"texto",True)
         lema.setAlignment(Qt.AlignCenter)
         titulo=etiqueta(tr("Ordena tus fotos por temas"),"h1",True)
         titulo.setAlignment(Qt.AlignCenter)
@@ -354,10 +354,6 @@ class Alcance(QWidget):
         self.procesos.setMinimumWidth(58)
         self.ocr=QCheckBox("OCR · ES + EN")
         self.caras=QCheckBox(tr("Agrupar rostros"))
-        self.modelo=opciones([tr("IA rápida"),tr("IA de máxima precisión")])
-        self.modelo.setMinimumWidth(210)
-        self.modelo.setToolTip(tr("La de máxima precisión reconoce mejor lo difícil. Usa más memoria y tarda varias veces más."))
-        self.modelo.currentIndexChanged.connect(self.modelo_nuevo)
         self.detalle=etiqueta("","menor",True)
         self.arrancar=boton(tr("Empezar"),self.confirmar,"pildora","iniciar")
         self.titulo=etiqueta("","texto",True)
@@ -369,17 +365,12 @@ class Alcance(QWidget):
         self.desplegar=simbolo(boton(tr("Opciones avanzadas"),self.alternar,"plano","ajustes"),"abajo")
         self.setLayout(columna(self.titulo,self.frase,
              fila((izquierda,11),(derecha,8),espacio=13),self.ajustes,
-             fila(self.desplegar,1,self.modelo,self.arrancar),espacio=13))
+             fila(self.desplegar,1,self.arrancar),espacio=13))
     def alternar(self):
         self.ajustes.setVisible(self.ajustes.isHidden())
-    def elegido(self):
-        # La búsqueda por frase usa siempre la red rápida, que es la que lee texto.
-        return "rapido" if self.owner.buscar else ("rapido","preciso")[self.modelo.currentIndex()]
-    def modelo_nuevo(self):
-        self.perfil.setCurrentIndex(self.perfil.findData("Máxima precisión" if self.elegido()=="preciso" else "Equilibrado"))
     def perfil_nuevo(self):
         r=PERFILES[self.perfil.currentData()]
-        tope=tope_procesos(self.owner.info.get("cpu",1),self.owner.info.get("disponible",0),self.perfil.currentData(),self.elegido())
+        tope=tope_procesos(self.owner.info.get("cpu",1),self.owner.info.get("disponible",0),self.perfil.currentData())
         self.procesos.setMaximum(tope)
         self.procesos.setValue(tope)
         texto=tr("Hasta {0} px · {1} momentos por vídeo más refinamiento · {2} MiB de espacio virtual por decodificador.",r['lado'],r['muestras'],r['mb'])
@@ -395,7 +386,7 @@ class Alcance(QWidget):
         self.frase.setVisible(buscar)
         self.frase.setText(self.owner.entrada.frase.text() if buscar else "")
         self.owner.entrada.frase.setText("")
-        for campo in (self.modo,self.ocr,self.caras,self.modelo):
+        for campo in (self.modo,self.ocr,self.caras):
             campo.setVisible(not buscar)
         self.etiqueta.setText(ruta_visible(self.base))
         self.raices=set(r["exclusiones"])
@@ -412,14 +403,7 @@ class Alcance(QWidget):
         if not self.pendientes:
             root.setExpanded(True)
         o=r["opciones"]
-        listos=[self.owner.info["modelos"].get(k+".onnx") for k in ("rapido","preciso")]
-        for i,listo in enumerate(listos):
-            self.modelo.model().item(i).setEnabled(bool(listo))
-        querido=o["modelo"] if r["reanudar"] else self.owner.preferencias.get("modelo","rapido")
-        self.modelo.setCurrentIndex(1 if querido=="preciso" and listos[1] else 0)
-        self.modelo_nuevo()
-        if r["reanudar"]:
-            self.perfil.setCurrentIndex(max(0,self.perfil.findData(o["perfil"])))
+        self.perfil.setCurrentIndex(max(0,self.perfil.findData(o["perfil"] if r["reanudar"] else "Máxima precisión")))
         self.perfil_nuevo()
         if r["reanudar"]:
             self.procesos.setValue(o["procesos"])
@@ -566,7 +550,7 @@ class Alcance(QWidget):
             self.owner.fallo("REVISAR_RAICES")
             return
         modo=("todo","muestra","reanudar")[self.modo.currentIndex()]
-        o=dict(modelo=self.elegido(),perfil=self.perfil.currentData(),procesos=self.procesos.value(),
+        o=dict(modelo="preciso",perfil=self.perfil.currentData(),procesos=self.procesos.value(),
                caras=self.caras.isChecked(),ocr=self.ocr.isChecked())
         if modo!="reanudar":
             self.owner.recordar(modelo=o["modelo"])
@@ -579,7 +563,8 @@ class Alcance(QWidget):
                 texto+="\n\n"+tr("He revisado los cambios del perfil y confirmo las exclusiones actuales.")
             if confirmar(self,tr("Confirmar búsqueda local"),texto,tr("Buscar")):
                 self.owner.ejecutar("iniciar",modo="busqueda",opciones=dict(o,caras=False,ocr=False),
-                    frase=self.frase.text(),ramas=sorted(self.raices),ambito=self.ambito,confirmado=True,revisado=self.cambio)
+                    frase=self.frase.text(),ramas=sorted(self.raices),ambito=self.ambito,confirmado=True,revisado=self.cambio,
+                    grafica=self.owner.usar_grafica())
             return
         # Empezar empieza. Solo se pregunta cuando algo cambia lo que se espera.
         avisos=[]
@@ -593,4 +578,5 @@ class Alcance(QWidget):
             avisos.append(tr("Se crearán vectores faciales locales de elementos públicos. Los grupos son sugerencias."))
         if not avisos or confirmar(self,tr("Antes de empezar"),"\n\n".join(avisos),tr("Empezar")):
             self.owner.ejecutar("iniciar",modo=modo,opciones=o,ramas=sorted(self.raices),
-                                  ambito=self.ambito,confirmado=True,revisado=self.cambio)
+                                  ambito=self.ambito,confirmado=True,revisado=self.cambio,
+                                  grafica=self.owner.usar_grafica())

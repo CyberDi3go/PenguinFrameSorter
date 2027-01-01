@@ -97,7 +97,7 @@ def extraer_exif(ex):
         return {}
 
 def metaimagen(im):
-    r=dict(w=im.width,h=im.height,lector="Pillow",icc=bool(im.info.get("icc_profile")),
+    r=dict(w=im.width,h=im.height,lector="Pillow",exacto=im.format=="PNG",icc=bool(im.info.get("icc_profile")),
            xmp=bool(im.info.get("xmp")),iptc=bool(getattr(im,"applist",None) and
                                            any(s=="APP13" for s,_ in im.applist)))
     r.update(extraer_exif(im.getexif()))

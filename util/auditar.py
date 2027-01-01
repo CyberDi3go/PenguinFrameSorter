@@ -43,7 +43,7 @@ def elf(p):
     for cargador in re.findall(r"Requesting program interpreter:\s+([^\]]+)\]",r):
         exige(cargador=="/lib64/ld-linux-x86-64.so.2",p.name)
     if p.name in {"PenguinFrameSorter","pfsorter-core","barrera.so","redes.so","video.so",
-                  "jxl.so","libzbar.so.0","libtesseract.so.5"}:
+                  "jxl.so","libzbar.so.0","libtesseract.so.5","motor"}:
         exige("BIND_NOW" in r or re.search(r"\(FLAGS_1\).*\bNOW\b",r),p.name)
     for ruta in re.findall(r"\((?:RPATH|RUNPATH)\)[^\n]*?\[(.*?)\]",r):
         exige(ruta in ("$ORIGIN","$ORIGIN/../lib"),"Ruta de carga inesperada "+ruta)
@@ -70,14 +70,15 @@ def verificar(p):
     exige((core/"PenguinFrameSorter.svg").read_bytes()==svg().encode("ascii"),"Icono del menú")
     programas={f for f in p.rglob("*") if f.is_file() and f.stat().st_mode&0o7111}
     entrada=core/"bin/pfsorter-core"
-    exige(programas=={a,entrada} and all((f.stat().st_mode&0o7111)==0o100 for f in programas),
+    motor=core/"grafica/motor"
+    exige(programas=={a,entrada,motor} and all((f.stat().st_mode&0o7111)==0o100 for f in programas),
           "Permisos de ejecución o modos especiales inesperados")
     exige((lib/"libpython3.13.so.1.0").is_file() and not (core/"bin/python3.13").exists()
           and b"Py_BytesMain" in entrada.read_bytes() and b"LD_BIND_NOW" in a.read_bytes(),
           "Punto de entrada incorrecto")
     exige(set(re.findall(r"\(NEEDED\).*?\[(.+?)\]",elf(entrada)))=={"libc.so.6"},
           "Dependencia previa al restablecimiento de los límites")
-    print("Inventario general fijado en el kit · 6 directorios vacíos, 2 permisos de ejecución del propietario")
+    print("Inventario general fijado en el kit · 6 directorios vacíos, 3 permisos de ejecución del propietario")
     def modulos(d):
         return {f.name:sha(f) for f in d.glob("*.py")}
     guias=dict(manuales(base))
@@ -120,8 +121,20 @@ def verificar(p):
                 continue
         total+=1
         r=elf(f)
+        if f.parent==motor.parent:
+            # Motor de la tarjeta gráfica. Solo enlaza con su carpeta y el sistema base.
+            usa=set(re.findall(r"\(NEEDED\).*?\[(.+?)\]",r))
+            exige(usa<={"libggml.so.1","libggml-base.so.1","libvulkan.so.1","libgomp.so.1","libstdc++.so.6",
+                        "libgcc_s.so.1","libm.so.6","libc.so.6","ld-linux-x86-64.so.2"},str(usa))
+            exige(("libvulkan.so.1" in usa)==(f.name=="libggml-vulkan.so"),f.name)
+            continue
         necesarias.update(re.findall(r"\(NEEDED\).*?\[(.+?)\]",r))
         versiones.update(re.findall(r"\bGLIBC_([0-9.]+)",r))
+    exige({f.name for f in motor.parent.iterdir()}=={"motor","libggml.so.1","libggml-base.so.1","libggml-vulkan.so"},"Motor de la tarjeta gráfica")
+    exige(all(f.name.startswith("libggml-cpu-") for f in (lib/"motores").iterdir()) and len(list((lib/"motores").iterdir()))==14,
+          "Motores del asistente")
+    exige(set(re.findall(r"\bcharla_\w+",subprocess.run(["nm","-D","--defined-only",str(lib/"charla.so")],capture_output=True,text=True,check=True).stdout))
+          =={"charla_abrir","charla_base","charla_turno","charla_cerrar"},"Puente del asistente")
     externas=necesarias-{f.name for f in lib.iterdir() if f.is_file()}
     print("Ejecutables PIE, bibliotecas reubicables y GNU_RELRO. Sin segmentos LOAD de escritura y ejecución simultáneas.")
     exige(externas=={"libc.so.6","libm.so.6","ld-linux-x86-64.so.2"},str(externas))

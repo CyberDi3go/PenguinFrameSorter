@@ -1,11 +1,27 @@
-"""OCR transitorio. La interfaz de salida es deliberadamente de tres booleanos."""
+"""OCR transitorio. Solo salen tres booleanos y, si se piden, huellas de palabras.
+
+El texto no sale de este proceso. Para poder buscar después una palabra se
+devuelve un número por palabra, calculado con la clave del catálogo. Con él se
+comprueba si una palabra concreta estaba, y no se puede leer la frase.
+The text never leaves this process. Keyed word fingerprints allow a later search
+for a given word. They hold no sentence, order or repetition.
+"""
 import ctypes as C
+import hashlib
 import re
 import sys
 import os
 from decodificar import firma,P,I,S,Z
 from vision import archivo
 from base import comprobar,Fallo
+from asistente import palabras
+
+PALABRAS=800    # Por foto o fotograma.
+
+def huellas(texto,clave):
+    """Huellas de 32 bits de las palabras de un texto, sin repetir."""
+    return {int.from_bytes(hashlib.blake2b(p.encode("utf-8"),digest_size=4,key=clave).digest(),"little")
+            for p in palabras(texto)}
 
 PRIVADOS=re.compile(
  r"\b(?:dni|nie|nif|pasaporte|passport|documento nacional|identidad|permiso de conducir|"
@@ -38,7 +54,7 @@ def codigo_barras(im):
         g("image_destroy",None,P)(imagen)
         g("image_scanner_destroy",None,P)(lector)
 
-def revisar(im,lectores=None):
+def revisar(im,lectores=None,clave=None,vistas=None):
     """Se ejecuta en el hijo efímero. Ni la cadena ni sus fragmentos cruzan el IPC.
 
     Both passes accept pinned in-memory data. Neither language may overrule a
@@ -49,8 +65,8 @@ def revisar(im,lectores=None):
     lectores={} if lectores is None else lectores
     gris=im.convert("L")
     barras=codigo_barras(gris)
-    es=lectura(gris,"spa",lectores.pop("spa",None))
-    en=lectura(gris,"eng",lectores.pop("eng",None))
+    es=lectura(gris,"spa",lectores.pop("spa",None),clave,vistas)
+    en=lectura(gris,"eng",lectores.pop("eng",None),clave,vistas)
     return barras or es[0] or en[0],es[1] or en[1],es[2] or en[2]
 
 def tesseract():
@@ -76,7 +92,7 @@ def iniciar_lector(idioma):
         raise
     return api
 
-def lectura(gris,idioma,api=None):
+def lectura(gris,idioma,api=None,clave=None,vistas=None):
     comprobar(idioma in ("spa","eng"),"ANALISIS")
     lib,t=tesseract()
     if api is None:
@@ -101,6 +117,8 @@ def lectura(gris,idioma,api=None):
         indicio=bool(PRIVADOS.search(s))
         legible=sum(c.isalnum() for c in s)>=4
         extenso=sum(c.isalnum() for c in s)>=34
+        if clave is not None and vistas is not None and legible:
+            vistas.update(sorted(huellas(s,clave))[:PALABRAS])
         C.memset(ptr,0,len(bruto))
         del s,bruto
         return indicio,legible,extenso

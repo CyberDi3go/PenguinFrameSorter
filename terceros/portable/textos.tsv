@@ -23,6 +23,8 @@ distribucion/libfreetype6.txt	/usr/share/doc/libfreetype6/copyright	libfreetype6
 distribucion/libgcc-14-dev.txt	/usr/share/doc/gcc-14-base/copyright	gcc-14-base	20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79
 distribucion/libgcc-s1.txt	/usr/share/doc/gcc-14-base/copyright	gcc-14-base	20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79
 distribucion/libgfortran5.txt	/usr/share/doc/gcc-14-base/copyright	gcc-14-base	20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79
+distribucion/libggml1.txt	/usr/share/doc/libggml1/copyright	libggml1	f6e5ea922d265c0788c55bf6b775008d16ec2c014fe8550259b798e83df198d2
+distribucion/libggml1-backend-vulkan.txt	/usr/share/doc/libggml1-backend-vulkan/copyright	libggml1-backend-vulkan	f6e5ea922d265c0788c55bf6b775008d16ec2c014fe8550259b798e83df198d2
 distribucion/libgif7.txt	/usr/share/doc/libgif7/copyright	libgif7	479e834b17e61f0afe5f4a62e1794a4543208dea955820399e2d9589a1938fb0
 distribucion/libgl1.txt	/usr/share/doc/libgl1/copyright	libgl1	37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3
 distribucion/libglib2.0-0t64.txt	/usr/share/doc/libglib2.0-0t64/copyright	libglib2.0-0t64	b9fe78c8a0720c051c9ac8e8c6f25663b54f228e501d24fc0ba89c66cec7f7c1

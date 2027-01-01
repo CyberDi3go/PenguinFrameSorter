@@ -51,7 +51,7 @@ export DBUS_SYSTEM_BUS_ADDRESS
 flatpak --version
 """
 PERMISOS=r"""
-flatpak build-finish --unshare=network --unshare=ipc --socket=x11 \
+flatpak build-finish --unshare=network --unshare=ipc --socket=x11 --device=dri \
     --filesystem=~/.penguinFrameSorter:create /destino
 """
 APLICACION=r"""

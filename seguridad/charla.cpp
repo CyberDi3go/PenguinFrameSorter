@@ -1,0 +1,153 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Puente a llama.cpp para el asistente. / Bridge to llama.cpp for the assistant.
+ *
+ * ES · Recibe texto y fotos ya reducidas a píxeles y devuelve una respuesta con
+ * la forma que fija una gramática. No abre fotos, no conoce rutas, no guarda nada
+ * y no ejecuta acciones. Lo que escribe la persona nunca se lee como orden de
+ * control de la red.
+ * EN · It takes text and photos already reduced to pixels and returns an answer
+ * whose shape is fixed by a grammar. It opens no photos, knows no paths, stores
+ * nothing and performs no action. What the person types is never read as a
+ * control token.
+ */
+#include "llama.h"
+#include "mtmd.h"
+#include "mtmd-helper.h"
+#include "ggml-backend.h"
+#include <cstdint>
+#include <cstring>
+#include <memory>
+#include <new>
+#include <vector>
+
+#define PUBLICA extern "C" __attribute__((visibility("default")))
+
+static const int CONTEXTO = 6144, LOTE = 512;
+
+/* Una parte del mensaje. Con píxeles es una foto y sin ellos es texto. */
+struct parte {
+    const char *texto;
+    const unsigned char *rgb;
+    uint64_t largo;
+    uint32_t w, h, control, reserva;
+};
+
+struct charla {
+    llama_model *red = nullptr;
+    llama_context *ctx = nullptr;
+    mtmd_context *ojos = nullptr;
+    llama_pos base = 0;
+    ~charla() {
+        if (ojos) mtmd_free(ojos);
+        if (ctx) llama_free(ctx);
+        if (red) llama_model_free(red);
+    }
+};
+
+/* Ningún mensaje de las bibliotecas sale a un registro. */
+static void callar(enum ggml_log_level, const char *, void *) {}
+
+PUBLICA void charla_cerrar(void *p) { delete static_cast<charla *>(p); }
+
+PUBLICA void *charla_abrir(const char *motores, const char *red, const char *ojos, int hilos) try {
+    llama_log_set(callar, nullptr);
+    mtmd_log_set(callar, nullptr);
+    mtmd_helper_log_set(callar, nullptr);
+    if (hilos < 1 || hilos > 32) return nullptr;
+    /* Solo el motor de procesador que corresponde a este equipo. */
+    ggml_backend_load_all_from_path(motores);
+    llama_backend_init();
+    std::unique_ptr<charla> c(new charla);
+    ggml_backend_dev_t ninguna[] = {nullptr};
+    auto m = llama_model_default_params();
+    m.devices = ninguna;
+    m.n_gpu_layers = 0;
+    m.load_mode = LLAMA_LOAD_MODE_MMAP;
+    m.use_extra_bufts = false;
+    c->red = llama_model_load_from_file(red, m);
+    if (!c->red) return nullptr;
+    auto x = llama_context_default_params();
+    x.n_ctx = CONTEXTO;
+    x.n_batch = x.n_ubatch = LOTE;
+    x.n_seq_max = 1;
+    x.n_threads = x.n_threads_batch = hilos;
+    x.offload_kqv = x.op_offload = false;
+    x.no_perf = true;
+    c->ctx = llama_init_from_model(c->red, x);
+    if (!c->ctx) return nullptr;
+    auto o = mtmd_context_params_default();
+    o.use_gpu = o.warmup = o.print_timings = false;
+    o.n_threads = hilos;
+    o.image_max_tokens = 576;
+    c->ojos = mtmd_init_from_file(ojos, c->red, o);
+    if (!c->ojos || !mtmd_support_vision(c->ojos)) return nullptr;
+    return c.release();
+} catch (...) { return nullptr; }
+
+/* Añade las partes desde una posición. Devuelve la siguiente, o -1. */
+static llama_pos poner(charla *c, const parte *p, size_t n, llama_pos desde, bool final) {
+    std::vector<mtmd_input_text> textos(n);
+    std::vector<mtmd::bitmap_ptr> fotos;
+    std::vector<mtmd_input_part> partes(n);
+    std::vector<const mtmd_input_part *> lista(n);
+    for (size_t i = 0; i < n; i++) {
+        if (p[i].rgb) {
+            if (!p[i].w || !p[i].h || p[i].w > 2048 || p[i].h > 2048 || p[i].largo != uint64_t(p[i].w) * p[i].h * 3) return -1;
+            fotos.emplace_back(mtmd_bitmap_init(p[i].w, p[i].h, p[i].rgb));
+            if (!fotos.back()) return -1;
+            partes[i] = {nullptr, fotos.back().get()};
+        } else {
+            if (!p[i].texto || !p[i].largo || p[i].largo > 65536) return -1;
+            textos[i] = {p[i].texto, p[i].largo, false, p[i].control != 0};
+            partes[i] = {&textos[i], nullptr};
+        }
+        lista[i] = &partes[i];
+    }
+    mtmd::input_chunks_ptr trozos(mtmd_input_chunks_init());
+    if (!trozos || mtmd_tokenize_from_parts(c->ojos, trozos.get(), lista.data(), n, false)) return -1;
+    if (desde + mtmd_helper_get_n_pos(trozos.get()) > CONTEXTO - 640) return -1;
+    llama_pos fin = desde;
+    if (mtmd_helper_eval_chunks(c->ojos, c->ctx, trozos.get(), desde, 0, LOTE, final, &fin)) return -1;
+    return fin;
+}
+
+/* Las instrucciones fijas se leen una vez y sirven para todos los mensajes. */
+PUBLICA int charla_base(void *q, const parte *p, size_t n) try {
+    auto c = static_cast<charla *>(q);
+    if (!c || !p || n < 1 || n > 512) return -1;
+    llama_memory_clear(llama_get_memory(c->ctx), true);
+    c->base = poner(c, p, n, 0, false);
+    return c->base;
+} catch (...) { return -1; }
+
+PUBLICA int charla_turno(void *q, const parte *p, size_t n, const char *gramatica, int maximo, char *salida, size_t cabe) try {
+    auto c = static_cast<charla *>(q);
+    if (!c || c->base <= 0 || !p || n < 1 || n > 64 || !gramatica || maximo < 1 || maximo > 600 || !salida) return -1;
+    if (!llama_memory_seq_rm(llama_get_memory(c->ctx), 0, c->base, -1)) return -2;
+    llama_pos pos = poner(c, p, n, c->base, true);
+    if (pos < 0) return -3;
+    auto v = llama_model_get_vocab(c->red);
+    std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)> s(
+        llama_sampler_chain_init(llama_sampler_chain_default_params()), llama_sampler_free);
+    auto g = llama_sampler_init_grammar(v, gramatica, "root");
+    if (!s || !g) return -4;
+    llama_sampler_chain_add(s.get(), g);
+    llama_sampler_chain_add(s.get(), llama_sampler_init_greedy());
+    size_t hecho = 0;
+    for (int i = 0; i < maximo; i++) {
+        llama_token t = llama_sampler_sample(s.get(), c->ctx, -1);
+        if (llama_vocab_is_eog(v, t)) return static_cast<int>(hecho);
+        char trozo[256];
+        int k = llama_token_to_piece(v, t, trozo, sizeof trozo, 0, false);
+        if (k < 0 || hecho + static_cast<size_t>(k) > cabe) return -5;
+        memcpy(salida + hecho, trozo, static_cast<size_t>(k));
+        hecho += static_cast<size_t>(k);
+        int32_t uno = 1;
+        llama_seq_id cero = 0, *sec = &cero;
+        int8_t si = 1;
+        llama_batch b = {1, &t, nullptr, &pos, &uno, &sec, &si};
+        if (llama_decode(c->ctx, b)) return -6;
+        pos++;
+    }
+    return -7;
+} catch (...) { return -8; }

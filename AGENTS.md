@@ -11,7 +11,7 @@ Proyecto de **CyberDi3go** · A **CyberDi3go** project · Rama / branch `main` �
 1. **Originales / Originals.** Solo lectura, siempre. Ningún código puede borrar, mover, renombrar o modificar un archivo de la colección, ni su fecha de acceso. / Read-only, always. No code may delete, move, rename or modify a file in the collection, or its access time.
 2. **Exclusiones / Exclusions.** Se comprueban antes de abrir o listar nada. Cambiar el alcance invalida lo calculado. / Checked before opening or listing anything. Changing the scope invalidates earlier work.
 3. **Aislamiento / Containment.** Si falta una protección, no se abre. Sin modo inseguro, red, telemetría, servidores, complementos ni descargas. El selector de carpetas del escritorio (`portal.py`) es el único portal y no ve archivos. / Fail closed. No unsafe mode, network, telemetry, servers, plugins or downloads. The desktop folder picker (`portal.py`) is the only portal and sees no files.
-4. **Permisos / Permissions.** Solo `x11` y `~/.penguinFrameSorter`. Nunca `home`, `host`, red ni dispositivos. / Only `x11` and `~/.penguinFrameSorter`. Never `home`, `host`, network or devices.
+4. **Permisos / Permissions.** Solo `x11`, `dri` y `~/.penguinFrameSorter`. Nunca `home`, `host`, red ni otros dispositivos. Solo el motor de `grafica.c` puede abrir la tarjeta, y nunca ve archivos, nombres ni rutas. / Only `x11`, `dri` and `~/.penguinFrameSorter`. Never `home`, `host`, network or other devices. Only the `grafica.c` engine may open the card, and it never sees files, names or paths.
 5. **Privacidad / Privacy.** El texto leído, las rutas y las búsquedas no salen a registros, mensajes ni archivos. Sin miniaturas en disco. Lo sensible se copia solo si la persona lo incluye. / Recognized text, paths and searches never reach logs, messages or files. No thumbnails on disk. Sensitive items are copied only if the person includes them.
 6. **Repetidas / Duplicates.** Solo tamaño, SHA-256 y bytes iguales. Lo parecido nunca se trata como repetido. / Only equal size, SHA-256 and bytes. Similar is never a duplicate.
 7. **Copias / Copies.** Primero un resumen sin escribir. Después crear en exclusiva, releer, comparar y publicar sin reemplazar. Lo no verificado queda como incompleto. / Dry run first. Then create exclusively, read back, compare and publish without replacing. Anything unverified stays incomplete.
@@ -36,6 +36,8 @@ Los nombres internos están en español. Rutas relativas a `pfsorter/` salvo que
 | `seguridad/lanzar.c`, `entrada.c` | Arranque. Comprueba el programa y limita el entorno antes de cargar Python | Startup. Verifies the program and restricts the environment before loading Python |
 | `seguridad/filtro.h`, `barrera.c` | Filtros seccomp y Landlock | seccomp filters and Landlock |
 | `seguridad/redes.c`, `video.c`, `jxl.c` | Puentes a ONNX Runtime, FFmpeg y libjxl | Bridges to ONNX Runtime, FFmpeg and libjxl |
+| `seguridad/grafica.c`, `grafica.h` | Motor de la tarjeta gráfica y sus barreras. Programa aparte | Graphics card engine and its barriers. Separate program |
+| `grafica.py` | Reparte imágenes al motor y comprueba sus respuestas | Feeds the engine and checks its answers |
 | `plataformas/flatpak/recinto.py` | Permisos y reglas por proceso en Flatpak | Per-process permissions and rules in Flatpak |
 | `inicio.py`, `control.py`, `base.py` | Supervisor, autorizaciones y mensajes entre procesos | Supervisor, authorization and messages between processes |
 | `portal.py` | Ventana de carpetas del escritorio | Desktop folder window |
@@ -89,7 +91,7 @@ Los nombres internos están en español. Rutas relativas a `pfsorter/` salvo que
 ```sh
 /usr/bin/python3 -B util/portable.py --laboratorio build/Ensayo
 /usr/bin/python3 -B pruebas/estatico.py
-/usr/bin/python3 -B pruebas/serie.py basicas contenidos carpetas interfaz ingles privacidad flatpak busqueda temas etiquetas
+/usr/bin/python3 -B pruebas/serie.py basicas contenidos carpetas interfaz ingles privacidad flatpak grafica busqueda temas etiquetas
 /usr/bin/python3 -B pruebas/serie.py preciso
 ```
 

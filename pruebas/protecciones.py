@@ -8,6 +8,7 @@ import socket
 import sqlite3
 import sys
 import tempfile
+import types
 
 base=Path(__file__).resolve().parents[1]
 if (not __debug__ or os.getuid()==0 or Path.cwd()!=base or os.getpid()!=1
@@ -37,7 +38,7 @@ def rechazar(accion,esperado):
 class Sonda(Inventario):
     def __init__(self,s):
         self.medios=s
-        self.opciones=dict(ocr=False,caras=False,modelo="rapido")
+        self.opciones=dict(ocr=False,caras=False,modelo="preciso")
         self.fases=[]
         self.listado=False
 
@@ -76,6 +77,7 @@ def vision():
             s=Sonda(a)
             if k in ("ocr","caras"):
                 s.opciones[k]=True
+            s.grafica=k=="correcto"
             enviar(b,dict(clip=k!="clip",ocr=False,caras=False))
             tarea=s.ejecutar_analisis(dict(exclusiones={},perfil_id="v"))
             if k!="correcto":
@@ -84,7 +86,7 @@ def vision():
                 next(tarea)
                 tarea.close()
             assert s.fases==["Comprobando motores locales"] and s.listado==(k=="correcto")
-            assert recibir(b)==dict(op="cargar",caras=k=="caras",modelo="rapido")
+            assert recibir(b)==dict(op="cargar",caras=k=="caras",modelo="preciso",grafica=k=="correcto")
     print("MOTORES_PREVIOS_OK · CLIP, OCR y caras fallan antes de enumerar. Control positivo válido.")
 
 
@@ -303,7 +305,7 @@ def escasez():
         def __init__(self,db,tope):
             db.row_factory=sqlite3.Row
             self.sql=db.execute
-            self.opciones=dict(perfil="Equilibrado",procesos=8,ocr=False,caras=False,modelo="rapido")
+            self.opciones=dict(perfil="Equilibrado",procesos=8,ocr=False,caras=False,modelo="preciso")
             self.motor=dict(clip=True,ocr=False,caras=False)
             self.avance=collections.Counter()
             self.tope,self.vivos,self.maximo,self.vistos=tope,0,0,[]
@@ -356,6 +358,39 @@ def escasez():
     print("ESCASEZ_OK · 50 medios con 8, 3 y 1 procesos. Sin memoria para ninguno se detiene.")
 
 
+def reglas_vivas():
+    """The kernel renews files in /proc under memory pressure. Their rules must survive."""
+    import base as comun
+    real=comun.B
+    vistas=[]
+    comun.B=types.SimpleNamespace(pf_restringir=lambda n,fds,modos:vistas.append(list(fds)) or 0)
+    try:
+        recinto.selector()
+        assert recinto.SUJETOS==vistas[0] and len(vistas[0])==2
+        for fd,p in zip(recinto.SUJETOS,("/proc/self/mountinfo","/proc/swaps")):
+            t,u=os.fstat(fd),os.stat(p)
+            assert (t.st_dev,t.st_ino)==(u.st_dev,u.st_ino)
+            try:
+                os.read(fd,1)
+            except OSError:
+                pass
+            else:
+                raise AssertionError("Solo sostiene la regla, no lee")
+        # Las carpetas no lo necesitan y no quedan abiertas.
+        recinto.limitar([("/proc",recinto.LECTURA)])
+        try:
+            os.fstat(vistas[1][0])
+        except OSError:
+            pass
+        else:
+            raise AssertionError("Descriptor abierto de más")
+    finally:
+        comun.B=real
+        while recinto.SUJETOS:
+            os.close(recinto.SUJETOS.pop())
+    print("REGLAS_VIVAS_OK · dos archivos de /proc conservados sin permiso de lectura.")
+
+
 if __name__=="__main__":
     os.umask(0o077)
     assert recinto.FLATPAK
@@ -366,6 +401,7 @@ if __name__=="__main__":
     reinicio()
     ilegibles()
     escasez()
+    reglas_vivas()
     with tempfile.TemporaryDirectory(dir=base/"build") as trabajo:
         espacios(Path(trabajo))
         vinculos(Path(trabajo))

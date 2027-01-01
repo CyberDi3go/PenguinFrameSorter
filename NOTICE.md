@@ -22,6 +22,7 @@ This program is distributed in the hope that it will be useful, **without any wa
 
 - [ONNX Runtime](licencias/ONNX.txt) · La cabecera [onnxruntime_c_api.h](seguridad/onnxruntime_c_api.h) conserva el aviso MIT de Microsoft. / The C API header retains Microsoft's MIT notice.
 - **IA / AI models.** [Perception Encoder](licencias/PerceptionEncoder.txt) (Meta, Apache-2.0) · [SigLIP 2](licencias/SigLIP2.txt) (Google, Apache-2.0)
+- **Tarjeta gráfica / Graphics card.** ggml (The ggml authors, MIT), paquete oficial de Debian / official Debian package
 - **Iconos / Icons.** [Papirus](licencias/Papirus.txt) (Papirus Development Team, GPL-3.0)
 - **Letra / Font.** Inter (The Inter Project Authors, SIL OFL 1.1)
 - [Vocabulario de CLIP / CLIP vocabulary](licencias/CLIP.txt) · [YuNet](licencias/YuNet.txt) · [SFace](licencias/SFace.txt) · [Tesseract](licencias/Tesseract.txt)

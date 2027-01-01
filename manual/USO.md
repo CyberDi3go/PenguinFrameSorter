@@ -58,6 +58,7 @@ En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas O
 - **No guardar nada en el disco.** Para una prueba. Al cerrar se pierde todo y no se pueden crear copias.
 - **Agrupar rostros.** Junta caras parecidas. Solo tú pones nombres.
 - **Ocultar lo sensible** (Opciones). Tapa documentos e imágenes delicadas hasta que pulses en ellas.
+- **Usar la tarjeta gráfica** (Opciones). Viene activada. Solo sirve con AMD compatibles y se comprueba en cada análisis. Abajo a la izquierda pone **GPU** mientras se usa.
 
 ### Si algo no va
 
@@ -87,7 +88,7 @@ Tus fotos y tus copias se quedan donde están. El progreso de `~/.penguinFrameSo
 
 ### Install
 
-You need Linux x86_64 with Flatpak, a desktop with X11 or Xwayland, and a kernel with Landlock ABI 5 or later (Linux 6.10 or newer). The **fast AI** works with 8 GB of RAM. 16 GB or more is better for the **maximum precision AI**.
+You need Linux x86_64 with Flatpak, a desktop with X11 or Xwayland, and a kernel with Landlock ABI 5 or later (Linux 6.10 or newer). The **fast AI** works with 8 GB of RAM. 16 GB or more is better for the **high accuracy AI**.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -104,7 +105,7 @@ Flathub is only used to fetch the shared Freedesktop platform. Versions 1.0 and 
 1. Open the app and choose the folder that holds your photos and videos. The app can only read it.
 2. Check **I have another copy of these photos** and press **Continue**. Always keep a separate backup.
 3. Check any folders you do not want touched. They will not be opened.
-4. Pick the **fast AI** or the **maximum precision AI** and press **Start**.
+4. Pick the **fast AI** or the **high accuracy AI** and press **Start**.
 5. When it finishes, each photo is in the folder of its topic. Click to enter, double click to view.
 6. Press **Create copies**, choose an empty folder outside your photos and check the summary before confirming.
 
@@ -139,6 +140,7 @@ The main menu (`F10`) offers light, dark and OLED black themes, language and siz
 - **Save nothing to disk.** For a quick try. Everything is lost on closing and no copies can be created.
 - **Group faces.** Gathers similar faces. Only you provide names.
 - **Hide sensitive content** (Preferences). Covers documents and delicate images until you click them.
+- **Use the graphics card** (Preferences). On by default. Only for compatible AMD cards, and checked on every analysis. The bottom left corner shows **GPU** while it is in use.
 
 ### Troubleshooting
 

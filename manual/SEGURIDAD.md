@@ -13,10 +13,11 @@ No hay una auditoría independiente ni garantía de ausencia de fallos. Ten siem
 | Permiso de Flatpak | Para qué |
 |---|---|
 | `x11` | Mostrar la ventana |
+| `dri` | Usar la tarjeta gráfica. Solo un proceso conserva este acceso |
 | `~/.penguinFrameSorter`, se crea si no existe | Guardar el progreso |
 | Carpeta que eliges en la ventana del escritorio | Leer tus fotos o escribir las copias |
 
-No pide red, tarjeta gráfica, cámara, micrófono ni acceso a tu carpeta personal. El escritorio recuerda las carpetas elegidas. `flatpak document-list` las muestra y `flatpak document-unexport` las retira.
+No pide red, cámara, micrófono ni acceso a tu carpeta personal. El escritorio recuerda las carpetas elegidas. `flatpak document-list` las muestra y `flatpak document-unexport` las retira.
 
 ### Cómo se aísla
 
@@ -60,7 +61,23 @@ Con **contraseña** se cifran las rutas, los nombres, las huellas y los resultad
 
 - Otros programas de tu sesión X11 podrían ver la ventana. Es una limitación de X11.
 - No protege frente a un administrador, un núcleo comprometido o un disco averiado.
-- La tarjeta gráfica no se usa. Darle acceso debilitaría el aislamiento. El motivo completo está en [CONTINUAR.md](../CONTINUAR.md#por-qué-no-usa-la-gráfica).
+- Un fallo grave del controlador de la tarjeta gráfica podría saltarse el aislamiento. Puedes [quitarle el permiso](#la-tarjeta-gráfica).
+
+### La tarjeta gráfica
+
+Solo se usa con tarjetas AMD compatibles y solo para la IA.
+
+- La maneja un programa aparte que recibe píxeles reducidos y devuelve números. No ve archivos, nombres ni rutas, y no tiene red.
+- El resto de procesos pierde el acceso a la tarjeta antes de abrir tus fotos.
+- Sus respuestas se comparan con las del procesador. Si no coinciden, deja de usarse y los resultados no cambian.
+
+Se apaga en **Opciones → Usar la tarjeta gráfica**. Para retirar también el permiso de Flatpak:
+
+```sh
+flatpak override --user --nodevice=dri local.pfsorter.PenguinFrameSorter
+```
+
+Con el permiso retirado la aplicación funciona igual, en el procesador.
 
 ### Comprobar el paquete
 
@@ -90,10 +107,11 @@ There is no independent audit and no guarantee that it is free of bugs. Always k
 | Flatpak permission | Purpose |
 |---|---|
 | `x11` | Show the window |
+| `dri` | Use the graphics card. Only one process keeps this access |
 | `~/.penguinFrameSorter`, created if missing | Save progress |
 | Folder chosen in the desktop window | Read your photos or write the copies |
 
-It asks for no network, graphics card, camera, microphone or home folder access. Your desktop remembers chosen folders. `flatpak document-list` shows them and `flatpak document-unexport` revokes them.
+It asks for no network, camera, microphone or home folder access. Your desktop remembers chosen folders. `flatpak document-list` shows them and `flatpak document-unexport` revokes them.
 
 ### Isolation
 
@@ -137,7 +155,23 @@ A **password** encrypts paths, names, fingerprints and results (libsodium Argon2
 
 - Other programs in your X11 session could see the window. This is a limitation of X11.
 - It does not protect against an administrator, a compromised kernel or a failing disk.
-- The graphics card is not used, since granting access would weaken the isolation. See [CONTINUAR.md](../CONTINUAR.md#why-it-does-not-use-the-graphics-card).
+- A serious flaw in the graphics driver could bypass the isolation. You can [remove the permission](#the-graphics-card).
+
+### The graphics card
+
+It is only used with compatible AMD cards and only for the AI.
+
+- A separate program handles it. It receives reduced pixels and returns numbers. It sees no files, names or paths and has no network.
+- Every other process loses access to the card before your photos are opened.
+- Its answers are compared with the processor's. If they differ it is no longer used, and results do not change.
+
+Turn it off in **Preferences → Use the graphics card**. To remove the Flatpak permission as well:
+
+```sh
+flatpak override --user --nodevice=dri local.pfsorter.PenguinFrameSorter
+```
+
+Without the permission the app works the same, on the processor.
 
 ### Verify the package
 

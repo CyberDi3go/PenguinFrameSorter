@@ -15,14 +15,15 @@ def muestra_tema(momentos,tema,duracion):
     return min(candidatos,default=(None,None))[1]
 
 
-# Redes de imagen. «mb» es lo que ocupan los pesos en memoria, que comparten
-# todos los procesos. «largo» y «ancho» son de la red de texto de la búsqueda.
+# La red que reconoce las fotos. «mb» es lo que ocupan los pesos en memoria, que
+# comparten todos los procesos. «largo» y «ancho» son de su parte de texto, con la
+# que se busca por palabras.
 REDES={
- "rapido":dict(lado=224,dim=1024,mb=380,ancho=1024,largo=32),
- "preciso":dict(lado=384,dim=1152,mb=1800),
+ "preciso":dict(lado=384,dim=1152,mb=1800,ancho=1152,largo=64),
 }
-# La búsqueda por frase usa siempre la red rápida.
-BUSQUEDA=("rapido.onnx","rapido-texto.onnx","rapido-fichas.f16","bpe.gz")
+# La red del asistente, en lenguaje y en imagen. Se comprueba al abrir el chat.
+CHARLA=("charla.gguf","charla-ojos.gguf")
+BUSQUEDA=("preciso.onnx","preciso-texto.onnx","preciso-fichas.q8","preciso-palabras.model")
 ARCHIVOS_MODELOS=(*(k+".onnx" for k in REDES),*BUSQUEDA[1:],"spa.traineddata","eng.traineddata","sface.onnx","yunet.onnx")
 
 def indice_mb(disponible,perfil):
@@ -45,7 +46,7 @@ PERFILES = {
  "Máxima precisión":dict(lado=1536,muestras=9,refinar=5,mb=2304,procesos=MAX_PROCESOS,pausa=0),
 }
 
-def tope_procesos(cpu,disponible,perfil,modelo="rapido"):
+def tope_procesos(cpu,disponible,perfil,modelo="preciso"):
     """Procesos simultáneos según los hilos y la RAM libre. Reserva 3000 MiB
     para el catálogo, el índice visual, la interfaz y el escritorio, además
     de los pesos de la red, que son comunes."""
@@ -53,7 +54,10 @@ def tope_procesos(cpu,disponible,perfil,modelo="rapido"):
     ram=max(1,((disponible>>20)-3000-REDES[modelo]["mb"])//p["mb"])
     return max(1,min(cpu-1,p["procesos"],ram))
 
+# Estados de la tarjeta gráfica en los que solo trabaja el procesador.
+SIN_TARJETA=("","preparando","procesador")
+
 RAZONES = {1:"Coincidencia visual",2:"Detector de caras",3:"Indicios de texto o documento",
            5:"Ejemplos locales",6:"Corrección manual",
            7:"Protección preventiva",8:"Coincidencia probable con referencias"}
-VERSION="pfsorter-r20-pe.b16-siglip2.so400m-temas.1-yunet.202303-sface.202112-ocr.spa.6f2e04d0.eng.7d4322bd"
+VERSION="pfsorter-r21-siglip2.so400m-temas.2-yunet.202303-sface.202112-ocr.spa.6f2e04d0.eng.7d4322bd"

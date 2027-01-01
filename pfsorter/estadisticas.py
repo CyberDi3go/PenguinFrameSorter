@@ -4,7 +4,7 @@ No interpolated text or raw measurements, even from the catalog. The UI
 and the isolated file writer use exactly the same closed vocabulary.
 """
 from bisect import bisect_right
-from base import comprobar,recinto
+from base import comprobar
 
 CANTIDAD=(1,5,10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000)
 SEGUNDOS=(10,30,60,120,300,600,1200,1800,3600,7200,14400,28800,57600,86400)
@@ -94,7 +94,7 @@ def texto(indices,ingles):
     def elegir(es,en):
         return en if ingles else es
     lineas=["Penguin Frame Sorter 2.0  /  "+elegir("Resumen local","Local summary"),
-            elegir("Intervalos aproximados","Approximate ranges")+(" · CPU" if recinto.FLATPAK else ""),
+            elegir("Intervalos aproximados","Approximate ranges"),
             MODOS[modo][idioma]+" · "+OPERACIONES[op][idioma]+" · "+ESTADOS[estado][idioma]]
     if muestra:
         lineas.append(elegir("Análisis de muestra","Sample analysis"))

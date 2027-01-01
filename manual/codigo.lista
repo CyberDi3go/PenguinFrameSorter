@@ -30,6 +30,7 @@ manual/codigo.lista
 manual/evidencias.lista
 modelos/manifest.json
 pfsorter/almacen.py
+pfsorter/asistente.py
 pfsorter/base.py
 pfsorter/busqueda.py
 pfsorter/carpetas.py
@@ -37,9 +38,12 @@ pfsorter/clases.py
 pfsorter/clasificador.py
 pfsorter/conceptos.py
 pfsorter/control.py
+pfsorter/conversacion.py
+pfsorter/conversar.py
 pfsorter/decodificar.py
 pfsorter/dialogos.py
 pfsorter/emblema.py
+pfsorter/encargos.py
 pfsorter/estadisticas.py
 pfsorter/estilo.py
 pfsorter/explorar.py
@@ -47,6 +51,7 @@ pfsorter/exportar.py
 pfsorter/formatos.py
 pfsorter/frases.py
 pfsorter/galeria.py
+pfsorter/grafica.py
 pfsorter/guardar_txt.py
 pfsorter/idioma.py
 pfsorter/ingles.py
@@ -55,6 +60,8 @@ pfsorter/interfaz.py
 pfsorter/inventario.py
 pfsorter/medios.py
 pfsorter/motor.py
+pfsorter/mover.py
+pfsorter/ordenar.py
 pfsorter/paleta.py
 pfsorter/papirus.py
 pfsorter/planes.py
@@ -66,7 +73,6 @@ pfsorter/rutas.py
 pfsorter/seleccion.py
 pfsorter/simbolos.py
 pfsorter/temas-preciso.f16
-pfsorter/temas-rapido.f16
 pfsorter/temas.py
 pfsorter/vision.py
 pfsorter/visor.py
@@ -109,6 +115,7 @@ pruebas/despliegue.py
 pruebas/detencion.py
 pruebas/duracion.py
 pruebas/ejemplos.py
+pruebas/encargos.py
 pruebas/ensayo.py
 pruebas/escala.py
 pruebas/estatico.py
@@ -116,6 +123,7 @@ pruebas/exclusiones.py
 pruebas/fauna.py
 pruebas/flatpak_nativo.py
 pruebas/git_local.py
+pruebas/grafica.py
 pruebas/grande.py
 pruebas/gui.py
 pruebas/huella_gestor.py
@@ -135,8 +143,11 @@ pruebas/medidas.py
 pruebas/memoria.py
 pruebas/metadatos.py
 pruebas/movimiento.py
+pruebas/mudanza.py
 pruebas/muestra.py
 pruebas/multipagina.py
+pruebas/ordenar.py
+pruebas/ordenes.py
 pruebas/pantalla.py
 pruebas/paquetes_local.py
 pruebas/perfiles.py
@@ -169,8 +180,12 @@ pruebas/volumen.py
 pruebas/windows.py
 pruebas/xorg-laboratorio.conf
 seguridad/barrera.c
+seguridad/charla.cpp
+seguridad/charla.map
 seguridad/entrada.c
 seguridad/filtro.h
+seguridad/grafica.c
+seguridad/grafica.h
 seguridad/jxl.c
 seguridad/lanzar.c
 seguridad/limites.h
@@ -223,6 +238,7 @@ terceros/movimiento-debian.tsv
 terceros/movimiento.tsv
 terceros/papirus.sha256
 terceros/papirus/abajo.svg
+terceros/papirus/adjuntar.svg
 terceros/papirus/alerta.svg
 terceros/papirus/atras.svg
 terceros/papirus/buscar.svg
@@ -230,9 +246,11 @@ terceros/papirus/candado.svg
 terceros/papirus/carpeta-azul.svg
 terceros/papirus/carpeta.svg
 terceros/papirus/cerrar.svg
+terceros/papirus/charla.svg
 terceros/papirus/copias.svg
 terceros/papirus/deshacer.svg
 terceros/papirus/duda.svg
+terceros/papirus/enviar.svg
 terceros/papirus/escudo.svg
 terceros/papirus/filtro.svg
 terceros/papirus/foto-color.svg
@@ -251,6 +269,7 @@ terceros/publicacion-2.0.sha256
 terceros/windows.tsv
 util/auditar.py
 util/avisos.py
+util/charla.sh
 util/debs.py
 util/ffmpeg.sh
 util/flatpak.py

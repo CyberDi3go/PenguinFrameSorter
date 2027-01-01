@@ -21,6 +21,31 @@ _PAPELES=tuple(i for i,(k,_) in enumerate(GRUPOS) if k in (7,272,273))
 # propio umbral medido y aquí se lleva a esta escala común.
 ACEPTA=.68
 
+# Medidas de pantallas de ordenador, móvil y tableta, lado corto y lado largo.
+# 1536 × 2048 no está porque también es la de muchas cámaras.
+_PANTALLAS=frozenset({(768,1366),(800,1280),(900,1440),(900,1600),(1050,1680),(1080,1920),(1200,1920),(1440,2560),(1600,2560),
+    (1080,2560),(1440,3440),(1600,3840),(2160,3840),(1800,2880),(1964,3024),(2234,3456),(1440,5120),(2880,5120),(1504,2256),
+    (1920,2880),(640,1136),(750,1334),(828,1792),(1125,2436),(1242,2208),(1242,2688),(1170,2532),(1284,2778),(1179,2556),
+    (1290,2796),(1206,2622),(1320,2868),(1620,2160),(1640,2360),(1668,2224),(1668,2388),(2048,2732),
+    *((720,h) for h in (1280,1440,1480,1520,1544,1560,1600,1612)),
+    *((1080,h) for h in (2160,2220,2240,2280,2310,2316,2340,2376,2400,2408,2412,2460,2520)),
+    *((1440,h) for h in (2880,2960,3040,3088,3120,3168,3200,3216))})
+_DE_PANTALLA=np.array([TEMAS[k][1] in ("Juegos","Capturas") for k in CLAVES])
+
+def indicio(meta,exacto):
+    """Cuánto apoya el propio archivo que sea una captura y no una foto.
+
+    A camera writes its model, a screenshot has the exact size of a screen.
+    Only tips the balance between two readings the network already finds
+    possible. It never decides alone."""
+    justa=tuple(sorted((int(meta.get("w",0)),int(meta.get("h",0))))) in _PANTALLAS
+    if meta.get("dispositivo"):
+        # Algunos móviles también firman sus capturas. Esas miden lo que su pantalla.
+        return 1. if justa else .1
+    if meta.get("exif") or not justa:
+        return 1.
+    return 24. if exacto else 8.
+
 def dibujo_prueba():
     """Dibujo fijo con el que se comprueba el cálculo en cada equipo."""
     a=np.zeros((224,224,3),dtype=np.uint8)
@@ -59,6 +84,13 @@ class Clasificador:
         sensible=float(np.exp(z[list(SENSIBLE)].max()-mayor))
         papeles=float(np.exp(z[list(_PAPELES)].max()-mayor))
         return p[:len(CLAVES)],sensible/(1+sensible+papeles)
+
+    def apoyar(self,p,peso):
+        """El reparto después de contar con el indicio del archivo."""
+        if peso==1:
+            return p
+        q=np.where(_DE_PANTALLA,p*peso,p)
+        return (q/max(1e-9,float(q.sum()+max(0.,1-float(p.sum()))))).astype("f")
 
     def decidir(self,p):
         """(tema, confianza 0-0,98). La carpeta manda y dentro gana su mejor tema."""

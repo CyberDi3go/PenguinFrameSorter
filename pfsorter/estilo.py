@@ -10,7 +10,7 @@ from PyQt5.QtGui import (QColor,QFont,QPalette,QIcon,QPainter,QPen,QBrush,QPaint
 from PyQt5.QtWidgets import (QApplication,QWidget,QLabel,QLineEdit,QPushButton,QToolButton,
     QVBoxLayout,QHBoxLayout,QGridLayout,QFormLayout,QFrame,QMainWindow,QScrollArea,
     QDialog as _Dialogo,QMessageBox,QAbstractItemView,QSlider,QSplitter,QStackedWidget,
-    QComboBox as _Combo,QCheckBox as _Casilla,QSpinBox as _Entero,QDoubleSpinBox as _Decimal,
+    QComboBox as _Combo,QCheckBox as _Casilla,QRadioButton,QSpinBox as _Entero,QDoubleSpinBox as _Decimal,
     QStyleOptionButton,QStyleOptionSpinBox,QStyleOptionViewItem,QTreeWidget,QTreeWidgetItem,
     QTableWidget,QTableWidgetItem,QGraphicsDropShadowEffect,QHeaderView,QListWidget,QListWidgetItem,
     QListView,QStyledItemDelegate,QStyle,QSizePolicy,QButtonGroup,QProgressBar,
@@ -50,6 +50,14 @@ QFrame#rail[lleno="true"] { border-radius:0; }
 QFrame#panel, QFrame#borde { background:@tarjeta; border:1px solid @borde; border-radius:12px; }
 QDialog QFrame#panel, QDialog QFrame#borde { background:@tarjeta_dialogo; }
 QFrame#menu, QFrame#flotante { background:@emergente; border:1px solid @borde; border-radius:15px; }
+QFrame#charla { background:@lateral; border-left:1px solid @borde; border-bottom-right-radius:13px; }
+QFrame#charla[lleno="true"] { border-radius:0; }
+QLabel#respuesta, QLabel#pensando { background:@tarjeta; border-radius:14px; border-bottom-left-radius:5px; padding:9px 13px; }
+QLabel#pensando { color:@tenue; }
+QLabel#dicho { background:@acento_fondo; color:@sobre_color; border-radius:14px; border-bottom-right-radius:5px; padding:9px 13px; }
+QPlainTextEdit#peticion { background:@control; border:2px solid transparent; border-radius:12px; padding:6px 8px; }
+QPlainTextEdit#peticion:focus { border-color:@foco; }
+QFrame#fichaFoto { background:@tarjeta; border-radius:12px; }
 QFrame#sugerencia { background:@banda_info; border-radius:12px; }
 QFrame#linea { background:@borde; min-height:1px; max-height:1px; }
 QPushButton { background:@control; border:2px solid transparent; border-radius:9px;
@@ -118,6 +126,11 @@ QCheckBox::indicator:hover { border-color:@texto; }
 QCheckBox::indicator:checked { background:@acento_fondo; border-color:@acento_fondo; }
 QCheckBox::indicator:disabled { border-color:@borde; background:transparent; }
 QCheckBox::indicator:focus { border-color:@foco; }
+QRadioButton { spacing:0px; padding:2px; }
+QRadioButton::indicator { width:16px; height:16px; border:2px solid @borde_control; border-radius:10px; }
+QRadioButton::indicator:hover { border-color:@texto; }
+QRadioButton::indicator:checked { width:8px; height:8px; border:6px solid @acento_fondo; background:#ffffff; }
+QRadioButton::indicator:focus { border-color:@foco; }
 QScrollArea { background:transparent; border:0; }
 QScrollArea#visor { background:@visor; border-radius:12px; }
 QScrollArea#visor QLabel { color:@sobre_color; }

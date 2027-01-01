@@ -69,6 +69,19 @@ def matriz(nombre):
         p[0]=x
         valores.append(m.decidir(p)[1])
     assert valores==sorted(valores) and valores[0]==0 and valores[-1]==.98
+    # Una captura mide lo que una pantalla y no lleva cámara. El indicio solo desempata.
+    pantalla=dict(w=1080,h=2400)
+    assert c.indicio(pantalla,True)>c.indicio(pantalla,False)>1==c.indicio(dict(w=1081,h=2400),True)
+    assert c.indicio(dict(w=4000,h=3000,dispositivo="Cámara",exif=True),False)<1
+    assert c.indicio(dict(w=2400,h=1080,dispositivo="Móvil",exif=True),False)==1==c.indicio(dict(w=1920,h=1080,exif=True),False)
+    captura,papel,calle=(next(i for i,k in enumerate(c.CLAVES) if TEMAS[k][1]==n) for n in ("Capturas","Papeles","Calles y edificios"))
+    p=np.zeros(len(c.CLAVES),dtype="f")
+    p[papel],p[captura]=.55,.4
+    assert m.decidir(p)[0]==c.CLAVES[papel] and m.decidir(m.apoyar(p,8.))[0]==c.CLAVES[captura]
+    assert m.apoyar(p,1.) is p and abs(float(m.apoyar(p,8.).sum())-3.75/3.8)<1e-5
+    p[:]=0
+    p[calle]=.995
+    assert m.decidir(m.apoyar(p,24.))==m.decidir(p)
     print("MATRIZ_OK ·",nombre,"· 7 tablas inválidas y 2 vectores rechazados, 600 repartos coherentes")
 
 if __name__=="__main__":

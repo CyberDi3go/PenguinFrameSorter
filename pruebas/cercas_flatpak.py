@@ -40,6 +40,8 @@ def rol(caso):
             else:
                 raise AssertionError("El selector aceptó un permiso de lectura no previsto")
         recinto.selector()
+        # Kept open so that the rules outlive the kernel cache.
+        assert len(recinto.SUJETOS)==2
         rutas.montajes()
         with open("/proc/swaps",encoding="ascii") as f:
             assert len(f.readlines())==1
@@ -116,6 +118,10 @@ def rol(caso):
         infranqueable(os.open,origen+"/a.jpeg",os.O_RDONLY|NA)
         infranqueable(os.open,"../a.jpeg",os.O_RDONLY|NA)
     vigencia()
+    # Nobody but the engine may open the graphics card, in any mode.
+    for p in ("/dev/dri","/dev/dri/renderD128","/dev/dri/card0","/dev/kfd"):
+        if os.path.lexists(p):
+            infranqueable(os.open,p,os.O_RDONLY|NA)
     for familia in (socket.AF_INET,socket.AF_INET6,socket.AF_UNIX):
         infranqueable(socket.socket,familia,socket.SOCK_STREAM)
 

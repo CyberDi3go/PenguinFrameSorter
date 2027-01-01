@@ -65,7 +65,8 @@ class Planes:
                 # layout, prefer a more specific accepted label if available.
                 if privada and k==11 and len(categorias)>1 and self.tema_copias(cabeza["gid"])!=11:
                     k=categorias[1]
-                cat=ruta_copia(k,en,juntas)
+                cat=ruta_copia(k,en,juntas,"" if k in TEMAS else
+                               self.leer(self.escalar("SELECT nombre FROM categorias WHERE k=?",(k,))))
             else:
                 cat="Unclassified" if en else "Sin clasificar"
             base=prefijo+normal+"/"+cat

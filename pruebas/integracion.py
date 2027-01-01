@@ -70,12 +70,12 @@ def iniciar():
     import base as a
     import medios
     contar("importaciones")
-    d=os.open("nucleo/app/temas-rapido.f16",os.O_RDONLY)
+    d=os.open("nucleo/app/temas-preciso.f16",os.O_RDONLY)
     a.comprobar(a.B.espacio()==0)
     modelos=os.open("modelos",a.RUTA|os.O_DIRECTORY)
     sock,pid=a.hijo(medios.servidor,modelos,False,conservar=[modelos])
     contar(a.recibir(sock))
-    contar(a.pedir(sock,"cargar",caras=True,modelo="rapido"))
+    contar(a.pedir(sock,"cargar",caras=True,modelo="preciso"))
     contar(a.pedir(sock,"fin"))
     a.terminar(sock,pid)
     os.close(d)
@@ -111,12 +111,12 @@ def gui(s):
             assert time.monotonic()-inicio<1800
             time.sleep(.035)
     estado=req("inicio")
-    assert estado["modelos"]["rapido.onnx"]
+    assert estado["modelos"]["preciso.onnx"]
     p=req("abrir",origen=d+"/origen",trabajo=d+"/catalogo",clave="Clave de prueba 19")
     contar("Catalogo listo")
     e=req("marcar",ramas=["Lote","Reserva"])
     assert "Lote" not in req("carpetas",ruta=d+"/origen")["rutas"]
-    opciones=dict(ocr=True,caras=True,perfil="Ahorro",procesos=1,modelo="rapido")
+    opciones=dict(ocr=True,caras=True,perfil="Ahorro",procesos=1,modelo="preciso")
     req("iniciar",ramas=e["ramas"],confirmado=True,revisado=True,modo="todo",opciones=opciones)
     a=esperar()
     if id.startswith("escala"):

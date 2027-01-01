@@ -4,6 +4,8 @@ Fixed table. Nothing here comes from the collection, from OCR or from what a
 person types. Numbers never change meaning: 1-14 existed before 2.0, 15-128
 belong to the topics a person creates and new built-in ones start at 201.
 """
+import re
+
 VERSION_TEMAS=2
 
 # (clave, nombre ES, nombre EN). El orden es el de la pantalla a igualdad de fotos.
@@ -84,12 +86,20 @@ def carpeta_de(k):
     """Folder key of a built-in topic. Empty for one created by a person."""
     return TEMAS[k][0] if k in TEMAS else ""
 
-def ruta_copia(k,en=False,juntas=False):
-    """Stable disk components for NEW copies. They never come from an edited
-    name, from OCR or from the desktop locale. A change here must also change
+def propia(nombre,k,en=False):
+    """Nombre de carpeta que ha escrito la persona, válido en cualquier disco."""
+    n=re.sub(r'[\x00-\x1f\x7f/\\:*?"<>|]+'," ",nombre or "")
+    n=" ".join(n.split()).strip(". ")
+    while len(n.encode("utf-8","ignore"))>120:
+        n=n[:-1].rstrip(". ")
+    return n.encode("utf-8","ignore").decode() or (f"Category {k}" if en else f"Categoría {k}")
+
+def ruta_copia(k,en=False,juntas=False,nombre=""):
+    """Stable disk components. Built-in topics never use an edited name, OCR or
+    the desktop locale. A folder the person created keeps the name they wrote. A change here must also change
     the plan fingerprint in planes.py."""
     if k not in TEMAS:
-        return f"Category {k}" if en else f"Categoría {k}"
+        return propia(nombre,k,en)
     clave,es,ingles,papel=TEMAS[k]
     nombre=ingles if en else es
     if papel=="priv":

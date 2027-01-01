@@ -81,7 +81,7 @@ escribir(core/"etc/fonts/aviso.conf",
          '<?xml version="1.0"?><fontconfig><dir prefix="relative">../../fuentes</dir>'
          '<cachedir prefix="relative">../../vacio</cachedir>'
          '<alias><family>sans-serif</family><prefer><family>Inter</family><family>DejaVu Sans</family></prefer></alias></fontconfig>')
-for nombre in ("barrera","video","redes","jxl"):
+for nombre in ("barrera","video","redes","jxl","charla"):
     copiar(BASE/"build"/(nombre+".so"),lib/(nombre+".so"))
 if not a.rapido:
     poblacion()
@@ -101,6 +101,16 @@ if a.flatpak:
             "-D_FORTIFY_SOURCE=3","-shared","-Wl,-z,now,-z,relro,-z,noexecstack,-z,defs",
             "seguridad/barrera.c","plataformas/flatpak/reglas.c","-o",str(lib/"barrera.so")],check=True)
     (lib/"barrera.so").chmod(0o600)
+    # El único programa que puede usar la tarjeta gráfica, en su propia carpeta.
+    # Usa las bibliotecas y el controlador del tiempo de ejecución oficial.
+    motor=core/"grafica/motor"
+    sp.run(["gcc","-std=gnu17","-O2","-Wall","-Wextra","-Werror","-Wno-deprecated-declarations","-fPIE","-pie",
+            "-fstack-protector-strong","-D_FORTIFY_SOURCE=3","-s","-Wl,-z,now,-z,relro,-z,noexecstack",
+            "-I"+str(extraido/"usr/include/x86_64-linux-gnu"),"-I"+str(extraido/"usr/include"),
+            "seguridad/grafica.c",str(oficial.obtener("libssl-dev","usr/lib/x86_64-linux-gnu/libcrypto.a")[0]),
+            "-L"+str(motor.parent),"-l:libggml.so.1","-l:libggml-base.so.1","-lm",
+            "-Wl,-rpath,$ORIGIN,--allow-shlib-undefined","-o",str(motor)],check=True)
+    motor.chmod(0o700)
 if a.laboratorio:
     for nom in ("inspector.py","integracion.py","interfaz_qa.py","cliente_qa.py"):
         if (BASE/"pruebas"/nom).is_file():
@@ -120,6 +130,7 @@ for p in (BASE/"licencias").glob("*.txt"):
     copiar(p,out/"licencias"/p.name)
 copiar(BASE/"COPYING",out/"licencias/PenguinFrameSorter.txt")
 copiar(BASE/"build/ffmpeg-8.1.4/COPYING.LGPLv2.1",out/"licencias/FFmpeg.txt")
+copiar(BASE/"build/charla/LICENSE",out/"licencias/llama.cpp.txt")
 for nombre,contenido in manuales(BASE):
     escribir(out/nombre,contenido)
 entrada=core/"bin/pfsorter-core"

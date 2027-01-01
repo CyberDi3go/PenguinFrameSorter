@@ -10,7 +10,8 @@ Choose a folder, press **Start**, and an AI built into the app looks at each pho
 - **Simple.** Three sections, Folders, Duplicates and To review. GNOME look in light, dark and OLED black.
 - **Private.** No connection, accounts, telemetry or servers. The AI models are included.
 - **Safe for your photos.** Originals are opened read-only. They are never moved, changed or deleted.
-- **Two AIs to choose from.** A fast one and a slower one with maximum precision.
+- **Two AIs to choose from.** A fast one and a slower one with high accuracy.
+- **Processor and graphics card.** The AI uses a compatible AMD card when there is one. Turn it off in Preferences.
 - **True duplicates.** Exact copies only, compared by SHA-256 and byte by byte.
 - **Keeps your progress.** If it closes halfway, it carries on where it was.
 - **Search in your own words.** Type "dog on the beach" to see the closest matches.
@@ -18,7 +19,11 @@ Choose a folder, press **Start**, and an AI built into the app looks at each pho
 
 ## How accurate it is
 
-@@TABLA@@
+| | Filed correctly | Filed wrongly | Unsure |
+|---|---:|---:|---:|
+| AI in 1.0.1 | 37.5% | 4.4% | 58.1% |
+| **2.0, fast AI** | **94.6%** | 1.1% | 4.3% |
+| **2.0, high accuracy** | **95.9%** | 1.6% | 2.5% |
 
 Measured with 2,198 public images that were not used to tune the app. **Results with your photos may vary.** Unsure ones go to **To review** so you decide. [Results by topic and method](manual/MODELOS.md#english).
 
@@ -27,7 +32,7 @@ Measured with 2,198 public images that were not used to tune the app. **Results 
 
 ## Install
 
-Linux x86_64 with Flatpak, X11 or Xwayland and kernel **6.10 or later**. 8 GB of RAM for the fast AI, 16 GB or more for maximum precision. It uses the processor, [not the graphics card](CONTINUAR.md#why-it-does-not-use-the-graphics-card).
+Linux x86_64 with Flatpak, X11 or Xwayland and kernel **6.10 or later**. 8 GB of RAM for the fast AI, 16 GB or more for high accuracy. It works on any 64-bit processor. With a compatible AMD graphics card, [it uses it to go faster](manual/SEGURIDAD.md#the-graphics-card).
 
 1. Download every file of the [latest release](https://github.com/CyberDi3go/PenguinFrameSorter/releases) into the same folder and open a terminal there.
 
@@ -62,7 +67,8 @@ Open it from the application menu. The source ZIP offered by GitHub does not ins
 
 ## Why you can trust it
 
-- Flatpak only grants the window and its own `~/.penguinFrameSorter` folder. No network, microphone or devices.
+- Flatpak only grants the window, the graphics card and its own `~/.penguinFrameSorter` folder. No network, microphone or camera.
+- A single confined process handles the card. It sees no files, names or paths.
 - Photos are opened in separate processes with [Landlock](https://docs.kernel.org/userspace-api/landlock.html) and seccomp. If a protection is missing, it does not start.
 - Everything is open source, from official sources and verified by SHA-256. [Where each piece comes from](manual/PROCEDENCIA.md#english).
 - You can [build it yourself](manual/RECONSTRUIR.md#english) and [see what was tested](manual/EDICION.md#english).

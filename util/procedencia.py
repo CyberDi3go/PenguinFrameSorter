@@ -9,7 +9,10 @@ from email.utils import parsedate_to_datetime
 base=Path(__file__).resolve().parents[1]
 datos=base/"build/debian"
 clave="/usr/share/keyrings/debian-archive-keyring.pgp"
-repos={"trixie":"debian","trixie-updates":"debian","trixie-security":"debian-security"}
+repos={"trixie":"debian","trixie-updates":"debian","trixie-security":"debian-security","trixie-backports":"debian"}
+# De la rama de paquetes más nuevos solo se toma el motor de la tarjeta gráfica.
+# The backports suite may only provide these packages, never newer versions of others.
+SOLO={"trixie-backports":{"libggml1","libggml1-backend-vulkan","libggml-dev"}}
 
 def sha(f):
     with open(f,"rb") as s:
@@ -42,6 +45,8 @@ def indice(stricto=True,relacion=None):
             if p.get("Architecture") not in ("all","amd64"):
                 continue
             k=p["Package"]
+            if k not in SOLO.get(rama,{k}):
+                continue
             if k in versiones and subprocess.call(["dpkg","--compare-versions",p["Version"],"le",versiones[k]["Version"]])==0:
                 continue
             p["rama"]=rama

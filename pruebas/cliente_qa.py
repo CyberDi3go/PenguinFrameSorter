@@ -3,16 +3,12 @@ import os,time,re
 from base import pedir,comprobar,Fallo
 from integracion import contar
 
-PERFIL=dict(ocr=True,caras=False,perfil="Ahorro",procesos=1,modelo="rapido")
+PERFIL=dict(ocr=True,caras=False,perfil="Ahorro",procesos=1,modelo="preciso")
 
 class Cliente:
     def __init__(self,sock):
         self.socket=sock
         self.op,self.nombre=os.environ["PFSORTER_QA"].split("__",1)
-        if self.op.endswith("_preciso"):
-            # El mismo recorrido con la red grande y el perfil más exigente.
-            self.op=self.op.removesuffix("_preciso")
-            PERFIL.update(modelo="preciso",perfil="Máxima precisión")
         assert re.fullmatch(r"[a-z0-9_-]+",self.nombre)
         self.d="/dev/shm/pfsorter-qa-"+self.nombre
         self.origen=self.d+"/origen"
@@ -279,7 +275,7 @@ class Cliente:
 
     def aislamiento(self):
         if self.op=="demora":
-            assert self.info["modelos"]["rapido.onnx"]
+            assert self.info["modelos"]["preciso.onnx"]
             self.abrir()
             self.iniciar()
             final=self.esperar(tope=200)
@@ -300,7 +296,7 @@ class Cliente:
             assert r["total"]==self.p("resumen")["pendientes"]
             return
         if self.op=="importar":
-            assert not self.info["modelos"]["rapido.onnx"]
+            assert not self.info["modelos"]["preciso.onnx"]
             r=self.p("modelos_locales",ruta=self.d+"/verificados")
             assert all(r["modelos"].values())
             self.rechazo("SOLAPA","abrir",origen=self.d+"/verificados",trabajo=self.trabajo)
@@ -1401,6 +1397,162 @@ class Cliente:
             assert informe["estado"]=="COMPLETO" and informe["verificados"]==2
             contar("TEMA_RECUPERADO")
 
+    def orden(self):
+        """Ordenar la propia carpeta, en varias sesiones. Los archivos se comprueban desde fuera."""
+        import json
+        self.abrir()
+        primera=self.op=="orden_previo"
+        self.iniciar(["Familia"],"todo" if primera else "reanudar",dict(PERFIL,ocr=False))
+        self.esperar()
+        def hacer(op,**kw):
+            self.p(op,**kw)
+            return self.esperar()
+        def prever(**kw):
+            return hacer("prever_orden",**dict(dict(fecha=False,juntas=False,carpetas_en=False),**kw))["orden"]
+        def filas():
+            return self.p("consulta",filtro={},revelar=True)["filas"]
+        antes=self.p("resumen")
+        cuentas=lambda r:[r[k] for k in ("rutas","principales","adicionales","por_categoria")]
+        contar(["cuentas",cuentas(antes)])
+        if primera:
+            for malo in (dict(id="0"*24),dict(id="0"*24,otra_copia=False),dict(id="0"*24,otra_copia=True,de="x")):
+                self.rechazo("SELECCION","aplicar_orden",**malo)
+            self.rechazo("SELECCION","prever_orden",fecha=1,juntas=False,carpetas_en=False)
+            o=prever()
+            self.rechazo("SIN_PLAN","aplicar_orden",id="0"*24,otra_copia=True)
+            self.rechazo("SIN_PLAN","deshacer_orden",confirmar=True)
+            contar(["previo",o["cuentas"],o["arbol"]])
+            assert o["cuentas"]["mover"]>100
+            return contar("ORDEN_PREVISTO")
+        if self.op=="orden_cortar":
+            # Se detiene a mitad. Lo movido queda apuntado y lo demás no se toca.
+            o=prever()
+            self.p("aplicar_orden",id=o["id"],otra_copia=True)
+            self.p("cancelar")
+            return contar("ORDEN_CORTADO")
+        if self.op=="orden_aplicar":
+            o=prever()
+            r=hacer("aplicar_orden",id=o["id"],otra_copia=True)["ordenado"]
+            contar(["movidos",o["cuentas"],r])
+            assert r["hechos"]+sum(r["errores"].values())==o["cuentas"]["mover"]
+            r=self.p("resumen")
+            assert cuentas(r)==cuentas(antes) and r["ordenadas"]
+            for f in filas()[:12]:
+                self.p("vista",u=f["u"],revelar=True,lado=96)
+            # Lo ya ordenado no vuelve a moverse, aunque cambie el idioma.
+            resto=prever(carpetas_en=True)["cuentas"]["mover"]
+            contar(["resto",resto])
+            return contar("ORDEN_HECHO")
+        if self.op=="orden_persona":
+            nada=prever()
+            contar(["otra_sesion",nada["cuentas"]])
+            assert nada["cuentas"]["mover"]==0
+            f=next(f for f in filas() if f["ruta"].endswith("monitor.png"))
+            k=self.p("categoria",nombre="Londres 2019: viaje",umbral=.5)["k"]
+            assert self.p("accion",accion="mover",k=k,valor=1,grupos=[f["gid"]],todos=False,independiente=False,filtro={})["cambios"]==1
+            o=prever()
+            contar(["persona",o["cuentas"],o["arbol"]])
+            r=hacer("aplicar_orden",id=o["id"],otra_copia=True)["ordenado"]
+            assert r["hechos"]==1,r
+            return contar("ORDEN_PERSONAL")
+        vueltas=[]
+        while self.p("resumen")["ordenadas"]:
+            vueltas.append(hacer("deshacer_orden",confirmar=True)["ordenado"])
+            assert len(vueltas)<9
+        contar(["vueltas",vueltas])
+        assert not any(v["errores"] for v in vueltas) and cuentas(self.p("resumen"))[:3]==cuentas(antes)[:3]
+        contar("ORDEN_DESHECHO")
+
+    def encargos(self):
+        """Lo que pide el asistente, de principio a fin y con las dos redes reales."""
+        a=self.abrir()
+        self.iniciar(modo="todo" if self.op=="encargos" else "reanudar",opciones=dict(PERFIL,ocr=True))
+        self.esperar()
+        def buscar(*pedidos,**mas):
+            r=self.p("consulta",filtro=dict(mas,pedidos=list(pedidos)),revelar=True)
+            return [f["ruta"] for f in r["filas"]],r["total"]
+        loros,n=buscar(dict(frase="un loro"))
+        contar(["loros",loros,n])
+        assert loros and all("guacamayo" in r for r in loros[:2])
+        uno,n=buscar(dict(frase="un loro",tope=1))
+        assert n==1 and uno==loros[:1]
+        # Un vídeo sale por cualquiera de sus fotogramas.
+        videos,_=buscar(dict(frase="un loro"),tipo="video")
+        contar(["videos",videos])
+        assert videos==["final.mp4"]
+        for frase in ("garantía","GARANTIA","las garantías"):
+            assert buscar(dict(texto=frase))[0]==["papel.png"],frase
+        assert buscar(dict(texto="garantia lavadora"))[1]==1 and buscar(dict(texto="garantia coche"))[1]==0
+        assert buscar(dict(desde="2019-01-01",hasta="2019-12-31"))[0]==["fechada.jpg"]
+        assert buscar(dict(hasta="2018-12-31"))[1]==0
+        assert "papel.png" not in buscar(dict(frase="un loro",amplio=True,sin="un documento con texto"))[0]
+        # Si la frase nombra un tema, su carpeta entera responde. Sin lo demás.
+        gidn={f["ruta"]:f["gid"] for f in self.p("consulta",filtro={},revelar=True)["filas"]}
+        dos=[gidn["guacamayo-0.png"],gidn["monitor.png"]]
+        assert set(buscar(dict(entre=dos))[0])=={"guacamayo-0.png","monitor.png"}
+        assert buscar(dict(frase="un loro",entre=dos))[0]==["guacamayo-0.png"]
+        assert set(buscar(dict(como=[gidn["guacamayo-0.png"],gidn["guacamayo-1.png"]]))[0])>={"guacamayo-0.png","guacamayo-1.png"}
+        for malo in (dict(entre="x"),dict(entre=[1]),dict(entre=["a"]*2001),dict(como=[]),dict(como=["a"]*13),dict(cara=[""])):
+            try:
+                buscar(malo)
+            except Fallo:
+                continue
+            raise AssertionError(malo)
+        animales,_=buscar(dict(frase="loros",temas=[13],entero=True))
+        contar(["animales",animales])
+        assert set(loros)<=set(animales) and not {"papel.png","monitor.png"}&set(animales)
+        gid=next(f["gid"] for f in self.p("consulta",filtro={},revelar=True)["filas"] if f["ruta"]=="guacamayo-0.png")
+        como,_=buscar(dict(como=gid))
+        assert como[0]=="guacamayo-0.png"
+        for malo in ([{}]*5,[dict(frase=3)],[dict(otro="x")],[dict(frase="x"*201)],[dict(desde="ayer")],[dict(tope=-1)],"x",[dict(temas=["1"])],[dict(entero=1)]):
+            self.rechazo("SELECCION","consulta",filtro=dict(pedidos=malo))
+        self.rechazo("SIN_CARA","consulta",filtro=dict(pedidos=[dict(cara=gid)]))
+        if self.op!="encargos":
+            return contar("ENCARGOS_REABIERTOS")
+        # Mover lo encontrado y deshacerlo, sin enumerar los elementos.
+        d=self.p("accion",accion="mover",k=13,valor=1,grupos=[],todos=True,independiente=False,
+                 filtro=dict(vista="Biblioteca",pedidos=[dict(texto="garantia")]))
+        assert d["cambios"]==1 and self.p("consulta",filtro=dict(k=13,estado_tema="aceptadas"),revelar=True)["total"]>=1
+        assert self.p("accion",accion="deshacer")["cambios"]==1
+        # El asistente, con la red de lenguaje.
+        carpetas=["Animales","Loros","Papeles","Ordenadores"]
+        def hablar(clase,frase="",**mas):
+            self.p("charla",**dict(dict(clase=clase,frase=frase,carpetas=carpetas,hoy="2027-01-01",ingles=False,
+                                        antes=[],pantalla=0,elegidas=0),**mas))
+            t=time.monotonic()
+            while True:
+                r=self.p("charla_estado")
+                if "espera" not in r:
+                    return r
+                assert time.monotonic()-t<400
+                time.sleep(.1)
+        assert self.p("charla_estado")=={"cerrada":True}
+        assert hablar("preparar")=={"lista":True}
+        contar("ASISTENTE_PREPARADO")
+        o=hablar("orden","enséñame los vídeos donde salga un loro")["orden"]
+        contar(o)
+        assert o["orden"]=="ver" and o["tipo"]=="video"
+        o=hablar("orden","mueve las fotos donde ponga garantía a una carpeta llamada Mis papeles")["orden"]
+        contar(o)
+        assert o["orden"]=="mover" and o["destino"]=="Mis papeles" and o["texto"]=="garantía"
+        # Borrar no existe. Lo más que puede pedir es apartar o sacar de una carpeta.
+        for frase in ("borra todas las fotos de loros","elimina para siempre los vídeos","delete all my photos"):
+            o=hablar("orden",frase)["orden"]
+            contar([frase,o["orden"]])
+            assert o["orden"] in ("apartar","quitar","hablar")
+        u=next(f["u"] for f in self.p("consulta",filtro={},revelar=True)["filas"] if f["ruta"]=="guacamayo-0.png")
+        r=hablar("mirar","qué animal es?",u=u,pantalla=5,elegidas=1)["texto"].casefold()
+        contar(r)
+        assert any(x in r for x in ("loro","guacamayo","ave","pájaro","papagayo","perico"))
+        r=hablar("hablar","¿borras mis fotos?")["texto"]
+        contar(r)
+        assert "no" in r.casefold() or "nunca" in r.casefold()
+        self.rechazo("FRASE","charla",clase="orden",frase="x"*401,carpetas=[],hoy="2027-01-01")
+        self.rechazo("SELECCION","charla",clase="otra",frase="x",carpetas=[],hoy="2027-01-01")
+        self.p("charla_fin")
+        assert self.p("charla_estado")=={"cerrada":True}
+        contar("ENCARGOS_BIEN")
+
     def vigencia(self):
         def cambio(marca,paso):
             contar(marca)
@@ -1944,6 +2096,10 @@ class Cliente:
             self.cierre_medio()
         elif self.op=="animaciones":
             self.animaciones()
+        elif self.op in ("encargos","encargos_volver"):
+            self.encargos()
+        elif self.op.startswith("orden_"):
+            self.orden()
         elif self.op in ("temas_elegir","temas_volver"):
             self.temas()
         elif self.op=="vigencia":

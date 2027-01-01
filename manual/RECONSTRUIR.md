@@ -29,13 +29,13 @@ set -euo pipefail
 umask 077
 mkdir -m 700 build
 /usr/bin/python3 -s -B util/insumos.py plan > build/plan.tsv
-printf '%s\n' 'ca5ea512c36883d4b9dffe4e8517f4b974a2eff445e2d707b3eb4424cdde732f  build/plan.tsv' | sha256sum --strict --check
+printf '%s\n' 'cc05be3a173cb865bedb0f8100c3f05de5041ea0a5d16944cf687c103c61c39f  build/plan.tsv' | sha256sum --strict --check
 cut -f2,3,4 build/plan.tsv
 ```
 
-**ES** Son 144 archivos, unos 6,5 GB. Casi todo son los dos modelos de IA. El resto son paquetes y fuentes de Debian, FFmpeg, OpenCV Zoo y Tesseract.
+**ES** Son 150 archivos, unos 6,5 GB. Casi todo son los dos modelos de IA. El resto son paquetes y fuentes de Debian, FFmpeg, OpenCV Zoo y Tesseract.
 
-**EN** 144 files, about 6.5 GB, mostly the two AI models. The rest are Debian packages and sources, FFmpeg, OpenCV Zoo and Tesseract.
+**EN** 150 files, about 6.5 GB, mostly the two AI models. The rest are Debian packages and sources, FFmpeg, OpenCV Zoo and Tesseract.
 
 ## B · Descarga / Download
 

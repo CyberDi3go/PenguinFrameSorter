@@ -16,7 +16,7 @@ from kit import base, permitidas, GRAFICOS, BINARIOS
 # Eight detached Arch package signatures exist only in earlier commits. Their
 # exact bytes are listed in terceros/historico and anchored here.
 SELLO="4b33fd6f554c6c0c0bf1cec5029f061d756ca0de562acfab3ef08b3001669804"
-EJECUTABLES={"pruebas/arch_entorno.py","util/ffmpeg.sh","util/portable.py"}
+EJECUTABLES={"pruebas/arch_entorno.py","util/charla.sh","util/ffmpeg.sh","util/portable.py"}
 ENTORNO=dict(PATH="/usr/bin:/bin",LC_ALL="C",HOME="/inexistente",GIT_CONFIG_NOSYSTEM="1",
              GIT_CONFIG_GLOBAL="/dev/null",GIT_NO_LAZY_FETCH="1",GIT_ALLOW_PROTOCOL="",
              GIT_TERMINAL_PROMPT="0",GIT_OPTIONAL_LOCKS="0",GIT_NO_REPLACE_OBJECTS="1")

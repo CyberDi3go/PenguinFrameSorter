@@ -119,7 +119,7 @@ def paso(w):
     a=w.alcance
     assert not w.idioma.isEnabled()
     excluir(a)
-    assert a.modelo.count()==2 and a.elegido()=="rapido"
+    assert not hasattr(a,"modelo")
     captura(w,"seleccion")
     a.arrancar.click()
     assert w.trabajando and QApplication.activeModalWidget() is None
@@ -289,7 +289,7 @@ def busqueda(w):
     assert w.buscar and w.memoria and w.stack.currentIndex()==1 and not e.frase.text()
     a=w.alcance
     assert a.frase.text() and not a.modo.isVisible() and not a.ocr.isVisible() and not a.caras.isVisible()
-    assert not a.modelo.isVisible() and a.elegido()=="rapido"
+    assert not hasattr(a,"modelo")
     excluir(a)
     # Rebuild the same scope by mixing relative and absolute input.
     assert a.aplicar(set()) and not a.raices
@@ -707,7 +707,7 @@ def muestra(w):
     contar("GUI_OK")
 
 def comprobar_exportacion(w,base):
-    from dialogos import Copias,Simulacion,Informe
+    from dialogos import Ordenar,Copias,Simulacion,Informe
     from PyQt5.QtWidgets import QTreeWidget,QPlainTextEdit
     hechos=[]
     def esperar():
@@ -718,6 +718,17 @@ def comprobar_exportacion(w,base):
             QTimer.singleShot(100,esperar)
             return
         if not hechos:
+            # Ordenar en el sitio exige decir que hay otra copia. Copiar fuera no mueve nada.
+            assert isinstance(m,Ordenar) and not m.ok.isEnabled()
+            assert m.aqui.isChecked() and m.aqui.isEnabled() and m.propio.isVisible()
+            captura(m,"ordenar")
+            m.otra.click()
+            assert m.ok.isEnabled()
+            m.fuera.click()
+            assert m.ok.isEnabled() and not m.propio.isVisible()
+            hechos.append("elegir")
+            m.ok.click()
+        elif hechos==["elegir"]:
             assert isinstance(m,Copias)
             # Un permiso, con subcarpetas y sin fechas mientras no se pidan.
             assert m.sub.isChecked() and not m.anio.isChecked() and m.priv.isChecked()
@@ -727,7 +738,7 @@ def comprobar_exportacion(w,base):
             captura(m,"crear-copias")
             hechos.append("destino")
             m.ok.click()
-        elif hechos==["destino"]:
+        elif hechos==["elegir","destino"]:
             assert isinstance(m,Simulacion) and m.d["cuentas"]["principales"]==26
             assert m.d["temas_privados"] and not m.d["anio"]
             assert m.d["carpetas_en"] is en_ingles()

@@ -260,7 +260,7 @@ def probar(ancho,alto,dpi,esperado,gnome=None):
         def responder(q):
             if q["op"]=="inicio":
                 return dict(swap=False,gpu=[],ram=4096<<20,cpu=2,ocr=False,
-                    modelos={"rapido.onnx":True,"preciso.onnx":True,"bpe.gz":True,"yunet.onnx":False,"sface.onnx":False},inicio="/",menu="")
+                    modelos={"preciso.onnx":True,"preciso-texto.onnx":True,"preciso-fichas.q8":True,"preciso-palabras.model":True,"charla.gguf":True,"charla-ojos.gguf":True,"yunet.onnx":False,"sface.onnx":False},inicio="/",menu="")
             assert q=={"op":"fin"}
             return {}
         try:

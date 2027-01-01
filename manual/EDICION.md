@@ -8,7 +8,7 @@
 
 - Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0` para que se actualice encima de las anteriores. Revisión OSTree `@@OSTREE@@`.
 - [Suma del archivo](../terceros/flatpak-2.0.sha256) · [Inventario SPDX](../terceros/flatpak-2.0.spdx.json) · [Huellas internas](../terceros/publicacion-2.0.sha256) · [Cómo reconstruirla](RECONSTRUIR.md).
-- Solo usa el procesador. Permisos permanentes: `x11` y `~/.penguinFrameSorter`.
+- Usa el procesador y, si hay una AMD compatible, la tarjeta gráfica. Permisos permanentes: `x11`, `dri` y `~/.penguinFrameSorter`.
 
 ### Qué se ha probado
 
@@ -17,8 +17,9 @@ Con imágenes sintéticas o públicas. Nunca con una colección personal.
 | Comprobación | Resultado |
 |---|---|
 | Acierto de la IA | Examen de 2.198 imágenes públicas apartadas antes de ajustar. Cifras por modelo y tema en [MODELOS.md](MODELOS.md). |
-| Compilación | Desde un clon limpio, con las 146 entradas externas cotejadas por tamaño y SHA-256. |
+| Compilación | Desde un clon limpio, con las 150 entradas externas cotejadas por tamaño y SHA-256. |
 | Aislamiento | `aislamiento`, `test_muros`, `primer_muro`, `contexto_flatpak`, `protecciones` y `canal`. |
+| Tarjeta gráfica | `grafica` con motores sintéticos que fallan de 18 formas. Motor real dentro del paquete instalado con una tarjeta simulada por software (llvmpipe), con los mismos resultados que el procesador. Ningún otro proceso pudo abrir la tarjeta. |
 | Originales | Contenido, fechas y permisos intactos en todos los recorridos. Las ramas excluidas no se abren. |
 | Interfaz | Español e inglés, claro, oscuro y negro, del 100 % al 300 %. La ventana se ha movido, ampliado, minimizado y cerrado con ratón simulado en Mutter 46 con X11. |
 | Cierre inesperado | Se mata el programa a mitad del análisis y al abrirlo sigue donde estaba. |
@@ -26,19 +27,20 @@ Con imágenes sintéticas o públicas. Nunca con una colección personal.
 | Formatos | Muestras públicas de cámaras, vídeos y formatos raros, identificadas en `terceros/`. |
 | Paquete instalado | @@INSTALADO_ES@@ |
 
-Resultados literales en [ensayos-2.0.txt](../pruebas/evidencia/ensayos-2.0.txt) y [examen-2.0.txt](../pruebas/evidencia/examen-2.0.txt).
+Resultados literales en [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) y [examen-2-0.txt](../pruebas/evidencia/examen-2-0.txt).
 
 ### Expectativas que han cambiado
 
 - **Documentos.** Un documento sensible va ahora a la carpeta de su tema. Antes iba a una carpeta bloqueada. Sigue marcado como sensible.
 - **Dos temas a la vez.** El filtro muestra las fotos de cualquiera de los dos, porque ahora cada foto tiene un solo tema.
+- **Permiso `dri`.** Antes se rechazaba cualquier dispositivo. Ahora se admite solo la tarjeta gráfica.
 - **Permisos a mano.** Con la carpeta de progreso fija ya no hace falta conceder otra para el catálogo.
 
 ### Qué no se ha probado
 
 - Un escritorio físico, Wayland sin XWayland y varios monitores con escalas distintas.
 - Una colección real de decenas de miles de fotos distintas.
-- La tarjeta gráfica, que esta versión no usa. El motivo está en [CONTINUAR.md](../CONTINUAR.md#por-qué-no-usa-la-gráfica).
+- Una tarjeta gráfica AMD física. Si no pasa la comprobación en tu equipo, trabaja el procesador.
 - Los ensayos de la 1.0 en máquinas virtuales completas, los de Wayland y los de gráfica. Se han retirado porque dependían del modelo o de la interfaz anteriores. Siguen en el historial de Git.
 - Nadie ajeno al proyecto ha auditado el programa. Estas pruebas no demuestran que no tenga fallos.
 
@@ -50,7 +52,7 @@ La IA se equivoca a veces. No borres un original por lo que diga la aplicación 
 
 - Application `local.pfsorter.PenguinFrameSorter`, branch `1.0` so it updates earlier versions in place. OSTree revision `@@OSTREE@@`.
 - [File checksum](../terceros/flatpak-2.0.sha256) · [SPDX inventory](../terceros/flatpak-2.0.spdx.json) · [Internal checksums](../terceros/publicacion-2.0.sha256) · [How to rebuild it](RECONSTRUIR.md#english).
-- It only uses the processor. Permanent permissions: `x11` and `~/.penguinFrameSorter`.
+- It uses the processor and, with a compatible AMD card, the graphics card. Permanent permissions: `x11`, `dri` and `~/.penguinFrameSorter`.
 
 ### What was tested
 
@@ -59,8 +61,9 @@ With synthetic or public images. Never with a personal collection.
 | Check | Result |
 |---|---|
 | AI accuracy | Exam with 2,198 public images set aside before tuning. Figures per model and topic in [MODELOS.md](MODELOS.md#english). |
-| Build | From a clean clone, with all 146 external inputs matched by size and SHA-256. |
+| Build | From a clean clone, with all 150 external inputs matched by size and SHA-256. |
 | Isolation | `aislamiento`, `test_muros`, `primer_muro`, `contexto_flatpak`, `protecciones` and `canal`. |
+| Graphics card | `grafica` with synthetic engines failing in 18 ways. Real engine inside the installed package with a software-simulated card (llvmpipe), with the same results as the processor. No other process could open the card. |
 | Originals | Contents, dates and permissions intact in every journey. Excluded branches are not opened. |
 | Interface | Spanish and English, light, dark and black, from 100% to 300%. The window was moved, resized, minimized and closed with a simulated mouse in Mutter 46 on X11. |
 | Unexpected exit | The program is killed halfway through the analysis and resumes where it was. |
@@ -68,19 +71,20 @@ With synthetic or public images. Never with a personal collection.
 | Formats | Public camera, video and uncommon format samples, identified in `terceros/`. |
 | Installed package | @@INSTALADO_EN@@ |
 
-Literal results in [ensayos-2.0.txt](../pruebas/evidencia/ensayos-2.0.txt) and [examen-2.0.txt](../pruebas/evidencia/examen-2.0.txt).
+Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [examen-2-0.txt](../pruebas/evidencia/examen-2-0.txt).
 
 ### Expectations that changed
 
 - **Documents.** A sensitive document now goes to the folder of its topic. It used to go to a locked folder. It is still marked as sensitive.
 - **Two topics at once.** The filter shows photos from either one, because each photo now has a single topic.
+- **`dri` permission.** Any device used to be refused. Now only the graphics card is accepted.
 - **Manual permissions.** With the fixed progress folder, a separate catalog folder no longer has to be granted.
 
 ### What was not tested
 
 - A physical desktop, Wayland without XWayland, and several monitors with different scales.
 - A real collection with tens of thousands of different photos.
-- The graphics card, which this version does not use. The reason is in [CONTINUAR.md](../CONTINUAR.md#english).
+- A physical AMD graphics card. If it does not pass the check on your computer, the processor does the work.
 - The 1.0 tests on full virtual machines, and the Wayland and graphics tests. They were removed because they depended on the earlier model or interface. They remain in the Git history.
 - Nobody outside the project has audited the program. These tests do not prove it is free of faults.
 

@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse,os,sys,subprocess,tempfile
 base=Path(__file__).resolve().parents[1]
-conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso_b","metadatos","color","clasificador","ensayo","detencion","cortes","progreso"],
+conjuntos={"basicas":["primer_muro","test_muros","test_fallos","mudanza","ordenar","ordenes","consultas","caso_b","metadatos","color","clasificador","ensayo","detencion","cortes","progreso"],
      "contenidos":["matriz","animaciones","multipagina","codigos","calidad","rostros","reserva","medidas","perfiles","rafagas"],
      "carpetas":["carpetas"],
      "interfaz":["selector","tamanos","gui --sonda","gui --muestra","gui --memoria","gui --fallo","gui --interrumpir"],
@@ -14,19 +14,19 @@ conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso
      "variantes":["variantes"],"escala":["escala","volumen"],"ficheros":["cien_mil"],"grande":["grande","duracion"],
      "ejemplos":["ejemplos"],"camaras":["camaras"],
      "git":["git_local"],
-     "flatpak":["conversor","contexto_flatpak","paquetes_local","protecciones","resumen_local"],"movimiento":["movimiento"],
+     "flatpak":["conversor","contexto_flatpak","paquetes_local","protecciones","resumen_local"],"grafica":["grafica"],"movimiento":["movimiento"],
      "busqueda":["vocabulario","busqueda_ram","exclusiones","buscador","privacidad_busqueda","gui --buscar","gui --buscar --ingles"],
      "breves":["breves"],
      "etiquetas":["gui --etiquetas","gui --etiquetas --ingles",
                   "gui --etiquetas --memoria","gui --etiquetas --memoria --ingles"],
-     "estimacion":["medidas --estimacion"],"historico":["archivo_historico"],"vigencia":["vigencia"],"temas":["temas"],"preciso":["temas --preciso","calidad --preciso","progreso --preciso"],"agrupaciones":["agrupaciones"],
+     "estimacion":["medidas --estimacion"],"historico":["archivo_historico"],"vigencia":["vigencia"],"temas":["temas"],"preciso":["temas","calidad","progreso"],"asistente":["encargos"],"agrupaciones":["agrupaciones"],
      "mixto":["cien_mil --mixto"],"mixto-corto":["cien_mil --mixto --corto"],}
 
 def prueba(entrada):
     modulo,*arg=entrada.split()
     aislado=["/usr/bin/unshare","-cmfinp","--mount-proc","--keep-caps","--propagation","private"]
     programa=["/usr/bin/python3","-B","pruebas/"+modulo+".py"]
-    if modulo in ("primer_muro","test_muros","test_fallos","color","volumen","consultas","carpetas","idiomas","canal","clasificador",
+    if modulo in ("primer_muro","test_muros","test_fallos","mudanza","ordenes","color","volumen","consultas","carpetas","idiomas","canal","clasificador",
                   "agrupaciones","selector","vocabulario","git_local","contexto_flatpak","busqueda_ram","paquetes_local","protecciones","resumen_local","conversor"):
         return aislado+programa
     return aislado+programa+["build/Ensayo/PenguinFrameSorter"]+arg

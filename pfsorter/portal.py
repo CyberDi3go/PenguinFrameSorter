@@ -19,8 +19,9 @@ SERVICIO="org.freedesktop.portal.Desktop"
 OBJETO="/org/freedesktop/portal/desktop"
 DBUS="org.freedesktop.DBus"
 TITULOS=((("Elige la carpeta con tus fotos y vídeos","Choose the folder with your photos and videos"),
-          ("Elegir en solo lectura","Choose as read-only")),
-         None,
+          ("Elegir esta carpeta","Choose this folder")),
+         (("Elige una foto para buscar otras como ella","Choose a photo to find others like it"),
+          ("Usar en solo lectura","Use as read-only")),
          (("Elige una carpeta vacía para las copias","Choose an empty folder for the copies"),
           ("Guardar copias aquí","Save copies here")))
 FIJOS={"y":("B",1),"b":("I",4),"n":("h",2),"q":("H",2),"i":("i",4),"u":("I",4),
@@ -223,7 +224,8 @@ class Bus:
             t,h,cuerpo=self.mensaje()
             self.avisos=[(h,cuerpo)] if t==4 else []
 
-    def carpeta(self,i,ingles,ventana):
+    def elegir(self,i,ingles,ventana):
+        """Una carpeta o, con i=1, una sola foto. Nunca las dos cosas ni varias."""
         titulo,aceptar=TITULOS[i]
         ficha="pfsorter"+os.urandom(12).hex()
         ruta=OBJETO+"/request/"+self.nombre[1:].replace(".","_")+"/"+ficha
@@ -234,7 +236,7 @@ class Bus:
         try:
             r,=self.llamar(SERVICIO,OBJETO,"org.freedesktop.portal.FileChooser","OpenFile","ssa{sv}",
                 "x11:%x"%ventana,titulo[ingles],{"handle_token":Variante("s",ficha),"modal":Variante("b",True),
-                "directory":Variante("b",True),"accept_label":Variante("s",aceptar[ingles])})
+                "directory":Variante("b",i!=1),"accept_label":Variante("s",aceptar[ingles])})
             comprobar(r==ruta,"VENTANA")
             self.s.settimeout(None)
             estado,datos=self.esperar(ruta)
@@ -265,8 +267,8 @@ def servidor(sock):
     except Exception:
         # Without a desktop bus the app still works with folders granted at launch.
         bus=None
-    proteger()
     recinto.limitar([])
+    proteger()
     enviar(sock,{"disponible":bus is not None})
     def resolver(q):
         nonlocal bus
@@ -280,11 +282,11 @@ def servidor(sock):
             except (OSError,ValueError,LookupError,TypeError,struct.error):
                 comprobar(False,"VENTANA")
         comprobar(q["op"]=="carpeta" and set(q)=={"op","i","ingles","ventana"} and type(q["i"]) is int and
-                  q["i"] in (0,2) and type(q["ingles"]) is bool and type(q["ventana"]) is int and
+                  q["i"] in (0,1,2) and type(q["ingles"]) is bool and type(q["ventana"]) is int and
                   0<q["ventana"]<1<<32,"SELECCION")
         comprobar(bus is not None,"VENTANA")
         try:
-            return bus.carpeta(q["i"],q["ingles"],q["ventana"])
+            return bus.elegir(q["i"],q["ingles"],q["ventana"])
         except (OSError,ValueError,LookupError,TypeError,struct.error):
             comprobar(False,"VENTANA")
     atender(sock,resolver)

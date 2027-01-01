@@ -8,7 +8,7 @@ BASE=Path(__file__).resolve().parents[1]
 TERCEROS=BASE/"terceros"
 PORTABLE=TERCEROS/"portable"
 REFERENCIA=TERCEROS/"flatpak-2.0.spdx.json"
-ENTRADAS,RELACIONES=129,131
+ENTRADAS,RELACIONES=131,133
 
 def filas(p):
     for s in p.read_text(encoding="utf-8").splitlines()[1:]:
@@ -66,11 +66,15 @@ def generar():
             p["licenseComments"]="Consulte "+", ".join(textos[nombre])+"."
         agregar(p,"GENERATED_FROM" if archivos[nombre] else "OTHER",None if archivos[nombre] else
                "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.")
-    if not archivos.keys()<=nombres or len(nombres)!=110:
+    if not archivos.keys()<=nombres or len(nombres)!=112:
         raise ValueError("Revisar el alcance de la instantánea de Debian")
     agregar(paquete("FFmpeg","FFmpeg","8.1.4","ffmpeg-8.1.4.tar.xz",
         "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac",
         "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",nota="Compilación reducida local. Consulte util/ffmpeg.sh y los avisos de FFmpeg."),"GENERATED_FROM")
+    agregar(paquete("llama.cpp","llama.cpp","1.1.0","llama.cpp_1.1.0+dfsg.orig.tar.xz",
+        "87cb77fd756841d039532370ff466dba10261c6968fccc00f2a8f037ee42c90e",
+        "https://snapshot.debian.org/file/3a1a208234f7120e497def811dc1cf1a5ec315c8","MIT",
+        "Fuente de Debian. Solo la biblioteca y la lectura de imágenes, con util/charla.sh. Sin servidor, red ni programas."),"GENERATED_FROM")
     for nombre,v,rama,fichero,n,h,url in filas(TERCEROS/"fuentes.tsv"):
         if nombre in ("tesseract","zbar") and fichero.endswith(".orig.tar.gz"):
             agregar(paquete("Codigo-"+nombre,nombre,v.split("-")[0],fichero,h,url,
@@ -98,12 +102,11 @@ def generar():
     agregar(paquete("Papirus","Papirus icon theme","20250501","papirus-icon-theme_20250501.orig.tar.gz",
             "3831a487f813479ad3224fdbfb0c7023f23056899bc78c93737f341aa655558e",
             "https://deb.debian.org/debian/pool/main/p/papirus-icon-theme/papirus-icon-theme_20250501.orig.tar.gz","GPL-3.0-only",
-            "Veintidós iconos sin cambios en terceros/papirus. util/papirus.py los convierte en los trazos de pfsorter/papirus.py."),"GENERATED_FROM")
-    for modelo in ("preciso","rapido"):
-        datos=(BASE/"pfsorter"/("temas-"+modelo+".f16")).read_bytes()
-        agregar(paquete("Temas-"+modelo,"Capa de temas para el modelo "+modelo,"2.0","temas-"+modelo+".f16",
-            hashlib.sha256(datos).hexdigest(),"NONE","GPL-3.0-or-later",
-            "Ajustada para este proyecto con imágenes públicas. Véase manual/PROCEDENCIA.md."),"DEPENDS_ON")
+            "Veinticinco iconos sin cambios en terceros/papirus. util/papirus.py los convierte en los trazos de pfsorter/papirus.py."),"GENERATED_FROM")
+    datos=(BASE/"pfsorter/temas-preciso.f16").read_bytes()
+    agregar(paquete("Temas-preciso","Capa de temas","2.0","temas-preciso.f16",
+        hashlib.sha256(datos).hexdigest(),"NONE","GPL-3.0-or-later",
+        "Ajustada para este proyecto con imágenes públicas. Véase manual/PROCEDENCIA.md."),"DEPENDS_ON")
     ids={p["SPDXID"] for p in ps}
     if len(ids)!=len(ps) or len(ps)!=ENTRADAS or len(rel)!=RELACIONES:
         raise ValueError("Inventario incompleto")

@@ -4,7 +4,7 @@
 
 ## Español
 
-Todo se ejecuta en el procesador de tu equipo. Los modelos van dentro del paquete, se comprueban por SHA-256 antes de usarse y no pueden ejecutar código.
+Todo se ejecuta en tu equipo, en el procesador o en una tarjeta AMD compatible, con los mismos resultados. Los modelos van dentro del paquete, se comprueban por SHA-256 antes de usarse y no pueden ejecutar código.
 
 | Uso | Modelo | Autor | Licencia |
 |---|---|---|---|
@@ -33,11 +33,54 @@ Examen con **2.198 imágenes públicas** apartadas antes de ajustar nada. Ningun
 |---|---:|---:|---:|
 | IA de la 1.0.1 (CLIP ViT-B/32) | 37,5 % | 4,4 % | 58,1 % |
 | **2.0, IA rápida** | **94,6 %** | 1,1 % | 4,3 % |
-| **2.0, IA de máxima precisión** | **@@P1@@ %** | @@P2@@ % | @@P3@@ % |
+| **2.0, IA de máxima precisión** | **95,9 %** | 1,6 % | 2,5 % |
 
 La 1.0.1 tenía 14 temas y la 2.0 tiene 38 en 12 carpetas. Contando solo los temas que ya existían, la 1.0.1 acertaba el 42,4 %.
 
-@@TABLA_ES@@
+**Por tema.** Porcentaje en su carpeta / en otra / en duda. [Resultado literal](../pruebas/evidencia/examen-2-0.txt).
+
+| Tema | Imágenes | IA rápida | Máxima precisión |
+|---|---:|---:|---:|
+| Perros | 45 | 98 / 0 / 2 | 98 / 0 / 2 |
+| Gatos | 39 | 97 / 0 / 3 | 97 / 0 / 3 |
+| Loros | 45 | 100 / 0 / 0 | 100 / 0 / 0 |
+| Otras aves | 49 | 100 / 0 / 0 | 98 / 0 / 2 |
+| Otros animales | 48 | 98 / 2 / 0 | 96 / 2 / 2 |
+| Caras y retratos | 48 | 100 / 0 / 0 | 100 / 0 / 0 |
+| Grupos y fiestas | 141 | 100 / 0 / 0 | 99 / 0 / 1 |
+| Montaña | 29 | 97 / 0 / 3 | 97 / 0 / 3 |
+| Playa y mar | 42 | 95 / 0 / 5 | 98 / 0 / 2 |
+| Nubes y cielo | 87 | 97 / 2 / 1 | 97 / 1 / 2 |
+| Flores y plantas | 42 | 100 / 0 / 0 | 100 / 0 / 0 |
+| Naturaleza y viajes | 78 | 91 / 1 / 8 | 96 / 0 / 4 |
+| Astrofotografía | 45 | 96 / 2 / 2 | 98 / 0 / 2 |
+| Cohetes | 45 | 98 / 0 / 2 | 89 / 2 / 9 |
+| Telescopios | 6 | 67 / 0 / 33 | 83 / 17 / 0 |
+| Calles y edificios | 42 | 90 / 0 / 10 | 95 / 0 / 5 |
+| Interiores | 41 | 90 / 0 / 10 | 95 / 2 / 2 |
+| Coches | 86 | 93 / 0 / 7 | 100 / 0 / 0 |
+| Motos y bicis | 45 | 93 / 2 / 4 | 93 / 2 / 4 |
+| Aviones | 45 | 93 / 0 / 7 | 98 / 0 / 2 |
+| Barcos y trenes | 45 | 98 / 0 / 2 | 100 / 0 / 0 |
+| Ordenadores y servidores | 85 | 96 / 1 / 2 | 99 / 1 / 0 |
+| Periféricos y audio | 46 | 93 / 0 / 7 | 100 / 0 / 0 |
+| Componentes | 45 | 98 / 2 / 0 | 98 / 2 / 0 |
+| Cables y conectores | 45 | 93 / 0 / 7 | 98 / 2 / 0 |
+| Aparatos | 46 | 87 / 0 / 13 | 83 / 9 / 9 |
+| Juegos | 41 | 80 / 12 / 7 | 76 / 20 / 5 |
+| Consolas y mandos | 45 | 93 / 0 / 7 | 98 / 0 / 2 |
+| Capturas | 92 | 96 / 2 / 2 | 96 / 4 / 0 |
+| Memes | 63 | 98 / 0 / 2 | 100 / 0 / 0 |
+| Dibujos | 51 | 82 / 2 / 16 | 78 / 6 / 16 |
+| Papeles | 129 | 97 / 0 / 3 | 99 / 1 / 0 |
+| Apuntes | 42 | 100 / 0 / 0 | 100 / 0 / 0 |
+| Recibos | 46 | 100 / 0 / 0 | 100 / 0 / 0 |
+| Comida y bebida | 90 | 97 / 0 / 3 | 98 / 0 / 2 |
+| Herramientas | 50 | 84 / 6 / 10 | 92 / 0 / 8 |
+| Cajas y paquetes | 50 | 82 / 6 / 12 | 84 / 10 / 6 |
+| Otros objetos | 117 | 91 / 3 / 7 | 93 / 0 / 7 |
+
+Los dos modelos fallan más al distinguir un juego de una captura de pantalla, y con dibujos, cajas y aparatos sueltos. De 22 imágenes que no encajan en ningún tema, la rápida puso un 32 % en alguna carpeta y la precisa un 41 %.
 
 **Cómo leerlo.** El examen y el ajuste salen de colecciones públicas parecidas entre sí. Tus fotos personales serán más variadas y acertará menos. Lo que peor se le da son los objetos pequeños, los recortes y las imágenes que podrían ir a dos sitios.
 
@@ -73,12 +116,12 @@ La capa de temas se ajustó con imágenes públicas de licencia abierta. No se u
 
 ## English
 
-Everything runs on your computer's processor. Models ship inside the package, are verified by SHA-256 before use and cannot execute code.
+Everything runs on your computer, on the processor or a compatible AMD card, with the same results. Models ship inside the package, are verified by SHA-256 before use and cannot execute code.
 
 | Purpose | Model | Author | License |
 |---|---|---|---|
 | Topics, **fast AI** | Perception Encoder Core B/16 224 | Meta | Apache-2.0 |
-| Topics, **maximum precision AI** | SigLIP 2 So400m/14 384 | Google | Apache-2.0 |
+| Topics, **high accuracy AI** | SigLIP 2 So400m/14 384 | Google | Apache-2.0 |
 | Search by words | Perception Encoder text encoder | Meta | Apache-2.0 |
 | Text reading, only to detect documents | Tesseract `tessdata_fast`, Spanish and English | Tesseract OCR | Apache-2.0 |
 | People grouping, optional | YuNet and SFace | OpenCV Zoo | MIT and Apache-2.0 |
@@ -102,11 +145,54 @@ Test on **2,198 public images** set aside before any fitting. None of them were 
 |---|---:|---:|---:|
 | 1.0.1 AI (CLIP ViT-B/32) | 37.5% | 4.4% | 58.1% |
 | **2.0, fast AI** | **94.6%** | 1.1% | 4.3% |
-| **2.0, maximum precision AI** | **@@E1@@%** | @@E2@@% | @@E3@@% |
+| **2.0, high accuracy AI** | **95.9%** | 1.6% | 2.5% |
 
 Version 1.0.1 had 14 topics and 2.0 has 38 in 12 folders. Counting only the topics that already existed, 1.0.1 scored 42.4%.
 
-@@TABLA_EN@@
+**By topic.** Percentage in its folder / in another one / unsure. [Literal result](../pruebas/evidencia/examen-2-0.txt).
+
+| Topic | Images | Fast AI | High accuracy |
+|---|---:|---:|---:|
+| Dogs | 45 | 98 / 0 / 2 | 98 / 0 / 2 |
+| Cats | 39 | 97 / 0 / 3 | 97 / 0 / 3 |
+| Parrots | 45 | 100 / 0 / 0 | 100 / 0 / 0 |
+| Other birds | 49 | 100 / 0 / 0 | 98 / 0 / 2 |
+| Other animals | 48 | 98 / 2 / 0 | 96 / 2 / 2 |
+| Faces and portraits | 48 | 100 / 0 / 0 | 100 / 0 / 0 |
+| Groups and parties | 141 | 100 / 0 / 0 | 99 / 0 / 1 |
+| Mountains | 29 | 97 / 0 / 3 | 97 / 0 / 3 |
+| Beach and sea | 42 | 95 / 0 / 5 | 98 / 0 / 2 |
+| Clouds and sky | 87 | 97 / 2 / 1 | 97 / 1 / 2 |
+| Flowers and plants | 42 | 100 / 0 / 0 | 100 / 0 / 0 |
+| Nature and travel | 78 | 91 / 1 / 8 | 96 / 0 / 4 |
+| Astrophotography | 45 | 96 / 2 / 2 | 98 / 0 / 2 |
+| Rockets | 45 | 98 / 0 / 2 | 89 / 2 / 9 |
+| Telescopes | 6 | 67 / 0 / 33 | 83 / 17 / 0 |
+| Streets and buildings | 42 | 90 / 0 / 10 | 95 / 0 / 5 |
+| Indoors | 41 | 90 / 0 / 10 | 95 / 2 / 2 |
+| Cars | 86 | 93 / 0 / 7 | 100 / 0 / 0 |
+| Motorbikes and bikes | 45 | 93 / 2 / 4 | 93 / 2 / 4 |
+| Planes | 45 | 93 / 0 / 7 | 98 / 0 / 2 |
+| Boats and trains | 45 | 98 / 0 / 2 | 100 / 0 / 0 |
+| Computers and servers | 85 | 96 / 1 / 2 | 99 / 1 / 0 |
+| Peripherals and audio | 46 | 93 / 0 / 7 | 100 / 0 / 0 |
+| Components | 45 | 98 / 2 / 0 | 98 / 2 / 0 |
+| Cables and connectors | 45 | 93 / 0 / 7 | 98 / 2 / 0 |
+| Devices | 46 | 87 / 0 / 13 | 83 / 9 / 9 |
+| Games | 41 | 80 / 12 / 7 | 76 / 20 / 5 |
+| Consoles and controllers | 45 | 93 / 0 / 7 | 98 / 0 / 2 |
+| Screenshots | 92 | 96 / 2 / 2 | 96 / 4 / 0 |
+| Memes | 63 | 98 / 0 / 2 | 100 / 0 / 0 |
+| Drawings | 51 | 82 / 2 / 16 | 78 / 6 / 16 |
+| Papers | 129 | 97 / 0 / 3 | 99 / 1 / 0 |
+| Notes | 42 | 100 / 0 / 0 | 100 / 0 / 0 |
+| Receipts | 46 | 100 / 0 / 0 | 100 / 0 / 0 |
+| Food and drink | 90 | 97 / 0 / 3 | 98 / 0 / 2 |
+| Tools | 50 | 84 / 6 / 10 | 92 / 0 / 8 |
+| Boxes and parcels | 50 | 82 / 6 / 12 | 84 / 10 / 6 |
+| Other objects | 117 | 91 / 3 / 7 | 93 / 0 / 7 |
+
+Both models fail most when telling a game from a screenshot, and with drawings, boxes and single appliances. Of 22 images that fit no topic, the fast model filed 32% in some folder and the accurate one 41%.
 
 **How to read this.** Fitting and test images come from similar public collections. Personal photos are more varied, so expect a lower score. Small objects, crops and images that could fit two topics are the weakest cases.
 

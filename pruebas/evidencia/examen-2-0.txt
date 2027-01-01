@@ -1,0 +1,47 @@
+Examen de la IA 2.0. 2.198 imágenes públicas apartadas antes de ajustar nada.
+Exam of the 2.0 AI. 2,198 public images set aside before any fitting.
+
+rapida   con tema 2176 · bien 94.6 · mal 1.1 · dudosa o sin tema 4.3 · umbral 0.57 · tema exacto entre las colocadas 97.4
+rapida   sin tema 22 · colocadas en alguna carpeta 31.8
+precisa  con tema 2176 · bien 95.9 · mal 1.6 · dudosa o sin tema 2.5 · umbral 0.51 · tema exacto entre las colocadas 97.4
+precisa  sin tema 22 · colocadas en alguna carpeta 40.9
+
+Tema | imágenes | rápida bien/mal/duda | precisa bien/mal/duda
+Perros | 45 | 98/0/2 | 98/0/2
+Gatos | 39 | 97/0/3 | 97/0/3
+Loros | 45 | 100/0/0 | 100/0/0
+Otras aves | 49 | 100/0/0 | 98/0/2
+Otros animales | 48 | 98/2/0 | 96/2/2
+Caras y retratos | 48 | 100/0/0 | 100/0/0
+Grupos y fiestas | 141 | 100/0/0 | 99/0/1
+Montaña | 29 | 97/0/3 | 97/0/3
+Playa y mar | 42 | 95/0/5 | 98/0/2
+Nubes y cielo | 87 | 97/2/1 | 97/1/2
+Flores y plantas | 42 | 100/0/0 | 100/0/0
+Naturaleza y viajes | 78 | 91/1/8 | 96/0/4
+Astrofotografía | 45 | 96/2/2 | 98/0/2
+Cohetes | 45 | 98/0/2 | 89/2/9
+Telescopios | 6 | 67/0/33 | 83/17/0
+Calles y edificios | 42 | 90/0/10 | 95/0/5
+Interiores | 41 | 90/0/10 | 95/2/2
+Coches | 86 | 93/0/7 | 100/0/0
+Motos y bicis | 45 | 93/2/4 | 93/2/4
+Aviones | 45 | 93/0/7 | 98/0/2
+Barcos y trenes | 45 | 98/0/2 | 100/0/0
+Ordenadores y servidores | 85 | 96/1/2 | 99/1/0
+Periféricos y audio | 46 | 93/0/7 | 100/0/0
+Componentes | 45 | 98/2/0 | 98/2/0
+Cables y conectores | 45 | 93/0/7 | 98/2/0
+Aparatos | 46 | 87/0/13 | 83/9/9
+Juegos | 41 | 80/12/7 | 76/20/5
+Consolas y mandos | 45 | 93/0/7 | 98/0/2
+Capturas | 92 | 96/2/2 | 96/4/0
+Memes | 63 | 98/0/2 | 100/0/0
+Dibujos | 51 | 82/2/16 | 78/6/16
+Papeles | 129 | 97/0/3 | 99/1/0
+Apuntes | 42 | 100/0/0 | 100/0/0
+Recibos | 46 | 100/0/0 | 100/0/0
+Comida y bebida | 90 | 97/0/3 | 98/0/2
+Herramientas | 50 | 84/6/10 | 92/0/8
+Cajas y paquetes | 50 | 82/6/12 | 84/10/6
+Otros objetos | 117 | 91/3/7 | 93/0/7

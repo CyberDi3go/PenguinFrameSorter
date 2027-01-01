@@ -48,7 +48,7 @@ def pruebas():
         assert np.array_equal(leer("x"),a)
         falla(KeyError,leer,"y")
         # Un archivo distinto del oficial no se convierte.
-        falla(ValueError,pesos.convertir,"rapido.onnx",p,d/"salida.onnx")
+        falla(ValueError,pesos.convertir,"preciso.onnx",p,d/"salida.onnx")
         assert not (d/"salida.onnx").exists()
     assert pesos.entero(300)==b"\xac\x02" and pesos.entero(-1)==b"\xff"*9+b"\x01"
     def red():

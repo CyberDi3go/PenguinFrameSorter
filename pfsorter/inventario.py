@@ -8,7 +8,7 @@ import sqlite3
 import time
 from base import *
 from formatos import extension,detectar,IMAGENES,VIDEOS,RAW,AUX,DOCUMENTOS
-from conceptos import VERSION,PERFILES,ERRORES_SEGUIDOS
+from conceptos import VERSION,PERFILES,ERRORES_SEGUIDOS,SIN_TARJETA
 from rutas import excluida
 from temas import PROTEGEN
 
@@ -66,6 +66,8 @@ def nombre_ordenado(p):
     return a,carpeta,base,ext
 
 class Inventario:
+    # Si la persona deja usar la tarjeta gráfica. Nunca cambia un resultado.
+    grafica=False
     releer=frozenset()
 
     def ruta_fd(self,r):
@@ -290,11 +292,15 @@ class Inventario:
                 yield
             self.confirmar()
 
-    def solicitar(self,fd,r,accion="analizar",lado=None,t=0):
+    def solicitar(self,fd,r,accion="analizar",lado=None,t=0,suelta=False):
         c=PERFILES[self.opciones["perfil"]]
-        return ipc(pedir(self.medios,"medio",fd=fd,accion=accion,t=t,lado=lado or c["lado"],
+        d=pedir(self.medios,"medio",fd=fd,accion=accion,t=t,lado=lado or c["lado"],
               tipo=r["tipo"],formato=r["formato"],mb=c["mb"],muestras=c["muestras"],
-              refinar=c["refinar"],ocr=self.opciones["ocr"],caras=False))
+              refinar=c["refinar"],ocr=self.opciones["ocr"] and not suelta,caras=False,
+              clave=self.clave_palabras().hex() if accion=="analizar" and not self.memoria and not suelta else "")
+        # Solo informa. Los resultados no dependen de quién calcule.
+        self.motor.update(grafica=d.get("grafica",""),codigo=d.get("codigo",0))
+        return ipc(d)
 
     def leer_medio(self,fd,r,accion="meta",lado=None,t=0):
         with self.solicitar(fd,r,accion,lado,t) as canal:
@@ -364,7 +370,8 @@ class Inventario:
 
     def preparar_motor(self):
         self.fase("Comprobando motores locales")
-        enviar(self.medios,dict(op="cargar",caras=self.opciones["caras"],modelo=self.opciones["modelo"]))
+        enviar(self.medios,dict(op="cargar",caras=self.opciones["caras"],modelo=self.opciones["modelo"],
+                                grafica=self.grafica))
         # La primera inferencia usa un patrón sintético. Se puede consultar el
         # progreso mientras se prepara. No dejar una respuesta para otro perfil.
         try:
@@ -470,6 +477,7 @@ class Inventario:
                     self.avance["video" if r["tipo"]=="video" else "ia"]+=self.reloj()-ini
                     self.avance["n_"+r["tipo"]]+=1
                     self.avance["fotogramas"]+=len(resultado.get("momentos",[]))
+                    self.anotar_busca(g,resultado)
                     self.sql("INSERT OR REPLACE INTO resultados VALUES(?,?,?)",(g,self.version,self.cod(resultado)))
                     self.aplicar_resultado(g,resultado)
                     self.avance["hechos"]+=1
@@ -497,7 +505,8 @@ class Inventario:
             WHERE g.estado='PENDIENTE' GROUP BY r.tipo"""))
         t={k:a[k] for k in ("lectura","bytes","ia","video","n_foto","n_video","fotogramas","reusados","parciales","rss")}
         t.update(segundos=self.reloj()-self.inicio,visual=self.tiempo_visual,muestra=muestra,
-                 procesos=self.opciones["procesos"],motor="CPU",modelo=self.opciones["modelo"],
+                 procesos=self.opciones["procesos"],
+                 motor="GPU" if self.motor.get("grafica","") not in SIN_TARJETA else "CPU",modelo=self.opciones["modelo"],
                  perfil=self.opciones["perfil"],resto=resto,estimacion={},diversidad=self.diversidad)
         # Se mide la concurrencia efectiva en vez de dividir por hilos teóricos.
         # Es carga visual estimada. Una relectura y verificación se miden aparte.

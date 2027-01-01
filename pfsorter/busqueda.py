@@ -21,12 +21,12 @@ from rutas import excluida
 PAGINA=12
 FICHAS=128<<20
 MAX_RUTAS=300000
-DIM=1024
+DIM=1152
 PASO=DIM*2
 TIPOS=("","foto","video")
 # A review aid on a relative similarity scale. Never a probability or a
 # decision about the original. Broader results are always available.
-CERCA=.08
+CERCA=.065
 
 def puntuar(datos,consulta):
     """Relative cosine score for each sampled frame. Retain the best moment."""

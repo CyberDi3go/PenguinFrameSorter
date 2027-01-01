@@ -1,12 +1,19 @@
 {
-  "bpe.gz": {
-    "proveedor": "OpenAI",
-    "nombre": "Vocabulario de CLIP",
-    "version": "16e6",
-    "licencia": "MIT",
-    "origen": "https://openaipublic.azureedge.net/clip/bpe_simple_vocab_16e6.txt.gz",
-    "git_blob": "7b5088a527f720063f044eb928eee315f63b2fc0",
-    "sha256": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a"
+  "charla-ojos.gguf": {
+    "proveedor": "Alibaba Cloud, Qwen",
+    "nombre": "Qwen3-VL 4B Instruct, imagen",
+    "version": "Qwen3-VL-4B-Instruct-GGUF",
+    "licencia": "Apache-2.0",
+    "origen": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/1cd86afb9a95c410a6038ab3b40d8b578c892266/mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf",
+    "sha256": "30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d"
+  },
+  "charla.gguf": {
+    "proveedor": "Alibaba Cloud, Qwen",
+    "nombre": "Qwen3-VL 4B Instruct",
+    "version": "Qwen3-VL-4B-Instruct-GGUF",
+    "licencia": "Apache-2.0",
+    "origen": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/1cd86afb9a95c410a6038ab3b40d8b578c892266/Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+    "sha256": "66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a"
   },
   "eng.traineddata": {
     "proveedor": "Tesseract OCR",
@@ -17,6 +24,34 @@
     "git_blob": "bbef4675053b5b468cdb477053e28b1c698ba08e",
     "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
   },
+  "preciso-fichas.q8": {
+    "proveedor": "Google",
+    "nombre": "SigLIP 2 So400m/14 384",
+    "version": "siglip2-so400m-patch14-384",
+    "licencia": "Apache-2.0",
+    "origen": "https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/e8e487298228002f3d8a82e0cd5c8ea9c567f57f/model.safetensors",
+    "sha256_original": "9f4f4a49f908ef0c979bce8ff5a5c0e88882dc6c5dc4304387cbbd152558e2c2",
+    "conversion": "util/pesos.py",
+    "sha256": "f564fd75566fc2a6a74c8b756014e6729522b0405d9d5f70733ed188224fda7a"
+  },
+  "preciso-palabras.model": {
+    "proveedor": "Google",
+    "nombre": "Vocabulario de SigLIP 2",
+    "version": "siglip2-so400m-patch14-384",
+    "licencia": "Apache-2.0",
+    "origen": "https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/e8e487298228002f3d8a82e0cd5c8ea9c567f57f/tokenizer.model",
+    "sha256": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2"
+  },
+  "preciso-texto.onnx": {
+    "proveedor": "Google",
+    "nombre": "SigLIP 2 So400m/14 384",
+    "version": "siglip2-so400m-patch14-384",
+    "licencia": "Apache-2.0",
+    "origen": "https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/e8e487298228002f3d8a82e0cd5c8ea9c567f57f/model.safetensors",
+    "sha256_original": "9f4f4a49f908ef0c979bce8ff5a5c0e88882dc6c5dc4304387cbbd152558e2c2",
+    "conversion": "util/pesos.py",
+    "sha256": "f2a60329e6f9439b0a111b9bbbbedb0953cdd5f94747bd2216de651870b3f567"
+  },
   "preciso.onnx": {
     "proveedor": "Google",
     "nombre": "SigLIP 2 So400m/14 384",
@@ -26,36 +61,6 @@
     "sha256_original": "9f4f4a49f908ef0c979bce8ff5a5c0e88882dc6c5dc4304387cbbd152558e2c2",
     "conversion": "util/pesos.py",
     "sha256": "0b8e040c9e6e30880075e68225ed333de922a3b2c4153d6f0a1608f9d7e005f3"
-  },
-  "rapido-fichas.f16": {
-    "proveedor": "Meta",
-    "nombre": "Perception Encoder Core B/16",
-    "version": "PE-Core-B16-224",
-    "licencia": "Apache-2.0",
-    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/a16450b46fef32363459920c2685a1b4ef13dcd9/PE-Core-B16-224.pt",
-    "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
-    "conversion": "util/pesos.py",
-    "sha256": "a9c785daacb64cbd7db71781f1e6b9a2141e48d976a27902d3b483daee9c84ab"
-  },
-  "rapido-texto.onnx": {
-    "proveedor": "Meta",
-    "nombre": "Perception Encoder Core B/16",
-    "version": "PE-Core-B16-224",
-    "licencia": "Apache-2.0",
-    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/a16450b46fef32363459920c2685a1b4ef13dcd9/PE-Core-B16-224.pt",
-    "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
-    "conversion": "util/pesos.py",
-    "sha256": "626c1288ec12619c5633abe2b44227aa4f061f7daa20e5400ab73b2b0bcde375"
-  },
-  "rapido.onnx": {
-    "proveedor": "Meta",
-    "nombre": "Perception Encoder Core B/16",
-    "version": "PE-Core-B16-224",
-    "licencia": "Apache-2.0",
-    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/a16450b46fef32363459920c2685a1b4ef13dcd9/PE-Core-B16-224.pt",
-    "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
-    "conversion": "util/pesos.py",
-    "sha256": "280431c5b809d27697725f93b4be3768b3d1d7b5cf00e6ac0023e9268ec0a0d6"
   },
   "sface.onnx": {
     "proveedor": "OpenCV Zoo",

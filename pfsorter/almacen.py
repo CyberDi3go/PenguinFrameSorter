@@ -118,6 +118,12 @@ CREATE INDEX IF NOT EXISTS dc_grupo ON decisiones_cara(gid);
 CREATE INDEX IF NOT EXISTS r_carpeta ON rutas(carpeta,activo);
 CREATE INDEX IF NOT EXISTS r_exacto ON rutas(raiz,activo);
 """
+# Lo que no tienen los catálogos anteriores. Los datos para buscar con palabras.
+# El diario de «Ordenar esta carpeta» permite devolver cada archivo a su sitio.
+ESQUEMA_BUSCA="""CREATE TABLE IF NOT EXISTS busca(gid TEXT PRIMARY KEY, dato BLOB NOT NULL) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS orden(n INTEGER PRIMARY KEY,lote INT,de BLOB,a BLOB,estado TEXT);
+"""
+ESQUEMA_PREVIO,ESQUEMA=ESQUEMA,ESQUEMA+ESQUEMA_BUSCA
 
 def restringir(db):
     """Solo las funciones utilizadas por el catálogo. También al reabrir una base."""
@@ -136,16 +142,24 @@ def restringir(db):
     comprobar(db.getlimit(sqlite3.SQLITE_LIMIT_ATTACHED)==0)
 
 def comprobar_esquema(db):
-    """Contrastar antes de aplicar cambios. La versión publicada no realiza migraciones."""
+    """Contrastar antes de aplicar cambios. Devuelve si falta la tabla de búsqueda.
+
+    The only accepted difference is a catalogue written before that table
+    existed. Anything else is refused without changing the file.
+    """
     def estructura(d):
         return [tuple(r) for r in d.execute(
             """SELECT type,substr(name,1,128),substr(tbl_name,1,128),substr(sql,1,4096)
                FROM main.sqlite_schema ORDER BY type,name LIMIT 128""")]
-    with contextlib.closing(sqlite3.connect(":memory:")) as patron:
-        restringir(patron)
-        patron.executescript(ESQUEMA)
-        esperado=estructura(patron)
-        comprobar(0<len(esperado)<128 and estructura(db)==esperado,"CATALOGO")
+    actual=estructura(db)
+    for esquema in (ESQUEMA,ESQUEMA_PREVIO):
+        with contextlib.closing(sqlite3.connect(":memory:")) as patron:
+            restringir(patron)
+            patron.executescript(esquema)
+            esperado=estructura(patron)
+            if 0<len(esperado)<128 and actual==esperado:
+                return esquema is ESQUEMA_PREVIO
+    raise Fallo("CATALOGO")
 
 def seguro(t,carpeta=False):
     comprobar(t.st_uid==os.getuid() and t.st_mode&0o077==0 and
@@ -227,8 +241,7 @@ class Almacen:
         else:
             nuevo=self.abrir_archivo()
         restringir(self.db)
-        if not nuevo:
-            comprobar_esquema(self.db)
+        antiguo=not nuevo and comprobar_esquema(self.db)
         self.db.row_factory=sqlite3.Row
         self.sql=self.db.execute
         self.db.executescript("""PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY;
@@ -262,6 +275,9 @@ class Almacen:
             if previo!=origen:
                 comprobar(misma_carpeta(previo,origen),"CATALOGO")
                 self.guardar("origen",origen)
+            if antiguo:
+                for orden in ESQUEMA_BUSCA.splitlines():
+                    self.sql(orden)
             self.renovar_temas()
         self.cod=self.cofre.codificar
         self.leer=self.cofre.leer

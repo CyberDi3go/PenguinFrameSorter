@@ -1,0 +1,696 @@
+"""El asistente entiende una petición escrita y la convierte en una orden.
+
+ES · El modelo de lenguaje solo propone. Su respuesta sale con una forma fija y
+aquí se descarta todo lo que no esté de verdad en la petición: una carpeta, un
+nombre, una fecha o un tipo que nadie ha escrito. Nada se aplica desde aquí.
+EN · The language model only proposes. Its answer has a fixed shape and anything
+that is not really in the request is dropped here: a folder, a name, a date or a
+type nobody wrote. Nothing is applied from here.
+"""
+import calendar
+import datetime
+import json
+import re
+import unicodedata
+
+ORDENES=("ver","contar","mover","quitar","apartar","conservar","desmarcar","deshacer","mirar","parecidas",
+         "misma_persona","llamar","copiar","hablar")
+# Necesitan una o más fotos elegidas.
+CON_FOTOS=("mirar","parecidas","misma_persona","llamar")
+AMBITOS=("todas","estas","elegidas")
+CALIDADES={"borrosa":"Borrosa","oscura":"Oscuras","pequeña":"Resolución baja","baja":"Baja calidad"}
+TOPE=400
+# Todos los campos de una orden y su valor cuando nadie dice nada.
+VACIA=dict(orden="hablar",fotos="todas",busca="",sin="",texto="",carpeta="",destino="",persona="",tipo="",
+           desde="",hasta="",calidad="",cuantas=0)
+
+GUIA="""Eres el asistente de una aplicación que ordena fotos y vídeos en carpetas. Convierte la petición en una orden JSON. La persona puede escribir en español o en inglés, con faltas o de forma coloquial. Escribe solo los campos que la petición menciona.
+
+"orden":
+- ver: enseñar, abrir, buscar o encontrar fotos, o preguntar dónde están.
+- contar: decir cuántas hay.
+- mover: llevar fotos a una carpeta, corregir su carpeta o crear una carpeta con ellas.
+- quitar: sacarlas de su carpeta o decir que no son de ahí, sin nombrar otra.
+- apartar: borrar, eliminar, tirar o descartar.
+- conservar: marcarlas como buenas o favoritas.
+- desmarcar: quitar esa marca.
+- deshacer: anular el último cambio, dejarlo como estaba, decir que ha sido un error.
+- mirar: preguntar por lo que se ve en la foto elegida.
+- parecidas: buscar otras fotos parecidas a la elegida, o con el mismo objeto o lugar.
+- misma_persona: buscar más fotos de la persona que sale en la elegida.
+- llamar: decir cómo se llama la persona de la foto elegida. El nombre va en "destino".
+- copiar: ordenar de verdad los archivos en carpetas del disco, o exportar una copia ordenada a otro disco o carpeta del equipo.
+- hablar: saludos, agradecimientos, preguntas sobre la aplicación o algo que no sea de fotos.
+
+"fotos": todas (toda la colección, lo normal al buscar), estas (las que hay en pantalla: estas, esas, las de aquí, de estas solo…) o elegidas (las que ha elegido o adjuntado).
+"busca": lo que se tiene que ver en la foto, con las palabras de la persona. Nunca fechas, nombres de personas, carpetas ni si es foto o vídeo.
+"sin": lo que no debe verse.
+"texto": palabras que están escritas dentro de la foto, cuando pide fotos o documentos donde ponga o diga algo.
+"carpeta": carpeta en la que mirar, solo si la nombra. «En la playa» o «de noche» no son carpetas, van en "busca".
+"destino": carpeta a la que van, con mover. Si no está en la lista, el nombre nuevo.
+"persona": nombre de la persona que sale.
+"tipo": video o foto, solo si pide uno de los dos en concreto.
+"desde" y "hasta": AAAA-MM-DD, solo si dice una fecha.
+"calidad": borrosa, oscura, pequeña (poca resolución) o baja (mala calidad, poco detalle, que se ven mal).
+"cuantas": máximo de fotos, si dice un número."""
+
+EJEMPLOS=(
+ ("","busca gatos en el sofá",dict(orden="ver",fotos="todas",busca="gatos en el sofá")),
+ ("","abre la carpeta de coches",dict(orden="ver",fotos="todas",carpeta="Coches")),
+ ("","cuántos vídeos tengo de conciertos",dict(orden="contar",fotos="todas",busca="conciertos",tipo="video")),
+ ("","fotos de julio de 2021 en la montaña",dict(orden="ver",fotos="todas",busca="montaña",desde="2021-07-01",hasta="2021-07-31")),
+ ("","las fotos de Pablo con bici",dict(orden="ver",fotos="todas",busca="bici",persona="Pablo")),
+ ("","pasa las fotos de martillos a Herramientas",dict(orden="mover",fotos="todas",busca="martillos",destino="Herramientas")),
+ ("En pantalla hay 24 fotos.","de estas solo las que salga un árbol",dict(orden="ver",fotos="estas",busca="árbol")),
+ ("En pantalla hay 24 fotos.","haz una carpeta nueva con ellas que se llame Viaje a Roma",dict(orden="mover",fotos="estas",destino="Viaje a Roma")),
+ ("En pantalla hay 24 fotos. Ha elegido 1.","esta es de aviones",dict(orden="mover",fotos="elegidas",destino="Aviones")),
+ ("En pantalla hay 24 fotos. Ha elegido 1.","esto no va aquí",dict(orden="quitar",fotos="elegidas")),
+ ("En pantalla hay 24 fotos. Ha elegido 1.","de qué color es la puerta?",dict(orden="mirar",fotos="elegidas")),
+ ("En pantalla hay 24 fotos. Ha elegido 1.","dónde más sale este señor",dict(orden="misma_persona",fotos="elegidas")),
+ ("En pantalla hay 24 fotos. Ha elegido 1.","es mi primo Juan",dict(orden="llamar",fotos="elegidas",destino="Juan")),
+ ("","sácame los vídeos del barco",dict(orden="ver",fotos="todas",busca="barco",tipo="video")),
+ ("","ponme las de antes de 2012",dict(orden="ver",fotos="todas",hasta="2011-12-31")),
+ ("","tira todas las que estén movidas",dict(orden="apartar",fotos="todas",calidad="borrosa")),
+ ("","fotos de pájaros con poca calidad",dict(orden="ver",fotos="todas",busca="pájaros",calidad="baja")),
+ ("","documentos donde ponga garantía",dict(orden="ver",fotos="todas",texto="garantía")),
+ ("","un vídeo en el que se vea una bici roja",dict(orden="ver",fotos="todas",busca="bici roja",tipo="video")),
+ ("","las que salgan sillas muévelas a una carpeta llamada Muebles",dict(orden="mover",fotos="todas",busca="sillas",destino="Muebles")),
+ ("En pantalla hay 24 fotos. Ha elegido 1.","cuántos platos hay?",dict(orden="mirar",fotos="elegidas")),
+ ("En pantalla hay 24 fotos. Ha elegido 1.","busca más de este jarrón",dict(orden="parecidas",fotos="elegidas")),
+ ("En pantalla hay 24 fotos. Ha elegido 6.","de estas aparta las que estén borrosas",dict(orden="apartar",fotos="elegidas",calidad="borrosa")),
+ ("","uy, no quería hacer eso",dict(orden="deshacer")),
+ ("","buenas tardes",dict(orden="hablar")),
+)
+
+def simple(s):
+    s="".join(c for c in unicodedata.normalize("NFD",s.casefold()) if not unicodedata.combining(c))
+    return " ".join(re.findall(r"\w+",s))
+
+def compacto(d):
+    return json.dumps(d,ensure_ascii=False,separators=(",",":"))
+
+def situacion(pantalla,elegidas):
+    partes=[]
+    if pantalla:
+        partes.append("En pantalla hay "+str(pantalla)+(" foto." if pantalla==1 else " fotos."))
+    if elegidas:
+        partes.append("Ha elegido "+str(elegidas)+".")
+    return " ".join(partes)
+
+def _lista(valores):
+    return " | ".join('"\\"'+v+'\\""' for v in valores)
+
+def _admisible(nombre):
+    """Un nombre con signos de la gramática no entra en ella. Se busca por palabras."""
+    return bool(nombre) and not re.search(r'["\\\x00-\x1f\x7f]',nombre)
+
+def gramatica(carpetas,gente):
+    """La red no puede escribir otra cosa. Las carpetas y nombres salen de listas."""
+    gente=[n for n in gente if _admisible(n)]
+    campos=[("busca","texto"),("sin","texto"),("texto","texto"),("carpeta","carpeta"),("destino","texto")]
+    if gente:
+        campos.append(("persona","persona"))
+    campos+=[("tipo","tipo"),("desde","fecha"),("hasta","fecha"),("calidad","calidad"),("cuantas","numero")]
+    r=['root ::= "{\\"orden\\":" orden ( ",\\"fotos\\":" fotos )?'+
+       "".join(' ( ",\\"'+k+'\\":" '+v+" )?" for k,v in campos)+' "}"']
+    r.append("orden ::= "+_lista(ORDENES))
+    r.append("fotos ::= "+_lista(AMBITOS))
+    r.append("carpeta ::= "+_lista([n for n in carpetas if _admisible(n)]))
+    if gente:
+        r.append("persona ::= "+_lista(gente))
+    r.append("tipo ::= "+_lista(("foto","video")))
+    r.append("calidad ::= "+_lista(CALIDADES))
+    r.append(r'''fecha ::= "\"" [12] [0-9] [0-9] [0-9] "-" [01] [0-9] "-" [0-3] [0-9] "\""
+numero ::= [1-9] [0-9]{0,3}
+texto ::= "\"" letra{1,80} "\""
+letra ::= [^"\\\x00-\x1f\x7f]''')
+    return "\n".join(r)+"\n"
+
+# La respuesta libre, para describir una foto o conversar.
+GRAMATICA_LIBRE=r'''root ::= primera letra{1,900}
+primera ::= [^\x00-\x20\x7f{}"[`]
+letra ::= [^\x00-\x1f\x7f{}`]
+'''
+
+def instrucciones(carpetas,gente,hoy):
+    """Partes fijas de la conversación: [(texto, es_control)]."""
+    lista=", ".join(n for n in carpetas if _admisible(n))
+    texto=GUIA+"\n\nHoy es "+hoy+".\nCarpetas: "+lista+"."
+    gente=[n for n in gente if _admisible(n)][:200]
+    if gente:
+        texto+="\nPersonas: "+", ".join(gente)+"."
+    partes=[("<|im_start|>system\n",True),(texto,False),("<|im_end|>\n",True)]
+    for caso,frase,orden in EJEMPLOS:
+        partes+=turno(caso,frase)
+        partes+=[(compacto(orden),False),("<|im_end|>\n",True)]
+    return partes
+
+def turnos(antes,caso,frase):
+    """La petición nueva, con la anterior delante para entender «¿y de gatos?»."""
+    r=[]
+    for anterior,orden in antes[-1:]:
+        r+=[*turno("",anterior),(compacto(orden),False),("<|im_end|>\n",True)]
+    return r+turno(caso,frase)
+
+SOBRE="""Esta vez contesta con palabras, en {0}, con una o dos frases cortas y claras, sin JSON ni listas. \
+No inventes: si no lo sabes, dilo. La aplicación se llama Penguin Frame Sorter. Ordena fotos y vídeos por temas en este \
+ordenador, sin internet, y nunca borra ninguna foto. El botón Ordenar mueve cada foto a la carpeta de su tema, o crea copias \
+ordenadas en otro sitio, siempre con un resumen antes y con vuelta atrás. Aquí se le puede pedir que busque, cuente, mueva \
+de carpeta, aparte, encuentre fotos parecidas o de una persona, responda sobre una foto elegida, deshaga un cambio o \
+prepare la copia ordenada. No sabe de otras cosas, como el tiempo o las noticias."""
+MIRAR="""Mira la foto y contesta a la pregunta con palabras, en {0}, en una o dos frases, sin JSON. Di solo lo que se ve. \
+Si no se distingue, dilo."""
+
+def libre(frase,ingles,foto=None):
+    """Una respuesta con palabras. Con foto, sobre lo que se ve en ella."""
+    texto=(MIRAR if foto else SOBRE).format("inglés" if ingles else "español")
+    r=[("<|im_start|>user\n",True)]
+    if foto:
+        r.append(foto)
+    return r+[("\n"+texto+"\n\n"+frase,False),("<|im_end|>\n<|im_start|>assistant\n",True)]
+
+def turno(caso,frase):
+    return [("<|im_start|>user\n",True),((caso+"\n" if caso else "")+frase,False),
+            ("<|im_end|>\n<|im_start|>assistant\n",True)]
+
+# Comprobaciones ------------------------------------------------------------
+_MESES=("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",
+        "january february march april may june july august september october november december")
+_TIEMPO=set((" ".join(_MESES)+""" setiembre ene feb mar abr jun jul ago sep sept oct nov dic hoy ayer anteayer semana
+   mes ano anos verano invierno otono primavera navidad navidades today yesterday week month year years summer winter
+   autumn fall spring christmas""").split())
+_VIDEO=set("video videos clip clips pelicula peliculas grabacion grabaciones movie movies".split())
+_FOTO=set("foto fotos fotografia fotografias imagen imagenes photo photos picture pictures image images".split())
+_CALIDAD={"borrosa":"borros desenfoc movid nitid blur unsharp focus",
+          "oscura":"oscur subexpues dark underexp","pequeña":"resolucion pixel low","baja":""}
+_ESTAS=set("""estas estos esas esos ellas ellos las los aqui pantalla resultados encontradas todas todos these those
+   them here results""".split())
+_ESTA=set("esta este esto esa ese eso la lo elegida elegidas seleccionada seleccionadas adjunta this that it selected".split())
+_RELLENO=set("""foto fotos fotografia fotografias imagen imagenes video videos la el las los de del en un una unos unas
+   mi mis todas todos todo que con y photo photos picture pictures image images the of in my all a carpeta folder tema""".split())
+
+def palabras(texto):
+    """Palabras de un texto leído o pedido, sin acentos, plurales ni letras sueltas."""
+    return {_singular(p) for p in simple(texto).split() if 2<=len(p)<=40}
+
+def esenciales(texto):
+    """«Las facturas de la luz» sin «las», «de» ni «la», si queda algo."""
+    return " ".join(p for p in simple(texto).split() if p not in _ARTICULOS) or texto
+
+_ARTICULOS=set("el la los las lo un una unos unas de del al a en y o e u con por para que the an of in and or to for on with".split())
+
+def _singular(p):
+    if len(p)>4 and p.endswith("es") and p[-3] not in "aeiou":
+        return p[:-2]
+    return p[:-1] if len(p)>3 and p.endswith("s") else p
+
+def _raices(s):
+    return [_singular(p) for p in simple(s).split()]
+
+def nombrada(frase,nombre):
+    """El nombre está en la frase, también en singular o sin sus palabras cortas."""
+    f=_raices(frase)
+    n=_raices(nombre)
+    if not n:
+        return False
+    if any(f[i:i+len(n)]==n for i in range(len(f)-len(n)+1)):
+        return True
+    largas=[p for p in n if len(p)>3 and p not in ("otro","otra","other")]
+    return bool(largas) and largas[0] in f and not simple(nombre).startswith(("otro","otra","other"))
+
+def carpeta_de(texto,carpetas):
+    """Carpeta cuyo nombre es justo este texto, sin artículos ni «fotos de»."""
+    t=[_singular(p) for p in simple(texto).split() if p not in _RELLENO]
+    for n in carpetas:
+        if t and t==[_singular(p) for p in simple(n).split() if p not in _RELLENO]:
+            return n
+    return ""
+
+# Palabras de uso común para cada tema. Las primeras nombran el tema entero y las
+# segundas solo una parte, que además se tiene que ver en la foto.
+_CONCEPTOS={
+ 5:("ordenador|computadora|computador|pc|servidor|computer|server|ordenador y servidor|equipo informatico",
+    "portatil|laptop|notebook|torre|sobremesa|desktop|rack|macbook|servidor en rack"),
+ 255:("componente|componente de ordenador|componente de pc|componente informatico|pieza de ordenador|pieza de pc|hardware|component|computer component|computer part|pc part",
+    "placa base|placa madre|motherboard|tarjeta grafica|grafica|gpu|graphic card|video card|procesador|cpu|processor|memoria ram|ram|disco duro|hard drive|ssd|fuente de alimentacion|power supply|ventilador|circuito|placa electronica|circuit board|chip"),
+ 254:("cable|conector|cable y conector|cableado|connector|wire|wiring","enchufe|regleta|plug|cable de red|cable usb|usb cable|ethernet|hdmi|latiguillo"),
+ 251:("periferico|periferico y audio|peripheral","teclado|keyboard|raton|mouse|auricular|casco|headphone|headset|altavoz|speaker|microfono|microphone|webcam"),
+ 253:("aparato|aparato electronico|dispositivo electronico|electronica|gadget|device|electronic device|electronic",
+    "movil|telefono|telefono movil|phone|smartphone|tablet|impresora|printer|television|televisor|tele|tv|camara|camera|reloj|watch|radio|router|microonda|microwave|nevera|lavadora"),
+ 6:("videojuego|juego|partida|videogame|video game|gameplay|game",""),
+ 252:("consola|mando|mando de consola|consola y mando|controller|gamepad|game controller|game console",
+    "playstation|xbox|nintendo|game boy|joystick"),
+ 12:("perro|dog|puppy|cachorro|perrito",""),
+ 221:("gato|cat|kitten|gatito",""),
+ 13:("loro|parrot|guacamayo|macaw|periquito|cacatua|papagayo|cotorra","guacamayo azul|cacatua blanca"),
+ 14:("otra ave","aguila|eagle|gaviota|seagull|pato|duck|paloma|pigeon|buho|owl|gorrion|sparrow|flamenco|cisne|swan|gallina|chicken"),
+ 229:("otro animal","caballo|horse|vaca|cow|oveja|sheep|conejo|rabbit|tortuga|turtle|pez|fish|serpiente|snake|insecto|insect|mariposa|butterfly|elefante|elephant|leon|lion|tigre|tiger|mono|monkey|rana|frog|lagarto|lizard|ardilla|squirrel"),
+ 232:("montana|mountain|sierra","cumbre|pico|volcan|volcano"),
+ 231:("playa|mar|costa|playa y mar|beach|sea|coast|ocean|oceano","ola|wave|arena|sand"),
+ 234:("cielo|nube|nube y cielo|sky|cloud","atardecer|puesta de sol|sunset|amanecer|sunrise|arcoiris|rainbow|rayo|lightning|tormenta|storm"),
+ 233:("flor|planta|flor y planta|flower|plant","rosa|rose|girasol|sunflower|tulipan|tulip|cactu|seta|mushroom|arbol|tree"),
+ 8:("naturaleza|naturaleza y viaje|nature|paisaje|landscape","bosque|forest|cascada|waterfall|rio|river|lago|lake|campo|desierto|desert|nieve|snow"),
+ 235:("astrofotografia|espacio|astrophotography|space|astronomia|astronomy","galaxia|galaxy|nebulosa|nebula|estrella|star|via lactea|milky way|luna|moon|planeta|planet|eclipse|cometa"),
+ 236:("cohete|rocket|misil","lanzamiento|launch|transbordador|space shuttle"),
+ 237:("telescopio|telescope",""),
+ 241:("edificio|calle|calle y edificio|ciudad|building|street|city","rascacielo|skyscraper|iglesia|church|castillo|castle|puente|bridge|casa|house"),
+ 243:("interior|interiore|habitacion|interior de casa|room|indoor","dormitorio|bedroom|cocina|kitchen|salon|living room|bano|bathroom|oficina|office"),
+ 261:("coche|carro|auto|automovil|car","furgoneta|van|camion|truck|autobus|bus|taxi|todoterreno|deportivo|coche deportivo|sport car"),
+ 262:("moto|bici|motocicleta|bicicleta|moto y bici|motorcycle|motorbike|bicycle|bike",""),
+ 263:("avion|plane|airplane|aircraft|aeronave","helicoptero|helicopter|avioneta|dron|drone|globo aerostatico"),
+ 264:("barco y tren","barco|boat|ship|velero|sailboat|lancha|tren|train|metro|locomotora|locomotive"),
+ 4:("captura|captura de pantalla|pantallazo|screenshot|screen capture","chat|conversacion|conversation|conversacion de whatsapp|whatsapp|mensaje|message|telegram|escritorio|web|pagina web"),
+ 9:("meme",""),
+ 271:("dibujo|ilustracion|drawing|illustration|comic|caricatura|anime|cartoon","logo|logotipo|boceto|sketch|cuadro|pintura|painting"),
+ 7:("papel|documento impreso","contrato|contract|carta|letter|formulario|form|folleto|libro|book|periodico|newspaper|mapa|map|diploma|certificado"),
+ 273:("apunte|nota a mano|escrito a mano|letra a mano|handwriting|handwritten note|handwritten","pizarra|whiteboard|cuaderno|notebook escrito"),
+ 272:("recibo|ticket|tique|factura|receipt|invoice|bill",""),
+ 10:("comida|bebida|comida y bebida|food|drink|plato|meal","pizza|hamburguesa|burger|tarta|cake|cafe|coffee|cerveza|beer|vino|wine|fruta|fruit|pan|bread|paella|sushi|ensalada|salad|helado|ice cream|carne|pasta"),
+ 282:("herramienta|tool","martillo|hammer|destornillador|screwdriver|taladro|drill|alicate|plier|llave inglesa|wrench|sierra electrica"),
+ 283:("caja|paquete|caja y paquete|caja de carton|box|package|parcel|cardboard box",""),
+ 211:("grupo|fiesta|grupo de gente|grupo y fiesta|group of people|party|crowd|multitud","boda|wedding|concierto|concert|cumpleano|birthday"),
+ 1:("cara|retrato|cara y retrato|selfie|portrait|face","bebe|baby|nino|autorretrato|nina|child|hombre|man|mujer|woman|anciano"),
+}
+# Palabras que abarcan varios temas. Las de un grupo entero salen de sus carpetas.
+_VARIOS={"ave":(13,14),"pajaro":(13,14),"bird":(13,14),"animal":(12,221,13,14,229),"mascota":(12,221),"pet":(12,221),
+ "persona":(1,211),"gente":(1,211),"people":(1,211),"person":(1,211),"documento":(7,272,273),"document":(7,272,273),
+ "vehiculo":(261,262,263,264),"vehicle":(261,262,263,264),"tecnologia":(5,251,255,254,253),"technology":(5,251,255,254,253),
+ "gaming":(6,252)}
+_indice=None
+
+def concepto(frase):
+    """(temas, entero) de una frase que solo nombra una cosa conocida, o ((), False).
+
+    With «entero» every accepted item of those topics is an answer. Otherwise
+    the thing itself must also be seen in the picture."""
+    global _indice
+    if _indice is None:
+        clave=lambda s:" ".join(_raiz(p) for p in simple(s).split() if p not in _ARTICULOS)
+        _indice={clave(w):(k,True) for w,k in _VARIOS.items()}
+        for n in (1,0):
+            for k,listas in _CONCEPTOS.items():
+                _indice.update({clave(w):((k,),n==0) for w in listas[n].split("|") if w})
+    t=[_raiz(p) for p in simple(frase).split() if p not in _ARTICULOS]
+    while t and t[0] in _FOTOS_DE:
+        t.pop(0)
+    return _indice.get(" ".join(t),((),False))
+
+_MALA=re.compile(r"""\s*(?:\b(?:con|de|y|que\s+tengan?|with|of|in|having)\s+)*\b(?:muy\s+|very\s+)?(?:
+   (?:baja|mala|poca|menos|menor|peor|p[eé]sima|low|bad|poor|worst)\s+(?:calidad|definici[oó]n|nitidez|quality|definition)|
+   (?:poco|menos|little|low|few)\s+details?\b|(?:poco|menos)\s+detalles?\b|poco\s+detallad[oa]s?|
+   que\s+(?:se\s+ve[ai]?n?\s+(?:muy\s+)?mal|no\s+se\s+ve[ai]?n?\s+bien)|that\s+look\s+bad)\b""",re.I|re.X)
+
+def mala_calidad(frase):
+    """«Astrofotografía con poco detalle» busca astrofotografía y además pide mala calidad."""
+    resto=" ".join(_MALA.sub(" ",frase).split())
+    return resto,resto!=" ".join(frase.split())
+
+def abre_carpeta(frase):
+    """«La carpeta de coches» es esa carpeta. «Coches» es todo lo que enseñe uno."""
+    return bool(re.search(r"\b(carpetas?|subcarpetas?|folders?|[aá]lbum(?:e?s)?|abre|abrir|open|qu[eé] hay en|what'?s in)\b",frase,re.I))
+
+def busqueda(frase,carpetas=()):
+    """Temas que acompañan a una frase buscada, en la forma de un pedido."""
+    temas,entero=concepto(frase)
+    if carpetas:
+        temas,entero={*temas,*carpetas},True
+    return dict(temas=sorted(temas)[:60],entero=entero) if temas else {}
+
+def _raiz(p):
+    """«Cable», «cables», «nube» y «nubes» acaban igual."""
+    p=_singular(p)
+    return p[:-1] if len(p)>3 and p.endswith("e") else p
+
+_FOTOS_DE=set("foto fotografia imagen video photo picture image todo toda all".split())
+
+_PEDIR=set("""busca buscar buscame muestra muestrame ensename ensena dame quiero ver encuentra encuentrame ponme saca
+   sacame hay algun alguna find show search me for""".split())
+# Palabras que cierran lo que se busca. Lo demás que rodea a la cosa la describe.
+_CORTA=set("""a al hacia para y que pero sin salvo excepto cuando pasa pasalas pasalos mueve muevelas muevelos ponlas ponlos
+   metelas metelos mete crea haz carpeta carpetas folder llamada llamado llame hay tengo tienes tenemos salen sale salga
+   salgan estan esta estas este estos hice saque hicimos tome mayor to into and but without except when where move put
+   create called named have from del desde hasta entre durante taken""".split())
+
+_SALIR=set("""donde haya hay salga salgan sale salen aparezca aparezcan aparece aparecen se vea vean ve ven tenga tengan
+   cuales cual where there is are showing shows show having containing contain contains""".split())
+
+def sin_relleno(frase):
+    """Lo que se busca, sin «fotos de», «enséñame» ni signos."""
+    t=re.findall(r"[\w'-]+",frase)
+    while len(t)>1 and simple(t[0]) in _RELLENO|_PEDIR|_SALIR:
+        t.pop(0)
+    while t and simple(t[-1]) in _RELLENO:
+        t.pop()
+    return " ".join(t)
+
+def completar(frase,busca):
+    """Recuperar los detalles que la red se deja: «coches» vuelve a ser «coches rojos»."""
+    trozos=re.findall(r"[\w'-]+|[^\w\s]",frase)
+    raices=[_singular(simple(p)) for p in trozos]
+    pedidas=[r for r in _raices(busca) if r not in _RELLENO]
+    lugares=[i for i,r in enumerate(raices) if r in pedidas]
+    if not lugares:
+        return ""
+    a,b=lugares[0],lugares[-1]
+    def sigue(i):
+        p=simple(trozos[i]) if 0<=i<len(trozos) else ""
+        return bool(p) and p not in _CORTA and p not in _TIEMPO and not p.isdigit()
+    while sigue(b+1):
+        b+=1
+    while b>a and simple(trozos[b]) in _RELLENO|{"en","por","in","on","at","with"}:
+        b-=1
+    return " ".join(trozos[a:b+1])
+
+_ULTIMA=lambda a,m:calendar.monthrange(a,m)[1]
+
+def fechas(frase,hoy):
+    """Las fechas que nombra la frase, sin pasar por la red. («», «») si no hay."""
+    s=" "+simple(frase)+" "
+    a0,m0,d0=(int(x) for x in hoy.split("-"))
+    dia=datetime.date(a0,m0,d0)
+    mes={p:i%12+1 for nombres in _MESES for i,p in enumerate(nombres.split())}
+    mes.update(setiembre=9,ene=1,feb=2,abr=4,jun=6,jul=7,ago=8,sep=9,sept=9,oct=10,nov=11,dic=12)
+    texto=lambda a,b:(a.isoformat(),b.isoformat())
+    for clave,n in ((" anteayer ",2),(" ayer ",1),(" yesterday ",1),(" hoy ",0),(" today ",0)):
+        if clave in s:
+            x=dia-datetime.timedelta(days=n)
+            return texto(x,x)
+    for clave,ini,fin in ((" esta semana | this week ",dia-datetime.timedelta(days=dia.weekday()),dia),
+            (" semana pasada | last week ",dia-datetime.timedelta(days=dia.weekday()+7),dia-datetime.timedelta(days=dia.weekday()+1)),
+            (" este mes | this month ",dia.replace(day=1),dia),
+            (" mes pasado | last month ",(dia.replace(day=1)-datetime.timedelta(days=1)).replace(day=1),dia.replace(day=1)-datetime.timedelta(days=1)),
+            (" este ano | this year ",dia.replace(month=1,day=1),dia),
+            (" ano pasado | last year ",datetime.date(a0-1,1,1),datetime.date(a0-1,12,31))):
+        if re.search(clave,s):
+            return texto(ini,fin)
+    # Cada fecha de la frase, como un intervalo.
+    nombres="|".join(sorted(mes,key=len,reverse=True))
+    puntos=[]
+    patron=(r"(?:(\d{1,2}) (?:de |of )?)?\b("+nombres+r")\b(?: (\d{1,2})(?: |$))?(?: ?(?:de |del |of )?((?:19|20)\d\d))?"
+            r"|\b(\d{1,2}) (\d{1,2}) ((?:19|20)\d\d)\b|\b((?:19|20)\d\d)\b")
+    for x in re.finditer(patron,s):
+        d,n,d2,a,dd,mm,aa,solo=x.groups()
+        try:
+            if solo:
+                puntos.append((datetime.date(int(solo),1,1),datetime.date(int(solo),12,31),True))
+            elif dd:
+                u=datetime.date(int(aa),int(mm),int(dd))
+                puntos.append((u,u,True))
+            else:
+                if n in ("may","mar","sep","march") and not a and not d:
+                    continue
+                m=mes[n]
+                v=int(a) if a else a0 if m<=m0 else a0-1
+                d=d or d2
+                puntos.append((datetime.date(v,m,int(d)),)*2+(bool(a),) if d else
+                              (datetime.date(v,m,1),datetime.date(v,m,_ULTIMA(v,m)),bool(a)))
+        except ValueError:
+            return "",""
+    if not puntos:
+        for x,ini,fin in ((" verano | summer ",(6,21),(9,22)),(" invierno | winter ",(12,21),(3,20)),
+                          (" primavera | spring ",(3,20),(6,21)),(" otono | autumn | fall ",(9,22),(12,21)),
+                          (" navidad(es)? | christmas ",(12,20),(1,7))):
+            if re.search(x,s) and re.search(" (pasad[oa]|ultim[oa]|est[ea]|last|this) ",s):
+                v=a0-1 if datetime.date(a0,*ini)>dia else a0
+                b=datetime.date(v+(ini>fin),*fin)
+                return texto(datetime.date(v,*ini),b)
+        return "",""
+    a,b,con=puntos[0]
+    if len(puntos)>1:
+        fin=puntos[-1]
+        # «Entre marzo y mayo de 2022»: el año del final vale para los dos.
+        if not con and fin[2] and a.year!=fin[0].year:
+            a=a.replace(year=fin[0].year-(a.month>fin[0].month),day=min(a.day,28) if a.month==2 else a.day)
+        return texto(a,fin[1])
+    for x,ini,fin in ((" verano | summer ",(6,21),(9,22)),(" primavera | spring ",(3,20),(6,21)),
+                      (" otono | autumn ",(9,22),(12,21)),(" invierno | winter ",(12,21),(3,20)),
+                      (" navidad(es)? | christmas ",(12,20),(1,7))):
+        if re.search(x,s) and b-a>datetime.timedelta(days=300):
+            return texto(datetime.date(a.year,*ini),datetime.date(a.year+(ini>fin),*fin))
+    if re.search(" (antes|anterior(es)?|previas?|before|older|hasta|until) ",s):
+        hasta=b if re.search(" (hasta|until) ",s) else a-datetime.timedelta(days=1)
+        return "",hasta.isoformat()
+    if re.search(" (despues|posterior(es)?|after|since|desde|partir|newer) ",s):
+        return (b+datetime.timedelta(days=1) if re.search(" (despues|posterior(es)?|after) ",s) else a).isoformat(),""
+    return texto(a,b)
+
+_GENTE=set("""persona personas chico chica tio tia tipo senor senora hombre mujer nino nina joven chaval chavala muchacho
+   muchacha amigo amiga el ella ellos ellas cara rostro alguien hermano hermana primo prima padre madre abuelo abuela hijo
+   hija novio novia pareja bebe him her he she person man woman boy girl guy face friend someone""".split())
+def de_persona(frase):
+    """«Esta persona», «mi hermana» o «búscalo a él», y no una cosa."""
+    return bool(set(simple(frase).split())&_GENTE-{"el"} or re.search("\\b(él|a el|de el|con el)$",frase.strip(" ?!.").lower()))
+
+def exacta(frase):
+    """«Este ordenador exactamente» y no otro que se le parezca."""
+    return bool(re.search(r"\b(exact\w*|mism[oa]s?|concret[oa]|very|same)\b",simple(frase)))
+
+_PRONOMBRES=set("el ella ellos ellas him her them lo la este esta persona".split())
+_NOMBRE=re.compile(r"(?:\bllamad[oa]s?|\bque se llamen?|\bcon (?:el )?nombre(?: de)?|\bde nombre|\bcalled|\bnamed)\s+(.+)$",re.I)
+_COLETA=re.compile(r"\s*(?:,|\by\b|\band\b)\s+(?:m[eé]te|p[oó]n|mu[eé]ve|p[aá]sa|gu[aá]rda|ll[eé]va|put|move).*$",re.I)
+_CON_ESTAS=re.compile(r"\s+(?:con|with)\s+(?:todas|todos|estas|estos|ellas|ellos|all|these|them)\b.*$",re.I)
+_LLAMADA=re.compile(r"\s+(?:a|en|to|into|in)\s+(?:una?|otra|la|a|the|another)\s+(?:nueva\s+|new\s+)?(?:carpeta|folder)\b.*$",re.I)
+_ORDENAR=re.compile(r"\s+(?:(?:p[aá]s|mu[eé]v|m[eé]t|gu[aá]rd|ll[eé]v|ap[aá]rt)[ae]l[ao]s?|p[oó]nl[ao]s?|(?:muev|met|pon|guard|pas|apart)[ae]?|move|put)\b.*$",re.I)
+_DONDE=re.compile(r"\s+(?:en|in)\s+(?:un|una|el|la|alg[uú]n|alguna|a|the|some)\s+(?:documento|papel|cartel|texto|foto|captura|letrero|"
+                  r"pantalla|document|paper|sign|photo|screenshot)s?\s*[.!?]*$",re.I)
+_ESCRITO=re.compile(r"\b(?:ponga|pone|pongan|ponen|diga|dice|digan|dicen|lea|escrit[oa]s?|con (?:el|la) (?:texto|palabra|frase)|"
+                    r"la palabra|el texto|says?|saying|written|with the (?:text|words?))\b(?:\s+(?:algo de|algo como|que|the word|la palabra))?"
+                    r"\s+(.+)$",re.I)
+_HABLA=re.compile(r"\b(?:documentos?|papel(?:es)?|cartas?|apuntes|escaneos?|documents?|papers?|letters?|notes)\b.*?\b(?:hablen?|traten?|mencionen?|"
+                  r"contengan?|talk(?:ing|s)?|mention(?:ing|s)?)\b(?:\s+(?:de|del|sobre|acerca|about|un|una|el|la|los|las|a|an|the))*\s+(.+)$",re.I)
+_COMILLAS=re.compile(r"[«\"“'‘]([^«»\"“”'‘’]{2,80})[»\"”'’]")
+
+def nombre_nuevo(frase):
+    """«…una carpeta que se llame X». Devuelve X tal como se ha escrito."""
+    x=_NOMBRE.search(frase)
+    if not x:
+        return ""
+    return _CON_ESTAS.sub("",_COLETA.sub("",x[1])).strip(" .,;:!¡?¿«»\"“”'")[:78]
+
+def escrito(frase):
+    """«…donde ponga X». Lo que está entre comillas gana."""
+    x=_ESCRITO.search(frase) or _HABLA.search(frase)
+    if not x:
+        return ""
+    y=_COMILLAS.search(frase)
+    return (y[1] if y else _DONDE.sub("",_COLETA.sub("",_ORDENAR.sub("",_LLAMADA.sub("",x[1]))))).strip(" .,;:!¡?¿«»\"“”'")[:120]
+
+def _sitio(frase,nombre):
+    """«a» si la frase lleva cosas a esa carpeta y «en» si dice que están en ella."""
+    f=simple(frase)
+    n=re.escape(simple(nombre))
+    if re.search(r"\b(?:a|al|hacia|to|into)(?: la| el| the)?(?: carpeta| folder)?(?: de)? "+n+r"\b",f):
+        return "a"
+    if re.search(r"\b(?:estan?|esten|hay|salen?|are|is)(?: en| in)(?: la| el| the)?(?: carpeta| folder)?(?: de)? "+n+r"\b"
+                 r"|\b(?:de|en|from|in) (?:la |the )?(?:carpeta|folder)(?: de)? "+n+r"\b",f):
+        return "en"
+    if re.search(r"\b(?:pon|ponl[ao]s?|ponl[ao]|met[ae]l?[ao]?s?|mete|guard\w*|put)\b.* (?:en|in)(?: la| the)?(?: carpeta| folder)?(?: de)? "+n+r"$",f):
+        return "a"
+    return ""
+
+_NADA=set("""verlas verlos verla verlo ver cuantas cuantos cuanto tengo hay total how many much do i have are there everything
+   all see them it todo toda todos todas completa completo entera biblioteca library galeria gallery mias mios aqui here y en""".split())
+
+_ENLACES=set("""en de del a al la el los las carpeta que hay esta estan esten hacia to in into from the folder that are is""".split())
+
+def sin_nombres(frase,nombres):
+    """La frase sin «que están en Memes» ni «a Papeles»."""
+    palabras=frase.split()
+    for n in nombres:
+        n=simple(n).split()
+        s=[simple(p) for p in palabras]
+        for i in range(len(s)-len(n),0,-1):
+            if n and s[i:i+len(n)]==n and s[i-1] in _ENLACES:
+                j=i
+                while j>0 and s[j-1] in _ENLACES:
+                    j-=1
+                del palabras[j:i+len(n)]
+                break
+    return " ".join(palabras)
+
+def _fecha(s):
+    try:
+        a,m,d=map(int,s.split("-"))
+        if not 1900<=a<=2100 or not 1<=m<=12:
+            return ""
+        return f"{a:04}-{m:02}-{min(max(d,1),calendar.monthrange(a,m)[1]):02}"
+    except ValueError:
+        return ""
+
+def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
+    """Dejar solo lo que la frase dice. Devuelve siempre todos los campos."""
+    r=dict(VACIA)
+    if type(datos) is not dict or datos.get("orden") not in ORDENES:
+        return r
+    r.update({k:v for k,v in datos.items() if k in r and type(v) is type(r[k])})
+    palabras=simple(frase).split()
+    juntas=set(palabras)
+    if r["fotos"] not in AMBITOS:
+        r["fotos"]="todas"
+    # Una persona con nombre va por su nombre, también si la red la puso como texto.
+    dicha=next((n for n in sorted(gente,key=len,reverse=True) if simple(n) and
+                re.search(r"\b"+re.escape(simple(n))+r"\b"," ".join(palabras))),"")
+    r["persona"]=dicha if r["orden"]!="llamar" else ""
+    if r["persona"]:
+        quedan=[p for p in r["busca"].split() if simple(p) not in simple(dicha).split()]
+        r["busca"]=" ".join(quedan)
+    # «Fotos» a secas es cualquier cosa. Si nombra los vídeos, los dos se distinguen.
+    if not juntas&_VIDEO:
+        r["tipo"]=""
+    elif r["tipo"] not in ("foto","video") or not juntas&_FOTO:
+        r["tipo"]="" if juntas&_FOTO else "video"
+    # «Una carpeta Londres 2019» es un nombre, no una fecha.
+    fuera=nombre_nuevo(frase) or (r["destino"] if r["orden"]=="mover" else "")
+    sin_destino=sin_nombres(frase,(fuera,)) if fuera else frase
+    seguras=fechas(sin_destino,hoy)
+    if any(seguras):
+        r["desde"],r["hasta"]=seguras
+    elif not any(p.isdigit() for p in simple(sin_destino).split()) and not set(simple(sin_destino).split())&_TIEMPO:
+        r["desde"]=r["hasta"]=""
+    r["desde"],r["hasta"]=_fecha(r["desde"]),_fecha(r["hasta"])
+    if r["desde"] and r["hasta"] and r["desde"]>r["hasta"]:
+        r["desde"],r["hasta"]=r["hasta"],r["desde"]
+    if mala_calidad(frase)[1]:
+        r["calidad"]="baja"
+        r["busca"]=mala_calidad(r["busca"])[0]
+        frase=mala_calidad(frase)[0]
+    elif r["calidad"]=="baja":
+        r["calidad"]=""
+    if r["calidad"] not in ("","baja") and not (any(p.startswith(tuple(_CALIDAD[r["calidad"]].split())) for p in palabras)):
+        r["calidad"]=""
+    if r["cuantas"] and str(r["cuantas"]) not in palabras:
+        r["cuantas"]=0
+    if r["carpeta"] not in carpetas or not nombrada(frase,r["carpeta"]):
+        r["carpeta"]=""
+    # Pedir que las enseñe no es moverlas, aunque empiece por «sácame».
+    mueve=any(p.startswith(("muev","muevel","mover","pasa","pon","met","llev","cambi","guard","crea","haz","junt","agrup",
+                            "move","put","create","make")) for p in palabras)
+    if r["orden"] in ("mover","quitar") and palabras and palabras[0] in _PEDIR and not mueve:
+        r["orden"]="ver"
+    if r["orden"] not in ("llamar","hablar","deshacer","mirar") and nombre_nuevo(frase) and mueve:
+        r["orden"],r["destino"]="mover",nombre_nuevo(frase)
+    if r["orden"]=="mover":
+        # Las carpetas que nombra, por el sitio que ocupan: «de Memes a Papeles».
+        for n in carpetas:
+            if nombrada(frase,n) and _sitio(frase,n)=="a" and not (r["destino"] and nombre_nuevo(frase)):
+                r["destino"]=n
+            elif nombrada(frase,n) and _sitio(frase,n)=="en" and n!=r["destino"] and not r["carpeta"]:
+                r["carpeta"]=n
+    # El destino no es también el sitio donde mirar.
+    if r["destino"]:
+        r["destino"]=r["destino"].strip(" .«»\"'")
+        # «Una carpeta llamada Mis papeles» es nueva, aunque exista «Papeles».
+        nuevo=nombre_nuevo(frase)
+        r["destino"]=(next((n for n in carpetas if simple(n)==simple(nuevo)),nuevo) if nuevo else
+                      carpeta_de(r["destino"],carpetas) or r["destino"])
+        if r["carpeta"]==r["destino"]:
+            r["carpeta"]=""
+    if r["orden"] not in ("mover","llamar"):
+        r["destino"]=""
+    # Lo buscado sin las palabras que ya dicen los otros campos.
+    escrita=escrito(frase) if r["orden"] in ("ver","contar","mover","apartar","conservar") else ""
+    if escrita:
+        r["texto"]=sin_nombres(escrita,(r["carpeta"],r["destino"]))
+        r["busca"]=""
+    elif r["texto"]:
+        r["busca"]=r["busca"] or r["texto"]
+        r["texto"]=""
+    # Lo buscado viene de la petición y sin lo que ya dicen los otros campos.
+    dichas=set(_raices(frase))
+    if r["busca"] and not any(p in dichas for p in _raices(r["busca"])):
+        # La red tradujo o cambió las palabras. Valen las de la persona.
+        # En un cambio se respeta su traducción, porque la lista se ve antes de confirmar.
+        if r["orden"] in ("ver","contar"):
+            r["busca"]=sin_relleno(frase) if not any(r[k] for k in ("carpeta","persona","desde","hasta","tipo")) else ""
+    if r["busca"]:
+        r["busca"]=completar(sin_nombres(frase,(r["carpeta"],r["destino"])) if r["orden"]=="mover" else frase,r["busca"]) or r["busca"]
+        visto=set(_raices(r["busca"]))
+        # «Un coche oscuro» describe el coche. No pide fotos oscuras.
+        if r["calidad"] in ("oscura","pequeña") and len(visto-_RELLENO)>1 and any(
+                p.startswith(tuple(_CALIDAD[r["calidad"]].split())) for p in visto):
+            r["calidad"]=""
+        # «Perros en la playa» busca eso. No se limita a la carpeta de la playa.
+        if r["carpeta"] and len(visto-_RELLENO)>1 and set(_raices(r["carpeta"]))&visto:
+            r["carpeta"]=""
+        # «Nieve y montañas» pide las dos cosas a la vez, no nieve en esa carpeta.
+        if r["carpeta"] and r["orden"] in ("ver","contar") and not abre_carpeta(frase):
+            p=simple(frase).split()
+            i=next((i for i,x in enumerate(p) if i and set(_raices(x))&set(_raices(r["carpeta"])) and
+                    {"y","and","con","with"}&set(p[max(0,i-2):i])),0)
+            if i and set(_raices(" ".join(p[:i])))&visto:
+                r["busca"],r["carpeta"]=sin_relleno(frase),""
+    gastadas=lambda p:(r["tipo"] and p in _VIDEO or (r["desde"] or r["hasta"]) and (p in _TIEMPO or p.isdigit()) or
+        r["calidad"] and p.startswith(tuple(_CALIDAD[r["calidad"]].split())) or r["persona"] and p in simple(r["persona"]).split())
+    limpia=[p for p in r["busca"].split() if not gastadas(simple(p))]
+    while limpia and simple(limpia[-1]) in _RELLENO:
+        limpia.pop()
+    while limpia and simple(limpia[0]) in _RELLENO:
+        limpia.pop(0)
+    r["busca"]=" ".join(limpia)
+    if r["sin"] and not any(p in dichas for p in _raices(r["sin"])):
+        r["sin"]=""
+    if elegidas>1 and r["orden"] not in CON_FOTOS and any(r[c] for c in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad")) and r["fotos"]!="elegidas" and re.search(
+            r"\b(?:de|entre|from|of|among) (?:las? |the |todas )?(?:estas|estos|esas|esos|ellas|ellos|elegidas|seleccionadas|marcadas|these|those|them|selected)\b",
+            simple(frase)):
+        # Con varias elegidas, «de estas» son ellas y no todo lo que hay en pantalla.
+        r["fotos"]="elegidas"
+    igual=carpeta_de(r["busca"],carpetas)
+    if igual and igual!=r["destino"] and not r["sin"] and r["fotos"]=="todas" and r["carpeta"] in ("",igual):
+        r["carpeta"],r["busca"]=igual,""
+    if r["carpeta"] and carpeta_de(r["busca"],[r["carpeta"]]):
+        r["busca"]=""
+    if r["orden"]=="llamar" and set(simple(r["destino"]).split())<=_GENTE|_RELLENO:
+        # «¿Quién es esta mujer?» no dice ningún nombre.
+        r["orden"]="misma_persona" if any(p.startswith(("busc","encuentr","mas","otras","find","more","other")) for p in palabras) else "mirar"
+        r["destino"]=""
+    if r["orden"] in ("parecidas","misma_persona"):
+        r["orden"]="misma_persona" if de_persona(frase) else "parecidas"
+    elif elegidas and r["orden"]=="ver" and set(_raices(r["busca"]))<={_singular(p) for p in _PRONOMBRES} and r["busca"]:
+        r["orden"]="misma_persona"
+    elif elegidas==1 and (r["orden"]=="contar" or r["orden"]=="ver" and r["fotos"]=="elegidas") and re.search("(en|in) (la|esta|this|the) (foto|imagen|photo|picture)",simple(frase)):
+        r["orden"]="mirar"
+    elif r["orden"]=="desmarcar" and not any(p.startswith(("marc","desmarc","favorit","conserv","mark","unmark")) for p in palabras):
+        r["orden"]="quitar"
+    if r["orden"]=="quitar" and r["fotos"]=="todas" and not r["carpeta"] and (r["busca"] or r["calidad"] or r["tipo"]):
+        r["orden"]="apartar"
+    if r["orden"] in CON_FOTOS or r["orden"] in ("hablar","deshacer","copiar"):
+        for k in ("busca","sin","texto","carpeta","persona","tipo","desde","hasta","calidad"):
+            r[k]=""
+        r["cuantas"]=0
+    if r["orden"] in ("ver","contar") and not any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad","sin")):
+        # La red dejó fuera lo que se pide. Se busca con las palabras de la persona.
+        r["busca"]=sin_relleno(frase)
+        if set(simple(r["busca"]).split())<=_NADA|_RELLENO:
+            r["busca"]=""
+    concreta=any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad"))
+    if r["orden"] in CON_FOTOS:
+        r["fotos"]="elegidas"
+    elif r["orden"]=="ver" and not concreta and not r["sin"]:
+        r["fotos"]="todas"
+    elif r["orden"] not in ("ver","contar","copiar","deshacer","hablar") and not concreta:
+        # Sin nada que buscar, un cambio solo puede ser sobre lo que se ve o lo elegido.
+        # Con fotos elegidas son ellas, que son menos, salvo que pida todas.
+        enteras=re.search(r"\b(?:todas|todos|todo|pantalla|all|everything|screen)\b",simple(frase)) and r["fotos"]=="estas"
+        r["fotos"]="elegidas" if elegidas and not enteras else "estas"
+    if r["fotos"]=="elegidas" and not elegidas and r["orden"] not in CON_FOTOS and pantalla:
+        r["fotos"]="estas"
+    return r
+
+# Sitios de la aplicación que no son carpetas de tema.
+_LUGARES=((r"repetid[oa]s?|duplicad[oa]s?|duplicates?|duplicated","Repetidas"),
+          (r"sin (?:tema|clasificar|carpeta)|unsorted|without (?:a )?(?:topic|folder)","Sin clasificar"),
+          (r"por revisar|dudos[oa]s?|to review|unsure|doubtful","Dudas"),
+          (r"apartad[oa]s?|set aside","Apartadas"),
+          (r"conservad[oa]s?|favorit[oa]s?|favou?rites?|kept","Conservadas"),
+          (r"(?:no se (?:pudieron|han podido|pueden|abrieron)|no abren|broken|corrupt)[a-z ]*","No se pudo analizar"))
+
+def lugar(frase,orden):
+    """«Enséñame las repetidas» es un sitio de la aplicación y no algo que se vea."""
+    if orden["orden"] not in ("ver","contar","mover"):
+        return ""
+    f=simple(frase)
+    for patron,vista in _LUGARES:
+        x=re.search(r"\b(?:"+patron+r")\b",f)
+        if x and (not orden["busca"] or set(_raices(orden["busca"]))<=set(_raices(x[0]))):
+            return vista
+    return ""

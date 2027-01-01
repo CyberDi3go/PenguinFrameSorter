@@ -14,16 +14,17 @@ import stat
 import sys
 import tempfile
 
-from pesos import OFICIALES, RECETAS, convertir
+from pesos import OFICIAL, RECETAS, convertir
 from procedencia import base, repos, sha
 
 # El plan es público. SHA-256 cubre también el orden, los tamaños y las URL.
 # Debian snapshot IDs are locators only. Package verification uses SHA-256
 # and the signed indices checked again by reconstruir.py.
-PLAN = "ca5ea512c36883d4b9dffe4e8517f4b974a2eff445e2d707b3eb4424cdde732f"
-TABLA = "4fd8ea2234d5743c6eac28be5e14f5cf8ae5111a57f5aa2956b22000654613fc"
+PLAN = "c6a3bd9304e04ee59506a4a19da32a8d6acdfca83568751a2d01b5205b84c4c8"
+TABLA = "9cb924eefd80f2e118a52235ec8eb90b61cc800be28edacb688ef3afdff2cbe6"
 FFMPEG = "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
-CANTIDAD = 146
+LLAMA = "87cb77fd756841d039532370ff466dba10261c6968fccc00f2a8f037ee42c90e"
+CANTIDAD = 154
 
 
 @dataclass(frozen=True)
@@ -85,7 +86,7 @@ def plan():
 
     def red(nombre, info):
         # Un solo archivo oficial da lugar a varias redes de la aplicación.
-        k, h = OFICIALES[RECETAS[nombre][0]]
+        k, h = OFICIAL
         n, anotada, _ = aprobados[k]
         exigir(info["sha256_original"] == h == anotada and info["conversion"] == "util/pesos.py", nombre)
         exigir(re.fullmatch(r"https://huggingface\.co/[\w./-]+", info["origen"]), nombre)
@@ -106,10 +107,14 @@ def plan():
             exigir(entradas[nombre].cantidad == int(n), nombre)
     ff = "ffmpeg-8.1.4.tar.xz"
     agregar(ff, Path("terceros") / ff, "https://ffmpeg.org/releases/" + ff, FFMPEG)
+    # Debian retira las versiones viejas de su archivo y snapshot las conserva.
+    agregar("llama.cpp_1.1.0+dfsg.orig.tar.xz", Path("terceros/llama.cpp_1.1.0+dfsg.orig.tar.xz"),
+            "https://snapshot.debian.org/file/3a1a208234f7120e497def811dc1cf1a5ec315c8", LLAMA)
     m = base / "modelos/manifest.json"
     archivo(m)
     modelos = json.loads(m.read_text("utf-8"))
-    exigir(set(modelos) == {*RECETAS, "bpe.gz", "yunet.onnx", "sface.onnx",
+    exigir(set(modelos) == {*RECETAS, "preciso-palabras.model", "charla.gguf", "charla-ojos.gguf",
+                            "yunet.onnx", "sface.onnx",
                             "spa.traineddata", "eng.traineddata"}, "Modelos / Models")
     for nombre, info in modelos.items():
         if nombre in RECETAS:

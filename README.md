@@ -11,6 +11,7 @@ Eliges una carpeta, pulsas **Empezar** y una IA que va dentro del programa mira 
 - **Privado.** Sin conexión, sin cuentas, sin telemetría y sin servidores. Los modelos de IA ya vienen incluidos.
 - **Seguro para tus fotos.** Los originales se abren en solo lectura. Nunca se mueven, se cambian ni se borran.
 - **Dos IA a elegir.** Una rápida y otra de máxima precisión, más lenta.
+- **Procesador y tarjeta gráfica.** Con una AMD compatible la IA se apoya en ella. Se apaga en Opciones.
 - **Repetidas de verdad.** Solo copias exactas, comparadas por SHA-256 y byte a byte.
 - **No pierdes el trabajo.** Si se cierra a mitad, sigue donde estaba.
 - **Búsqueda con tus palabras.** Escribe «perro en la playa» y te enseña lo que más se parece.
@@ -18,7 +19,11 @@ Eliges una carpeta, pulsas **Empezar** y una IA que va dentro del programa mira 
 
 ## Cuánto acierta
 
-@@TABLA@@
+| | Bien colocadas | Mal colocadas | En duda |
+|---|---:|---:|---:|
+| IA de la 1.0.1 | 37,5 % | 4,4 % | 58,1 % |
+| **2.0, IA rápida** | **94,6 %** | 1,1 % | 4,3 % |
+| **2.0, máxima precisión** | **95,9 %** | 1,6 % | 2,5 % |
 
 Medido con 2.198 imágenes públicas que no se usaron para ajustar la aplicación. **Con tus fotos puede variar.** Las dudosas se apartan en **Por revisar** para que decidas tú. [Resultados por tema y cómo se midió](manual/MODELOS.md).
 
@@ -27,7 +32,7 @@ Medido con 2.198 imágenes públicas que no se usaron para ajustar la aplicació
 
 ## Instalar
 
-Linux x86_64 con Flatpak, X11 o Xwayland y núcleo **6.10 o posterior**. 8 GB de RAM para la IA rápida, 16 GB o más para la de máxima precisión. Usa el procesador, [no la tarjeta gráfica](CONTINUAR.md#por-qué-no-usa-la-gráfica).
+Linux x86_64 con Flatpak, X11 o Xwayland y núcleo **6.10 o posterior**. 8 GB de RAM para la IA rápida, 16 GB o más para la de máxima precisión. Funciona en cualquier procesador de 64 bits. Si tienes una tarjeta gráfica AMD compatible, [la usa para ir más deprisa](manual/SEGURIDAD.md#la-tarjeta-gráfica).
 
 1. Descarga todos los archivos de la [última versión](https://github.com/CyberDi3go/PenguinFrameSorter/releases) en una misma carpeta y abre una terminal en ella.
 
@@ -62,7 +67,8 @@ flatpak install --user ./PenguinFrameSorter-2.0-x86_64.flatpak
 
 ## Por qué puedes fiarte
 
-- Flatpak solo le da acceso a la ventana y a su carpeta `~/.penguinFrameSorter`. Sin red, sin micrófono, sin dispositivos.
+- Flatpak solo le da acceso a la ventana, a la tarjeta gráfica y a su carpeta `~/.penguinFrameSorter`. Sin red, sin micrófono, sin cámara.
+- La tarjeta la maneja un único proceso encerrado que no ve archivos, nombres ni rutas.
 - Las fotos se abren en procesos separados con [Landlock](https://docs.kernel.org/userspace-api/landlock.html) y seccomp. Si falta una protección, no arranca.
 - Todo es código abierto, de fuentes oficiales y comprobado por SHA-256. [De dónde sale cada pieza](manual/PROCEDENCIA.md).
 - Puedes [compilarlo tú](manual/RECONSTRUIR.md) y [ver qué se ha probado](manual/EDICION.md).

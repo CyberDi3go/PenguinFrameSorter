@@ -56,9 +56,12 @@ def probar():
     for caso,esperado in previstos:
         assert revisar(caso)==esperado
         assert revisar(caso+"\n# sin red\nshared=!network;!ipc;\n")==esperado
+        # La tarjeta gráfica es el único dispositivo admitido. Se puede quitar.
+        for tarjeta in ("dri;","!dri;",""):
+            assert revisar(caso+"\nshared=!network;!ipc;\ndevices="+tarjeta+"\n")==esperado
         assert not recinto.ACTIVAS and recinto._VIRTUAL is None
 
-    extras=("shared=network;","shared=ipc;","features=devel;","devices=dri;",
+    extras=("shared=network;","shared=ipc;","features=devel;",*("devices="+d for d in ("all;","kvm;","input;","usb;","shm;","dri;kvm;","dri;all;","dri;input;","DRI;")),
             "persistent=.personal;","sockets=x11;","otra=extra","[Context]","[Application]",
             "[Session Bus Policy]\norg.example.Prueba=talk",
             "[System Bus Policy]\norg.example.Prueba=talk",

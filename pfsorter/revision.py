@@ -13,9 +13,9 @@ from temas import TEMAS,CARPETAS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CARPETA
 # Por debajo no se enseña ni como duda.
 DUDA=.35
 # Parecido entre vectores a partir del que un ejemplo corregido a mano cuenta.
-# Cada modelo tiene su escala. Con estos valores, el 98,5 % de las parejas
+# Con este valor, el 98,5 % de las parejas
 # medidas con imágenes públicas compartía tema.
-EJEMPLO={"rapido":.69,"preciso":.78}
+EJEMPLO={"preciso":.78}
 MARGEN_EJEMPLO,PENDIENTE_EJEMPLO=.04,2.5
 _PROTEGEN=",".join(map(str,PROTEGEN))
 
@@ -94,7 +94,7 @@ class Revision:
         puntos={int(k):list(v) for k,v in res.get("puntos",{}).items()}
         if self.referencias and res.get("vector"):
             v=vector(res["vector"])
-            minimo=EJEMPLO[self.opciones.get("modelo","rapido")]
+            minimo=EJEMPLO[self.opciones.get("modelo","preciso")]
             for (k,valor),ej in self.referencias.items():
                 if valor!="1" or k==11 or k in TEMAS and TEMAS[k][3]=="ref":
                     continue
@@ -504,6 +504,10 @@ class Revision:
             c+=["EXISTS(SELECT 1 FROM manual m WHERE m.gid=g.gid AND m.k < -1000)"]
         if f.get("similares"):
             c+=["g.similar=?"];args.append(f["similares"])
+        if f.get("pedidos"):
+            comprobar(self.cargar("listo",False),"REVISION")
+            self.atender_pedidos(f["pedidos"])
+            c+=["g.gid IN (SELECT gid FROM como)"]
         if f.get("grupo"):
             c+=["g.gid=?"];args.append(f["grupo"])
         if f.get("conjunto"):
@@ -518,7 +522,8 @@ class Revision:
             args.append(f["persona"])
         if f.get("calidad"):
             c+=[{"Oscuras":"g.luz<48","Borrosa":"g.nitidez<26",
-                 "Resolución baja":"g.w*g.h BETWEEN 1 AND 640000"}[f["calidad"]]]
+                 "Resolución baja":"g.w*g.h BETWEEN 1 AND 640000",
+                 "Baja calidad":"(g.nitidez<26 OR g.w*g.h BETWEEN 1 AND 640000)"}[f["calidad"]]]
         tema=f.get("k",0)
         estado_tema=f.get("estado_tema","")
         comprobar(type(tema) is int and tema>=0 and estado_tema in ("","aceptadas","candidatas")
@@ -589,6 +594,9 @@ class Revision:
                 c+=["r.u=g.primero"]
         if c:
             inicio+=" WHERE "+" AND ".join("("+x+")" for x in c)
+        topes=[p["tope"] for p in f.get("pedidos") or [] if p.get("tope")]
+        if topes:
+            self.recortar_lista(min(topes),inicio,args)
         return inicio,args,agrupada
 
     def consulta(self,f,revelar=False):
@@ -605,6 +613,8 @@ class Revision:
             n=self.escalar("SELECT count(*)"+base,args)
         orden={"Repetidas":"r.gid,r.u","Similares y ráfagas":"g.similar,g.gid","Todas las rutas":"r.gid,r.u",
                "No se pudo analizar":"g.rowid"}.get(vista,"g.fecha DESC,g.rowid")
+        if f.get("pedidos"):
+            orden="(SELECT orden FROM como WHERE como.gid=g.gid)"
         if vista in ("Repetidas","Todas las rutas") and not f.get("carpeta") and not f.get("conjunto"):
             base=base.replace("JOIN rutas r ON","JOIN rutas r INDEXED BY r_grupo ON")
         # Paginar primero los identificadores. Una ordenación de cientos de miles de
@@ -653,6 +663,7 @@ class Revision:
             tipo=r["tipo"],formato=r["formato"],tam=r["tam"],meta=res.get("meta",{}),
             etiquetas=self.tags(g),tema=self.tema_copias(g),relaciones=rel,conjunto=r["conjunto"],momentos=res.get("momentos",[]),
             firma=json.loads(r["firma"]),ocr=res.get("ocr",False),
+            personas=[p for p, in self.sql("SELECT DISTINCT persona FROM rostros WHERE gid=? AND persona<>'' LIMIT 20",(g,))],
             rutas=[[u,ruta_visible(self.leer(p))] for u,p in self.sql(
               "SELECT u,ruta FROM rutas WHERE activo=1 AND gid=? ORDER BY u LIMIT 100",(g,))])
 

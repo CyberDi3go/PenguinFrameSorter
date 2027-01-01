@@ -70,7 +70,7 @@ def perfiles(idioma):
             padre.galeria=SimpleNamespace(res=dict(principales=1,adicionales=0,tipos={},privadas=0))
             rutas=tuple(r if i<n else "" for i,r in enumerate(LIMITES))
             padre.info=dict(propio=False,elegible=False,carpetas_fp=rutas,montadas_fp=list(map(bool,rutas)),swap=swap,
-                modelos={"rapido.onnx":True,"rapido-texto.onnx":True,"rapido-fichas.f16":True,"bpe.gz":True,"yunet.onnx":True,"sface.onnx":True},
+                modelos={"preciso.onnx":True,"preciso-texto.onnx":True,"preciso-fichas.q8":True,"preciso-palabras.model":True,"charla.gguf":True,"charla-ojos.gguf":True,"yunet.onnx":True,"sface.onnx":True},
                 cpu=4,ram=4*2**30,ocr=True)
             p=Portada(padre)
             p.origen.setText(rutas[0])
@@ -218,13 +218,13 @@ def arbol(idioma):
             assert not kw["agregar"] and "Vigente" in queda
         p=[i for i,r in enumerate(queda) if r in ("Original","Otra")]
         return dict(ramas=queda,pendientes=p,cambio=True,ambito="" if p else "a"*64)
-    info=dict(ocr=True,modelos={"rapido.onnx":True,"yunet.onnx":True,"sface.onnx":True},
+    info=dict(ocr=True,modelos={"preciso.onnx":True,"yunet.onnx":True,"sface.onnx":True},
               acelerador="NO_DISPONIBLE",disponible=4096<<20)
     padre=SimpleNamespace(nuevo=lambda:None,info=info,origen=BASE,buscar=False,peticion=respuesta,preferencias={},recordar=lambda **k:None,
                            entrada=SimpleNamespace(frase=QLineEdit()),invalidar=lambda:None,fallo=errores.append)
     a=seleccion.Alcance(padre)
     resultado=dict(exclusiones=ramas,pendientes=[0,1],cambio=True,ambito="",reanudar=False,
-                   opciones=dict(perfil="Ahorro",ocr=True,caras=False,modelo="rapido"))
+                   opciones=dict(perfil="Ahorro",ocr=True,caras=False,modelo="preciso"))
     with patch.object(seleccion,"mensaje") as aviso:
         a.cargar(resultado)
         assert aviso.call_count==1 and not peticiones and not a.arbol.isEnabled()

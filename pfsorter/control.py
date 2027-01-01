@@ -10,12 +10,14 @@ from conceptos import indice_mb,tope_procesos
 import motor
 import medios
 import exportar
+import mover
 import estadisticas
 import guardar_txt
 import portal
 
 ACEPTADOS={"estado","pausa","cancelar","resumen","rejilla","consulta","valores","vista","detalle","componentes","accion",
-           "incidencias","medicion","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
+           "incidencias","medicion","charla","charla_estado","charla_fin","soltar","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
+ORDENES=("prever_orden","aplicar_orden","deshacer_orden")
 BUSQUEDAS={"estado","pausa","cancelar","nueva_frase","pagina_ia","vista_ia"}
 NOMBRE_LANZADOR="org.pfsorter.Organizador.desktop"
 ESCRITURA_SEGURA=frozenset(("ext2","ext3","ext4","xfs","btrfs","f2fs","tmpfs"))
@@ -131,6 +133,8 @@ def asignador(s,indices=(1,2)):
             funcion,args=guardar_txt.servidor,[fd,q["indices"],q["ingles"]]
         elif q["op"]=="salida":
             funcion,args=exportar.servidor,[fd]
+        elif q["op"]=="mover":
+            funcion,args=mover.servidor,[fd,q["exclusiones"]]
         elif q["op"]=="menu" and not recinto.FLATPAK:
             funcion,args=acceso_menu,[fd,q["quitar"],ROOT]
         else:
@@ -144,8 +148,8 @@ def inicio_hijo(sock):
     comprobar("error" not in mensaje,mensaje.get("error","PROTECCION"))
     return mensaje
 
-def crear_analista(modelos,swap):
-    a,pid=hijo(medios.servidor,modelos,swap,conservar=[modelos])
+def crear_analista(modelos,swap,motores=()):
+    a,pid=hijo(medios.servidor,modelos,swap,motores,conservar=[modelos,*motores])
     try:
         return a,pid,inicio_hijo(a)
     except BaseException:
@@ -157,7 +161,7 @@ class Control:
         self.escritor=escritor
         # Solo en Flatpak. Un escritor distinto para la carpeta de copias elegida.
         self.supervisor=supervisor
-        self.copias=None
+        self.copias=self.mudanzas=None
         self.relevo=False
         self.analista=analista
         self.pid_analista=pid_analista
@@ -213,6 +217,9 @@ class Control:
             self.cliente.close()
             self.cliente=None
         self.abandonar_lector()
+        if self.mudanzas:
+            self.mudanzas.close()
+            self.mudanzas=None
         self.ids={}
         self.origen=self.trabajo=self.salida=""
         self.activo=False
@@ -461,6 +468,8 @@ class Control:
         extra={}
         if self.buscar:
             extra=dict(frase=q.pop("frase"),indice=indice_mb(self.info.get("para_indice"),q["opciones"]["perfil"]))
+        # No cambia los resultados. Por eso no forma parte del perfil guardado.
+        extra["grafica"]=q.get("grafica") is True and self.info.get("grafica") is True
         return pedir(self.cliente,"iniciar",exclusiones=perfil,perfil_id=perfil_id,
                    modo=q["modo"],opciones=q["opciones"],**extra)
 
@@ -492,6 +501,30 @@ class Control:
         return pedir(self.cliente,"simular",destino=d,privados=q["privados"],fecha=q["fecha"],
                      temas_privados=q.get("temas_privados",False),carpetas_en=q.get("carpetas_en",False),
                      juntas=q.get("juntas",False))
+
+    def ordenar(self,q):
+        """La persona decide ordenar su propia carpeta. Solo entonces existe quien mueve.
+
+        That process gets the chosen folder alone and cannot read, write or
+        delete. Every other one keeps its read-only view of the originals."""
+        datos={"prever_orden":{"fecha","juntas","carpetas_en"},"aplicar_orden":{"id","otra_copia"},
+               "deshacer_orden":{"confirmar"}}[q["op"]]
+        comprobar(set(q)==datos|{"op"} and all(type(q[k]) is (str if k=="id" else bool) for k in datos),"SELECCION")
+        self.validar(True)
+        if q["op"]!="prever_orden":
+            comprobar(q.get("otra_copia",q.get("confirmar")) is True,"SELECCION")
+            if recinto.FLATPAK:
+                nuevo=ipc(pedir(self.supervisor,"ordenar"))
+                if self.mudanzas:
+                    self.mudanzas.close()
+                self.mudanzas=nuevo
+            tabla=montajes()
+            with cerrar(anclar(self.origen,tabla)) as fd:
+                comprobar_destino(self.origen,fd,self.ids,self.reservadas)
+                with ipc(pedir(self.mudanzas or self.escritor,"mover",fd=fd,exclusiones=self.exclusiones)) as dest:
+                    comprobar(inicio_hijo(dest).get("listo"))
+                    pedir(self.cliente,"ordenador",fd=dest.fileno())
+        return pedir(self.cliente,**q)
 
     def cifras(self,q):
         # The GUI can request a preview and then commit that exact snapshot
@@ -525,6 +558,7 @@ class Control:
         return dict(carpetas_fp=[recinto.visible(r) for r in recinto.CARPETAS],
                     montadas_fp=[r in recinto.ACTIVAS for r in recinto.CARPETAS],
                     elegible=recinto.elegible() and self.info["ventanas"],
+                    ordenable=recinto.CARPETAS[0] in recinto.HUESPED,
                     propio=recinto.CARPETAS[1].startswith(recinto.PROPIO+"/"))
 
     def elegir(self,q):
@@ -556,6 +590,19 @@ class Control:
         self.copias=nuevas
         return self.carpetas_elegidas()
 
+    def adjuntar(self,q):
+        """Una foto suelta que la persona elige en la ventana del escritorio.
+
+        Only an open read-only descriptor and the file ending go through."""
+        comprobar(recinto.FLATPAK and set(q)=={"op","ingles","ventana"} and self.info["ventanas"] and
+                  self.activo and not self.memoria and not self.buscar,"SELECCION")
+        r=pedir(self.supervisor,"foto",ingles=q["ingles"],ventana=q["ventana"])
+        if r.get("cancelado"):
+            return {"cancelado":True}
+        with cerrar(r["_fd"]) as fd:
+            self.validar(False)
+            return pedir(self.cliente,"adjunta",fd=fd,extension=r["extension"])
+
     def resolver(self,q):
         vigencia()
         op=q.get("op")
@@ -565,7 +612,7 @@ class Control:
             for k in ("origen","trabajo","ruta","destino"):
                 if k in q:
                     q[k]=recinto.interna(q[k])
-        if op not in ("estado","vista","vista_ia","detalle","consulta","pagina_ia","guardar_cifras"):
+        if op not in ("estado","charla","charla_estado","charla_fin","soltar","vista","vista_ia","detalle","consulta","pagina_ia","guardar_cifras"):
             self.previa=None
         if op=="inicio":
             if recinto.FLATPAK:
@@ -581,6 +628,8 @@ class Control:
             return pedir(self.supervisor,"mostrar",ventana=q["ventana"])
         if op=="elegir":
             return self.elegir(q)
+        if op=="adjuntar":
+            return self.adjuntar(q)
         if self.buscar:
             # Crossing to another source requires dropping this RAM session
             # first. The search picker cannot browse a sibling, parent or the
@@ -626,10 +675,10 @@ class Control:
         if self.buscar:
             comprobar(op in BUSQUEDAS,"SOLO_RAM")
         if self.memoria:
-            comprobar(op not in ("simular","exportar","informe","atributos","prevision"),"SOLO_RAM")
+            comprobar(op not in ("simular","exportar","informe","atributos","prevision",*ORDENES),"SOLO_RAM")
         if op=="exportar":
             comprobar(self.salida,"SIN_PLAN")
-        if op in ("nueva_frase","vista_ia","vista","detalle","simular","exportar"):
+        if op in ("nueva_frase","vista_ia","vista","detalle","charla","simular","exportar",*ORDENES):
             # O_PATH checks only. Also verify the exclusions before a preview,
             # even if a different image from the same page was just shown.
             try:
@@ -639,6 +688,8 @@ class Control:
                 raise
         if op=="simular":
             return self.simular(q)
+        if op in ORDENES:
+            return self.ordenar(q)
         comprobar(op in (BUSQUEDAS if self.buscar else ACEPTADOS),"SELECCION")
         if op not in ("cancelar","fin","pausa"):
             try:
@@ -759,6 +810,16 @@ def supervisar(s_gui,analista,datos,auth,ventanas,vigiladas):
                     elif q["op"]=="mostrar":
                         with cerrar(recinto.carpeta_progreso()) as fd:
                             r=pedir(ventanas,"mostrar",fd=fd,ventana=q["ventana"])
+                    elif q["op"]=="ordenar":
+                        recinto.ordenable()
+                        sub,pid=hijo(asignador,(0,))
+                        copias.append(pid)
+                        r={"_fd":sub.detach()}
+                    elif q["op"]=="foto":
+                        r=pedir(ventanas,"carpeta",i=1,ingles=q["ingles"],ventana=q["ventana"])
+                        if not r.get("cancelado"):
+                            x=r["ruta"].rpartition(".")[2].lower()
+                            r={"_fd":recinto.abrir_foto(r["ruta"]),"extension":x if x.isalnum() and len(x)<8 else ""}
                     else:
                         comprobar(q["op"]=="elegir" and q["i"] in (0,2),"SELECCION")
                         r=pedir(ventanas,"carpeta",i=q["i"],ingles=q["ingles"],ventana=q["ventana"])
@@ -808,6 +869,9 @@ def ejecutar():
         return
     basicas=[C.CDLL(n) for n in ("libresolv.so.2","librt.so.1","libpthread.so.0","libdl.so.2","libmvec.so.1","libutil.so.1")]
     datos=recursos()
+    # Canales con los motores que creó el arranque. Solo los conserva el analista.
+    motores=[socket.socket(fileno=200+i) for i in range(int(os.environ.pop("PFSORTER_GRAFICA","0")))]
+    datos["grafica"]=bool(motores)
     datos["ajustes"]=recinto.leer_ajustes() if recinto.FLATPAK else {}
     datos["progreso"]=recinto.sitio_progreso() if recinto.FLATPAK else ""
     s_gui,p_gui=hijo(gui,auth,None,datos["ajustes"])
@@ -820,7 +884,9 @@ def ejecutar():
         escritor,p_esc=hijo(asignador)
     modelo=B.modelos_incluidos()
     with cerrar(modelo) as fd:
-        analista,p_ia,estado=crear_analista(fd if fd>=0 else None,datos["swap"])
+        analista,p_ia,estado=crear_analista(fd if fd>=0 else None,datos["swap"],motores)
+    for s in motores:
+        s.close()
     datos.update(estado)
     if recinto.FLATPAK:
         # Preserve *only* the kernel files needed to re-check already active

@@ -11,6 +11,6 @@ Based on work from Paper Icon Theme by Sam Hewitt (LGPL-3), Numix icon theme
 and Numix Core by the Numix Project (GPL-3) and elementary+ by its
 contributors (GPL-3).
 
-Changes: 22 icons. util/papirus.py turns the unmodified SVG files kept in
+Changes: 25 icons. util/papirus.py turns the unmodified SVG files kept in
 terceros/papirus into the plain outlines drawn by the app. Single-colour
 symbols take the ink of the selected theme.

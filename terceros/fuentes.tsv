@@ -46,6 +46,9 @@ freetype	2.13.3+dfsg-1+deb13u2	trixie	freetype_2.13.3+dfsg.orig.tar.xz	2201416	6
 gcc-14	14.2.0-19	trixie	gcc-14_14.2.0-19.debian.tar.xz	2577016	31cbab4bafa48aa1c540497bd8098cbcf98e673778f927651ed944709f687781	https://deb.debian.org/debian/pool/main/g/gcc-14/gcc-14_14.2.0-19.debian.tar.xz
 gcc-14	14.2.0-19	trixie	gcc-14_14.2.0-19.dsc	47347	7db1e202cce66617e9134a662c877a3a773de5b612fd52179815877e0ecfb847	https://deb.debian.org/debian/pool/main/g/gcc-14/gcc-14_14.2.0-19.dsc
 gcc-14	14.2.0-19	trixie	gcc-14_14.2.0.orig.tar.gz	94299633	e162a5ef3f0077ecae598c6556908d2ab80841532df3398072a96a6df6e6aa29	https://deb.debian.org/debian/pool/main/g/gcc-14/gcc-14_14.2.0.orig.tar.gz
+ggml	1.1.1-3~bpo13+1	trixie-backports	ggml_1.1.1-3~bpo13+1.debian.tar.xz	40012	f68c5cc8fd54e2d5897e21317b2aa6b98d398988e977623df9444893a0a25c10	https://deb.debian.org/debian/pool/main/g/ggml/ggml_1.1.1-3~bpo13+1.debian.tar.xz
+ggml	1.1.1-3~bpo13+1	trixie-backports	ggml_1.1.1-3~bpo13+1.dsc	2830	27ec2dab8d17dc73d5e3e041eb8c75e39d062451f25a7cc5ceb7fdd7d2bb4782	https://deb.debian.org/debian/pool/main/g/ggml/ggml_1.1.1-3~bpo13+1.dsc
+ggml	1.1.1-3~bpo13+1	trixie-backports	ggml_1.1.1.orig.tar.gz	5111144	24097461b3021a628c4dd31a21a78b9f2483e0ee671e44a6c29629b777132450	https://deb.debian.org/debian/pool/main/g/ggml/ggml_1.1.1.orig.tar.gz
 giflib	5.2.2-1+deb13u1	trixie	giflib_5.2.2-1+deb13u1.debian.tar.xz	13884	a246d74352139ceae28e05fd270df6482c98a66357a4e5549f048e6446a246cf	https://deb.debian.org/debian/pool/main/g/giflib/giflib_5.2.2-1+deb13u1.debian.tar.xz
 giflib	5.2.2-1+deb13u1	trixie	giflib_5.2.2-1+deb13u1.dsc	1949	358f5578a56ffa5b9441a50166d648e68a108edbedbb774cc296a15dd55c9fd0	https://deb.debian.org/debian/pool/main/g/giflib/giflib_5.2.2-1+deb13u1.dsc
 giflib	5.2.2-1+deb13u1	trixie	giflib_5.2.2.orig.tar.gz	447175	be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb	https://deb.debian.org/debian/pool/main/g/giflib/giflib_5.2.2.orig.tar.gz

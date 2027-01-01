@@ -16,6 +16,7 @@
 #include <ctype.h>
 #ifdef DISTRIBUCION_FLATPAK
 #include <sys/statvfs.h>
+#include <signal.h>
 #endif
 #ifndef FIRMA
 #error El empaquetador debe fijar el resumen del inventario
@@ -137,10 +138,63 @@ static char *entorno(const char *k) {
     return strdup(p);
 }
 
+#ifdef DISTRIBUCION_FLATPAK
+/* Motores de la tarjeta gráfica. Solo si la persona ha dado ese permiso a la
+ * aplicación. Nacen aquí porque todos los demás procesos pierden enseguida, y
+ * para siempre, las órdenes de dispositivo. No hacen nada hasta que el paquete
+ * entero coincide con su inventario. Sin permiso no se crea ninguno. */
+#define MOTORES 4
+#define PRIMERO 200
+static int permiso_grafica(void) {
+    char b[65536];
+    size_t n=0;
+    ssize_t k;
+    int fd=open("/.flatpak-info",O_RDONLY|O_CLOEXEC|O_NOFOLLOW);
+    if(fd<0) return 0;
+    while(n<sizeof(b)-1 && (k=read(fd,b+n,sizeof(b)-1-n))>0) n+=(size_t)k;
+    close(fd);
+    b[n]=0;
+    /* recinto.py vuelve a leer este archivo y rechaza cualquier otro valor. */
+    char *c=strstr(b,"\n[Context]\n"),*d=c?strstr(c,"\ndevices=dri;\n"):NULL,*otra=c?strstr(c+1,"\n["):NULL;
+    return d && (!otra || d<otra);
+}
+static int motores(int *aviso) {
+    int puerta[2],n=0;
+    const pid_t yo=getpid();
+    for(int i=0;i<3;i++) if(fcntl(i,F_GETFD)<0) return 0;
+    if(!permiso_grafica() || pipe2(puerta,O_CLOEXEC)) return 0;
+    for(;n<MOTORES;n++) {
+        int s[2];
+        if(socketpair(AF_UNIX,SOCK_STREAM|SOCK_CLOEXEC,0,s)) break;
+        pid_t p=fork();
+        if(!p) {
+            char c=0;
+            close(puerta[1]);
+            if(prctl(PR_SET_PDEATHSIG,SIGKILL,0,0,0) || getppid()!=yo || prctl(PR_SET_NO_NEW_PRIVS,1,0,0,0) ||
+               sin_volcados() || read(puerta[0],&c,1)!=1 || c!=1 || dup2(s[1],0)) _exit(1);
+            close_range(1,~0U,0);
+            char *args[]={"grafica",NULL},*vacio[]={NULL};
+            execve("/app/bin/nucleo/grafica/motor",args,vacio);
+            _exit(1);
+        }
+        close(s[1]);
+        if(p<0 || dup3(s[0],PRIMERO+n,O_CLOEXEC)<0) { close(s[0]); break; }
+        close(s[0]);
+    }
+    close(puerta[0]);
+    *aviso=puerta[1];
+    return n;
+}
+#endif
+
 int main(void) {
-    if(inicial() || getuid()==0 || getuid()!=geteuid() || getgid()!=getegid()) return 100;
+    if(getuid()==0 || getuid()!=geteuid() || getgid()!=getegid() || close_range(3,~0U,0)) return 100;
+#ifdef DISTRIBUCION_FLATPAK
+    int aviso=-1;
+    const int graficos=motores(&aviso);
+#endif
+    if(inicial()) return 100;
     umask(0077);
-    if(close_range(3,~0U,0)) return 101;
 #ifdef LABORATORIO
     if(dup2(2,3)!=3) return 101;
 #endif
@@ -212,6 +266,17 @@ int main(void) {
     setenv("OPENBLAS_NUM_THREADS","1",1); setenv("OMP_DYNAMIC","FALSE",1);
     setenv("MESA_SHADER_CACHE_DISABLE","true",1);
     setenv("PFSORTER_BASE",path,1);
+#ifdef DISTRIBUCION_FLATPAK
+    if(graficos>0) {
+        /* El paquete ya está comprobado. Cada motor se encierra por su cuenta. */
+        const char ya[MOTORES]={1,1,1,1};
+        char cifra[2]={(char)('0'+graficos),0};
+        if(write(aviso,ya,(size_t)graficos)!=graficos) return 106;
+        for(int i=0;i<graficos;i++) if(fcntl(PRIMERO+i,F_SETFD,0)) return 106;
+        setenv("PFSORTER_GRAFICA",cifra,1);
+    }
+    if(aviso>=0) close(aviso);
+#endif
     char *args[]={"nucleo/bin/pfsorter-core",NULL};
     execv(args[0],args);
     return 106;

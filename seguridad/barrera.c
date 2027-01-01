@@ -189,6 +189,23 @@ int no_reemplazar(int dir, const char *antes, const char *despues) {
     return syscall(SYS_renameat2, dir,antes,dir,despues,RENAME_NOREPLACE);
 }
 
+int mover_sin_reemplazar(int de, const char *antes, int a, const char *despues) {
+    return syscall(SYS_renameat2, de,antes,a,despues,RENAME_NOREPLACE);
+}
+
+/* El proceso que ordena la carpeta elegida solo crea carpetas y cambia de
+ * sitio un nombre. No puede borrar, escribir, recortar ni sustituir nada. */
+int solo_mover(void) {
+    struct sock_filter s[] = {
+        BASE, APERTURA(open,1), APERTURA(openat,2), BLOQUEA(openat2), BLOQUEA(creat),
+        BLOQUEA(unlink), BLOQUEA(unlinkat), BLOQUEA(rmdir), BLOQUEA(mkdir),
+        BLOQUEA(truncate), BLOQUEA(ftruncate), BLOQUEA(fallocate),
+        BLOQUEA(rename), BLOQUEA(renameat), BLOQUEA(link), BLOQUEA(linkat),
+        SI(__NR_renameat2,0,3),CARGA(ARG(4)),SI(RENAME_NOREPLACE,1,0),FALLO,SYS,
+        RET(SECCOMP_RET_ALLOW)
+    };
+    return ACTIVAR(s) || sin_atributos();
+}
 
 /* Un exportador solo puede abrir para escribir si crea con exclusión.
    No tiene syscalls para eliminar ni para sustituir un nombre existente. */

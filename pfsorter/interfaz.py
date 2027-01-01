@@ -4,10 +4,12 @@ import os
 from base import B,vigencia,comprobar
 from estilo import *
 from base import recinto
+from conceptos import CHARLA,SIN_TARJETA
 from seleccion import Portada,Alcance,Selector
 from explorar import EntradaIA,ResultadosIA
 from galeria import Galeria,cuantas
-from dialogos import Copias,Simulacion,Informe,Etiquetas,Personas,Rendimiento
+from conversacion import Conversacion
+from dialogos import Ordenar,Mudanza,Simulacion,Informe,Etiquetas,Personas,Rendimiento
 
 VERSION="2.0"
 
@@ -67,7 +69,8 @@ class Trabajo(QWidget):
         self.pausado=a["pausa"]
         self.pausa.setText(tr("Reanudar") if self.pausado else tr("Pausar"))
         self.titulo.setText(tr({"analisis":"Ordenando tus fotos","simulacion":"Preparando las copias",
-                             "exportacion":"Creando las copias"}.get(a["operacion"],"Procesando")))
+                             "exportacion":"Creando las copias","prever_orden":"Preparando las carpetas",
+                             "aplicar_orden":"Moviendo tus fotos a sus carpetas","deshacer_orden":"Devolviendo tus fotos a su sitio"}.get(a["operacion"],"Procesando")))
         self.fase.setText((tr("En pausa  ·  ") if self.pausado else "")+tr(p["fase"]))
         if p["total"]:
             self.progreso.setRange(0,p["total"])
@@ -82,7 +85,8 @@ class Trabajo(QWidget):
         etiqueta_motor="CPU"
         if a["motor"] and not a["motor"].get("clip"):
             etiqueta_motor=tr("Clasificación visual inactiva")
-        self.owner.conexion.setText(tr("Sin conexión"))
+        elif a["motor"]:
+            etiqueta_motor=self.owner.poner_motor(a["motor"])
         tasa="  ·  "+bytes_humanos(p["tasa"])+"/s" if p.get("tasa") else ""
         cabecera=tr("Solo en memoria  ") if self.owner.memoria else tr("Catálogo  ")
         self.metrica.setText(cabecera+bytes_humanos(p["tam_catalogo"])+tr("   ·   Libres  ")+bytes_humanos(p["libres"])+
@@ -202,7 +206,10 @@ class Ventana(Marco,QMainWindow):
         for w in (self.ubicacion,self.detalle):
             w.setMinimumWidth(60)
             w.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
-        self.expo=boton(tr("Crear copias"),self.exportar,"primario","exportar")
+        self.expo=boton(tr("Ordenar"),self.exportar,"primario","exportar")
+        self.bcharla=simbolo(boton(" "+tr("Asistente"),lambda:self.charla.alternar(),"","charla"),"charla",tr("Mostrar u ocultar el asistente (Ctrl+K)"))
+        self.bcharla.setCheckable(True)
+        QShortcut(QKeySequence("Ctrl+K"),self,activated=lambda:self.bcharla.isVisible() and self.charla.alternar()).setAutoRepeat(False)
         self.bmenu=simbolo(boton("",self.menu,"plano","menu"),"menu",tr("Menú principal (F10)"))
         self.bmenu.setCheckable(True)
         QShortcut(QKeySequence("F10"),self,activated=self.bmenu.click).setAutoRepeat(False)
@@ -213,6 +220,7 @@ class Ventana(Marco,QMainWindow):
         self.portada=Portada(self)
         self.alcance=Alcance(self)
         self.galeria=Galeria(self)
+        self.charla=Conversacion(self)
         self.proceso=Trabajo(self)
         self.entrada=EntradaIA(self)
         self.visual=ResultadosIA(self)
@@ -223,7 +231,7 @@ class Ventana(Marco,QMainWindow):
         banda=QFrame()
         banda.setObjectName("banda")
         banda.setFixedHeight(56)
-        banda.setLayout(fila(self.volver,(titulos,3),(self.galeria.buscar,2),self.expo,self.bmenu,
+        banda.setLayout(fila(self.volver,(titulos,3),(self.galeria.buscar,2),self.bcharla,self.expo,self.bmenu,
             BotonVentana("minimizar",tr("Minimizar"),self.showMinimized),BotonVentana("maximizar",tr("Maximizar"),self.maximizar),
             BotonVentana("cerrar",tr("Cerrar"),self.close),espacio=8))
         banda.layout().setContentsMargins(16,0,12,0)
@@ -239,7 +247,7 @@ class Ventana(Marco,QMainWindow):
                 v=hoja_larga
             self.stack.addWidget(v)
         derecha=QWidget()
-        derecha.setLayout(columna(banda,(self.stack,1),espacio=0))
+        derecha.setLayout(columna(banda,fila((self.stack,1),self.charla,espacio=0),espacio=0))
         w=QWidget()
         w.setObjectName("fondo")
         w.setLayout(fila(self.lateral,(derecha,1),espacio=0))
@@ -326,7 +334,7 @@ class Ventana(Marco,QMainWindow):
     def changeEvent(self,ev):
         super().changeEvent(ev)
         if ev.type()==QEvent.WindowStateChange and self.centralWidget():
-            for w in (self.centralWidget(),self.lateral):
+            for w in (self.centralWidget(),self.lateral,self.charla):
                 w.setProperty("lleno",self.lleno())
                 w.style().unpolish(w)
                 w.style().polish(w)
@@ -476,7 +484,7 @@ class Ventana(Marco,QMainWindow):
             self.portada.trabajo.setText(catalogo)
         self.portada.cargar(a)
         self.entrada.cargar(a)
-        self.conexion.setText(tr("Sin conexión · {0}","CPU"))
+        self.poner_motor({})
         self.configurar.setEnabled(True)
 
     def fallo(self,c):
@@ -510,6 +518,11 @@ class Ventana(Marco,QMainWindow):
         self.resumen_posible=(self.disponible or self.resumen_listo) and not self.trabajando
         self.reportes.setVisible(self.resumen_posible)
         self.expo.setVisible(dentro and i==2 and not self.memoria)
+        self.bcharla.setVisible(dentro and i==2 and all(self.info.get("modelos",{}).get(k) for k in CHARLA))
+        if not (dentro and i==2) and self.charla.isVisible():
+            self.charla.cerrar()
+        elif not self.bcharla.isHidden() and self.preferencias.get("asistente") and self.charla.isHidden():
+            self.charla.mostrar(foco=False)
         self.ajustes.setVisible(dentro)
         self.personas.setVisible(dentro and bool(self.galeria.res.get("personas")))
         self.bts["Selección"].setVisible(bool(self.origen) and not self.buscar)
@@ -731,6 +744,20 @@ class Ventana(Marco,QMainWindow):
             self.resultados("Biblioteca")
         if a["operacion"]=="simulacion" and a["simulacion"]:
             Simulacion(self,a["simulacion"]).exec_()
+        elif a["operacion"]=="prever_orden" and a["orden"]:
+            Mudanza(self,a["orden"]).exec_()
+        elif a["operacion"] in ("aplicar_orden","deshacer_orden") and a["ordenado"]:
+            r=a["ordenado"]
+            fallos=sum(r["errores"].values())
+            texto=(tr("{0} archivos han vuelto a su sitio.",formato(r["hechos"])) if r["volver"] else
+                   tr("{0} archivos están ya en la carpeta de su tema. No se ha borrado nada.",formato(r["hechos"])))
+            if fallos:
+                texto+="\n\n"+tr("{0} no se pudieron mover y siguen donde estaban.",formato(fallos))+" "+" ".join(
+                    tr(ERRORES.get(k,ERRORES["CAMBIO"])) for k in r["errores"])
+            if r["volver"] or not r["hechos"]:
+                mensaje(self,tr("Hecho"),texto)
+            elif mensaje(self,tr("Tus fotos están ordenadas"),texto,(tr("Deshacer"),tr("Entendido")))==1:
+                self.devolver_orden()
         elif a["operacion"]=="exportacion" and a["informe"]:
             r=a["informe"]
             lineas=[tr("Copiados y comprobados · {0}",cuantas(r["medios"])),tr("Carpeta · {0}",r["carpeta"])]
@@ -772,7 +799,17 @@ class Ventana(Marco,QMainWindow):
         if self.galeria.res.get("muestra"):
             mensaje(self,tr("Muestra parcial"),tr("Selecciona toda la colección y termina el análisis para simular una exportación completa."))
             return
-        Copias(self).exec_()
+        Ordenar(self).exec_()
+    def ordenable(self):
+        """Solo una carpeta elegida en la ventana del escritorio admite mover lo suyo."""
+        return not self.memoria and self.info.get("ordenable",not self.info.get("carpetas_fp"))
+    def devolver_orden(self,padre=None):
+        n=self.galeria.res.get("ordenadas",0)
+        if not n or not confirmar(padre or self,tr("Deshacer la última ordenación"),
+                tr("{0} archivos volverán a la carpeta donde estaban. Las carpetas creadas se quedan, aunque estén vacías.",formato(n)),tr("Devolver")):
+            return False
+        QTimer.singleShot(0,lambda:self.ejecutar("deshacer_orden",confirmar=True))
+        return True
     def etiquetas(self):
         if Etiquetas(self).exec_():
             self.resultados()
@@ -840,8 +877,8 @@ class Ventana(Marco,QMainWindow):
         if not a:
             return
         m=a["modelos"]
-        partes=((tr("Temas, modelo rápido"),("rapido.onnx",)),(tr("Temas, máxima precisión"),("preciso.onnx",)),
-                (tr("Búsqueda con palabras"),("rapido-texto.onnx","rapido-fichas.f16")),
+        partes=((tr("Reconocimiento de fotos"),("preciso.onnx",)),
+                (tr("Búsqueda con palabras"),("preciso-texto.onnx","preciso-fichas.q8","preciso-palabras.model")),
                 (tr("Lectura de texto"),("spa.traineddata","eng.traineddata")),(tr("Personas"),("yunet.onnx","sface.onnx")))
         lineas=["  •  "+n+"    "+(tr("Verificado") if all(m.get(k) for k in ks) else tr("Inactivo")) for n,ks in partes]
         mensaje(self,tr("Modelos y formatos"),"\n".join(lineas)+
@@ -861,7 +898,7 @@ class Ventana(Marco,QMainWindow):
             return q
         logo.setAlignment(Qt.AlignCenter)
         d.setLayout(caja([logo,centro("Penguin Frame Sorter","h1"),centro(tr("Versión {0}",VERSION),"h3"),
-            centro(tr("Ordena fotos y vídeos por temas en tu equipo, sin conexión y sin tocar los originales."),"texto"),
+            centro(tr("Ordena fotos y vídeos por temas en tu equipo, sin conexión y sin borrar nunca nada."),"texto"),
             centro(tr("Un proyecto de CyberDi3go. Software libre con licencia GPL-3.0-or-later, sin ninguna garantía."),"menor"),
             fila(1,boton(tr("Modelos y formatos"),self.info_modelos),boton(tr("Cerrar"),d.accept,"primario"),1)],margen=28,espacio=14))
         d.exec_()
@@ -896,19 +933,56 @@ class Ventana(Marco,QMainWindow):
         progreso=None
         if sitio:
             progreso=renglon(tr("Progreso guardado"),tr("Está en {0}",mostrar(sitio)),abrir)
+        # Solo el paquete Flatpak lleva el motor de la tarjeta.
+        tarjeta=None
+        if self.info.get("carpetas_fp"):
+            usar=QCheckBox()
+            usar.setAccessibleName(tr("Usar la tarjeta gráfica"))
+            usar.setChecked(self.usar_grafica())
+            usar.setEnabled(bool(self.info.get("grafica")))
+            detalle=etiqueta(self.estado_grafica(),"menor",True)
+            def elegir(v):
+                # Vale desde el próximo análisis. El que esté en marcha no cambia.
+                self.recordar(calculo="auto" if v else "cpu")
+                detalle.setText(self.estado_grafica())
+            usar.toggled.connect(elegir)
+            tarjeta=renglon(tr("Usar la tarjeta gráfica"),detalle,usar)
         modelos=boton(tr("Ver"),self.info_modelos)
         piezas=[etiqueta(tr("Opciones"),"h2"),
             lista(renglon(tr("Tamaño de la interfaz"),tr("Sigue la escala de tu escritorio. También puedes usar Ctrl + y Ctrl −."),automatico),
                   renglon(tr("Ocultar lo sensible"),tr("Tapa los documentos y otras imágenes delicadas hasta que pulses en ellas."),ocultar)),
-            lista(progreso,renglon(tr("Modelos y formatos"),tr("Qué lleva la aplicación por dentro."),modelos))]
+            lista(progreso,tarjeta,renglon(tr("Modelos y formatos"),tr("Qué lleva la aplicación por dentro."),modelos))]
         if not self.info.get("carpetas_fp"):
             piezas+=self.integracion(d)
-        piezas.append(etiqueta(tr("Todo se queda en tu equipo. La aplicación no tiene acceso a Internet y abre tus fotos en solo lectura."),"menor",True))
+        piezas.append(etiqueta(tr("Todo se queda en tu equipo. La aplicación no tiene acceso a Internet, abre tus fotos en solo lectura y nunca borra ninguna."),"menor",True))
         piezas.append(fila(1,boton(tr("Cerrar"),d.accept,"primario")))
         d.setLayout(caja(piezas,margen=24,espacio=16))
         # Los textos de varias líneas necesitan su alto antes de abrir.
         d.resize(600,max(d.sizeHint().height(),d.layout().heightForWidth(600)))
         d.exec_()
+
+    def poner_motor(self,motor):
+        """Quién calcula, al pie de la ventana y en las opciones."""
+        self.grafica=(motor.get("grafica",""),motor.get("codigo",0))
+        nombre="CPU" if self.grafica[0] in SIN_TARJETA else "GPU"
+        self.conexion.setText(tr("Sin conexión · {0}",nombre))
+        return nombre
+
+    def usar_grafica(self):
+        return bool(self.info.get("grafica")) and self.preferencias.get("calculo","auto")=="auto"
+
+    def estado_grafica(self):
+        if not self.info.get("grafica"):
+            return tr("No disponible. Se usa el procesador.")
+        if not self.usar_grafica():
+            return tr("Desactivada. Todo se calcula en el procesador.")
+        estado,numero=self.grafica
+        if estado=="procesador":
+            return (tr("No hay una tarjeta AMD compatible. Se usa el procesador.") if numero==26 else
+                    tr("No ha pasado la comprobación ({0}). Se usa el procesador.",numero))
+        return {"":tr("Acelera la IA en tarjetas AMD. Se comprueba al empezar a ordenar."),
+                "preparando":tr("Preparándose. Mientras tanto trabaja el procesador.")
+                }.get(estado,tr("En uso · {0}",estado))
 
     def abrir_progreso(self):
         """The desktop shows the fixed folder. This process only sends the request."""
@@ -938,11 +1012,11 @@ class Ventana(Marco,QMainWindow):
             mensaje(self,tr("Buscar con IA"),tr("1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra privada. Editar las exclusiones descarta los resultados. No se guarda el historial."))
             return
         mensaje(self,tr("Guía rápida"),
-            tr("1. Elige la carpeta donde están tus fotos y vídeos. La aplicación solo puede leerla.\n\n"
+            tr("1. Elige la carpeta donde están tus fotos y vídeos. Al analizarla solo se lee.\n\n"
             "2. Si hay carpetas que no quieres tocar, márcalas. La aplicación no las abrirá. Después pulsa Empezar.\n\n"
             "3. Al terminar, cada foto está en la carpeta de su tema. Si una no encaja, elígela y pulsa «Mover a…». Ctrl+Z deshace.\n\n"
             "4. En Por revisar están las dudosas, las que no tienen tema y las que no se pudieron abrir.\n\n"
-            "5. Pulsa Crear copias para guardar tus fotos ordenadas en una carpeta nueva. Las copias repetidas van aparte, a «Repetidas apartadas». Los originales no se tocan.\n\n"
+            "5. Pulsa Ordenar para mover cada foto a su carpeta ahí mismo o para crear copias ordenadas en otro sitio. Las repetidas van aparte, a «Repetidas apartadas». Nunca se borra nada y puedes deshacerlo.\n\n"
             "6. Puedes cerrar en cualquier momento. Al elegir la misma carpeta, sigue por donde iba."))
     def detener(self):
         if not self.cerrando:

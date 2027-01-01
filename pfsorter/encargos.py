@@ -1,0 +1,346 @@
+"""Lo que se le pide al asistente, dentro del catálogo.
+
+ES · Aquí se busca por lo que se ve, por lo que pone, por fecha o por persona, y
+se habla con el proceso del asistente. Ninguna frase ni resultado se guarda. La
+lista encontrada vive en una tabla temporal en memoria y se usa como un filtro
+más, así que mover, apartar o deshacer siguen el camino de siempre.
+EN · Searches by what is seen, by what is written, by date or by person, and the
+link to the assistant process. No phrase or result is stored. Matches live in an
+in-memory temporary table and act as one more filter, so moving, setting aside or
+undoing follow the usual path.
+"""
+import base64
+import os
+import re
+import select
+import numpy as np
+from base import comprobar,enviar,ipc,pedir,recibir
+import asistente
+from formatos import detectar
+from privacidad import huellas
+
+DIM=1152
+# Parecido entre una frase y un fotograma. Medido con 53 cosas y 11 904 fotos
+# públicas. Por encima de SEGURA se muestra y se puede mover. Las de PROBABLE
+# solo se enseñan, detrás, si la persona las pide.
+SEGURA,PROBABLE=.075,.060
+# Si la frase nombra un tema, su carpeta acierta más que el parecido. Entonces
+# de las demás carpetas solo entra lo que se ve con claridad.
+CON_CARPETA,DESDE_FUERA=.050,.085
+# Entre dos fotos. Con 1 500 fotos públicas, desde COMO el tema coincide en el 96 %
+# y desde IGUAL en el 99 %. Por debajo solo se enseñan si se pide ver más.
+COMO,IGUAL,COMO_AMPLIO=.75,.81,.68
+# Entre dos caras de la misma persona.
+CARA=.45
+ADJUNTA="adjunta"
+# Fotos elegidas a mano: entre cuántas se busca y cuántas sirven de ejemplo a la vez.
+VARIAS,MODELOS=2000,12
+CAMPOS=("frase","sin","texto","desde","hasta","como","cara")
+
+def comprobar_pedidos(pedidos):
+    comprobar(type(pedidos) is list and 1<=len(pedidos)<=4,"SELECCION")
+    for p in pedidos:
+        comprobar(type(p) is dict and p.keys()<={*CAMPOS,"tope","amplio","temas","entero","exacto","entre"},"SELECCION")
+        entre=p.get("entre",[])
+        comprobar(type(entre) is list and len(entre)<=VARIAS and all(type(g) is str and 0<len(g)<=200 for g in entre),"SELECCION")
+        comprobar(type(p.get("temas",[])) is list and len(p.get("temas",[]))<=60 and
+                  all(type(k) is int and k>0 for k in p.get("temas",[])),"SELECCION")
+        for k in CAMPOS:
+            v=p.get(k,"")
+            if k in ("como","cara") and type(v) is list:
+                comprobar(1<=len(v)<=MODELOS and all(type(g) is str and 0<len(g)<=200 for g in v),"SELECCION")
+                continue
+            comprobar(type(v) is str and len(v)<=200 and (not v or v.isprintable()),"SELECCION")
+        for k in ("desde","hasta"):
+            comprobar(not p.get(k) or re.fullmatch(r"\d{4}-\d\d-\d\d",p[k]),"SELECCION")
+        tope=p.get("tope",0)
+        comprobar(type(tope) is int and 0<=tope<=9999 and type(p.get("amplio",False)) is bool and
+                  type(p.get("entero",False)) is bool and type(p.get("exacto",False)) is bool,"SELECCION")
+
+class Encargos:
+    charla=None
+    adjunta=None        # Foto de fuera que se ha enseñado al asistente.
+    fichero=None        # Vectores, fechas y huellas de la biblioteca, en memoria.
+    frases=None
+    atendidos=None
+
+    # Lo que se ve, lo que pone y cuándo ------------------------------------
+    def anotar_busca(self,g,res):
+        """Separar los datos de búsqueda del resultado antes de guardarlo."""
+        b=res.pop("busca",None)
+        if b is None:
+            self.sql("DELETE FROM busca WHERE gid=?",(g,))
+        else:
+            self.sql("INSERT OR REPLACE INTO busca VALUES(?,?)",
+                     (g,self.cod([b["v"],b["p"],res.get("meta",{}).get("fecha","")[:10]])))
+        self.fichero=None
+
+    def leer_fichero(self):
+        marca=(self.version,self.cargar("epoca",0),self.escalar("SELECT count(*) FROM busca"))
+        if self.fichero is None or self.fichero[0]!=marca:
+            gids,trozos,duenos,fechas,textos=[],[],[],[],[]
+            for g,dato in self.sql("SELECT b.gid,b.dato FROM busca b JOIN grupos g ON g.gid=b.gid WHERE g.estado='OK' ORDER BY g.rowid"):
+                v,p,fecha=self.leer(dato)
+                v=base64.b64decode(v)
+                comprobar(len(v)%DIM==0,"CATALOGO")
+                duenos+=[len(gids)]*(len(v)//DIM)
+                gids.append(g)
+                trozos.append(v)
+                fechas.append(fecha)
+                textos.append(base64.b64decode(p))
+            m=np.frombuffer(b"".join(trozos),dtype="i1").reshape(-1,DIM)
+            normas=np.ones(len(m),dtype="f")
+            for i in range(0,len(m),4096):
+                normas[i:i+4096]=np.maximum(np.linalg.norm(m[i:i+4096].astype("f"),axis=1),1e-6)
+            self.fichero=(marca,gids,m,normas,np.array(duenos,dtype="i8"),fechas,textos)
+        return self.fichero[1:]
+
+    def codificar_frase(self,frase):
+        """Vector de una frase. La última se recuerda en memoria."""
+        if self.frases is None:
+            self.frases={}
+        if frase not in self.frases:
+            if len(self.frases)>12:
+                self.frases.clear()
+            with ipc(pedir(self.medios,"consulta_visual",biblioteca=True)) as s:
+                enviar(s,{"frase":frase})
+                res=recibir(s)
+            comprobar(not res.get("error"),res.get("error","MODELO"))
+            v=np.frombuffer(res["_bin"],dtype="<f4")
+            comprobar(len(v)==DIM and np.all(np.isfinite(v)),"MODELO")
+            self.frases[frase]=v
+        return self.frases[frase]
+
+    def parecido(self,frase):
+        """Mejor fotograma de cada contenido con una frase."""
+        gids,m,normas,duenos,_,_=self.leer_fichero()
+        v=self.codificar_frase(frase)
+        r=np.full(len(gids),-1.,dtype="f")
+        for i in range(0,len(m),8192):
+            np.maximum.at(r,duenos[i:i+8192],(m[i:i+8192].astype("f")@v)/normas[i:i+8192])
+        return r
+
+    def atender_pedidos(self,pedidos):
+        """Dejar en la tabla temporal lo que cumple todos los pedidos, en orden.
+        Sin una frase, primero lo más reciente."""
+        comprobar_pedidos(pedidos)
+        marca=(pedidos,self.version,self.cargar("epoca",0),self.escalar("SELECT max(lote) FROM historial"))
+        if self.atendidos==marca:
+            return
+        self.atendidos=None
+        gids,_,_,_,fechas,textos=self.leer_fichero()
+        vale=np.ones(len(gids),dtype=bool)
+        orden=None
+        for p in pedidos:
+            if p.get("entre"):
+                entre=set(p["entre"])
+                vale&=np.fromiter((g in entre for g in gids),dtype=bool,count=len(gids))
+            if p.get("desde") or p.get("hasta"):
+                a,b=p.get("desde") or "0001",p.get("hasta") or "9999"
+                vale&=np.fromiter((bool(f) and a<=f<=b for f in fechas),dtype=bool,count=len(fechas))
+            if p.get("texto"):
+                buscadas=huellas(asistente.esenciales(p["texto"]),self.clave_palabras())
+                comprobar(buscadas,"FRASE")
+                vale&=np.fromiter((buscadas<=set(np.frombuffer(t,dtype="<u4").tolist()) for t in textos),
+                                  dtype=bool,count=len(textos))
+            minimo=PROBABLE if p.get("amplio") else SEGURA
+            if p.get("sin"):
+                vale&=self.parecido(p["sin"])<PROBABLE
+            como=COMO_AMPLIO if p.get("amplio") else IGUAL if p.get("exacto") else COMO
+            for campo,medir,corte in (("como",self.parecidas,como),("cara",self.caras_como,CARA)):
+                if p.get(campo):
+                    r=medir(p[campo])
+                    vale&=r>=corte
+                    orden=r
+            if p.get("frase"):
+                r=self.parecido(p["frase"])
+                bastan=r>=(DESDE_FUERA if p.get("temas") and not p.get("amplio") else minimo)
+                if p.get("temas"):
+                    de={g for g, in self.sql("SELECT gid FROM etiquetas WHERE aceptada=1 AND k IN ("+
+                                             ",".join("?"*len(p["temas"]))+")",tuple(p["temas"]))}
+                    bastan|=(r>=(-1. if p.get("entero") else CON_CARPETA))&np.fromiter((g in de for g in gids),dtype=bool,count=len(gids))
+                vale&=bastan
+                orden=r
+        elegidos=np.flatnonzero(vale)
+        if orden is None:
+            elegidos=np.array(sorted(elegidos.tolist(),key=lambda i:fechas[i],reverse=True),dtype="i8")
+        else:
+            elegidos=elegidos[np.argsort(-orden[elegidos],kind="stable")]
+        self.lista_temporal([gids[i] for i in elegidos])
+        self.atendidos=marca
+
+    def recortar_lista(self,tope,inicio,args):
+        """Dejar solo los primeros que además cumplen el resto del filtro."""
+        gids=[g for g, in self.sql("SELECT DISTINCT g.gid"+inicio+
+              " ORDER BY (SELECT orden FROM como WHERE como.gid=g.gid) LIMIT ?",(*args,tope)).fetchall()]
+        self.atendidos=None
+        self.lista_temporal(gids)
+
+    def lista_temporal(self,gids):
+        self.sql("CREATE TEMP TABLE IF NOT EXISTS como(gid TEXT PRIMARY KEY,orden INT) WITHOUT ROWID")
+        self.sql("DELETE FROM como")
+        self.db.executemany("INSERT INTO como VALUES(?,?)",[(x,i) for i,x in enumerate(gids)])
+
+    def clave_palabras(self):
+        """Clave propia de este catálogo para las huellas de palabras."""
+        return bytes.fromhex(self.id("palabras"))
+
+    # Como esta foto y la misma persona ---------------------------------------
+    def parecidas(self,g):
+        """Parecido de cada contenido con uno o varios. Cuenta el mejor par de fotogramas."""
+        gids,m,normas,duenos,_,_=self.leer_fichero()
+        if type(g) is list:
+            return np.max([self.parecidas(x) for x in g],axis=0)
+        if g==ADJUNTA:
+            a=self.rasgos_adjunta()[0].T
+        else:
+            comprobar(g in gids,"SIN_PARECIDO")
+            propios=np.flatnonzero(duenos==gids.index(g))
+            a=(m[propios].astype("f")/normas[propios,None]).T
+        r=np.full(len(gids),-1.,dtype="f")
+        for i in range(0,len(m),8192):
+            np.maximum.at(r,duenos[i:i+8192],((m[i:i+8192].astype("f")@a).max(axis=1))/normas[i:i+8192])
+        return r
+
+    def caras_como(self,g):
+        """Parecido de cada contenido con las caras de uno. De varias fotos cuenta quien sale en todas."""
+        cara=lambda d:np.frombuffer(base64.b64decode(self.leer(d)),dtype="<f2").astype("f")
+        varias=g if type(g) is list else [g]
+        conjuntos=[np.array(self.rasgos_adjunta()[1] if x==ADJUNTA else
+                            [cara(v) for v, in self.sql("SELECT vec FROM rostros WHERE gid=?",(x,))]) for x in varias]
+        comprobar(all(len(c) for c in conjuntos),"SIN_CARA")
+        a=conjuntos[0]
+        if len(conjuntos)>1:
+            # La cara de la primera que tiene otra igual en cada una de las demás.
+            peor=np.min([(a@c.T).max(axis=1) for c in conjuntos[1:]],axis=0)
+            mejor=int(peor.argmax())
+            comprobar(peor[mejor]>=CARA,"SIN_COMUN")
+            a=np.array([a[mejor],*(c[int((c@a[mejor]).argmax())] for c in conjuntos[1:])])
+        mejor={x:2. for x in varias}
+        for otro,v in self.sql("SELECT gid,vec FROM rostros"):
+            mejor[otro]=max(mejor.get(otro,-1.),float(np.max(a@cara(v))))
+        return np.array([mejor.get(x,-1.) for x in self.leer_fichero()[0]],dtype="f")
+
+    # Una foto de fuera de la biblioteca ----------------------------------------
+    def adjuntar(self,q):
+        """Guardar abierta la foto elegida. Solo vive en memoria hasta soltarla."""
+        fd=q["_fd"]
+        comprobar(self.cargar("listo",False) and type(q.get("extension")) is str,"SELECCION")
+        tipo,formato,problema=detectar(fd,"x."+q["extension"])
+        comprobar(tipo=="foto" and not problema,"ADJUNTA")
+        self.soltar()
+        r=dict(tipo=tipo,formato=formato)
+        v=self.leer_medio(fd,r,"vista",256)
+        self.adjunta=dict(fd=os.dup(fd),r=r,rasgos=None)
+        return dict(w=v["w"],h=v["h"],_bin=v["_bin"])
+
+    def soltar(self):
+        if self.adjunta is not None:
+            os.close(self.adjunta["fd"])
+            self.adjunta=None
+        self.atendidos=None
+        return {}
+
+    def rasgos_adjunta(self):
+        """Vectores de la foto y de sus caras, con las mismas redes que la biblioteca."""
+        comprobar(self.adjunta is not None,"ADJUNTA")
+        a=self.adjunta
+        if a["rasgos"] is None:
+            m=pedir(self.medios,"cargar",caras=True,modelo=self.opciones["modelo"],grafica=self.grafica)
+            comprobar(m.get("clip"),"MODELO")
+            with self.solicitar(a["fd"],a["r"],suelta=True) as canal:
+                z=recibir(canal)
+            comprobar(not z.get("error"),z.get("error","ANALISIS"))
+            v=np.frombuffer(base64.b64decode(z["busca"]["v"]),dtype="i1").reshape(-1,DIM).astype("f")
+            comprobar(len(v),"ADJUNTA")
+            caras=[]
+            if m.get("caras"):
+                caras=[np.frombuffer(base64.b64decode(c),dtype="<f2").astype("f")
+                       for c,_ in self.leer_medio(a["fd"],a["r"],"rostros")["caras"]]
+            a["rasgos"]=(v/np.maximum(np.linalg.norm(v,axis=1,keepdims=True),1e-6),caras)
+        return a["rasgos"]
+
+    # Hablar con el asistente ------------------------------------------------
+    def asistir(self,q):
+        """Empezar un turno. La respuesta se recoge con «charla_estado»."""
+        clase=q.get("clase")
+        comprobar(clase in ("preparar","orden","hablar","mirar") and self.cargar("listo",False),"SELECCION")
+        carpetas=q.get("carpetas")
+        comprobar(type(carpetas) is list and len(carpetas)<=200 and
+                  all(type(x) is str and 0<len(x)<=80 for x in carpetas),"SELECCION")
+        comprobar(type(q.get("hoy")) is str and re.fullmatch(r"\d{4}-\d\d-\d\d",q["hoy"]),"SELECCION")
+        frase=q.get("frase","")
+        comprobar(type(frase) is str and len(frase)<=asistente.TOPE and (clase=="preparar" or frase.strip()),"FRASE")
+        comprobar(type(q.get("ingles",False)) is bool,"SELECCION")
+        cuantas=[q.get(k,0) for k in ("pantalla","elegidas")]
+        comprobar(all(type(n) is int and 0<=n<=10**7 for n in cuantas),"SELECCION")
+        if self.charla is not None and self.charla["espera"]:
+            comprobar(clase!="preparar" and self.charla["clase"]=="preparar","PENDIENTE")
+        if self.charla is not None and not self.charla["espera"]:
+            # Tras un rato sin uso el proceso se retira solo. Se abre otro sin molestar.
+            self.estado_charla()
+        gente=[n for _,n,_ in self.personas() if n][:200]
+        m=dict(clase=clase,carpetas=carpetas,gente=gente,hoy=q["hoy"],frase=frase,ingles=q.get("ingles",False),
+               antes=self.antes_charla(q.get("antes",[])),caso=asistente.situacion(*cuantas))
+        foto=b""
+        if clase=="mirar":
+            comprobar(type(q.get("u")) is str,"SELECCION")
+            if q["u"]==ADJUNTA:
+                comprobar(self.adjunta is not None,"ADJUNTA")
+                v=self.leer_medio(self.adjunta["fd"],self.adjunta["r"],"vista",768)
+            else:
+                v=self.vista(dict(u=q["u"],revelar=True,lado=768))
+            m.update(w=v["w"],h=v["h"])
+            foto=bytes(v["_bin"])
+        if self.charla is None:
+            self.charla=dict(canal=ipc(pedir(self.medios,"charla")),espera=[],clase="")
+        try:
+            enviar(self.charla["canal"],m,bloque=foto)
+        except OSError:
+            self.cerrar_charla()
+            raise
+        self.charla["espera"].append((clase,frase,gente,carpetas,*cuantas))
+        self.charla.update(clase=clase,hoy=q["hoy"])
+        return {}
+
+    def antes_charla(self,antes):
+        """Solo la petición anterior y su orden, con los campos conocidos."""
+        comprobar(type(antes) is list and len(antes)<=1,"SELECCION")
+        r=[]
+        for frase,orden in antes:
+            comprobar(type(frase) is str and len(frase)<=asistente.TOPE and type(orden) is dict and
+                      orden.get("orden") in asistente.ORDENES,"SELECCION")
+            r.append([frase,{k:v for k,v in orden.items() if k in asistente.VACIA and v}])
+        return r
+
+    def estado_charla(self):
+        c=self.charla
+        if c is None:
+            return {"cerrada":True}
+        if not c["espera"]:
+            # Al cabo de un rato sin uso, el proceso se retira solo.
+            if select.select([c["canal"]],[],[],0)[0]:
+                self.cerrar_charla()
+                return {"cerrada":True}
+            return {"lista":True}
+        if not select.select([c["canal"]],[],[],0)[0]:
+            return {"espera":c["espera"][0][0]}
+        try:
+            res=recibir(c["canal"])
+            comprobar(not res.get("error"),res.get("error","CHARLA"))
+        except BaseException:
+            self.cerrar_charla()
+            raise
+        clase,frase,gente,carpetas,pantalla,elegidas=c["espera"].pop(0)
+        if clase=="orden":
+            return {"orden":asistente.asentar(frase,res.get("orden"),carpetas,gente,elegidas,pantalla,c["hoy"])}
+        if clase=="preparar":
+            return {"lista":True}
+        comprobar(type(res.get("texto")) is str,"CHARLA")
+        return {"texto":res["texto"][:2000]}
+
+    def cerrar_charla(self):
+        if self.charla is not None:
+            self.charla["canal"].close()
+            self.charla=None
+        return {}
