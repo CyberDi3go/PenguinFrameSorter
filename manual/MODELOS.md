@@ -84,6 +84,8 @@ Examen con **2.198 imágenes públicas** apartadas antes de ajustar nada. Las mi
 
 Lo que más le cuesta son los juegos que parecen una captura de pantalla, los dibujos, las cajas y los aparatos sueltos. De 22 imágenes que no encajan en ningún tema, puso un 41 % en alguna carpeta.
 
+**Buscar con palabras.** En 35 búsquedas de una sola idea, como «perros» o «un puente», entre 11.904 imágenes públicas, 95 de cada 100 de los diez primeros resultados eran lo pedido. Las ideas corrientes dan lo mismo en español que en inglés.
+
 **Cómo leerlo.** El examen y el ajuste salen de colecciones públicas parecidas entre sí, y el examen también sirvió para elegir entre varias versiones. Tus fotos personales serán más variadas y acertará menos. Lo que peor se le da son los objetos pequeños, los recortes y las imágenes que podrían ir a dos sitios.
 
 ### Material de ajuste y de examen
@@ -199,6 +201,8 @@ Exam with **2,198 public images** set aside before any fitting. The same images 
 | Other objects | 117 | 93 / 1 / 6 |
 
 The hardest cases are games that look like a screenshot, drawings, boxes and single appliances. Of 22 images that fit no topic, it filed 41% in some folder.
+
+**Searching by words.** In 35 searches for a single idea, such as “dogs” or “a bridge”, over 11,904 public images, 95 of every 100 top-ten results were what was asked for. Common ideas give the same results in Spanish and English.
 
 **How to read this.** Fitting and test images come from similar public collections, and the exam was also used to choose between versions. Personal photos are more varied, so expect a lower score. Small objects, crops and images that could fit two topics are the weakest cases.
 

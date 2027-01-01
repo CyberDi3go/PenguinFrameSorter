@@ -106,11 +106,11 @@ def run(lanzador):
             partes=p.relative_to(l.salida).parts[1:-1]
             assert not any(s.isdecimal() or s=="Fecha desconocida" for s in partes)
             if p.name.startswith("clip-") or p.name=="adicional.3GP":
-                assert partes[0]=="Privadas"
-                if partes[1]!="Repetidas apartadas":
-                    assert partes[1:]==("Organizadas","Videojuegos","Juegos")
+                # Lo sensible va con los demás. No hay carpeta aparte.
+                if partes[0]!="Repetidas apartadas":
+                    assert partes==("Organizadas","Videojuegos","Juegos")
             if p.name.startswith("foto-11."):
-                assert partes==("Privadas","Organizadas","No se pudo analizar")
+                assert partes==("Organizadas","No se pudo analizar")
         assert sum("Repetidas apartadas" in p.parts for p in publicados)==1
         manifiestos=list(l.salida.rglob("*.jsonl"))
         assert len(manifiestos)==1

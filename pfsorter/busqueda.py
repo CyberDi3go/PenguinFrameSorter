@@ -129,7 +129,7 @@ class Buscador:
         comprobar(not res.get("error"),res.get("error","MODELO"))
         comprobar(res.get("tipo")==self.tipo and len(res.get("_bin",b""))==4*DIM,"MODELO")
         consulta=np.frombuffer(res["_bin"],dtype="<f4")
-        comprobar(.15<=float(consulta@consulta)<=2.57 and np.all(np.isfinite(consulta)),"MODELO")
+        comprobar(.1<=float(consulta@consulta)<=2.57 and np.all(np.isfinite(consulta)),"MODELO")
         self.consulta=consulta
         # Re-rank in finite batches. The reader is idle during this operation.
         self.m.avance["fase"]="Ordenando por parecido"

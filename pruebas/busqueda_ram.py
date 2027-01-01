@@ -13,7 +13,7 @@ sys.path.insert(0,"pfsorter")
 os.environ["PFSORTER_LIB"]=os.path.abspath("build/barrera.so")
 from base import Fallo
 from busqueda import Buscador,comprobar_muestras,puntuar,PASO,DIM
-from frases import interpretar
+from frases import interpretar,pareja
 from conceptos import indice_mb
 import busqueda
 
@@ -47,6 +47,12 @@ def negativos():
     assert interpretar("PájaRoS en un árbol")==("birds in tree","")
     assert interpretar("Fotos de una bicicleta roja")==("bicycle red","foto")
     assert interpretar("playa al atardecer")==("beach at sunset","")
+    # Una idea suelta vale igual en los dos idiomas. Con detalles se lee lo escrito.
+    assert pareja("fotos de perros")==pareja("photos of dogs")==("perros","dogs",True)
+    assert pareja("un pájaro")==pareja("a bird")==("pájaro","bird",True) and pareja("vídeos del avión")==("avión","plane",True)
+    assert pareja("cotorras")==("loro","parrot",False) and pareja("puesta de sol")[1]=="sunset"
+    for s in ("perros en la playa","coches rojos","cascos","rojo","un telescopio"):
+        assert pareja(s) is None,s
     assert interpretar("vidEos of dogs")==("dogs","video")
     for v in (np.zeros(DIM),np.full(DIM,np.nan),np.ones(DIM),np.full(DIM,np.inf)):
         rechazar("ANALISIS",comprobar_muestras,muestra(v))

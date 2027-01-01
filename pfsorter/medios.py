@@ -13,7 +13,7 @@ from conceptos import PERFILES,REDES,BUSQUEDA,CHARLA
 from clasificador import ACEPTA,Clasificador,dibujo_prueba,indicio,parte
 from vision import Codificador,Frases,Red,np,norma,describir,detectar,catalogo_modelos
 from privacidad import iniciar_lector,revisar
-from frases import interpretar
+from frases import interpretar,pareja
 import decodificar
 import asistente
 import conversar
@@ -55,15 +55,25 @@ def codificar_consulta(sock,temas):
     comprobar(set(q)=={"frase"},"FRASE")
     frase=q.pop("frase")
     tipo=interpretar(frase)[1]
-    termino=asistente.sin_relleno(frase) or frase
     red=Frases("preciso")
     # Keep both the plain concept and a photographic context. Do not silently
     # discard the tail of a long phrase. Scores are similarities, not odds.
-    v=norma(red.vector(termino)+red.vector("una foto de "+termino))
+    def leer(que,foto="una foto de "):
+        return norma(red.vector(que)+red.vector(foto+que))
+    dos,escala=pareja(frase),1.
+    if dos is None:
+        v=leer(asistente.sin_relleno(frase) or frase)
+    else:
+        es,en,tal_cual=dos
+        v=norma(leer(es)+leer(en,"a photo of "))
+        if not tal_cual:
+            v=norma(v+leer(asistente.sin_relleno(frase) or frase))
+        # Con dos nombres el parecido sube. Así los cortes siguen diciendo lo mismo.
+        escala=.85 if tal_cual else .94
     # Subtract a fraction of each image's usual agreement with the fixed
     # topic phrases. By linearity this needs only one dot product per
     # sample, including when a second query reuses RAM-only descriptors.
-    enviar(sock,{"tipo":tipo},bloque=(v-.90*temas.fondo).astype("<f4").tobytes())
+    enviar(sock,{"tipo":tipo},bloque=((v-.90*temas.fondo)*escala).astype("<f4").tobytes())
 
 def puntuar(modelos,im,usar_ocr,clave=None,vistas=None,peso=1.):
     """Un fotograma: reparto entre temas, vector, privacidad y señal de documento."""

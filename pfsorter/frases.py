@@ -430,3 +430,43 @@ def interpretar(texto):
     concepto=" ".join(rasgos)
     comprobar(concepto and len(concepto)<=160,"FRASE")
     return concepto,next(iter(medios)) if len(medios)==1 else ""
+
+# Con una idea suelta y conocida se buscan a la vez sus dos nombres. Así da igual
+# el idioma y, medido con imágenes públicas, salen más aciertos y antes.
+_TILDES=dict(p.split("=") for p in """arbol=árbol avion=avión bebe=bebé cafe=café cafeteria=cafetería
+ camara=cámara camion=camión campina=campiña cesped=césped codigo=código comic=cómic conversacion=conversación
+ cumpleanos=cumpleaños electronico=electrónico electronicos=electrónicos futbol=fútbol grafica=gráfica
+ graficas=gráficas habitacion=habitación hamster=hámster ilustracion=ilustración identificacion=identificación
+ informatico=informático informaticos=informáticos jardin=jardín matematicas=matemáticas montanas=montañas menu=menú
+ movil=móvil moviles=móviles musica=música nino=niño ninos=niños otono=otoño oceano=océano pajaro=pájaro pajaros=pájaros
+ pagina=página paginas=páginas periodico=periódico pinguino=pingüino portatil=portátil presentacion=presentación
+ reunion=reunión rio=río sillon=sillón telefono=teléfono telefonos=teléfonos arcoiris=arcoíris aerea=aérea
+ credito=crédito te=té cacatua=cacatúa""".split())
+# Nombres con otro significado en uno de los dos idiomas, cualidades y palabras de enlace.
+_AMBIGUAS=frozenset("""headphones fan mouse board notes card wallpaper rack slide field rose memory hardware software graphics
+ electronic circuit server day light mountain cup glass dish orange speakers tower party match base stage
+ red blue yellow green black white brown grey pink purple golden dark bright large small old new two three four many
+ in with and or beside under above behind outside""".split())
+_NOMBRES={}
+for _linea in _GRUPOS.splitlines():
+    if _linea:
+        _termino,_forma=_linea.split()[:2]
+        if _termino not in _AMBIGUAS:
+            _NOMBRES.setdefault(_termino.replace("_"," "),_forma)
+for _forma,_termino in _EQUIVALENCIAS.items():
+    _NOMBRES.setdefault(_termino,_forma)
+
+def pareja(texto):
+    """Nombre español e inglés de lo que se pide, y si se ha dicho tal cual.
+
+    Nothing for a phrase with details, such as a color or a place. Those are
+    read exactly as written."""
+    concepto=interpretar(texto)[0]
+    es=_NOMBRES.get(concepto)
+    if es is None:
+        return None
+    def util(palabras):
+        return [p for p in palabras if p not in _VACIAS and p not in _FOTOS and p not in _VIDEOS]
+    dicho=util(terminos(texto)[1])
+    return (" ".join(_TILDES.get(p,p) for p in es.split()),concepto,
+            dicho in (util(es.split()),util(concepto.split())))
