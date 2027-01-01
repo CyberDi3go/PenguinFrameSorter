@@ -813,6 +813,36 @@ class Cliente:
             self.rechazo("REVISION","atributos",revelar=True,u=cambios[0]["u"])
             contar(["cambios",len(cambios),"reusados",m["reusados"]])
 
+    def rostros_despues(self):
+        """Pedir las caras con la biblioteca ya hecha. Nada cambia de tema y se puede dejar a medias."""
+        self.abrir()
+        self.iniciar(opciones=dict(PERFIL,procesos=2,perfil="Equilibrado"))
+        self.esperar()
+        temas=[(c["c"],c["n"],[(h["k"],h["n"],h["dudas"]) for h in c["hojas"]]) for c in self.p("rejilla")["carpetas"]]
+        assert temas and self.p("resumen")["caras"] is False
+        self.rechazo("SELECCION","rostros")
+        self.p("agrupar")
+        self.esperar("Buscando caras")
+        while self.p("estado")["progreso"]["hechos"]<2:
+            time.sleep(.02)
+        self.p("cancelar")
+        e=self.esperar()
+        assert e["listo"] and e["progreso"]["fase"]=="Cancelado" and self.p("resumen")["caras"] is False
+        self.rechazo("SELECCION","rostros")
+        self.p("agrupar")
+        e=self.esperar()
+        n=self.p("resumen")
+        grupos=self.p("rostros")["filas"]
+        assert e["listo"] and e["operacion"]=="agrupar" and n["caras"] and not e["progreso"]["incidencias"]
+        assert grupos and grupos[0]["n"]>=3
+        assert temas==[(c["c"],c["n"],[(h["k"],h["n"],h["dudas"]) for h in c["hojas"]]) for c in self.p("rejilla")["carpetas"]]
+        # Encenderlo no obliga a repetir el análisis.
+        self.iniciar(modo="reanudar",opciones=dict(PERFIL,procesos=2,perfil="Equilibrado",caras=True))
+        e=self.esperar()
+        assert e["progreso"]["reusados"]>=n["rutas"]-n["privadas"]-n["adicionales"]
+        assert [(g["p"],g["n"]) for g in self.p("rostros")["filas"]]==[(g["p"],g["n"]) for g in grupos]
+        contar(["caras después",len(grupos),grupos[0]["n"],"temas iguales","reusados",e["progreso"]["reusados"]])
+
     def rostros(self):
         self.abrir()
         permitidos=self.op!="rostros_apagados"
@@ -2160,6 +2190,8 @@ class Cliente:
             self.estimacion_mixta()
         elif self.op.startswith("coste"):
             self.medidas()
+        elif self.op=="rostros_despues":
+            self.rostros_despues()
         elif self.op.startswith("rostros"):
             self.rostros()
         elif self.op=="codigos":

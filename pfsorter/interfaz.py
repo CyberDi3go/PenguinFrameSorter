@@ -70,13 +70,17 @@ class Trabajo(QWidget):
         self.pausado=a["pausa"]
         self.pausa.setText(tr("Reanudar") if self.pausado else tr("Pausar"))
         self.titulo.setText(tr({"analisis":"Ordenando tus fotos","simulacion":"Preparando las copias",
-                             "exportacion":"Creando las copias","repaso":"Repasando las dudosas","prever_orden":"Preparando las carpetas",
+                             "exportacion":"Creando las copias","repaso":"Repasando las dudosas","agrupar":"Buscando a las personas","prever_orden":"Preparando las carpetas",
                              "aplicar_orden":"Moviendo tus fotos a sus carpetas","deshacer_orden":"Devolviendo tus fotos a su sitio"}.get(a["operacion"],"Procesando")))
         if a["operacion"]=="repaso" and not self.repaso:
             # El análisis ya está guardado. Esto se puede dejar para otro día.
             self.repaso=True
             self.cancelar.setText(tr("Ver mis carpetas ya"))
             self.incidencia.setText(tr("Tus fotos ya están clasificadas. Las que no se repasen ahora seguirán en «Dudosas»."))
+        elif a["operacion"]=="agrupar" and not self.repaso:
+            self.repaso=True
+            self.cancelar.setText(tr("Dejarlo para otro día"))
+            self.incidencia.setText(tr("No se mueve ni se cambia nada. Si lo dejas a medias, la próxima vez sigue desde ahí."))
         self.fase.setText((tr("En pausa  ·  ") if self.pausado else "")+tr(p["fase"]))
         if p["total"]:
             self.progreso.setRange(0,p["total"])
@@ -740,7 +744,7 @@ class Ventana(Marco,QMainWindow):
             self.proceso.incidencia.setText(tr(ERRORES.get(p["error_fase"],"Operación incompleta.")))
             self.fallo(p["error_fase"])
             return
-        if p["fase"]=="Cancelado" and a["operacion"]!="repaso":
+        if p["fase"]=="Cancelado" and a["operacion"] not in ("repaso","agrupar"):
             self.proceso.incidencia.setText(tr("Se conservó lo confirmado. Puedes retomar la tarea al volver al perfil."))
             return
         self.disponible=a["listo"]
@@ -748,6 +752,9 @@ class Ventana(Marco,QMainWindow):
         self.navegacion()
         if self.disponible:
             self.resultados("Biblioteca")
+        if a["operacion"]=="agrupar" and self.disponible:
+            self.pagina_actual(2)
+            self.charla.con_caras(p["fase"]!="Cancelado")
         if a["operacion"]=="simulacion" and a["simulacion"]:
             Simulacion(self,a["simulacion"]).exec_()
         elif a["operacion"]=="prever_orden" and a["orden"]:

@@ -71,6 +71,7 @@ class Conversacion(QFrame):
         self.en_curso=None
         self.turno=0
         self.falta=None     # Cambio que espera el nombre de su carpeta.
+        self.tras_caras=None  # Lo que se pidió antes de tener las caras.
         self.miradas=[]     # Fotos elegidas que faltan por mirar.
         self.pensando=None
         self.acciones=None
@@ -141,6 +142,7 @@ class Conversacion(QFrame):
     def limpiar(self):
         """Olvidar lo hablado. No cambia nada de la biblioteca."""
         self.turno+=1
+        self.tras_caras=None
         self.anterior=[]
         self.pensando=self.acciones=None
         caja_=self.cuerpo.layout()
@@ -637,6 +639,8 @@ class Conversacion(QFrame):
     def como_esta(self,frase,cual,persona,propias):
         """Enseñar las que se parecen a una foto. «propias» cuenta la que ya es de la biblioteca."""
         g=self.g
+        if persona and not g.res.get("caras"):
+            return self.pedir_caras(lambda:self.como_esta(frase,cual,persona,propias))
         lugar=lambda **mas:g.sitio(filtros=dict(pedidos=[{"cara" if persona else "como":cual,**mas}]))
         exacta=not persona and asistente.exacta(frase)
         este=lugar(exacto=True) if exacta else lugar()
@@ -654,6 +658,24 @@ class Conversacion(QFrame):
         self.decir(tr("Esa persona sale en {0}.",que) if persona else
                    tr("He encontrado {0}, de más a menos parecido.",que))
         self.ofrecer(ampliar)
+    def pedir_caras(self,seguir):
+        """Las caras no se miran hasta que hacen falta. Después se sigue con lo pedido."""
+        if self.owner.memoria:
+            return self.decir(tr("Para eso hace falta «Agrupar rostros», en las opciones avanzadas al empezar."))
+        def buscar():
+            self.tras_caras=seguir
+            self.owner.ejecutar("agrupar")
+        self.decir(tr("Para eso tengo que fijarme antes en las caras de tus fotos. Solo hace falta una vez y no cambia nada de sitio."))
+        self.ofrecer([(tr("Buscar las caras"),buscar,"primario")])
+    def con_caras(self,hecho):
+        """Las caras ya están, o se ha dejado para otro día."""
+        seguir,self.tras_caras=self.tras_caras,None
+        self.mostrar(foco=False)
+        if not hecho:
+            self.decir(tr("Lo he dejado a medias. La próxima vez sigo desde ahí."))
+        elif seguir is not None:
+            self.ofrecer([])
+            seguir()
     def llamar(self,o,fotos):
         """Poner nombre a quien sale en la foto elegida, o en todas ellas."""
         nombre=o["destino"]
@@ -666,8 +688,10 @@ class Conversacion(QFrame):
             gente=salen if gente is None else [p for p in gente if p in salen]
         if not nombre:
             return self.decir(tr("Dime cómo se llama, por ejemplo «esta es Ana»."))
+        if not gente and not self.g.res.get("caras"):
+            return self.pedir_caras(lambda:self.llamar(o,fotos))
         if len(gente)!=1:
-            return self.decir(tr("Para ponerle nombre hace falta una foto en la que salga solo esa persona, con «Agrupar rostros» activado.")
+            return self.decir(tr("Para ponerle nombre hace falta una foto en la que se vea bien la cara de esa persona, y mejor si sale sola.")
                               if not gente else tr("Salen varias personas. Elige una foto en la que esté sola."))
         if self.owner.peticion("cara",persona=gente[0],accion="nombrar",nombre=nombre) is None:
             return

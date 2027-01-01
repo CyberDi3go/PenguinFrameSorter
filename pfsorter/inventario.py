@@ -394,8 +394,9 @@ class Inventario:
             yield from self.preparar_motor()
         # La detección se invalida si cambian los modelos utilizables, la
         # privacidad o el muestreo. El número de procesos no altera el modelo.
+        # Las caras se miran aparte y no cambian nada de esto.
         self.version=VERSION+"/"+self.id(serializar([self.opciones["modelo"],self.opciones["perfil"],self.opciones["ocr"],
-            self.opciones["caras"],self.motor["clip"],self.motor["ocr"],self.motor["caras"]]))
+            self.motor["clip"],self.motor["ocr"]]))
         self.guardar("version",self.version)
         self.diversidad={}
         # Los ejemplos se aplican tras resolver la privacidad de todas las
@@ -610,6 +611,8 @@ class Inventario:
         yield from self.analizar(q["modo"]=="muestra")
         yield from self.asociaciones()
         self.preparar_referencias()
+        if self.opciones["caras"] and self.motor.get("caras"):
+            yield from self.mirar_caras()
         yield from self.indizar()
         if recinto.FLATPAK:
             yield from self.revisar_vigencia()

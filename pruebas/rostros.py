@@ -6,6 +6,14 @@ def ejecutar(lanzador):
     with Laboratorio(lanzador) as l:
         for i in range(106,118):
             escena("grupo",i).save(l.fotos/f"{i}.png")
+        antes=mapa(l.fotos)
+        for linea in l.hacer("rostros_despues",limite=380).splitlines():
+            if linea.startswith(b"['"):
+                print(linea.decode("utf-8"),flush=True)
+        assert antes==mapa(l.fotos)
+    with Laboratorio(lanzador) as l:
+        for i in range(106,118):
+            escena("grupo",i).save(l.fotos/f"{i}.png")
         escena("privada",112).save(l.fotos/"control.png")
         antes=mapa(l.fotos)
         for k in ("rostros_inicio","rostros_apagados","rostros_reanudar"):

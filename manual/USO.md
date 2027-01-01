@@ -78,7 +78,7 @@ En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas O
 - **Procesos.** Cuántas fotos se analizan a la vez, hasta 16. Baja el número si quieres usar el equipo mientras tanto.
 - **Contraseña.** Cifra rutas, nombres y resultados del progreso guardado. No se puede recuperar. No cifra las copias.
 - **No guardar nada en el disco.** Para una prueba. Al cerrar se pierde todo y no se pueden crear copias.
-- **Agrupar rostros.** Junta caras parecidas. Solo tú pones nombres.
+- **Agrupar rostros.** Junta caras parecidas. Solo tú pones nombres. Si no lo activas, el asistente te lo ofrece la primera vez que busques a una persona, sin repetir el análisis.
 - **Ocultar lo sensible** (Opciones). Tapa documentos e imágenes delicadas hasta que pulses en ellas.
 - **Repasar las dudosas** (Opciones). Al terminar, una segunda IA mira las fotos dudosas y coloca solo las que las dos ven igual. Viene activado y tarda más cuantas más dudas haya.
 - **Usar la tarjeta gráfica** (Opciones). Viene activada. Solo sirve con AMD compatibles y se comprueba en cada análisis. Abajo a la izquierda pone **GPU** mientras se usa.
@@ -183,7 +183,7 @@ The main menu (`F10`) offers light, dark and OLED black themes, language and siz
 - **Workers.** How many photos are analyzed at once, up to 16. Lower it to use the computer meanwhile.
 - **Password.** Encrypts paths, names and results in the saved progress. It cannot be recovered. Copies are not encrypted.
 - **Save nothing to disk.** For a quick try. Everything is lost on closing and no copies can be created.
-- **Group faces.** Gathers similar faces. Only you provide names.
+- **Group faces.** Gathers similar faces. Only you provide names. If it is off, the assistant offers it the first time you look for a person, without repeating the analysis.
 - **Hide sensitive content** (Preferences). Covers documents and delicate images until you click them.
 - **Check the unsure ones** (Preferences). At the end, a second AI looks at the unsure photos and files only those both see the same way. On by default. The more doubts, the longer it takes.
 - **Use the graphics card** (Preferences). On by default. Only for compatible AMD cards, and checked on every analysis. The bottom left corner shows **GPU** while it is in use.

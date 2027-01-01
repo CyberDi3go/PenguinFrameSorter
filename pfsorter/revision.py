@@ -2,12 +2,15 @@
 import base64
 import collections
 import itertools
+import os
 import re
+import select
 import unicodedata
 from datetime import datetime
 import numpy as np
 from base import *
-from conceptos import muestra_tema
+from conceptos import muestra_tema,PERFILES
+from inventario import interrumpir_canales
 from temas import TEMAS,CARPETAS,DOCUMENTOS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CARPETA
 
 # Por debajo no se enseña ni como duda.
@@ -345,6 +348,94 @@ class Revision:
         finally:
             self.sql("DELETE FROM rafaga")
 
+    def sin_papeles(self,g):
+        """En un documento o un dato delicado no se miran caras."""
+        return not self.escalar("SELECT 1 FROM etiquetas WHERE gid=? AND k IN ("+_PROTEGEN+") AND aceptada>=0",(g,))
+
+    def mirar_caras(self):
+        """Describir las caras de cada foto, varias a la vez. Cada una se guarda al terminar.
+
+        What a photo is about never changes here. Having a face in it does not
+        make it a portrait, and only the classifier decides the topic."""
+        cola=[g for g, in self.sql("SELECT gid FROM grupos WHERE privado=0 AND estado='OK' ORDER BY rowid").fetchall()
+              if "caras_verificadas" not in self.resultado(g) and self.sin_papeles(g)]
+        self.fase("Buscando caras",len(cola))
+        cola.reverse()
+        maximo=min(PERFILES[self.opciones["perfil"]]["procesos"],self.opciones["procesos"])
+        curso={}
+        try:
+            while cola or curso:
+                while cola and len(curso)<maximo:
+                    g=cola.pop()
+                    r=self.por_uid(self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)))
+                    fd=self.ruta_fd(r)
+                    try:
+                        curso[self.solicitar(fd,r,"rostros")]=(g,fd)
+                    except BaseException as e:
+                        os.close(fd)
+                        if codigo(e)!="OCUPADO" or not curso:
+                            raise
+                        # Sin memoria para otro. Se sigue con los que hay.
+                        maximo=len(curso)
+                        cola.append(g)
+                for s in select.select(list(curso),[],[],.025)[0]:
+                    g,fd=curso.pop(s)
+                    with s,cerrar(fd):
+                        try:
+                            datos=recibir(s)
+                            comprobar(not datos.get("error"),datos.get("error","ANALISIS"))
+                            res=self.resultado(g)
+                            res.update(caras=datos["caras"],caras_verificadas=True)
+                            self.sql("UPDATE resultados SET dato=? WHERE gid=?",(self.cod(res),g))
+                        except (Fallo,OSError) as e:
+                            if codigo(e) in ("PROTECCION","CAMBIO"):
+                                raise
+                            self.avance["incidencias"]+=1
+                    self.avance["hechos"]+=1
+                    if self.avance["hechos"]%64==0:
+                        self.confirmar()
+                yield
+        finally:
+            for _,fd in curso.values():
+                os.close(fd)
+            interrumpir_canales(curso)
+        self.confirmar()
+
+    def agrupar_caras(self,g,res):
+        if self.sin_papeles(g):
+            veces=collections.Counter()
+            for b,rect in res.get("caras",[]):
+                self.asignar_rostro(g,b,rect,veces[b])
+                veces[b]+=1
+
+    def agrupar(self):
+        """Buscar las caras de una biblioteca ya clasificada, sin volver a analizarla."""
+        self.cerrar_charla()
+        previas=self.opciones
+        self.opciones=dict(previas,caras=True)
+        hecho=False
+        try:
+            yield from self.preparar_motor()
+            comprobar(self.motor.get("caras"),"MODELO")
+            yield from self.mirar_caras()
+            lista=self.sql("""SELECT gid FROM grupos WHERE privado=0 AND estado='OK'
+                ORDER BY gid IN (SELECT gid FROM decisiones_cara) DESC,rowid""").fetchall()
+            self.fase("Juntando las caras iguales",len(lista))
+            for i,(g,) in enumerate(lista):
+                self.agrupar_caras(g,self.resultado(g))
+                self.avance["hechos"]+=1
+                if i%64==63:
+                    yield
+            self.guardar("opciones",self.opciones)
+            hecho=True
+        finally:
+            if not hecho:
+                # Lo ya mirado queda guardado y la próxima vez sigue desde ahí.
+                self.opciones=previas
+            self.resumen_actual=None
+            self.guardar("epoca",self.cargar("epoca",0)+1)
+            self.confirmar()
+
     def indizar_publicas(self):
         for g,u in self.sql("""SELECT gid,primero FROM grupos WHERE privado=0 AND estado='OK'
                 ORDER BY gid IN (SELECT gid FROM decisiones_cara) DESC,rowid"""):
@@ -354,26 +445,8 @@ class Revision:
             dh=res.get("meta",{}).get("dh")
             if dh:
                 self.semejantes(g,u,res["meta"])
-            if self.opciones["caras"] and self.motor.get("caras") and not self.escalar(
-                "SELECT 1 FROM etiquetas WHERE gid=? AND k IN ("+_PROTEGEN+") AND aceptada>=0",(g,)):
-                r=self.por_uid(u)
-                if "caras_verificadas" not in res:
-                    with cerrar(self.ruta_fd(r)) as fd:
-                        try:
-                            datos=self.leer_medio(fd,r,"rostros")
-                            res.update(caras=datos["caras"],caras_verificadas=True)
-                            if datos["persona"]:
-                                res["puntos"]["1"]=[.92,2]
-                                self.etiquetar(g,res)
-                            self.sql("UPDATE resultados SET dato=? WHERE gid=?",(self.cod(res),g))
-                        except (Fallo,OSError) as e:
-                            if codigo(e) in ("PROTECCION","CAMBIO"):
-                                raise
-                            self.avance["incidencias"]+=1
-                veces=collections.Counter()
-                for b,rect in res.get("caras",[]):
-                    self.asignar_rostro(g,b,rect,veces[b])
-                    veces[b]+=1
+            if self.opciones["caras"] and self.motor.get("caras"):
+                self.agrupar_caras(g,res)
             self.avance["hechos"]+=1
             if self.avance["hechos"]%128==0:
                 self.confirmar()

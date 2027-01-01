@@ -15,7 +15,7 @@ import estadisticas
 import guardar_txt
 import portal
 
-ACEPTADOS={"estado","pausa","cancelar","resumen","rejilla","consulta","valores","vista","detalle","componentes","accion","repasar",
+ACEPTADOS={"estado","pausa","cancelar","resumen","rejilla","consulta","valores","vista","detalle","componentes","accion","repasar","agrupar",
            "incidencias","medicion","charla","charla_estado","charla_fin","soltar","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
 ORDENES=("prever_orden","aplicar_orden","deshacer_orden")
 BUSQUEDAS={"estado","pausa","cancelar","nueva_frase","pagina_ia","vista_ia"}
@@ -676,10 +676,10 @@ class Control:
         if self.buscar:
             comprobar(op in BUSQUEDAS,"SOLO_RAM")
         if self.memoria:
-            comprobar(op not in ("simular","exportar","informe","atributos","prevision","repasar",*ORDENES),"SOLO_RAM")
+            comprobar(op not in ("simular","exportar","informe","atributos","prevision","repasar","agrupar",*ORDENES),"SOLO_RAM")
         if op=="exportar":
             comprobar(self.salida,"SIN_PLAN")
-        if op in ("nueva_frase","vista_ia","vista","detalle","charla","repasar","simular","exportar",*ORDENES):
+        if op in ("nueva_frase","vista_ia","vista","detalle","charla","repasar","agrupar","simular","exportar",*ORDENES):
             # O_PATH checks only. Also verify the exclusions before a preview,
             # even if a different image from the same page was just shown.
             try:

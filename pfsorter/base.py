@@ -69,7 +69,7 @@ ERRORES = {
     "LIMITE": "Límite de seguridad alcanzado.",
     "SIN_PARECIDO": "Esta no tiene huella visual y no se puede comparar.",
     "ADJUNTA": "No se puede usar ese archivo. Elige una foto en un formato habitual.",
-    "SIN_CARA": "No se ve una cara clara en esta foto. La búsqueda por cara necesita «Agrupar rostros» en las opciones avanzadas.",
+    "SIN_CARA": "No se ve una cara clara en esta foto. Prueba con otra en la que se vea de frente.",
     "SIN_COMUN": "No encuentro a una misma persona en todas las fotos elegidas.",
     "CHARLA": "No he podido responder a eso. Prueba con otras palabras.",
     "SELECCION": "Comprueba la selección y los valores introducidos.",
