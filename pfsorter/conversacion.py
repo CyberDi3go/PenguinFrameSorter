@@ -58,6 +58,7 @@ class Conversacion(QFrame):
         self.anterior=[]
         self.en_curso=None
         self.turno=0
+        self.falta=None     # Cambio que espera el nombre de su carpeta.
         self.miradas=[]     # Fotos elegidas que faltan por mirar.
         self.pensando=None
         self.acciones=None
@@ -301,6 +302,11 @@ class Conversacion(QFrame):
             self.decir(tr("Ahora hay un trabajo en marcha. Podré ayudarte cuando termine.") if self.owner.trabajando
                        else tr("Abre primero una carpeta y deja que termine el análisis."))
             return
+        falta,self.falta=self.falta,None
+        nombre=asistente.es_nombre(frase) if falta else ""
+        if nombre:
+            # Es la respuesta a «¿a qué carpeta?». No hace falta volver a interpretar nada.
+            return self.cambiar(dict(falta,destino=asistente.carpeta_de(nombre,self.carpetas()) or nombre))
         self.frase=" ".join(frase.split())
         self.miradas=[]
         self.pensar(tr("Preparando el asistente…") if self.en_curso=="preparar" else tr("Pensando…"))
@@ -430,6 +436,10 @@ class Conversacion(QFrame):
     def cumplir(self,frase,o):
         self.anterior=[[frase,{k:v for k,v in o.items() if v}]]
         orden=o["orden"]
+        # Lo que no se ha entendido se dice. Callarlo sería hacer otra cosa.
+        faltan=asistente.sin_atender(frase,o) if orden in ("ver","contar","mover","quitar","apartar","conservar","desmarcar") else []
+        if faltan:
+            self.decir(tr("No sé qué hacer con «{0}» y no lo tengo en cuenta."," ".join(faltan)))
         if orden in ("ver","contar"):
             return self.ver(o)
         if orden in ("mover","quitar","apartar","conservar","desmarcar"):
@@ -475,6 +485,7 @@ class Conversacion(QFrame):
         k=0
         if orden=="mover":
             if not o["destino"]:
+                self.falta=o
                 return self.decir(tr("¿A qué carpeta las llevo? Dime su nombre, aunque todavía no exista."))
             k=self.destino(o["destino"])
             if k<0:

@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/PenguinFrameSorter.svg" width="128" alt="Logotipo de Penguin Frame Sorter"></p>
 <h1 align="center">Penguin Frame Sorter</h1>
-<p align="center"><strong>Ordena tus fotos y vídeos en carpetas por temas.<br>En tu equipo, sin Internet y sin tocar los originales.</strong></p>
+<p align="center"><strong>Ordena tus fotos y vídeos en carpetas por temas.<br>En tu equipo, sin Internet y sin borrar nunca nada.</strong></p>
 <p align="center"><strong>Español</strong> · <a href="README.en.md">English</a> · <a href="manual/USO.md">Guía</a> · <a href="manual/MODELOS.md">Precisión</a> · <a href="manual/SEGURIDAD.md">Seguridad</a> · <a href="NOTICE.md">Licencias</a></p>
 
 <p align="center"><img src="assets/carpetas.es.webp" width="820" alt="Carpetas por temas con una foto de portada en cada una"></p>
@@ -9,12 +9,14 @@ Eliges una carpeta, pulsas **Empezar** y una IA que va dentro del programa mira 
 
 - **Simple.** Tres secciones, Carpetas, Repetidas y Por revisar. Aspecto de GNOME en claro, oscuro y negro OLED.
 - **Privado.** Sin conexión, sin cuentas, sin telemetría y sin servidores. Los modelos de IA ya vienen incluidos.
-- **Seguro para tus fotos.** Los originales se abren en solo lectura. Nunca se mueven, se cambian ni se borran.
-- **Dos IA a elegir.** Una rápida y otra de máxima precisión, más lenta.
+- **Tú decides dónde.** Ordena esa misma carpeta o crea una copia ordenada en otro sitio.
+- **Nunca borra ni modifica una foto.** Si ordenas la misma carpeta, los archivos solo cambian de sitio, antes ves un resumen y después puedes deshacerlo.
+- **Un asistente al que pedirle cosas.** «Enséñame las facturas de 2023», «pasa estas a Viajes», «busca a esta persona». Te enseña lo que va a hacer y espera tu visto bueno.
+- **Búsqueda con tus palabras.** Por lo que se ve en fotos y vídeos, por el texto de un documento o a partir de una foto de ejemplo.
+- **Dudas, las justas.** Cuando la IA no está segura lo dice, y una segunda IA mira esas fotos por su cuenta.
 - **Procesador y tarjeta gráfica.** Con una AMD compatible la IA se apoya en ella. Se apaga en Opciones.
 - **Repetidas de verdad.** Solo copias exactas, comparadas por SHA-256 y byte a byte.
 - **No pierdes el trabajo.** Si se cierra a mitad, sigue donde estaba.
-- **Búsqueda con tus palabras.** Escribe «perro en la playa» y te enseña lo que más se parece.
 - **Español e inglés.** El tamaño se adapta a pantallas 4K.
 
 ## Cuánto acierta
@@ -22,8 +24,7 @@ Eliges una carpeta, pulsas **Empezar** y una IA que va dentro del programa mira 
 | | Bien colocadas | Mal colocadas | En duda |
 |---|---:|---:|---:|
 | IA de la 1.0.1 | 37,5 % | 4,4 % | 58,1 % |
-| **2.0, IA rápida** | **94,6 %** | 1,1 % | 4,3 % |
-| **2.0, máxima precisión** | **95,9 %** | 1,6 % | 2,5 % |
+| **IA de la 2.0** | **@@B@@ %** | @@M@@ % | @@D@@ % |
 
 Medido con 2.198 imágenes públicas que no se usaron para ajustar la aplicación. **Con tus fotos puede variar.** Las dudosas se apartan en **Por revisar** para que decidas tú. [Resultados por tema y cómo se midió](manual/MODELOS.md).
 
@@ -32,7 +33,7 @@ Medido con 2.198 imágenes públicas que no se usaron para ajustar la aplicació
 
 ## Instalar
 
-Linux x86_64 con Flatpak, X11 o Xwayland y núcleo **6.10 o posterior**. 8 GB de RAM para la IA rápida, 16 GB o más para la de máxima precisión. Funciona en cualquier procesador de 64 bits. Si tienes una tarjeta gráfica AMD compatible, [la usa para ir más deprisa](manual/SEGURIDAD.md#la-tarjeta-gráfica).
+Linux x86_64 con Flatpak, X11 o Xwayland y núcleo **6.10 o posterior**. 16 GB de RAM y unos 6 GB libres en el disco. Funciona en cualquier procesador de 64 bits. Si tienes una tarjeta gráfica AMD compatible, [la usa para ir más deprisa](manual/SEGURIDAD.md#la-tarjeta-gráfica).
 
 1. Descarga todos los archivos de la [última versión](https://github.com/CyberDi3go/PenguinFrameSorter/releases) en una misma carpeta y abre una terminal en ella.
 
@@ -60,8 +61,8 @@ flatpak install --user ./PenguinFrameSorter-2.0-x86_64.flatpak
 
 1. **Elige** la carpeta de tus fotos y vídeos, y confirma que tienes otra copia.
 2. **Empieza.** Puedes seguir usando el equipo o cerrar y continuar otro día.
-3. **Mira y corrige.** Selecciona fotos y pulsa **Mover a…** si algo no está en su sitio.
-4. **Crea las copias.** Van a una carpeta nueva con subcarpetas por tema. Cada una se compara con su original.
+3. **Mira y corrige.** Selecciona las fotos que quieras y pulsa **Mover a…**, o díselo al asistente.
+4. **Ordena.** Elige **Ordenar esta misma carpeta** o **Crear copias ordenadas en otra carpeta**. Las repetidas van a una carpeta aparte y no se borra ninguna.
 
 [Guía completa](manual/USO.md) · [Formatos compatibles](manual/FORMATOS.md)
 
@@ -69,6 +70,8 @@ flatpak install --user ./PenguinFrameSorter-2.0-x86_64.flatpak
 
 - Flatpak solo le da acceso a la ventana, a la tarjeta gráfica y a su carpeta `~/.penguinFrameSorter`. Sin red, sin micrófono, sin cámara.
 - La tarjeta la maneja un único proceso encerrado que no ve archivos, nombres ni rutas.
+- Solo un proceso puede mover archivos. No sabe leer su contenido, escribir en ellos ni borrarlos, y solo existe cuando tú lo pides.
+- El asistente propone y el programa comprueba. Nada cambia sin que lo confirmes, y todo se puede deshacer.
 - Las fotos se abren en procesos separados con [Landlock](https://docs.kernel.org/userspace-api/landlock.html) y seccomp. Si falta una protección, no arranca.
 - Todo es código abierto, de fuentes oficiales y comprobado por SHA-256. [De dónde sale cada pieza](manual/PROCEDENCIA.md).
 - Puedes [compilarlo tú](manual/RECONSTRUIR.md) y [ver qué se ha probado](manual/EDICION.md).

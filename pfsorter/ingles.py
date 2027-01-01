@@ -950,4 +950,5 @@ INGLES = {
     "Repasar las dudosas": "Check the unsure ones",
     "Al terminar, una segunda IA las mira. Solo coloca las que las dos ven igual.": "When done, a second AI looks at them. It only files those both see the same way.",
     "Que las mire otra IA": "Let another AI look",
+    "No sé qué hacer con «{0}» y no lo tengo en cuenta.": "I do not know what to do with “{0}” and I am leaving it out.",
 }

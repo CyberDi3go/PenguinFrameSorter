@@ -320,6 +320,13 @@ def concepto(frase):
     With «entero» every accepted item of those topics is an answer. Otherwise
     the thing itself must also be seen in the picture."""
     global _indice
+    partes=[p for p in re.split(r"\s*,\s*(?:(?:y|e|o|u|and|or)\s+)?|\s+(?:y|e|o|u|and|or|&)\s+",frase.strip(" .")) if p]
+    if 1<len(partes)<=6:
+        # «Perros y gatos» son las de unos y las de otros. Cada foto está en un solo tema.
+        cada=[concepto(p) for p in partes]
+        if all(ks and entero for ks,entero in cada):
+            return tuple(sorted({k for ks,_ in cada for k in ks})),True
+        return (),False
     if _indice is None:
         clave=lambda s:" ".join(_raiz(p) for p in simple(s).split() if p not in _ARTICULOS)
         _indice={clave(w):(k,True) for w,k in _VARIOS.items()}
@@ -677,7 +684,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         # La red tradujo o cambió las palabras. Valen las de la persona.
         # En un cambio se respeta su traducción, porque la lista se ve antes de confirmar.
         if r["orden"] in ("ver","contar"):
-            r["busca"]=sin_relleno(frase) if not any(r[k] for k in ("carpeta","persona","desde","hasta","tipo")) else ""
+            r["busca"]=sin_relleno(frase) if not any(r[k] for k in ("carpeta","persona")) else ""
     if r["busca"]:
         r["busca"]=completar(sin_nombres(frase,(r["carpeta"],r["destino"])) if r["orden"]=="mover" else frase,r["busca"]) or r["busca"]
         visto=set(_raices(r["busca"]))
@@ -700,7 +707,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     limpia=[p for p in r["busca"].split() if not gastadas(simple(p))]
     while limpia and simple(limpia[-1]) in _RELLENO:
         limpia.pop()
-    while limpia and simple(limpia[0]) in _RELLENO:
+    while limpia and (simple(limpia[0]) in _RELLENO or simple(limpia[0]) in _ARTICULOS|{"from","about","sobre","desde"} and len(limpia)>1):
         limpia.pop(0)
     r["busca"]=" ".join(limpia)
     if r["sin"] and not any(p in dichas for p in _raices(r["sin"])):
@@ -757,6 +764,55 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     if r["fotos"]=="elegidas" and not elegidas and r["orden"] not in CON_FOTOS and pantalla:
         r["fotos"]="estas"
     return r
+
+# Palabras que acompañan a una petición sin pedir nada más.
+_CORTESIA={_singular(p) for p in """por favor porfa gracias oye vale venga bueno pues ahora luego despues solo solamente tambien ademas ya si no me te se le les nos
+   lo la los las eso esto esa ese esos esas este esta estos estas aquel aquella ellas ellos ella suyo suya mi mis tu tus nuestro nuestra
+   quiero quisiera querria necesito puedes podrias puede gustaria haz hazme hacer crea crear nueva nuevo carpeta tema sitio lugar album llame llama llamada llamado llamar
+   nombre ver verlas mira mostrar muestrame muestra muestras ensena ensename ensenar ensenas dame sacame saca sacalas sacar busca buscame buscar encuentra encuentrame
+   encontrar localiza filtra lista ponme pon ponlas ponlos ponla poner pone ponga mete metelas metelos metela meter mueve muevelas muevelos muevela mover pasa pasalas
+   pasalos pasala pasame pasar lleva llevalas llevate llevar coge guarda guardalas guardar junta agrupa cambia cambialas separa aparta apartalas apartar quita quitalas
+   quitame quitar elimina borra borralas borrar tira marca marcar conserva cuenta cuentame contar cuantas cuantos cuanto cuales cual que quien donde cuando como cada
+   hay haya habia tengo tenga tengan tienen tiene tienes tenia ten salga salgan sale salen salir salia aparece aparezca aparecen aparezcan vea vean ve ven son sea sean es
+   esta estan esten hice hicimos hizo saque tome tomadas hechas hecho sacadas guardadas todo todos toda todas entero entera mas otra otro otras otros alguna algun algunas
+   algo cosa foto fotografia imagen video archivo elegida elegido seleccionada seleccionado marcada marcado pantalla biblioteca coleccion galeria disco ahi aqui alli dentro
+   fuera vista junto total basura hacia entre sobre para pero sin salvo excepto menos cuya cuyo bien mal muy tan tal
+   please thanks just only also then now i me my we our you your it its this that these those them they can could would want need like show give find search look get make
+   create new folder topic place called named move put take place group set aside remove delete trash keep count how many much which what who where when are is be was were
+   there have has had do does all any every some more other another photo picture image video clip file selected screen library collection appear appears showing contain
+   containing taken here out back up so if not but except without""".split()}
+
+_VERBO=re.compile(r"(?:abr|elimin|borr|quit|sac|muev|mov|pas|pon|met|llev|guard|junt|agrup|apart|separ|cambi|desh|busc|encuentr|ensen|mostr|muestr|conserv|"
+                  r"marc|desmarc|recog|cog|trae|cre|cont|cuent|filtr|list|ve|mir|dej|traslad|coloc)(?:[aeiouy]r?|emos|amos)?n?(?:me|te|se|nos)?(?:l[aoe]s?)?$"
+                  r"|open(?:s|ed)?$|sav(?:e|ing)$|display$|list$")
+_DE_TEXTO=re.compile(r"(?:documento|papel|carta|cartel|texto|palabra|frase|letrero|habl|trat|mencion|pon|dig|dic|lea|leer|escrit|document|paper|letter|sign|say|word|text|writt|about|talk|mention|note)")
+
+def sin_atender(frase,r):
+    """Palabras con sentido que la orden no recoge. Se avisan en vez de callarlas."""
+    dichas={p for k in ("busca","sin","texto","carpeta","destino","persona") for p in _raices(r[k])}
+    if r["calidad"]:
+        frase=mala_calidad(frase)[0]
+    de_calidad=tuple((_CALIDAD[r["calidad"]]+" calidad definicion quality poca peque small fea").split()) if r["calidad"] else ()
+    faltan=[]
+    for p in re.findall(r"[\w'-]+",frase):
+        q=" ".join(_raices(p))
+        if (not q or len(q)<2 or _VERBO.match(simple(p)) or r["texto"] and _DE_TEXTO.match(simple(p)) or q in dichas or q in _CORTESIA or q in _RELLENO or simple(p) in _ARTICULOS|_PEDIR|_SALIR|_CORTA|_PRONOMBRES or
+                r["tipo"] and simple(p) in _VIDEO|_FOTO or (r["desde"] or r["hasta"]) and (simple(p) in _TIEMPO or any(c.isdigit() for c in p)) or
+                r["cuantas"] and p.isdigit() or de_calidad and simple(p).startswith(de_calidad)):
+            continue
+        faltan.append(p)
+    return faltan
+
+def es_nombre(frase):
+    """Respuesta corta a «¿a qué carpeta?»: «a Viajes» o «Viajes 2019». Si no lo parece, vacía."""
+    if nombre_nuevo(frase):
+        return nombre_nuevo(frase)
+    p=re.sub(r"^\s*(?:(?:a|en|to|into|in)\s+)?(?:(?:la|el|una|the|a)\s+)?(?:(?:nueva|new)\s+)?(?:(?:carpeta|folder)\s+)?(?:(?:de|called|llamada)\s+)?","",frase,flags=re.I).strip(" .,;:!«»\"'")
+    t=simple(p).split()
+    if not t or len(t)>5 or "?" in frase or any(x in _PEDIR or x in ("no","nada","cancela","cancelar","deja","dejalo","cancel","nothing","olvidalo") or
+            x.startswith(("mueve","pasa","aparta","deshaz","ordena","move","undo","organi")) for x in t):
+        return ""
+    return p[:78]
 
 # Sitios de la aplicación que no son carpetas de tema.
 _LUGARES=((r"repetid[oa]s?|duplicad[oa]s?|duplicates?|duplicated","Repetidas"),

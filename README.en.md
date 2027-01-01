@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/PenguinFrameSorter.svg" width="128" alt="Penguin Frame Sorter logo"></p>
 <h1 align="center">Penguin Frame Sorter</h1>
-<p align="center"><strong>Sorts your photos and videos into folders by topic.<br>On your computer, offline, without touching the originals.</strong></p>
+<p align="center"><strong>Sorts your photos and videos into folders by topic.<br>On your computer, offline, and it never deletes anything.</strong></p>
 <p align="center"><a href="README.md">Español</a> · <strong>English</strong> · <a href="manual/USO.md#english">Guide</a> · <a href="manual/MODELOS.md#english">Accuracy</a> · <a href="manual/SEGURIDAD.md#english">Security</a> · <a href="NOTICE.md">Licenses</a></p>
 
 <p align="center"><img src="assets/carpetas.en.webp" width="820" alt="Topic folders, each with a cover photo"></p>
@@ -9,12 +9,14 @@ Choose a folder, press **Start**, and an AI built into the app looks at each pho
 
 - **Simple.** Three sections, Folders, Duplicates and To review. GNOME look in light, dark and OLED black.
 - **Private.** No connection, accounts, telemetry or servers. The AI models are included.
-- **Safe for your photos.** Originals are opened read-only. They are never moved, changed or deleted.
-- **Two AIs to choose from.** A fast one and a slower one with high accuracy.
+- **You decide where.** Organize that same folder or create an organized copy somewhere else.
+- **Never deletes or modifies a photo.** If you organize the same folder, files only change place. You see a summary first and can undo it later.
+- **An assistant you can ask.** "Show me the invoices from 2023", "move these to Travel", "find this person". It shows what it is about to do and waits for your approval.
+- **Search in your own words.** By what is seen in photos and videos, by the text of a document, or from an example photo.
+- **As few doubts as possible.** When the AI is unsure it says so, and a second AI looks at those photos on its own.
 - **Processor and graphics card.** The AI uses a compatible AMD card when there is one. Turn it off in Preferences.
 - **True duplicates.** Exact copies only, compared by SHA-256 and byte by byte.
 - **Keeps your progress.** If it closes halfway, it carries on where it was.
-- **Search in your own words.** Type "dog on the beach" to see the closest matches.
 - **Spanish and English.** The size adapts to 4K screens.
 
 ## How accurate it is
@@ -22,8 +24,7 @@ Choose a folder, press **Start**, and an AI built into the app looks at each pho
 | | Filed correctly | Filed wrongly | Unsure |
 |---|---:|---:|---:|
 | AI in 1.0.1 | 37.5% | 4.4% | 58.1% |
-| **2.0, fast AI** | **94.6%** | 1.1% | 4.3% |
-| **2.0, high accuracy** | **95.9%** | 1.6% | 2.5% |
+| **2.0 AI** | **@@B@@%** | @@M@@% | @@D@@% |
 
 Measured with 2,198 public images that were not used to tune the app. **Results with your photos may vary.** Unsure ones go to **To review** so you decide. [Results by topic and method](manual/MODELOS.md#english).
 
@@ -32,7 +33,7 @@ Measured with 2,198 public images that were not used to tune the app. **Results 
 
 ## Install
 
-Linux x86_64 with Flatpak, X11 or Xwayland and kernel **6.10 or later**. 8 GB of RAM for the fast AI, 16 GB or more for high accuracy. It works on any 64-bit processor. With a compatible AMD graphics card, [it uses it to go faster](manual/SEGURIDAD.md#the-graphics-card).
+Linux x86_64 with Flatpak, X11 or Xwayland and kernel **6.10 or later**. 16 GB of RAM and about 6 GB of free disk space. It works on any 64-bit processor. With a compatible AMD graphics card, [it uses it to go faster](manual/SEGURIDAD.md#the-graphics-card).
 
 1. Download every file of the [latest release](https://github.com/CyberDi3go/PenguinFrameSorter/releases) into the same folder and open a terminal there.
 
@@ -60,8 +61,8 @@ Open it from the application menu. The source ZIP offered by GitHub does not ins
 
 1. **Choose** your photo and video folder and confirm that you have another copy.
 2. **Start.** Keep using the computer, or close it and continue another day.
-3. **Look and correct.** Select photos and press **Move to…** if something is in the wrong place.
-4. **Create the copies.** They go to a new folder with one subfolder per topic. Each is compared with its original.
+3. **Look and correct.** Select as many photos as you like and press **Move to…**, or tell the assistant.
+4. **Organize.** Choose **Organize this same folder** or **Create organized copies in another folder**. Duplicates go to a separate folder and none is deleted.
 
 [Full guide](manual/USO.md#english) · [Supported formats](manual/FORMATOS.md#english)
 
@@ -69,6 +70,8 @@ Open it from the application menu. The source ZIP offered by GitHub does not ins
 
 - Flatpak only grants the window, the graphics card and its own `~/.penguinFrameSorter` folder. No network, microphone or camera.
 - A single confined process handles the card. It sees no files, names or paths.
+- A single process can move files. It cannot read, write or delete them, and it only exists when you ask for it.
+- The assistant proposes and the app checks. Nothing changes until you confirm, and everything can be undone.
 - Photos are opened in separate processes with [Landlock](https://docs.kernel.org/userspace-api/landlock.html) and seccomp. If a protection is missing, it does not start.
 - Everything is open source, from official sources and verified by SHA-256. [Where each piece comes from](manual/PROCEDENCIA.md#english).
 - You can [build it yourself](manual/RECONSTRUIR.md#english) and [see what was tested](manual/EDICION.md#english).

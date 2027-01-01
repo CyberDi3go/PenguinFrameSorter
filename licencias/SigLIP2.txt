@@ -1,7 +1,7 @@
 SigLIP 2 So400m patch14 384 (siglip2-so400m-patch14-384)
 Copyright Google LLC.
 https://huggingface.co/google/siglip2-so400m-patch14-384
-Changes: image encoder only, converted to ONNX with util/pesos.py. Weights stored in 16 bits.
+Changes: image and text encoders converted to ONNX with util/pesos.py. Weights stored in 16 bits and the token table in 8 bits.
 
                                  Apache License
                            Version 2.0, January 2004

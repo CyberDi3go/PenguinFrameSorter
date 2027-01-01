@@ -6,7 +6,7 @@
 
 ### Instalar
 
-Necesitas Linux x86_64 con Flatpak, un escritorio con X11 o Xwayland y un núcleo con Landlock ABI 5 o superior (Linux 6.10 o posterior). La **IA rápida** funciona con 8 GB de RAM. Para la de **máxima precisión** es mejor tener 16 GB o más.
+Necesitas Linux x86_64 con Flatpak, un escritorio con X11 o Xwayland y un núcleo con Landlock ABI 5 o superior (Linux 6.10 o posterior). Hacen falta 16 GB de RAM y unos 6 GB libres en el disco.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -20,26 +20,48 @@ Flathub solo se usa para descargar la plataforma compartida de Freedesktop. Si t
 
 ### Ordenar tus fotos
 
-1. Abre la aplicación y elige la carpeta donde están tus fotos y vídeos. La aplicación solo puede leerla.
+1. Abre la aplicación y elige la carpeta donde están tus fotos y vídeos. Al analizarla solo se lee.
 2. Marca **Tengo otra copia de estas fotos** y pulsa **Continuar**. Ten siempre una copia de seguridad aparte.
 3. Si hay carpetas que no quieres tocar, márcalas. No se abrirán.
-4. Elige **IA rápida** o **IA de máxima precisión** y pulsa **Empezar**.
-5. Al terminar, cada foto está en la carpeta de su tema. Haz clic para entrar y doble clic para verla en grande.
-6. Pulsa **Crear copias**, elige una carpeta vacía fuera de tus fotos y revisa el resumen antes de confirmar.
+4. Pulsa **Empezar**. Al acabar, una segunda IA repasa las dudosas. Puedes esperar o pulsar **Ver mis carpetas ya**.
+5. Cada foto está en la carpeta de su tema. Haz clic para entrar y doble clic para verla en grande. Hasta aquí no se ha tocado ningún archivo.
+6. Pulsa **Ordenar** y elige una de las dos formas.
 
-Las copias van a una carpeta nueva `PenguinFrameSorter-…`. Cada una se compara byte a byte con su original. Los originales no se mueven, no se cambian y no se borran.
+| | Qué hace |
+|---|---|
+| **Ordenar esta misma carpeta** | Mueve cada archivo a la subcarpeta de su tema, ahí mismo. No ocupa más. Antes ves un resumen y después puedes pulsar **Deshacer la última ordenación** |
+| **Crear copias ordenadas en otra carpeta** | Tus archivos se quedan como están. Las copias van a una carpeta nueva `PenguinFrameSorter-…` y cada una se compara byte a byte con su original |
+
+En ningún caso se borra, se sobrescribe ni se modifica una foto. Las copias exactas de más van a **Repetidas apartadas**.
 
 ### Las tres secciones
 
 | Sección | Qué hay |
 |---|---|
 | **Carpetas** | Tus fotos por temas. Animales, Personas, Paisajes, Espacio, Ciudad, Vehículos, Tecnología, Videojuegos, Pantalla, Documentos, Comida y Objetos |
-| **Repetidas** | Solo copias exactas, comprobadas por SHA-256 y byte a byte. Al crear las copias, una va a su tema y las demás a **Repetidas apartadas** |
+| **Repetidas** | Solo copias exactas, comprobadas por SHA-256 y byte a byte. Al ordenar, una va a su tema y las demás a **Repetidas apartadas** |
 | **Por revisar** | Las dudosas, las que no tienen tema y los archivos que no se pudieron abrir |
 
-**Corregir.** Elige una o varias fotos y pulsa **Mover a…**. También puedes crear carpetas tuyas. `Ctrl+Z` deshace el último cambio. Esto solo cambia la clasificación, nunca el archivo original.
+**Corregir.** Elige una o varias fotos y pulsa **Mover a…**. También puedes crear carpetas tuyas. `Ctrl+Z` deshace el último cambio. Los archivos no se mueven hasta que pulsas **Ordenar**.
 
 **Buscar.** Escribe en la barra lo que aparece en la foto, en español o inglés. Por ejemplo, `perro en la playa`.
+
+Solo sale lo que de verdad encaja. Si no hay nada, lo dice.
+
+### El asistente
+
+Pulsa **Asistente** o `Ctrl+K` para mostrarlo u ocultarlo. Escríbele como hablarías con alguien.
+
+| Para | Ejemplos |
+|---|---|
+| Buscar | «fotos de astrofotografía con baja calidad», «vídeos donde salga un perro», «documentos que hablen de la garantía» |
+| Por fecha | «selfies de 2022», «la playa del verano pasado» |
+| Mover | «pasa las fotos de ordenadores a Trabajo», «crea una carpeta Setup con estas» |
+| Con fotos elegidas | Elige una o varias y pide «de estas aparta las borrosas», «pásalas a Viajes», «¿qué pone aquí?» |
+| Con una foto de ejemplo | «busca a esta persona», «búscame este ordenador exactamente». Con el clip puedes darle una foto que no esté en la biblioteca |
+| Ordenar y deshacer | «ordena mis fotos», «deshaz lo último» |
+
+Antes de cambiar algo te enseña las fotos y espera a que confirmes. No puede borrar. Si te entiende mal, cancela y dilo de otra forma.
 
 **Parecidas.** Son fotos casi iguales, no copias exactas. Nunca se apartan solas.
 
@@ -58,6 +80,7 @@ En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas O
 - **No guardar nada en el disco.** Para una prueba. Al cerrar se pierde todo y no se pueden crear copias.
 - **Agrupar rostros.** Junta caras parecidas. Solo tú pones nombres.
 - **Ocultar lo sensible** (Opciones). Tapa documentos e imágenes delicadas hasta que pulses en ellas.
+- **Repasar las dudosas** (Opciones). Al terminar, una segunda IA mira las fotos dudosas y coloca solo las que las dos ven igual. Viene activado y tarda más cuantas más dudas haya.
 - **Usar la tarjeta gráfica** (Opciones). Viene activada. Solo sirve con AMD compatibles y se comprueba en cada análisis. Abajo a la izquierda pone **GPU** mientras se usa.
 
 ### Si algo no va
@@ -82,13 +105,13 @@ flatpak run '--filesystem=~/Mis fotos:ro' local.pfsorter.PenguinFrameSorter//1.0
 flatpak uninstall --user local.pfsorter.PenguinFrameSorter
 ```
 
-Tus fotos y tus copias se quedan donde están. El progreso de `~/.penguinFrameSorter` también, hasta que lo borres.
+Tus fotos y tus copias se quedan donde están, ordenadas o no. El progreso de `~/.penguinFrameSorter` también, hasta que lo borres.
 
 ## English
 
 ### Install
 
-You need Linux x86_64 with Flatpak, a desktop with X11 or Xwayland, and a kernel with Landlock ABI 5 or later (Linux 6.10 or newer). The **fast AI** works with 8 GB of RAM. 16 GB or more is better for the **high accuracy AI**.
+You need Linux x86_64 with Flatpak, a desktop with X11 or Xwayland, and a kernel with Landlock ABI 5 or later (Linux 6.10 or newer). It needs 16 GB of RAM and about 6 GB of free disk space.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -102,26 +125,48 @@ Flathub is only used to fetch the shared Freedesktop platform. Versions 1.0 and 
 
 ### Organize your photos
 
-1. Open the app and choose the folder that holds your photos and videos. The app can only read it.
+1. Open the app and choose the folder that holds your photos and videos. Analyzing it only reads.
 2. Check **I have another copy of these photos** and press **Continue**. Always keep a separate backup.
 3. Check any folders you do not want touched. They will not be opened.
-4. Pick the **fast AI** or the **high accuracy AI** and press **Start**.
-5. When it finishes, each photo is in the folder of its topic. Click to enter, double click to view.
-6. Press **Create copies**, choose an empty folder outside your photos and check the summary before confirming.
+4. Press **Start**. At the end, a second AI checks the unsure ones. You can wait or press **See my folders now**.
+5. Each photo is in the folder of its topic. Click to enter, double click to view. No file has been touched so far.
+6. Press **Organize** and choose one of the two ways.
 
-Copies go to a new `PenguinFrameSorter-…` folder. Each one is compared byte by byte with its original. Originals are never moved, changed or deleted.
+| | What it does |
+|---|---|
+| **Organize this same folder** | Moves each file to the subfolder of its topic, right there. It takes no extra space. You see a summary first and can press **Undo the last organizing** later |
+| **Create organized copies in another folder** | Your files stay as they are. Copies go to a new `PenguinFrameSorter-…` folder and each one is compared byte by byte with its original |
+
+No photo is ever deleted, overwritten or modified. Extra exact copies go to **Duplicates set aside**.
 
 ### The three sections
 
 | Section | What it holds |
 |---|---|
 | **Folders** | Your photos by topic |
-| **Duplicates** | Exact copies only, checked by SHA-256 and byte by byte. When copies are created, one goes to its topic and the rest to **Duplicates set aside** |
+| **Duplicates** | Exact copies only, checked by SHA-256 and byte by byte. When organizing, one goes to its topic and the rest to **Duplicates set aside** |
 | **To review** | Unsure photos, those with no topic and files that could not be opened |
 
-**Correct.** Select one or more photos and press **Move to…**. You can also create your own folders. `Ctrl+Z` undoes the last change. Only the classification changes, never the original file.
+**Correct.** Select one or more photos and press **Move to…**. You can also create your own folders. `Ctrl+Z` undoes the last change. Files do not move until you press **Organize**.
 
 **Search.** Type what appears in the photo, in Spanish or English, such as `dog on the beach`.
+
+Only what really matches is shown. If there is nothing, it says so.
+
+### The assistant
+
+Press **Assistant** or `Ctrl+K` to show or hide it. Write to it as you would talk to someone.
+
+| To | Examples |
+|---|---|
+| Search | "low quality astrophotography photos", "videos with a dog", "documents about the warranty" |
+| By date | "selfies from 2022", "the beach last summer" |
+| Move | "move the computer photos to Work", "create a Setup folder with these" |
+| With selected photos | Select one or more and ask "of these, set aside the blurry ones", "move them to Travel", "what does it say here?" |
+| With an example photo | "find this person", "find this exact computer". The clip button takes a photo that is not in the library |
+| Organize and undo | "organize my photos", "undo that" |
+
+Before changing anything it shows you the photos and waits for you to confirm. It cannot delete. If it misunderstands you, cancel and say it another way.
 
 **Similar** photos are almost the same but not exact copies. They are never set aside automatically.
 
@@ -140,6 +185,7 @@ The main menu (`F10`) offers light, dark and OLED black themes, language and siz
 - **Save nothing to disk.** For a quick try. Everything is lost on closing and no copies can be created.
 - **Group faces.** Gathers similar faces. Only you provide names.
 - **Hide sensitive content** (Preferences). Covers documents and delicate images until you click them.
+- **Check the unsure ones** (Preferences). At the end, a second AI looks at the unsure photos and files only those both see the same way. On by default. The more doubts, the longer it takes.
 - **Use the graphics card** (Preferences). On by default. Only for compatible AMD cards, and checked on every analysis. The bottom left corner shows **GPU** while it is in use.
 
 ### Troubleshooting

@@ -8,8 +8,8 @@
 
 Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proyecto de **CyberDi3go**, GPL-3.0-or-later, código generado íntegramente con IA. La versión actual es la **2.0**, un único Flatpak para Linux x86_64 con los modelos dentro.
 
-- **Qué hace.** Lee una carpeta en solo lectura, clasifica en 38 temas dentro de 12 carpetas, separa las copias exactas y crea copias ordenadas y verificadas.
-- **Qué no hace nunca.** Conectarse, borrar, mover o cambiar un original, abrir una carpeta excluida.
+- **Qué hace.** Lee una carpeta, clasifica en 38 temas dentro de 12 carpetas y separa las copias exactas. Después ordena esa misma carpeta o crea copias ordenadas y verificadas en otra. Un asistente entiende peticiones escritas para buscar, mover y corregir.
+- **Qué no hace nunca.** Conectarse, borrar, sobrescribir o modificar un original, moverlo sin que la persona lo confirme, abrir una carpeta excluida.
 - **Dónde está todo.** [AGENTS.md](AGENTS.md) tiene las reglas, el mapa de módulos y cómo probar. [RECONSTRUIR.md](manual/RECONSTRUIR.md) explica cómo compilar desde un clon limpio.
 
 ### Prioridades, por orden
@@ -27,7 +27,10 @@ Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proye
 - **Sin carpeta privada aparte.** Los documentos y lo delicado van a su tema. Al crear copias se pregunta una vez si se incluyen. Hay una opción para taparlos en pantalla.
 - **Repetidas son solo copias exactas.** Las parecidas van en otra lista y nunca se apartan solas. Las copias de más se guardan en **Repetidas apartadas**, no se pierden.
 - **El progreso vive en `~/.penguinFrameSorter`.** Es la única carpeta con permiso fijo en el Flatpak.
-- **Dos modelos.** Rápido y máxima precisión. Se cargan una vez y los procesos comparten esa memoria.
+- **Una IA para las fotos y otra para hablar.** SigLIP 2 so400m clasifica y busca. Qwen3-VL 4B entiende lo que se le pide y mira fotos concretas. Se cargan una vez y los procesos comparten esa memoria.
+- **Segunda mirada.** Al terminar, la red del asistente mira cada foto dudosa sin saber qué creía la primera. Solo se coloca si las dos coinciden. Si no, sigue dudosa. Mejor una duda que un error.
+- **Ordenar la misma carpeta es una elección.** Hace falta elegirlo, decir que hay otra copia y confirmar el resumen. Cada archivo se renombra con `RENAME_NOREPLACE`, se anota antes en un diario y se puede devolver a su sitio.
+- **El asistente propone y el código decide.** La red contesta con una forma fija. `asistente.py` quita todo lo que no esté en la frase y arregla sus descuidos con reglas escritas, que se comprueban en `pruebas/ordenes.py`. Los cambios se enseñan antes de aplicarse.
 - **Un tema por foto.** La red da una lista de números y una capa lineal propia elige el tema. Los umbrales separan seguro, dudoso y sin tema. Detalles y cifras en [MODELOS.md](manual/MODELOS.md).
 - **Aspecto de GNOME.** Colores de Adwaita, iconos de Papirus, letra Inter, listas con tarjetas y botones grandes. Se dibuja con Qt dentro del paquete, sin servicios del escritorio.
 
@@ -47,9 +50,10 @@ Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de proce
 ### Cómo mejorar la IA
 
 - Los temas y sus frases están en `pfsorter/temas.py` y `pfsorter/clases.py`. Los números de tema no cambian nunca de significado.
-- La capa de cada modelo es `pfsorter/temas-<modelo>.f16`. Si cambias los temas o el modelo, ajústala de nuevo, actualiza su suma en `util/kit.py` y sube `conceptos.VERSION` para que los catálogos se vuelvan a analizar.
+- La capa propia es `pfsorter/temas-preciso.f16`. Si cambias los temas o el modelo, ajústala de nuevo, actualiza su suma en `util/kit.py` y sube `conceptos.VERSION` para que los catálogos se vuelvan a analizar.
 - Ajusta con imágenes públicas de licencia abierta. Mide con otras distintas, separadas antes de empezar. Publica también los errores y las dudas.
-- Lo que más falla son objetos sueltos, cajas, dibujos y juegos frente a capturas.
+- Lo que más falla son objetos sueltos, cajas, dibujos, fotos muy borrosas y juegos muy realistas.
+- Si el asistente entiende mal una frase, añádela primero a `pruebas/ordenes.py` con lo que contestó la red y lo que debía salir. Mide después con frases nuevas que no hayas usado para arreglarlo.
 
 ### Pendiente
 
@@ -65,8 +69,8 @@ Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de proce
 
 Penguin Frame Sorter organizes photos and videos by topic on the user's own computer. A **CyberDi3go** project, GPL-3.0-or-later, with code generated entirely by AI. The current version is **2.0**, a single Flatpak for Linux x86_64 with its models inside.
 
-- **What it does.** Reads one folder read-only, sorts it into 38 topics in 12 folders, separates exact duplicates and creates organized, verified copies.
-- **What it never does.** Go online, delete, move or change an original, open an excluded folder.
+- **What it does.** Reads one folder, sorts it into 38 topics in 12 folders and separates exact duplicates. It then organizes that same folder or creates organized, verified copies elsewhere. An assistant understands written requests to search, move and correct.
+- **What it never does.** Go online, delete, overwrite or modify an original, move one without the person's confirmation, open an excluded folder.
 - **Where things are.** [AGENTS.md](AGENTS.md) holds the rules, module map and tests. [RECONSTRUIR.md](manual/RECONSTRUIR.md#english) covers building from a clean clone.
 
 ### Priorities, in order
@@ -84,7 +88,10 @@ Penguin Frame Sorter organizes photos and videos by topic on the user's own comp
 - **No separate private folder.** Documents and delicate items go to their topic. Creating copies asks once whether to include them. A preference covers them on screen.
 - **Duplicates are exact copies only.** Similar photos have their own list and are never set aside automatically. Extra copies are kept in **Duplicates set aside**.
 - **Progress lives in `~/.penguinFrameSorter`.** It is the only folder with a permanent Flatpak grant.
-- **Two models.** Fast and high accuracy. Loaded once and shared between processes.
+- **One AI for photos and one for talking.** SigLIP 2 so400m sorts and searches. Qwen3-VL 4B understands requests and looks at specific photos. Loaded once and shared between processes.
+- **Second look.** When done, the assistant's network looks at each unsure photo without knowing what the first one thought. It is filed only if both agree. Otherwise it stays unsure. A doubt is better than a mistake.
+- **Organizing the same folder is a choice.** It has to be chosen, the person states there is another copy and confirms the summary. Each file is renamed with `RENAME_NOREPLACE`, logged first in a journal and can be put back.
+- **The assistant proposes and the code decides.** The network answers in a fixed shape. `asistente.py` removes anything that is not in the phrase and repairs its slips with written rules, checked in `pruebas/ordenes.py`. Changes are shown before they are applied.
 - **One topic per photo.** The network returns numbers and our own linear layer picks the topic. Thresholds separate sure, unsure and no topic. See [MODELOS.md](manual/MODELOS.md#english).
 - **GNOME look.** Adwaita colors, Papirus icons, Inter font, card lists and large buttons. Drawn with Qt inside the package, with no desktop services.
 
@@ -104,9 +111,10 @@ Flatpak gives the card to the whole app or to nobody. So every other process los
 ### Improving the AI
 
 - Topics and their phrases are in `pfsorter/temas.py` and `pfsorter/clases.py`. Topic numbers never change meaning.
-- Each model's layer is `pfsorter/temas-<model>.f16`. If you change topics or models, fit it again, update its checksum in `util/kit.py` and raise `conceptos.VERSION` so catalogs are analyzed again.
+- Our own layer is `pfsorter/temas-preciso.f16`. If you change topics or the model, fit it again, update its checksum in `util/kit.py` and raise `conceptos.VERSION` so catalogs are analyzed again.
 - Fit with openly licensed public images. Measure with different ones, set aside before starting. Publish errors and doubts too.
-- The weakest cases are single objects, boxes, drawings and games versus screenshots.
+- The weakest cases are single objects, boxes, drawings, very blurry photos and very realistic games.
+- If the assistant misunderstands a phrase, first add it to `pruebas/ordenes.py` with the network's answer and the expected result. Then measure with new phrases you did not use to fix it.
 
 ### Open work
 

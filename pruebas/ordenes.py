@@ -18,6 +18,8 @@ CASOS=(
  (0,0,"sácame fotos donde haya nieve y montañas de fondo",dict(orden="ver",busca="nieve",carpeta="Montaña"),dict(orden="ver",fotos="todas",busca="nieve y montañas de fondo")),
  (0,0,"enséñame los perros",dict(orden="mover",busca="perros",destino="Perros"),dict(orden="ver")),
  (0,0,"coches rojos pero que no sean de juguete",dict(orden="ver",busca="coches rojos",sin="juguetes"),dict(orden="ver",fotos="todas",busca="coches rojos",sin="juguetes")),
+ (0,0,"videos with a dog swimming",dict(orden="ver",busca="perro nadando",tipo="video"),dict(orden="ver",fotos="todas",busca="dog swimming",tipo="video")),
+ (0,0,"photos from 2020 of an old lighthouse",dict(orden="ver",busca="faro antiguo",desde="2020-01-01",hasta="2020-12-31"),dict(orden="ver",fotos="todas",busca="old lighthouse",desde="2020-01-01",hasta="2020-12-31")),
  # Calidad.
  (0,0,"fotos de la luna con poco detalle",dict(orden="ver",busca="luna con poco detalle"),dict(orden="ver",fotos="todas",busca="luna",calidad="baja")),
  (0,0,"fotos de astrofotografía con baja calidad",dict(orden="ver",carpeta="Astrofotografía",calidad="pequeña"),dict(orden="ver",fotos="todas",carpeta="Astrofotografía",calidad="baja")),
@@ -60,6 +62,9 @@ def run():
         if debe==dict(orden="ver"):
             r={"orden":r["orden"]}
         assert r==debe,(frase,r,debe)
+        # Lo entendido recoge la petición entera. Nada se calla.
+        if r["orden"] in ("ver","contar","mover","quitar","apartar","conservar","desmarcar") and len(debe)>1:
+            assert not a.sin_atender(frase,dict(a.VACIA,**debe)),(frase,a.sin_atender(frase,dict(a.VACIA,**debe)))
     # Ninguna orden del programa borra, ni existe una que se llame así.
     assert not [o for o in a.ORDENES if any(x in o for x in ("borr","elimin","delete"))]
     # Una respuesta que no es una orden conocida no hace nada.
@@ -69,6 +74,15 @@ def run():
         except Exception:
             continue
         assert r["orden"] in a.ORDENES and r["fotos"] in a.AMBITOS,(malo,r)
+    for frase,entendido,faltan in (("busca coches rojos en la playa de Cádiz",dict(busca="coches rojos"),["playa","Cádiz"]),
+                                   ("mete los perros y los gatos en Mascotas",dict(orden="mover",carpeta="Perros",destino="Mascotas"),["gatos"]),
+                                   ("aparta las borrosas de Londres",dict(orden="apartar",calidad="borrosa"),["Londres"])):
+        assert a.sin_atender(frase,dict(a.VACIA,**dict(dict(orden="ver"),**entendido)))==faltan,(frase,a.sin_atender(frase,dict(a.VACIA,**entendido)))
+    for frase,nombre in (("a Viajes","Viajes"),("en la carpeta Mascotas","Mascotas"),("una nueva que se llame Setup","Setup"),
+                         ("to a new folder called Trips","Trips"),("no, déjalo",""),("deshaz lo último",""),("¿cuál hay?",""),("busca coches","")):
+        assert a.es_nombre(frase)==nombre,(frase,a.es_nombre(frase))
+    for frase,temas in (("perros y gatos",(12,221)),("coches, motos y aviones",(261,262,263)),("dogs or cats",(12,221)),("nieve y montañas",()),("memes de gatos",())):
+        assert a.concepto(frase)==(temas,bool(temas)),(frase,a.concepto(frase))
     assert a.mala_calidad("coches rojos")==("coches rojos",False)
     assert a.abre_carpeta("abre coches") and a.abre_carpeta("la carpeta de coches") and not a.abre_carpeta("coches")
     print("ORDENES_OK ·",len(CASOS),"peticiones")

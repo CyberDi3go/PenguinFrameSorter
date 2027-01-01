@@ -1,7 +1,7 @@
-Perception Encoder Core B/16 (PE-Core-B16-224)
-Copyright (c) Meta Platforms, Inc. and affiliates.
-https://huggingface.co/facebook/PE-Core-B16-224
-Changes: converted to ONNX with util/pesos.py. Weights stored in 16 or 8 bits.
+Qwen3-VL 4B Instruct (Qwen3-VL-4B-Instruct-GGUF, Q4_K_M and mmproj Q8_0)
+Copyright Alibaba Cloud.
+https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF
+Changes: none. The files are used as published by Qwen.
 
                                  Apache License
                            Version 2.0, January 2004
