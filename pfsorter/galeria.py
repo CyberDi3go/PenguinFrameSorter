@@ -597,6 +597,8 @@ class Galeria(QWidget):
             texto=tr("Las que llevan el mismo código se parecen. No son copias exactas y nunca se apartan solas.")
         elif self.estado=="candidatas":
             texto=tr("La IA cree que son de «{0}». Elige las que acierta y pulsa «Sí, lo son».",self.nombres.get(self.k,""))
+            if self.total and not any(self.filtros.values()):
+                rotulo,accion=tr("Lo son todas"),self.aceptar_todas
         elif self.k and hoja and hoja["dudas"]:
             n=hoja["dudas"]
             texto=tr("Hay 1 foto dudosa que podría ir aquí.") if n==1 else tr("Hay {0} fotos dudosas que podrían ir aquí.",formato(n))
@@ -728,6 +730,17 @@ class Galeria(QWidget):
     def corregir(self,accion,valor,k=None):
         if self.accion(accion,valor,self.k if k is None else k):
             self.owner.resultados()
+    def aceptar_todas(self):
+        """Confirmar de una vez una carpeta entera de dudosas. Se puede deshacer."""
+        self.todos.setChecked(True)
+        n=self.total
+        if self.accion("etiqueta",1,self.k):
+            nombre=self.nombres.get(self.k,"")
+            # Vuelve a la lista de dudosas, lista para la siguiente carpeta.
+            self.lugar=self.camino.pop() if self.camino else ("dudas",)
+            self.pos=0
+            self.owner.resultados()
+            self.decir(tr("1 foto en «{0}».",nombre) if n==1 else tr("{0} fotos en «{1}».",formato(n),nombre))
     def mover_a(self):
         d=MoverA(self)
         if d.exec_() and d.k:

@@ -949,7 +949,10 @@ INGLES = {
     "Tus fotos ya están clasificadas. Las que no se repasen ahora seguirán en «Dudosas».": "Your photos are already sorted. Any that are not checked now stay in “Unsure”.",
     "Repasar las dudosas": "Check the unsure ones",
     "Al terminar, una segunda IA las mira. Solo coloca las que las dos ven igual.": "When done, a second AI looks at them. It only files those both see the same way.",
-    "Que las mire otra IA": "Let another AI look",
+    "Que otra IA mire las dudosas": "Let another AI look at the doubtful ones",
     "No sé qué hacer con «{0}» y no lo tengo en cuenta.": "I do not know what to do with “{0}” and I am leaving it out.",
     "Hablas de {0}, pero hay {1} elegidas. Revisa cuáles son y pídemelo otra vez.": "You said {0}, but {1} are selected. Check which ones they are and ask me again.",
+    "Lo son todas": "They all are",
+    "1 foto en «{0}».": "1 photo in “{0}”.",
+    "{0} fotos en «{1}».": "{0} photos in “{1}”.",
 }
