@@ -418,7 +418,7 @@ class Dibujo(QWidget):
         self.setFixedSize(lado,lado)
     def paintEvent(self,e):
         p=QPainter(self)
-        pintar(p,self.nombre,self.rect(),tinta(self.tono),1.5 if self.width()<40 else 1)
+        pintar(p,self.nombre,self.rect(),tinta(self.tono))
         p.end()
 
 def renglon(titulo,detalle="",derecha=None,izquierda="",izq=None):
@@ -431,6 +431,7 @@ def renglon(titulo,detalle="",derecha=None,izquierda="",izq=None):
     piezas[1][0].setLayout(columna(*textos,espacio=2))
     w.setLayout(caja(piezas,True,espacio=12))
     w.layout().setContentsMargins(14,10,12,10)
+    w.setMinimumHeight(60 if detalle!="" else 48)
     return w
 
 def lista(*renglones,estilo="panel"):

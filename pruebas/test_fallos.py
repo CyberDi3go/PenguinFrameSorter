@@ -78,8 +78,8 @@ def ejecutar(base,tipo):
     if tipo=="ramas_permitidas":
         previo=mapa(o)
         for i in range(4):
-            privada,principal,duplicada,ajena=(("Private","Organized","Duplicates","Organizadas") if i%2 else
-                                               ("Privadas","Organizadas","Repetidas","Organized"))
+            privada,principal,duplicada,ajena=(("Private","Organized","Duplicates set aside","Organizadas") if i%2 else
+                                               ("Privadas","Organizadas","Repetidas apartadas","Organized"))
             with cerrar(anclar(str(d))) as fd:
                 s,pid=hijo(escritor,fd,tipo,conservar=(fd,))
             try:

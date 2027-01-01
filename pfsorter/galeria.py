@@ -49,7 +49,7 @@ class Tarjeta(QStyledItemDelegate):
         else:
             c=foto.center()
             pintar(p,"candado" if oculta else "alerta" if d["estado"] not in ("OK","PENDIENTE") else
-                   "video" if d["tipo"]=="video" else "foto",QRectF(c.x()-12,c.y()-20,24,24),tinta("tenue"))
+                   "video-color" if d["tipo"]=="video" else "foto-color",QRectF(c.x()-18,c.y()-30,36,36),tinta("tenue"))
             p.setFont(tipografia(12))
             p.setPen(tinta("tenue"))
             p.drawText(QRectF(foto.left()+8,c.y()+10,foto.width()-16,18),Qt.AlignCenter,
@@ -81,7 +81,7 @@ class Tarjeta(QStyledItemDelegate):
             p.setBrush(tinta("acento_fondo") if elegida else QColor(0,0,0,110))
             p.drawEllipse(c)
             if elegida:
-                pintar(p,"hecho",c.adjusted(5,5,-5,-5),QColor("#ffffff"),2.2)
+                pintar(p,"hecho",c.adjusted(5,5,-5,-5),QColor("#ffffff"))
         if elegida or op.state & QStyle.State_HasFocus:
             p.setBrush(Qt.NoBrush)
             p.setPen(QPen(tinta("foco"),3 if elegida else 1.5))

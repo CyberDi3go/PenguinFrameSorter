@@ -113,7 +113,7 @@ def ensayo(lanzador):
         assert mapa(l.fotos)==antes
         archivos=[p for p in l.salida.rglob("*") if p.is_file() and p.suffix!=".jsonl"]
         assert collections.Counter(p.name for p in archivos)==collections.Counter(referencia.keys())
-        assert sum("Repetidas" in p.parts for p in archivos)==3
+        assert sum("Repetidas apartadas" in p.parts for p in archivos)==3
         multiples=[p for p in archivos if p.suffix in (".mov",".heif")]
         assert len(multiples)==2 and all("Privadas" in p.parts for p in multiples)
         for p in archivos:

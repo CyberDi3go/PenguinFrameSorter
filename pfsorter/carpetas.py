@@ -3,8 +3,9 @@
 Covers stay in RAM and follow the same reveal rules as any other preview.
 """
 from estilo import *
+from papirus import ICONOS
 
-CELDA=QSize(176,186)
+CELDA=QSize(168,196)
 
 class Dibujante(QStyledItemDelegate):
     """Una carpeta con su portada, el nombre y la cuenta."""
@@ -27,45 +28,52 @@ class Dibujante(QStyledItemDelegate):
             p.setPen(QPen(tinta("foco"),2) if foco else Qt.NoPen)
             p.setBrush(tinta("encima"))
             p.drawRoundedRect(r.adjusted(1,1,-1,-1),12,12)
-        x,y,w,h=r.left()+16,r.top()+12,r.width()-32,96
-        # Solapa, foto que asoma y frente de la carpeta.
-        p.setPen(Qt.NoPen)
-        p.setBrush(tinta("carpeta_solapa"))
-        solapa=QPainterPath()
-        solapa.setFillRule(Qt.WindingFill)
-        solapa.addRoundedRect(QRectF(x,y,56,26),7,7)
-        solapa.addRoundedRect(QRectF(x,y+9,w,h-9),9,9)
-        p.drawPath(solapa)
-        foto=QRectF(x+9,y+16,w-18,62)
+        # Carpeta de Papirus. Con portada, la foto ocupa el sitio de la hoja
+        # y el frente baja para dejarla ver.
+        lado=136
+        z=lado/64
+        x,y=r.center().x()-lado/2,r.top()-3
+        dibujo=QRectF(x,y,lado,lado)
+        foto=QRectF(x+8*z,y+16*z,48*z,27*z)
+        frente=QRectF(x+4*z,y+39*z,56*z,18*z)
         pix=self.vista.pix.get(d.get("portada"))
-        corte=62 if pix else 26
         if pix:
+            p.save()
+            p.translate(0,z)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(0,0,0,50))
+            p.drawRoundedRect(QRectF(x+4*z,y+22*z,56*z,35*z),2.8*z,2.8*z)
+            p.restore()
+            pintar(p,"carpeta-azul",dibujo,capas=slice(1,2))
+            p.fillRect(QRectF(x+4*z,y+40*z,56*z,10*z),QColor(ICONOS["carpeta-azul"][1][1][0]))
             forma=QPainterPath()
-            forma.addRoundedRect(foto,5,5)
+            forma.addRoundedRect(foto,2.8*z,2.8*z)
             p.save()
             p.setClipPath(forma)
-            z=max(foto.width()/pix.width(),foto.height()/pix.height())
-            p.drawPixmap(foto,pix,QRectF((pix.width()-foto.width()/z)/2,(pix.height()-foto.height()/z)/2,
-                                         foto.width()/z,foto.height()/z))
+            e=max(foto.width()/pix.width(),foto.height()/pix.height())
+            p.drawPixmap(foto,pix,QRectF((pix.width()-foto.width()/e)/2,(pix.height()-foto.height()/e)/2,
+                                         foto.width()/e,foto.height()/e))
             p.restore()
-        frente=QRectF(x,y+corte,w,h-corte)
-        p.setPen(Qt.NoPen)
-        p.setBrush(tinta("carpeta"))
-        p.drawRoundedRect(frente,9,9)
-        p.setPen(QPen(tinta("carpeta_luz"),1.2))
-        p.drawLine(QPointF(x+9,frente.top()+.8),QPointF(x+w-9,frente.top()+.8))
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(0,0,0,50))
+            p.drawRoundedRect(frente.translated(0,-z/2),2.8*z,2.8*z)
+            p.setBrush(QColor(ICONOS["carpeta-azul"][1][4][0]))
+            p.drawRoundedRect(frente,2.8*z,2.8*z)
+            pintar(p,"carpeta-azul",dibujo,capas=slice(5,6))
+        else:
+            pintar(p,"carpeta-azul",dibujo)
         if d.get("simbolo"):
-            pintar(p,d["simbolo"],QRectF(x+w/2-14,frente.center().y()-14,28,28) if not pix else
-                   QRectF(x+w-28,frente.center().y()-9,18,18),QColor("#ffffff"))
+            pintar(p,d["simbolo"],QRectF(frente.right()-23,frente.center().y()-8,16,16) if pix else
+                   QRectF(x+lado/2-17,y+39*z-17,34,34),QColor("#1d344f"))
         def texto(alto,s,tam,negrita,tono):
             p.setFont(tipografia(tam,negrita))
             p.setPen(tinta(tono))
             p.drawText(QRectF(r.left()+4,r.top()+alto,r.width()-8,20),Qt.AlignCenter,
                        p.fontMetrics().elidedText(s,Qt.ElideRight,int(r.width()-10)))
-        texto(115,d["nombre"],13,True,"texto")
-        texto(134,d["detalle"],12,False,"tenue")
+        texto(125,d["nombre"],13,True,"texto")
+        texto(144,d["detalle"],12,False,"tenue")
         if d.get("dudas"):
-            texto(152,d["dudas"],12,False,"aviso")
+            texto(162,d["dudas"],12,False,"aviso")
         p.restore()
 
 class Cuadricula(QListWidget):

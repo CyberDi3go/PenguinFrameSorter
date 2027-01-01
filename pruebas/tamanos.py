@@ -91,6 +91,15 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
         c=b.mapToGlobal(b.rect().center())
         raton.pulsar(round(c.x()*d),round(c.y()*d))
         reposo()
+    def menu(b):
+        # Los controles de tamaño y tema están en el menú de la ventana.
+        if not w.menu_flotante.isVisible():
+            pulsar(w.bmenu)
+        assert w.menu_flotante.isVisible()
+        pulsar(b)
+        if w.menu_flotante.isVisible():
+            QTest.keyClick(w,Qt.Key_Escape)
+        reposo()
     def revisar(pct):
         reposo()
         assert estilo.tamano(w.screen())==pct and w.isVisible() and abs(w.devicePixelRatioF()-pct/100)<.001,(pct,estilo.tamano(w.screen()),w.devicePixelRatioF())
@@ -101,7 +110,7 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
         f=w.grab()
         assert abs(f.width()-w.width()*pct/100)<=2 and w.tam.text()==f"{pct} %"
         assert w.fontMetrics().height()==alturas.setdefault("letra",w.fontMetrics().height())
-        assert w.marca.pixmap().width()==round(42*pct/100)
+        assert w.marca.pixmap().width()==round(32*pct/100)
         visibles=[v for v in app.topLevelWindows() if v.isVisible()]
         assert len(visibles)==1,visibles
         assert w.portada.origen.text()=="/Fotos de ejemplo" and w.stack.currentIndex()==0
@@ -114,16 +123,16 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
     # Botones reales, en toda la escala y de vuelta.
     while estilo.tamano(w.screen())<posibles[-1]:
         i=posibles.index(estilo.tamano(w.screen()))
-        pulsar(w.mayor)
+        menu(w.mayor)
         revisar(posibles[i+1])
     assert not w.mayor.isEnabled()
     foto("maximo")
-    pulsar(w.tema)
-    assert estilo.tema_claro()
-    pulsar(w.tema)
+    for t in (estilo.CLARO,estilo.NEGRO,estilo.OSCURO):
+        menu(w.temas[t])
+        assert estilo.tema()==t and estilo.tema_claro()==(t==estilo.CLARO)
     while estilo.tamano(w.screen())>100:
         i=posibles.index(estilo.tamano(w.screen()))
-        pulsar(w.menor)
+        menu(w.menor)
         revisar(posibles[i-1])
     assert not w.menor.isEnabled()
     # Atajos, lista desplegable ya abierta antes del cambio y diálogos.
@@ -251,7 +260,7 @@ def probar(ancho,alto,dpi,esperado,gnome=None):
         def responder(q):
             if q["op"]=="inicio":
                 return dict(swap=False,gpu=[],ram=4096<<20,cpu=2,ocr=False,
-                    modelos={"clip.f16":True,"bpe.gz":True,"yunet.onnx":False,"sface.onnx":False},inicio="/",menu="")
+                    modelos={"rapido.onnx":True,"preciso.onnx":True,"bpe.gz":True,"yunet.onnx":False,"sface.onnx":False},inicio="/",menu="")
             assert q=={"op":"fin"}
             return {}
         try:

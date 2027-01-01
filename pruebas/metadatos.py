@@ -55,7 +55,7 @@ def run(lanzador):
         salidas={p.name:p for p in l.salida.rglob("*") if p.is_file() and p.suffix!=".jsonl"}
         assert set(salidas)==set(casos)
         assert salidas["prueba.xmp"].parent==salidas["prueba.DNG"].parent==salidas["prueba.jpeg"].parent
-        assert sum("Repetidas" in p.parts for p in salidas.values())==1
+        assert sum("Repetidas apartadas" in p.parts for p in salidas.values())==1
         for k,p in salidas.items():
             v=p.stat()
             u=(l.fotos/k).stat()

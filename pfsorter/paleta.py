@@ -30,8 +30,7 @@ TONOS={
     # Bandas
     "banda_info":("#20385a","#d9e6f8"), "banda_aviso":("#4a3a1d","#fbeccb"),
     # Dibujo de carpeta
-    "carpeta":("#438de6","#438de6"), "carpeta_solapa":("#2a6fc4","#2a6fc4"), "carpeta_luz":("#62a0ea","#62a0ea"),
-}
+    }
 
 # Rojo, verde, azul y opacidad de cada capa.
 CAPAS={

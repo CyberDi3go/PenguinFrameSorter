@@ -37,7 +37,7 @@ class Trabajo(QWidget):
             fila(self.parciales,1),margen=16,espacio=10)
         self.detalles.hide()
         self.mas=boton(tr("Ver detalles"),self.alternar,"plano")
-        self.setLayout(caja([1,(Dibujo("carpeta",72),0,Qt.AlignCenter),centrado(self.titulo,self.fase,self.progreso,self.texto,
+        self.setLayout(caja([1,(Dibujo("carpeta-azul",96),0,Qt.AlignCenter),centrado(self.titulo,self.fase,self.progreso,self.texto,
             self.incidencia,fila(1,self.cancelar,self.pausa,self.volver,1),fila(1,self.mas,1),self.detalles,ancho=560),2],margen=24,espacio=15))
     def alternar(self):
         self.detalles.setVisible(self.detalles.isHidden())
@@ -136,7 +136,7 @@ class Muestra(QAbstractButton):
             p.setPen(Qt.NoPen)
             p.setBrush(tinta("acento_fondo"))
             p.drawEllipse(punto)
-            pintar(p,"hecho",punto.adjusted(3.5,3.5,-3.5,-3.5),QColor("#ffffff"),2)
+            pintar(p,"hecho",punto.adjusted(3.5,3.5,-3.5,-3.5),QColor("#ffffff"))
 
 class Ventana(QMainWindow):
     def __init__(self,sock,ajustes={}):
@@ -869,7 +869,7 @@ class Ventana(QMainWindow):
         abrir.setEnabled(bool(self.info.get("ventanas")))
         progreso=None
         if sitio:
-            progreso=renglon(tr("Progreso guardado"),tr("Está en {0}. Si cierras a medias, sigue donde lo dejaste.",mostrar(sitio)),abrir)
+            progreso=renglon(tr("Progreso guardado"),tr("Está en {0}",mostrar(sitio)),abrir)
         modelos=boton(tr("Ver"),self.info_modelos)
         piezas=[etiqueta(tr("Opciones"),"h2"),
             lista(renglon(tr("Tamaño de la interfaz"),tr("Sigue la escala de tu escritorio. También puedes usar Ctrl + y Ctrl −."),automatico),
@@ -880,6 +880,8 @@ class Ventana(QMainWindow):
         piezas.append(etiqueta(tr("Todo se queda en tu equipo. La aplicación no tiene acceso a Internet y abre tus fotos en solo lectura."),"menor",True))
         piezas.append(fila(1,boton(tr("Cerrar"),d.accept,"primario")))
         d.setLayout(caja(piezas,margen=24,espacio=16))
+        # Los textos de varias líneas necesitan su alto antes de abrir.
+        d.resize(600,max(d.sizeHint().height(),d.layout().heightForWidth(600)))
         d.exec_()
 
     def abrir_progreso(self):
@@ -910,11 +912,12 @@ class Ventana(QMainWindow):
             mensaje(self,tr("Buscar con IA"),tr("1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra privada. Editar las exclusiones descarta los resultados. No se guarda el historial."))
             return
         mensaje(self,tr("Guía rápida"),
-            tr("1. Usa una copia local sin sincronización. Elige otra para el catálogo o activa «Solo en memoria» para una prueba sin guardar ni exportar.\n\n"
-            "2. Despliega solo las ramas necesarias y marca las que quieras excluir. Revisa la lista y pulsa Iniciar.\n\n"
-            "3. En Biblioteca usa Ctrl, Mayús o Todo el filtro para decidir por lote. Las flechas del visor marcan Apartar, Después o Conservar. Ctrl+Z deshace.\n\n"
-            "4. Para reanudar, vuelve a elegir el mismo origen y catálogo. Una exclusión nueva requiere recalcular el perfil.\n\n"
-            "5. Simula las copias en otra carpeta. La autorización del grupo privado va por separado. Consulta después Informes."))
+            tr("1. Elige la carpeta donde están tus fotos y vídeos. La aplicación solo puede leerla.\n\n"
+            "2. Si hay carpetas que no quieres tocar, márcalas. La aplicación no las abrirá. Después pulsa Empezar.\n\n"
+            "3. Al terminar, cada foto está en la carpeta de su tema. Si una no encaja, elígela y pulsa «Mover a…». Ctrl+Z deshace.\n\n"
+            "4. En Por revisar están las dudosas, las que no tienen tema y las que no se pudieron abrir.\n\n"
+            "5. Pulsa Crear copias para guardar tus fotos ordenadas en una carpeta nueva. Las copias repetidas van aparte, a «Repetidas apartadas». Los originales no se tocan.\n\n"
+            "6. Puedes cerrar en cualquier momento. Al elegir la misma carpeta, sigue por donde iba."))
     def detener(self):
         if not self.cerrando:
             self.cerrando=True

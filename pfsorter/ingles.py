@@ -4,6 +4,7 @@ Traducción de textos de la aplicación. Mantén los parámetros numerados.
 """
 
 INGLES = {
+    "1. Elige la carpeta donde están tus fotos y vídeos. La aplicación solo puede leerla.\n\n2. Si hay carpetas que no quieres tocar, márcalas. La aplicación no las abrirá. Después pulsa Empezar.\n\n3. Al terminar, cada foto está en la carpeta de su tema. Si una no encaja, elígela y pulsa «Mover a…». Ctrl+Z deshace.\n\n4. En Por revisar están las dudosas, las que no tienen tema y las que no se pudieron abrir.\n\n5. Pulsa Crear copias para guardar tus fotos ordenadas en una carpeta nueva. Las copias repetidas van aparte, a «Repetidas apartadas». Los originales no se tocan.\n\n6. Puedes cerrar en cualquier momento. Al elegir la misma carpeta, sigue por donde iba.": "1. Choose the folder that holds your photos and videos. The app can only read it.\n\n2. If there are folders you do not want touched, check them. The app will not open them. Then press Start.\n\n3. When it finishes, each photo is in the folder of its topic. If one does not fit, select it and press “Move to…”. Ctrl+Z undoes it.\n\n4. To review holds the unsure ones, those with no topic and those that could not be opened.\n\n5. Press Create copies to save your organized photos in a new folder. Duplicates go apart, to “Duplicates set aside”. The originals are not touched.\n\n6. You can close at any time. Choose the same folder again and it continues where it was.",
     "EN_CURSO": "IN PROGRESS",
     "INCIDENCIA": "ISSUE",
     "MODO": "MODE",
@@ -125,7 +126,7 @@ INGLES = {
     "Cambiar de carpeta…": "Change folder…",
     "Creando las copias": "Creating the copies",
     "Esta sesión está solo en memoria. No cierres la aplicación hasta terminar.": "This session is only in memory. Do not close the app until it finishes.",
-    "Está en {0}. Si cierras a medias, sigue donde lo dejaste.": "It is in {0}. If you close halfway, it continues where you left off.",
+    "Está en {0}": "It is in {0}",
     "Gestionar carpetas…": "Manage folders…",
     "Incidencias": "Issues",
     "Informes…": "Reports…",
@@ -513,8 +514,6 @@ INGLES = {
     "Usa estas opciones antes de elegir una colección. Desinstalar el acceso no borra el catálogo ni las copias.":
         "Use these options before selecting a collection. Removing the shortcut preserves your catalog and copies.",
     "Guía rápida": "Quick guide",
-    "1. Usa una copia local sin sincronización. Elige otra para el catálogo o activa «Solo en memoria» para una prueba sin guardar ni exportar.\n\n2. Despliega solo las ramas necesarias y marca las que quieras excluir. Revisa la lista y pulsa Iniciar.\n\n3. En Biblioteca usa Ctrl, Mayús o Todo el filtro para decidir por lote. Las flechas del visor marcan Apartar, Después o Conservar. Ctrl+Z deshace.\n\n4. Para reanudar, vuelve a elegir el mismo origen y catálogo. Una exclusión nueva requiere recalcular el perfil.\n\n5. Simula las copias en otra carpeta. La autorización del grupo privado va por separado. Consulta después Informes.":
-        "1. Select an unsynced local folder of test files. Choose a separate catalog folder or select “Memory only” to try the app without saving or exporting.\n\n2. Expand only the branches you need. Check the folders to exclude, review the list and select Start.\n\n3. Use Ctrl, Shift or All results in the library to work in batches. The viewer’s arrow keys mark Set aside, Later or Keep. Press Ctrl+Z to undo.\n\n4. To resume, choose the same source and catalog. New exclusions require the profile to be recalculated.\n\n5. Preview copies in another folder. Private items require separate confirmation. Check Reports afterwards.",
     "El perfil, las decisiones y el progreso de esta sesión se perderán al cerrar.":
         "Closing the app will discard this session’s profile, decisions and progress.",
     "Se detendrá el trabajo y se conservará lo verificado.":

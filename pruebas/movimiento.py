@@ -86,7 +86,7 @@ def verificar(l,entradas,antes):
     assert mapa(l.fotos)==antes
     archivos=[p for p in l.salida.rglob("*") if p.is_file() and p.suffix!=".jsonl"]
     assert len(archivos)==6 and set(entradas)=={p.name for p in archivos}
-    assert sum("Repetidas" in p.parts for p in archivos)==2
+    assert sum("Repetidas apartadas" in p.parts for p in archivos)==2
     assert all("Privadas" in p.parts for p in archivos if p.name[0] in "0124")
     identidades={(r[4],r[3]) for r in antes.values()}
     for p in archivos:

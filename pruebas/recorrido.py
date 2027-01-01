@@ -366,7 +366,7 @@ def comprobar(base,*,plano=False):
     catalogo=base/("Catalogos" if plano else "catalogo")
     origen=base/("Originales" if plano else "origen")
     salidas=[p for p in copias.rglob("*") if p.is_file() and p.suffix!=".jsonl"]
-    assert len(salidas)==7 and sum("Repetidas" in p.parts for p in salidas)==3
+    assert len(salidas)==7 and sum("Repetidas apartadas" in p.parts for p in salidas)==3
     assert all("Privadas" in p.parts for p in salidas if p.suffix==".mov")
     assert not any("No se pudo analizar" in p.parts or "Sin analizar" in p.parts for p in salidas)
     assert len(list(copias.rglob("*.jsonl")))==1

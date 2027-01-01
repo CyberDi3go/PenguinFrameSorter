@@ -174,7 +174,7 @@ def paso(w):
     from galeria import Filtros,Valores
     f=Filtros(g)
     if en_ingles():
-        assert f.campos["confianza"].itemData(1)=="Alta" and f.campos["confianza"].itemText(1)=="High"
+        assert "confianza" not in f.campos
         assert f.campos["calidad"].itemData(2)=="Borrosa" and f.campos["calidad"].itemText(2)=="Blurry"
         contar("FILTRO_BILINGUE_OK")
     f.show()
