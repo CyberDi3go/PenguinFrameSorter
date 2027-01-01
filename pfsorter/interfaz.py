@@ -24,6 +24,50 @@ PASOS={"Comprobando motores locales":(1,"Preparando la IA"),"Inventario":(1,"Bus
        "Buscando caras":(4,"Buscando caras"),"Juntando las caras iguales":(4,"Juntando las caras iguales"),
        "Similares y personas":(4,"Buscando fotos parecidas")}
 
+def plazo(s):
+    """Minutos enteros. Un total con segundos baila y promete más de lo que se sabe."""
+    if s<60:
+        return tr("queda menos de 1 min")
+    m=-(-s//60)
+    return tr("quedan unos {0}",f"{m//60} h {m%60:02d} min" if m>=60 else f"{m} min")
+
+def avance(a):
+    """«43 %  ·  quedan unos 12 min», siempre del trabajo entero."""
+    p=a["progreso"]
+    return f"{p['hecha']//100} %"+("  ·  "+plazo(p["queda"]) if p["queda"] is not None else
+        "  ·  "+tr("calculando el tiempo") if a["trabajando"] and not a["pausa"] else "")
+
+class Anillo(QAbstractButton):
+    """Un círculo que se va llenando. Hay algo en marcha y deja usar lo demás."""
+    def __init__(self,funcion):
+        super().__init__()
+        self.parte=0.
+        self.parado=False
+        self.setFixedSize(30,30)
+        self.setCheckable(True)
+        self.clicked.connect(lambda _:funcion())
+    def poner(self,parte,parado,texto):
+        self.parte,self.parado=parte,parado
+        self.setAccessibleName(texto)
+        self.update()
+    def enterEvent(self,ev):
+        self.update()
+    leaveEvent=enterEvent
+    def paintEvent(self,_):
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        if self.underMouse() or self.isChecked() or self.hasFocus():
+            p.setPen(Qt.NoPen)
+            p.setBrush(tinta("control_encima" if self.isDown() or self.isChecked() else "control"))
+            p.drawRoundedRect(QRectF(self.rect()),8,8)
+        r=QRectF(7.5,7.5,15,15)
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(tinta("control_pulsado"),3))
+        p.drawEllipse(r)
+        p.setPen(QPen(tinta("texto" if self.parado else "foco"),3,Qt.SolidLine,Qt.RoundCap))
+        p.drawArc(r,90*16,-int(max(.02,self.parte)*360*16))
+        p.end()
+
 class Trabajo(QWidget):
     """Una frase, una barra y el tiempo que falta. Lo técnico, bajo demanda."""
     def __init__(self,owner):
@@ -34,19 +78,19 @@ class Trabajo(QWidget):
         self.fase=etiqueta("","h3",True)
         self.fase.setAlignment(Qt.AlignCenter)
         self.texto=Cifras("texto",Qt.AlignHCenter)
+        self.cuenta=Cifras("menor")
+        self.nota=etiqueta("","menor",True)
         self.metrica=etiqueta("","menor",True)
         self.progreso=QProgressBar()
         self.progreso.setTextVisible(False)
         self.pausa=boton(tr("Pausar"),self.pausar)
-        self.pausado=self.repaso=False
+        self.pausado=self.aplazable=False
         self.cancelar=boton(tr("Cancelar"),self.parar)
         self.contadores=[Cifras("numero") for _ in range(3)]
         self.incidencia=etiqueta("","texto",True)
         self.incidencia.setAlignment(Qt.AlignCenter)
         self.volver=boton(tr("Volver"),self.regresar,"primario")
-        self.parciales=boton(tr("Ver cifras"),self.recuentos,"liga")
-        self.detalles=panel(fila(*[columna(v,etiqueta(t,"menor"),espacio=2) for t,v in zip([tr("Archivos"),tr("Leído"),tr("Incidencias")],self.contadores)],espacio=20),linea(),self.metrica,
-            fila(self.parciales,1),margen=16,espacio=10)
+        self.detalles=panel(fila(*[columna(v,etiqueta(t,"menor"),espacio=2) for t,v in zip([tr("Archivos"),tr("Leído"),tr("Incidencias")],self.contadores)],espacio=20),linea(),self.cuenta,self.metrica,self.nota,margen=16,espacio=10)
         self.detalles.hide()
         self.mas=boton(tr("Ver detalles"),self.alternar,"plano")
         self.setLayout(caja([1,(Dibujo("carpeta-azul",96),0,Qt.AlignCenter),centrado(self.titulo,self.fase,self.progreso,self.texto,
@@ -54,14 +98,12 @@ class Trabajo(QWidget):
     def alternar(self):
         self.detalles.setVisible(self.detalles.isHidden())
         self.mas.setText(tr("Ver detalles") if self.detalles.isHidden() else tr("Ocultar detalles"))
-    def recuentos(self):
-        r=self.owner.peticion("resumen")
-        if r:
-            mensaje(self,tr("Cifras hasta ahora"),tr("Archivos encontrados  ")+formato(r["totales"])+tr("\nFotos y vídeos comprobados  ")+formato(r["rutas"])+
-                    tr("\nDistintos  ")+formato(r["principales"])+tr("\nCopias repetidas  ")+formato(r["adicionales"])+
-                    tr("\nEl análisis sigue en marcha y estas cifras irán cambiando."))
+    def aviso(self,texto=""):
+        """Solo cuando algo lo pide. Lo demás está en los detalles."""
+        self.incidencia.setText(texto)
+        self.incidencia.setVisible(bool(texto))
     def reiniciar(self):
-        self.pausado=self.repaso=False
+        self.pausado=self.aplazable=False
         self.cancelar.setText(tr("Cancelar"))
         self.pausa.show()
         self.cancelar.show()
@@ -71,54 +113,43 @@ class Trabajo(QWidget):
         self.progreso.setRange(0,0)
         self.titulo.setText(tr("Preparando"))
         self.texto.setText(tr("Comprobando que todo está en orden."))
-        self.incidencia.setText(self.consejo())
-    def consejo(self):
-        return (tr("Esta sesión está solo en memoria. No cierres la aplicación hasta terminar.") if self.owner.memoria else
-                tr("Todo se va guardando. Puedes cerrar la aplicación y seguir otro día por donde ibas."))
+        self.cuenta.clear()
+        self.nota.setText("" if self.owner.memoria else
+            tr("Todo se va guardando. Puedes cerrar la aplicación y seguir otro día por donde ibas."))
+        self.aviso(tr("Esta sesión está solo en memoria. No cierres la aplicación hasta terminar.") if self.owner.memoria else "")
     def cargar(self,a):
         p=a["progreso"]
         self.pausado=a["pausa"]
         self.pausa.setText(tr("Reanudar") if self.pausado else tr("Pausar"))
         self.titulo.setText(tr({"analisis":"Analizando tus fotos","simulacion":"Preparando las copias",
-                             "exportacion":"Creando las copias","repaso":"Repasando las dudosas","agrupar":"Buscando a las personas","prever_orden":"Preparando las carpetas",
+                             "exportacion":"Creando las copias","agrupar":"Buscando a las personas","prever_orden":"Preparando las carpetas",
                              "aplicar_orden":"Moviendo tus fotos a sus carpetas","deshacer_orden":"Devolviendo tus fotos a su sitio"}.get(a["operacion"],"Procesando")))
-        if a["operacion"]=="repaso" and not self.repaso:
-            # El análisis ya está guardado. Esto se puede dejar para otro día.
-            self.repaso=True
-            QApplication.alert(self.window())
-            self.cancelar.setText(tr("Ver mis carpetas ya"))
-            self.incidencia.setText(tr("Tus fotos ya están clasificadas. Las que no se repasen ahora seguirán en «Dudosas»."))
-        elif a["operacion"]=="agrupar" and not self.repaso:
-            self.repaso=True
+        if a["operacion"]=="agrupar" and not self.aplazable:
+            self.aplazable=True
             self.cancelar.setText(tr("Dejarlo para otro día"))
-            self.incidencia.setText(tr("No se mueve ni se cambia nada. Si lo dejas a medias, la próxima vez sigue desde ahí."))
+            self.nota.setText(tr("No se mueve ni se cambia nada. Si lo dejas a medias, la próxima vez sigue desde ahí."))
         paso,nombre=PASOS.get(p["fase"],(0,p["fase"])) if a["operacion"]=="analisis" else (0,p["fase"])
-        self.fase.setText((tr("En pausa  ·  ") if self.pausado else "")+(tr("Paso {0} de 4",paso)+"  ·  " if paso else "")+tr(nombre))
-        if p["total"]:
-            self.progreso.setRange(0,p["total"])
-            self.progreso.setValue(p["hechos"])
+        self.fase.setText((tr("En pausa  ·  ") if self.pausado else "")+(tr("Paso {0} de {1}",paso,4)+"  ·  " if paso else "")+tr(nombre))
+        # La barra es del trabajo entero. Mientras se buscan los archivos no se sabe cuántos hay.
+        if p["hecha"] or p["total"] or not a["trabajando"]:
+            self.progreso.setRange(0,10000)
+            self.progreso.setValue(p["hecha"])
+            self.texto.setText(avance(a))
         else:
-            self.progreso.setRange(0,0 if a["trabajando"] else 1)
+            self.progreso.setRange(0,0)
+            self.texto.setText(formato(p["hechos"]) if p["hechos"] else "")
+        self.cuenta.setText(tr("En este paso  ·  ")+formato(p["hechos"])+(tr(" de ")+formato(p["total"]) if p["total"] else ""))
         self.contadores[0].setText(formato(p["rutas"] or p["hechos"]))
         self.contadores[1].setText(bytes_humanos(p["bytes"]+p["en_copia"]))
         self.contadores[2].setText(formato(p["incidencias"]))
-        self.texto.setText(formato(p["hechos"])+(tr(" de ")+formato(p["total"]) if p["total"] else "")+
-            (tr("  ·  quedan unos {0} de este paso",tiempo(p["eta"])) if p["eta"] else ""))
         etiqueta_motor="CPU"
         if a["motor"] and not a["motor"].get("clip"):
             etiqueta_motor=tr("Clasificación visual inactiva")
         elif a["motor"]:
             etiqueta_motor=self.owner.poner_motor(a["motor"])
-        tasa="  ·  "+bytes_humanos(p["tasa"])+"/s" if p.get("tasa") else ""
-        cabecera=tr("Solo en memoria  ") if self.owner.memoria else tr("Catálogo  ")
-        self.metrica.setText(cabecera+bytes_humanos(p["tam_catalogo"])+tr("   ·   Libres  ")+bytes_humanos(p["libres"])+
-          tr("   ·   Pico del catálogo  ")+bytes_humanos(p["rss_catalogo"]*1024)+
-          tr("   ·   Pico de análisis  ")+bytes_humanos(max(p["rss"],a["motor"].get("rss",0))*1024)+
-          tr("\n{0} elementos/s   ·   Lectura  ",decimal(f"{p['velocidad']:.1f}"))+tiempo(p["lectura"])+tr("   ·   Fotos  ")+tiempo(p["ia"])+tr("   ·   Vídeo  ")+tiempo(p["video"])+
-          tr("   ·   Verificación y copia  ")+tiempo(p["verificacion"])+
-          "\n"+etiqueta_motor+(tr("   ·   Lectura media")+tasa if tasa else ""))
+        self.metrica.setText({"CPU":tr("Trabaja el procesador."),"GPU":tr("Trabaja la tarjeta gráfica.")}.get(etiqueta_motor,etiqueta_motor))
         if a["operacion"]=="exportacion":
-            self.incidencia.setText(tr("Una interrupción conserva las salidas verificadas. Los provisionales permanecen marcados como incompletos."))
+            self.nota.setText(tr("Una interrupción conserva las salidas verificadas. Los provisionales permanecen marcados como incompletos."))
         if not a["trabajando"]:
             self.pausa.hide()
             self.cancelar.hide()
@@ -130,7 +161,7 @@ class Trabajo(QWidget):
     def parar(self):
         texto=(tr("El progreso de la sesión permanece en memoria hasta que cierres o cambies de origen.") if self.owner.memoria
                else tr("Se conserva el progreso confirmado y todas las copias ya creadas."))
-        if self.repaso or confirmar(self,tr("Cancelar operación"),texto,tr("Detener")):
+        if self.aplazable or confirmar(self,tr("Cancelar operación"),texto,tr("Detener")):
             self.fase.setText(tr("Deteniendo la operación y cerrando lectores…"))
             self.owner.peticion("cancelar")
     def regresar(self):
@@ -173,7 +204,7 @@ class Ventana(Marco,QMainWindow):
         for tecla,paso in (("Ctrl++",1),("Ctrl+=",1),("Ctrl+-",-1),("Ctrl+0",0)):
             QShortcut(QKeySequence(tecla),self,activated=lambda paso=paso:self.ampliar(paso)).setAutoRepeat(False)
         self.origen=self.trabajo=self.destino=""
-        self.disponible=self.trabajando=self.resumen_listo=False
+        self.disponible=self.trabajando=self.resumen_listo=self.detras=False
         self.menu_activo=False
         self.memoria=False
         self.buscar=False
@@ -241,7 +272,12 @@ class Ventana(Marco,QMainWindow):
         QShortcut(QKeySequence("Alt+Left"),self,activated=self.volver.click).setAutoRepeat(False)
         QShortcut(QKeySequence("Ctrl+F"),self,activated=lambda:self.galeria.buscar.setFocus()).setAutoRepeat(False)
         self.stack=QStackedWidget()
+        self.anillo=Anillo(self.ver_tarea)
+        self.anillo.hide()
+        self.tarea_flotante=self.crear_tarea()
         self.menu_flotante=self.crear_menu()
+        # El panel abierto y el botón que lo abrió. Solo hay uno cada vez.
+        self.panel_abierto=self.boton_abierto=None
         self.portada=Portada(self)
         self.alcance=Alcance(self)
         self.galeria=Galeria(self)
@@ -256,7 +292,7 @@ class Ventana(Marco,QMainWindow):
         banda=QFrame()
         banda.setObjectName("banda")
         banda.setFixedHeight(56)
-        banda.setLayout(fila(self.volver,(titulos,3),(self.galeria.buscar,2),self.bcharla,self.expo,self.bmenu,
+        banda.setLayout(fila(self.volver,(titulos,3),(self.galeria.buscar,2),self.bcharla,self.expo,self.anillo,self.bmenu,
             BotonVentana("minimizar",tr("Minimizar"),self.showMinimized),BotonVentana("maximizar",tr("Maximizar"),self.maximizar),
             BotonVentana("cerrar",tr("Cerrar"),self.close),espacio=8))
         banda.layout().setContentsMargins(16,0,12,0)
@@ -278,8 +314,9 @@ class Ventana(Marco,QMainWindow):
         w.setLayout(fila(self.lateral,(derecha,1),espacio=0))
         w.layout().setContentsMargins(1,1,1,1)
         self.setCentralWidget(w)
-        self.menu_flotante.setParent(w)
-        self.menu_flotante.hide()
+        for flotante in (self.menu_flotante,self.tarea_flotante):
+            flotante.setParent(w)
+            flotante.hide()
         self.aviso_flotante=QLabel(w)
         self.aviso_flotante.setStyleSheet("background:#3d3d42;color:#ffffff;border-radius:17px;padding:8px 18px;font-weight:bold;")
         self.aviso_flotante.setAttribute(Qt.WA_TransparentForMouseEvents)
@@ -333,6 +370,8 @@ class Ventana(Marco,QMainWindow):
         m=panel(fila(1,*self.temas.values(),1,espacio=18),linea(),tamanos_menu,self.idioma,linea(),self.bts["Selección"],self.bts["Buscar con IA"],self.ajustes,
                 self.personas,self.reportes,linea(),self.configurar,self.ayuda,self.acerca,estilo="menu",margen=8,espacio=2)
         m.setFixedWidth(280)
+        return self.sombrear(m)
+    def sombrear(self,m):
         sombra=QGraphicsDropShadowEffect(m)
         sombra.setBlurRadius(28)
         sombra.setOffset(0,5)
@@ -340,31 +379,109 @@ class Ventana(Marco,QMainWindow):
         m.setGraphicsEffect(sombra)
         return m
     def menu(self):
-        if self.menu_flotante.isVisible():
+        self.abrir_panel(self.menu_flotante,self.bmenu)
+    def ver_tarea(self):
+        self.abrir_panel(self.tarea_flotante,self.anillo)
+    def abrir_panel(self,m,b):
+        if m.isVisible():
             self.cerrar_menu()
             return
-        m=self.menu_flotante
+        self.cerrar_menu()
         m.adjustSize()
         m.move(self.centralWidget().width()-m.width()-12,54)
         m.show()
         m.raise_()
-        self.bmenu.setChecked(True)
+        b.setChecked(True)
+        self.panel_abierto,self.boton_abierto=m,b
         QApplication.instance().installEventFilter(self)
-        next(b for b in m.findChildren(QPushButton) if b.isVisible() and b.isEnabled()).setFocus()
+        next(x for x in m.findChildren(QPushButton) if x.isVisible() and x.isEnabled()).setFocus()
     def cerrar_menu(self):
+        if self.panel_abierto is None:
+            return
         QApplication.instance().removeEventFilter(self)
-        self.menu_flotante.hide()
-        self.bmenu.setChecked(False)
+        self.panel_abierto.hide()
+        self.boton_abierto.setChecked(False)
+        self.panel_abierto=self.boton_abierto=None
     def eventFilter(self,obj,ev):
-        # Solo mientras el menú está abierto. Esc o un clic fuera lo cierran.
+        # Solo mientras hay un panel abierto. Esc o un clic fuera lo cierran.
+        m,b=self.panel_abierto,self.boton_abierto
+        if m is None:
+            return super().eventFilter(obj,ev)
         if ev.type()==QEvent.KeyPress and ev.key()==Qt.Key_Escape:
             self.cerrar_menu()
-            self.bmenu.setFocus()
+            b.setFocus()
             return True
-        if ev.type()==QEvent.MouseButtonPress and isinstance(obj,QWidget) and obj is not self.bmenu and \
-                obj is not self.menu_flotante and not self.menu_flotante.isAncestorOf(obj):
+        if ev.type()==QEvent.MouseButtonPress and isinstance(obj,QWidget) and obj is not b and \
+                obj is not m and not m.isAncestorOf(obj):
             self.cerrar_menu()
         return super().eventFilter(obj,ev)
+
+    # Repaso de las dudosas, mientras se usa lo demás ----------------------
+    def crear_tarea(self):
+        self.tarea_barra=QProgressBar()
+        self.tarea_barra.setTextVisible(False)
+        self.tarea_barra.setRange(0,10000)
+        self.tarea_texto=etiqueta("","texto")
+        self.tarea_quien=etiqueta("","menor",True)
+        self.tarea_pausa=boton(tr("Pausar"),self.pausar_tarea)
+        self.tarea_parar=boton(tr("Parar"),self.parar_tarea)
+        m=panel(etiqueta(tr("Repasando las dudosas"),"h3"),self.tarea_barra,self.tarea_texto,self.tarea_quien,
+                fila((self.tarea_pausa,1),(self.tarea_parar,1),espacio=8),estilo="menu",margen=16,espacio=10)
+        m.setFixedWidth(300)
+        return self.sombrear(m)
+    def seguir_detras(self,a):
+        """El análisis ya está guardado y se puede usar todo. El repaso sigue aparte."""
+        nueva,acababa=not self.detras,self.trabajando
+        self.detras=True
+        self.trabajando=False
+        texto=avance(a)
+        nombre=self.poner_motor(a["motor"]) if a["motor"] else "CPU"
+        self.anillo.poner(a["progreso"]["hecha"]/10000,a["pausa"],tr("Repasando las dudosas")+"  ·  "+texto)
+        self.tarea_barra.setValue(a["progreso"]["hecha"])
+        self.tarea_texto.setText(tr("En pausa  ·  ")+texto if a["pausa"] else texto)
+        self.tarea_quien.setText(tr("Lo hace tu tarjeta gráfica.") if nombre=="GPU" else tr("Lo hace el procesador."))
+        self.tarea_pausa.setText(tr("Reanudar") if a["pausa"] else tr("Pausar"))
+        self.tarea_en_pausa=a["pausa"]
+        self.anillo.show()
+        self.timer.start()
+        if nueva:
+            self.disponible=True
+            self.alcance.modo.model().item(2).setEnabled(True)
+            self.galeria.revisar.ofrecer_repaso()
+            self.navegacion()
+            if acababa:
+                QApplication.alert(self)
+                self.resultados("Biblioteca")
+                self.burbuja(tr("Tus carpetas están listas. Sigo mirando las dudosas."))
+    def quitar_tarea(self):
+        self.detras=False
+        if self.panel_abierto is self.tarea_flotante:
+            self.cerrar_menu()
+        self.anillo.hide()
+    def repasar(self):
+        """Lo pide la persona desde «Por revisar». No tapa lo que está mirando."""
+        self.enviar_estado("repasar",grafica=self.usar_grafica())
+    def pausar_tarea(self):
+        a=self.peticion("pausa",valor=not self.tarea_en_pausa)
+        if a:
+            self.recibir(a)
+    def parar_tarea(self):
+        a=self.peticion("cancelar")
+        if a:
+            self.recibir(a)
+    def acabar_tarea(self,a):
+        """Las cuentas cambian sin mover a la persona de sitio ni quitarle lo elegido."""
+        self.timer.stop()
+        self.quitar_tarea()
+        p=a["progreso"]
+        if p["error_fase"]:
+            self.fallo(p["error_fase"])
+            return
+        if self.stack.currentIndex()==2 and QApplication.activeModalWidget() is None and not self.charla.cuantas_elegidas():
+            self.resultados()
+        else:
+            self.contar()
+        self.burbuja(tr("Repaso parado. Puedes seguirlo en «Por revisar».") if p["fase"]=="Cancelado" else tr("Repaso terminado."))
     def maximizar(self):
         self.showNormal() if self.isMaximized() else self.showMaximized()
     def mouseDoubleClickEvent(self,ev):
@@ -393,7 +510,7 @@ class Ventana(Marco,QMainWindow):
     def resizeEvent(self,ev):
         super().resizeEvent(ev)
         self.plegar()
-        if hasattr(self,"menu_flotante") and self.menu_flotante.isVisible():
+        if hasattr(self,"panel_abierto"):
             self.cerrar_menu()
     def burbuja(self,texto):
         """Aviso breve que desaparece solo."""
@@ -702,6 +819,9 @@ class Ventana(Marco,QMainWindow):
         return True
     def invalidar(self):
         self.resumen_listo=False
+        if self.detras:
+            self.timer.stop()
+            self.quitar_tarea()
         self.galeria.descartar_perfil()
         self.disponible=False
         self.navegacion()
@@ -759,6 +879,7 @@ class Ventana(Marco,QMainWindow):
 
     def ejecutar(self,op,**kw):
         self.resumen_listo=False
+        self.quitar_tarea()
         self.trabajando=True
         self.turno+=1
         self.timer.stop()
@@ -793,7 +914,7 @@ class Ventana(Marco,QMainWindow):
         self.bus.pedir(op,lambda a:self.recibir(a) if turno==self.turno else None,**kw)
 
     def consultar(self):
-        if self.pidiendo or not self.trabajando:
+        if self.pidiendo or not (self.trabajando or self.detras):
             return
         self.pidiendo=True
         self.enviar_estado("estado")
@@ -815,9 +936,20 @@ class Ventana(Marco,QMainWindow):
             self.visual.cargar(a)
             return
         if a.get("error"):
+            if self.detras:
+                self.timer.stop()
+                self.quitar_tarea()
+                self.fallo(a["error"])
+                return
             self.fin()
             self.fallo(a["error"])
             self.proceso.regresar()
+            return
+        if a["trabajando"] and a["operacion"]=="repaso":
+            self.seguir_detras(a)
+            return
+        if self.detras:
+            self.acabar_tarea(a)
             return
         self.proceso.cargar(a)
         if a["trabajando"]:
@@ -828,11 +960,11 @@ class Ventana(Marco,QMainWindow):
         QApplication.alert(self)
         p=a["progreso"]
         if p["error_fase"]:
-            self.proceso.incidencia.setText(tr(ERRORES.get(p["error_fase"],"Operación incompleta.")))
+            self.proceso.aviso(tr(ERRORES.get(p["error_fase"],"Operación incompleta.")))
             self.fallo(p["error_fase"])
             return
-        if p["fase"]=="Cancelado" and a["operacion"] not in ("repaso","agrupar"):
-            self.proceso.incidencia.setText(tr("Se conservó lo confirmado. Puedes retomar la tarea al volver al perfil."))
+        if p["fase"]=="Cancelado" and a["operacion"]!="agrupar":
+            self.proceso.aviso(tr("Se conservó lo confirmado. Puedes retomar la tarea al volver al perfil."))
             return
         self.disponible=a["listo"]
         self.alcance.modo.model().item(2).setEnabled(True)
@@ -880,18 +1012,24 @@ class Ventana(Marco,QMainWindow):
         r=self.peticion("rejilla") if d is not None else None
         if r is None:
             return
-        g=self.galeria
-        g.actualizar_resumen(d,r)
-        self.cuentas["Repetidas"].setText(formato(r["repetidas"]) if r["repetidas"] else "")
-        pendientes=sum(r["revisar"].values())
-        self.cuentas["Revisar"].setText(formato(pendientes) if pendientes else "")
+        self.contar(d,r)
         if vista:
             self.ir(vista)
             return
+        g=self.galeria
         self.pagina_actual(2)
         alto=g.lista.verticalScrollBar().value()
         g.mostrar()
         QTimer.singleShot(0,lambda:g.lista.verticalScrollBar().setValue(alto))
+    def contar(self,d=None,r=None):
+        d=d or self.peticion("resumen")
+        r=r or (self.peticion("rejilla") if d is not None else None)
+        if r is None:
+            return
+        self.galeria.actualizar_resumen(d,r)
+        self.cuentas["Repetidas"].setText(formato(r["repetidas"]) if r["repetidas"] else "")
+        pendientes=sum(r["revisar"].values())
+        self.cuentas["Revisar"].setText(formato(pendientes) if pendientes else "")
 
     def exportar(self):
         if self.memoria:
@@ -1095,6 +1233,7 @@ class Ventana(Marco,QMainWindow):
         if estado=="procesador":
             return (tr("No hay una tarjeta compatible. Se usa el procesador.") if numero==26 else
                     tr("En este equipo el procesador es más rápido que la gráfica integrada.") if numero==27 else
+                    tr("La segunda IA necesita 4,6 GB libres en una tarjeta con memoria propia. La hace el procesador.") if numero==28 else
                     tr("No ha pasado la comprobación ({0}). Se usa el procesador.",numero))
         return {"":tr("Acelera la IA en tarjetas compatibles. Se comprueba al empezar el análisis."),
                 "preparando":tr("Preparándose. Mientras tanto trabaja el procesador.")

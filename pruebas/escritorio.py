@@ -49,7 +49,7 @@ for ancho in range(barra.minimumSizeHint().width(),900,37):
     renglones.add(len({z.y() for z in zonas}))
 assert 1 in renglones and max(renglones)>2
 
-# Los botones de solo icono son redondos y los letreros tienen las esquinas limpias.
+# Los botones de solo icono son cuadrados con las esquinas redondeadas y los letreros tienen las esquinas limpias.
 aplicar_tema("oscuro")
 filtro=SinPortapapeles()
 app.installEventFilter(filtro)
@@ -59,7 +59,7 @@ redondo.setChecked(True)
 redondo.show()
 assert redondo.width()==redondo.height()==30
 im=redondo.grab().toImage()
-assert im.pixelColor(3,3)==im.pixelColor(0,0)!=im.pixelColor(15,3)
+assert im.pixelColor(1,1)==im.pixelColor(0,0)!=im.pixelColor(3,3)==im.pixelColor(15,3)
 QToolTip.showText(QPoint(9,9),"Ayuda",redondo)
 letrero,=(w for w in app.topLevelWidgets() if w.metaObject().className()=="QTipLabel")
 im=letrero.grab().toImage()
@@ -81,6 +81,38 @@ for lengua,esperada in (("en","Aug 9, 2024, 10:11"),("es","9 ago 2024, 10:11")):
     idioma.elegir_idioma(lengua)
     assert idioma.fecha_legible("2024-08-09T10:11:12.5+02:00")==esperada
 assert [idioma.fecha_legible(x) for x in ("","2024-00-01","sin fecha")]==["","2024-00-01","sin fecha"]
+# El avance es el del trabajo entero, nunca retrocede y el tiempo se acerca al real.
+from rumbo import Rumbo,RITMOS
+def simular(conocidas,ritmos,reales,repaso=False):
+    r=Rumbo("repaso" if repaso else "analisis",ritmos,conocidas=conocidas)
+    reloj=anterior=0.
+    vistos=[]
+    for fase,parte,n in (("Una segunda IA mira las dudosas","dudar",400),) if repaso else (("Inventario","",0),("Firmas, SHA-256 y bytes","leer",2000),("Auxiliares","aux",0),("Comprobando motores locales","",0),
+            ("Clasificando por temas","mirar",2000),("Relacionando archivos que van juntos","juntar",2000),("Similares y personas","parecer",2000),
+            ("Comprobando el inventario de origen","cotejar",2000)):
+        r.fase(fase,n)
+        t0=reloj
+        for h in range(n+1):
+            a=dict(fase=fase,hechos=h,total=n,reusados=min(h,conocidas) if parte=="mirar" else 0)
+            if h and not (parte=="mirar" and h<=conocidas):
+                reloj+=reales[parte]
+            hecha,queda=r.medir(a,reloj-t0)
+            assert anterior<=hecha<=1,(fase,h)
+            anterior=hecha
+            vistos.append((fase,h,hecha,queda,reloj))
+    assert hecha>.999
+    return vistos,reloj
+reales=dict(RITMOS,mirar=.3,dudar=2.)
+vistos,fin=simular(0,{},reales)
+assert all(v[3] is None for v in vistos if v[0]!="Clasificando por temas" and v[4]<40)
+for repaso in (False,True):
+    vistos,fin=simular(0,{"mirar":.3},reales,repaso)
+    for fase,h,hecha,queda,t in vistos:
+        if fase=="Clasificando por temas" and h>200 or repaso and h>8:
+            assert abs(queda-(fin-t))<fin*.05 and abs(hecha-t/fin)<.05,(fase,h,hecha,queda,fin-t)
+# Al retomar un análisis a medias, lo ya hecho cuenta.
+vistos,_=simular(1000,{"mirar":.3},reales)
+assert next(v for v in vistos if v[:2]==("Clasificando por temas",1000))[2]>.45
 # Ningún texto de la aplicación habla de material de prueba.
 from ingles import INGLES
 assert not [k for k,v in INGLES.items() if "desechable" in k or "de prueba" in k or "disposable" in v or "test file" in v]

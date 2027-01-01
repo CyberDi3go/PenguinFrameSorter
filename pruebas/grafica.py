@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import select
 import socket
+import struct
 import sys
 import time
 
@@ -255,7 +256,107 @@ def abuso():
     print("ABUSO_OK")
 
 
+def segundo(modo="bien",desde=0):
+    """El otro motor, el de la segunda IA. Contesta un nombre de tema según los píxeles."""
+    a,b=socket.socketpair()
+    pid=os.fork()
+    if pid:
+        b.close()
+        return a,pid
+    a.close()
+    try:
+        clave,serie,partes,rapida=G.CABECERA.unpack(_exacto(b,16))
+        assert (clave,serie)==(G.CLAVE,0) and partes==3 and rapida in (0,1)
+        for _ in range(partes+1):
+            n,control=struct.unpack("<2I",_exacto(b,8))
+            assert 0<n<=16384 and control in (0,1) and b"/home" not in _exacto(b,n)
+        if type(modo) is int:
+            b.sendall(G.CABECERA.pack(G.CLAVE,0xffffffff,modo,0))
+            os._exit(0)
+        if modo=="tarda":
+            time.sleep(1)
+        if modo=="mudo":
+            time.sleep(60)
+        b.sendall(G.CABECERA.pack(G.CLAVE,0,1024,120)+struct.pack("<64sQd",b"SEGUNDA\x1b",1,0.))
+        hechas=0
+        while True:
+            clave,serie,w,h=G.CABECERA.unpack(_exacto(b,16))
+            nombre=tema_de(bytes(_exacto(b,w*h*3)))
+            hechas+=1
+            if hechas>desde:
+                if modo=="distinto":
+                    nombre="Otra cosa"
+                elif modo=="algunas" and hechas%6==0:
+                    nombre="Otra cosa"
+                elif modo=="muere":
+                    os._exit(1)
+                elif modo=="lento":
+                    time.sleep(60)
+                elif modo=="serie":
+                    serie+=1
+                elif modo=="largo":
+                    b.sendall(G.CABECERA.pack(G.CLAVE,serie,5000,0)+b"x"*5000)
+                    continue
+            d=nombre.encode("utf-8")
+            b.sendall(G.CABECERA.pack(G.CLAVE,serie,len(d),0)+d)
+    except (EOFError,OSError,Fallo):
+        pass
+    finally:
+        os._exit(0)
+
+
+def tema_de(rgb):
+    return ("Animales","Comida","Ninguna","Música")[sum(rgb[:50])%4]
+
+
+def segunda_ia():
+    import asistente
+    def probar(*modos,total=150,pausa=0.):
+        vivos=[segundo(**m) if type(m) is dict else segundo(m) for m in modos]
+        s=G.Segunda([a for a,_ in vivos],*asistente.repaso())
+        propias=[0]
+        def propio(rgb,w,h):
+            propias[0]+=1
+            time.sleep(pausa)
+            return tema_de(rgb)
+        bien=0
+        for i in range(total):
+            f=np.random.default_rng(i).integers(0,256,(24,32,3),dtype="u1").tobytes()
+            bien+=s.elegir(f,32,24,propio)==tema_de(f)
+        estado=s.estado()
+        s.soltar()
+        for a in s.motores:
+            a.close()
+        for _,p in vivos:
+            os.kill(p,9)
+            os.waitpid(p,0)
+        return bien,propias[0],estado
+    G.PLAZOS[:]=[5,1.5,1.5]
+    # Las doce primeras sirven para comparar y una de cada cien se repite.
+    bien,propias,estado=probar("bien","bien",pausa=.01)
+    assert bien==150 and 12<=propias<=40 and estado=={"grafica":"SEGUNDA"},(bien,propias,estado)
+    bien,propias,estado=probar("tarda",pausa=.03)
+    assert bien==150 and 20<=propias<=90 and estado=={"grafica":"SEGUNDA"},(bien,propias,estado)
+    # Alguna distinta no la descarta. Son fotos dudosas y el cálculo no es idéntico.
+    bien,propias,estado=probar("algunas",pausa=.01)
+    assert bien>=125 and estado=={"grafica":"SEGUNDA"}
+    # Una que falla deja el sitio a la siguiente, y después al procesador.
+    for modo in ("distinto","muere","lento","serie","largo",52):
+        bien,propias,estado=probar(modo,"bien",pausa=.01)
+        assert bien==150 and propias<=60 and estado=={"grafica":"SEGUNDA"},(modo,bien,propias,estado)
+        bien,propias,estado=probar(modo,total=60,pausa=.01)
+        assert bien==propias==60 and estado["grafica"]=="procesador",(modo,bien,propias,estado)
+    assert probar(28,28,total=30,pausa=.01)==(30,30,{"grafica":"procesador","codigo":28})
+    assert probar(total=30)==(30,30,{"grafica":"procesador","codigo":0})
+    # Una avería a mitad no cambia ningún resultado.
+    for modo in ("muere","lento","serie","largo"):
+        bien,propias,estado=probar(dict(modo=modo,desde=40),pausa=.01)
+        assert bien==150 and estado["grafica"]=="procesador",(modo,bien,propias,estado)
+    print("SEGUNDA_IA_OK · la tarjeta repasa, se compara y cede el sitio al procesador si falla.")
+
+
 if __name__=="__main__":
+    segunda_ia()
     normal()
     rechazos()
     averias()

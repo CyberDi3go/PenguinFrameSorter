@@ -295,7 +295,8 @@ def servidor(sock,fd_modelos,swap,motores=()):
     preparados=dict(red=None,temas=None,modelo="",peso=0,detector=None,identidad=None,
                     ocr=disponibles["spa.traineddata"] and disponibles["eng.traineddata"],swap=swap)
     enviar(sock,{"modelos":disponibles,"ocr":preparados["ocr"] and not swap})
-    reparto=grafica.Reparto(motores)
+    reparto=grafica.Reparto(motores[:grafica.CLASIFICAN])
+    repasos=list(motores[grafica.CLASIFICAN:])
     def responder_solicitud(q):
         vigencia()
         if q["op"]=="fin":
@@ -346,6 +347,13 @@ def servidor(sock,fd_modelos,swap,motores=()):
             comprobar(set(q)=={"op"} and all(disponibles[k] for k in CHARLA),"MODELO")
             canal_charla,_=hijo(conversar.conversar,HILOS,preparados["peso"])
             return {"_fd":canal_charla.detach()}
+        if q["op"]=="repaso":
+            comprobar(set(q)=={"op","grafica"} and all(disponibles[k] for k in CHARLA),"MODELO")
+            usados=[repasos.pop(0) for _ in repasos[:2]] if q["grafica"] is True else []
+            canal_repaso,_=hijo(conversar.repasar,HILOS,preparados["peso"],usados,conservar=usados)
+            for s in usados:
+                s.close()
+            return {"_fd":canal_repaso.detach()}
         comprobar(q["op"]=="medio")
         fd=q["_fd"]
         comprobar(q["accion"] in ("analizar","vista","meta","rostros","estrato","buscar"))

@@ -46,7 +46,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Tamaño.** La aplicación se ajusta sola a la resolución y a la escala de cada pantalla, también a las personalizadas, y eso es siempre el 100 %. Desde el menú se agranda o se reduce a partir de ahí. Medido en GNOME 48 con dos pantallas virtuales del 100 % al 200 %.
 - **Textos.** Fuera los avisos sobre la privacidad y los vectores faciales, que ya no corresponden a nada, y unos cuarenta textos que se podían malinterpretar. El progreso dice «Paso 2 de 4» con palabras llanas.
 - **Línea de progreso.** No se ensancha ni se encoge al cambiar las cifras.
-- **Botones.** Los de icono son redondos. El borde azul del foco sale al usar el teclado y no con el ratón.
+- **Botones.** Los de icono son cuadrados con las esquinas redondeadas. El borde azul del foco sale al usar el teclado y no con el ratón.
 - **Mosaicos y varios escritorios.** Al volver de otro escritorio, la ventana ya no se va al centro. Cabe también en media pantalla de 1920 puntos, con la barra lateral plegada en iconos.
 - **Monitor apagado.** Al apagarlo y encenderlo con la aplicación abierta, todo quedaba descolocado y con otra escala. Ahora cada ventana recupera su tamaño y su sitio. Comprobado quitando y devolviendo la única pantalla de un GNOME 48, con la ventana normal, maximizada y con un diálogo abierto.
 - **Más tarjetas gráficas.** Además de AMD, el motor admite Intel (i915 y xe) y NVIDIA con el controlador libre. Cada una tiene su lista cerrada de órdenes. Los controladores de AMD, i915 y nouveau prepararon la red y respondieron con tarjetas simuladas, sin calcular de verdad. Una integrada solo se usa si no es más lenta que el procesador. Con el controlador oficial de NVIDIA trabaja el procesador.
@@ -55,6 +55,10 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Barra de KDE y XFCE.** La ventana lleva también el nombre que miran ellos. En GNOME 48 se ha comprobado que deja fijarla. En KDE y XFCE no se ha probado.
 - **Aviso al terminar.** Si estás en otra ventana, el escritorio te avisa. No lleva nombres ni rutas.
 - **Detalles.** La fecha de una foto se lee como «9 ago 2024, 10:11» y el diálogo de ordenar ya no queda recortado por abajo. Las fechas del informe de copias también se leen, con la hora en UTC. La casilla de la otra copia dice lo mismo en todas las variantes.
+- **Un solo permiso.** Al crear copias, los documentos y lo sensible se preguntan una sola vez, en el resumen y sin marcar. Si no lo marcas, puedes seguir sin ellos.
+- **Progreso total.** La barra, el porcentaje y el tiempo son del trabajo entero, no de cada paso. Hay menos texto debajo, y ya no salen las cifras técnicas ni la ventana del recuento parcial.
+- **Repaso por detrás.** Al acabar el análisis entras en tus carpetas. La segunda IA sigue con las dudosas y arriba hay un círculo con su avance. Al pulsarlo se ven el porcentaje, el tiempo y los botones de pausar y parar. Crear copias u ordenar la detiene, y se retoma en **Por revisar**.
+- **Segunda IA en la tarjeta.** Usa la tarjeta gráfica si tiene unos 6 GB de memoria propia. La lleva un segundo programa con las mismas barreras. Arrancó y respondió con una AMD simulada. Con las simuladas de Intel y nouveau no llegó a arrancar, y entonces trabaja el procesador.
 
 ### Expectativas que han cambiado
 
@@ -64,9 +68,10 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Permiso `dri`.** Antes se rechazaba cualquier dispositivo. Ahora se admite solo la tarjeta gráfica.
 - **Permisos a mano.** Con la carpeta de progreso fija ya no hace falta conceder otra para el catálogo.
 - **Recorridos con ventana.** `selector`, `interfaz`, `recorrido` y `flatpak_nativo` siguen los pasos y los textos de la interfaz nueva.
-- **Contenido del paquete.** `despliegue` espera también el motor de la tarjeta gráfica y el asistente.
+- **Contenido del paquete.** `despliegue` espera también los dos motores de la tarjeta gráfica y el asistente.
 - **Memoria.** `busqueda_ram` usa los tamaños del modelo nuevo.
 - **Asistente.** `encargos` exige las dos fotos y el vídeo del loro, porque una búsqueda en español encuentra ya lo mismo que en inglés.
+- **Repaso.** `interfaz` y `repaso` usan la biblioteca mientras la segunda IA trabaja, y comprueban que una corrección a mano se conserva. Antes esperaban a que terminara.
 
 ### Qué no se ha probado
 
@@ -123,7 +128,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Size.** The app adjusts itself to the resolution and scale of each screen, custom scales included, and that is always 100%. The menu makes it bigger or smaller from there. Measured on GNOME 48 with two virtual screens from 100% to 200%.
 - **Texts.** The notices about privacy and face vectors are gone, since they no longer matched anything, and so are some forty texts that could be misread. Progress says "Step 2 of 4" in plain words.
 - **Progress line.** It no longer grows or shrinks as the digits change.
-- **Buttons.** Icon buttons are round. The blue focus border shows with the keyboard and not with the mouse.
+- **Buttons.** Icon buttons are squares with rounded corners. The blue focus border shows with the keyboard and not with the mouse.
 - **Tiling and workspaces.** Coming back from another workspace no longer moves the window to the center. It also fits half of a 1920-point screen, with the sidebar folded to icons.
 - **Monitor turned off.** Turning it off and on with the app open left everything out of place and at the wrong scale. Now each window gets its size and place back. Checked by removing and returning the only screen of a GNOME 48 desktop, with the window normal, maximized and with a dialog open.
 - **More graphics cards.** Besides AMD, the engine supports Intel (i915 and xe) and NVIDIA with the free driver. Each one has its closed list of commands. The AMD, i915 and nouveau drivers prepared the network and answered with simulated cards, without real computation. Integrated graphics are used only if they are not slower than the processor. With NVIDIA's official driver the processor does the work.
@@ -132,6 +137,10 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **KDE and XFCE panels.** The window also carries the name they look at. Pinning was checked on GNOME 48. KDE and XFCE were not tested.
 - **Notice when done.** If you are in another window, the desktop lets you know. It carries no names or paths.
 - **Details.** A photo's date reads "Aug 9, 2024, 10:11" and the organize dialog is no longer cut off at the bottom. Dates in the copy report are readable too, with the time in UTC. The other-copy checkbox says the same in every variant.
+- **A single permission.** When creating copies, documents and sensitive content are asked about only once, in the summary and unticked. If you leave it unticked, you can continue without them.
+- **Overall progress.** The bar, percentage and time are for the whole job, not for each step. There is less text below, and the technical figures and the partial count window are gone.
+- **Check in the background.** When the analysis ends you go into your folders. The second AI goes on with the unsure ones and a circle at the top shows its progress. Press it for the percentage, the time and the pause and stop buttons. Creating copies or organizing stops it, and it can be continued in **To review**.
+- **Second AI on the card.** It uses the graphics card if it has about 6 GB of its own memory. A second program with the same barriers runs it. It started and answered with a simulated AMD. With the simulated Intel and nouveau ones it did not start, and then the processor does the work.
 
 ### Expectations that changed
 
@@ -141,9 +150,10 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **`dri` permission.** Any device used to be refused. Now only the graphics card is accepted.
 - **Manual permissions.** With the fixed progress folder, a separate catalog folder no longer has to be granted.
 - **Window walkthroughs.** `selector`, `interfaz`, `recorrido` and `flatpak_nativo` follow the steps and texts of the new interface.
-- **Package contents.** `despliegue` also expects the graphics card engine and the assistant.
+- **Package contents.** `despliegue` also expects both graphics card engines and the assistant.
 - **Memory.** `busqueda_ram` uses the sizes of the new model.
 - **Assistant.** `encargos` requires both parrot photos and the video, because a search in Spanish now finds the same as in English.
+- **Check.** `interfaz` and `repaso` use the library while the second AI works, and verify that a manual correction is kept. They used to wait for it to finish.
 
 ### What was not tested
 

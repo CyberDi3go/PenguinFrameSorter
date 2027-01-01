@@ -18,6 +18,7 @@ from base import comprobar,enviar,limitar_mb,recibir,vigencia
 from conceptos import CHARLA
 from vision import archivo,nativa
 import asistente
+import grafica
 
 ESPERA=600      # Segundos sin uso antes de liberar la memoria.
 TURNO=420       # Un turno que no termina acaba con el proceso.
@@ -44,12 +45,12 @@ class Charla:
             archivo(k,False)
         self.lib=nativa("charla")
         self.lib.charla_abrir.restype=C.c_void_p
-        self.lib.charla_abrir.argtypes=[C.c_char_p]*3+[C.c_int]
+        self.lib.charla_abrir.argtypes=[C.c_char_p]*3+[C.c_int]*2+[C.c_char_p]
         self.lib.charla_base.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t]
         self.lib.charla_turno.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t,C.c_char_p,C.c_int,C.c_char_p,C.c_size_t]
         modelos=os.environ.get("PFSORTER_MODELOS","/modelos")+"/"
         motores=os.environ.get("PFSORTER_NATIVE","/lib")+"/motores"
-        self.h=self.lib.charla_abrir(os.fsencode(motores),*(os.fsencode(modelos+k) for k in CHARLA),hilos)
+        self.h=self.lib.charla_abrir(os.fsencode(motores),*(os.fsencode(modelos+k) for k in CHARLA),hilos,6144,None)
         comprobar(self.h,"MODELO")
         self.fijo=None
 
@@ -61,20 +62,39 @@ class Charla:
             self.forma=asistente.gramatica(carpetas,gente)
 
     def elegir(self,rgb,w,h):
-        """El tema de una foto dudosa según esta red, o 0 si no ve ninguno."""
+        """El nombre del tema de una foto dudosa según esta red, o «Ninguna»."""
         fijo,forma=asistente.repaso()
         if self.fijo!="repaso":
             self.fijo=None
             comprobar(self.lib.charla_base(self.h,*partes(fijo))>0,"CHARLA")
             self.fijo="repaso"
-        return asistente.ELEGIBLES.get(self.turno([("<|im_start|>user\n",True),(rgb,w,h),
-            ("<|im_end|>\n<|im_start|>assistant\n",True)],forma,40).strip(),0)
+        return self.turno([("<|im_start|>user\n",True),(rgb,w,h),
+            ("<|im_end|>\n<|im_start|>assistant\n",True)],forma,40).strip()
 
     def turno(self,lista,forma,maximo):
         b=C.create_string_buffer(8192)
         n=self.lib.charla_turno(self.h,*partes(lista),forma.encode("utf-8"),maximo,b,len(b))
         comprobar(n>0,"CHARLA")
         return b.raw[:n].decode("utf-8","replace")
+
+def repasar(sock,hilos,peso,motores=()):
+    """Segunda IA para las dudosas. Con una tarjeta compatible, la hace la tarjeta."""
+    vigencia()
+    limitar_mb(MB+peso*2)
+    signal.signal(signal.SIGALRM,signal.SIG_DFL)
+    signal.alarm(TURNO)
+    tarjeta=grafica.Segunda(motores,*asistente.repaso())
+    c=Charla(hilos)
+    while True:
+        signal.alarm(0)
+        if not select.select([sock],[],[],ESPERA)[0]:
+            return
+        # Un relevo de la tarjeta al procesador puede sumar varias esperas.
+        signal.alarm(TURNO*2)
+        q=recibir(sock)
+        comprobar(q["clase"]=="elegir","SELECCION")
+        nombre=tarjeta.elegir(bytes(q["_bin"]),q["w"],q["h"],c.elegir)
+        enviar(sock,dict(tarjeta.estado(),tema=asistente.ELEGIBLES.get(nombre,0)))
 
 def conversar(sock,hilos,peso):
     vigencia()
@@ -89,9 +109,6 @@ def conversar(sock,hilos,peso):
         signal.alarm(TURNO)
         q=recibir(sock)
         clase=q["clase"]
-        if clase=="elegir":
-            enviar(sock,{"tema":c.elegir(bytes(q["_bin"]),q["w"],q["h"])})
-            continue
         c.preparar(q["carpetas"],q["gente"],q["hoy"])
         if clase=="preparar":
             enviar(sock,{"listo":True})

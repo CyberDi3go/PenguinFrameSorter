@@ -12,6 +12,7 @@ from ordenar import Ordenes
 from conceptos import PERFILES,MAX_PROCESOS
 from busqueda import Buscador
 from estadisticas import proyectar
+from rumbo import Rumbo
 
 def validar_opciones(o,buscar):
     # Reject unexpected capabilities before opening the reader and in the catalog.
@@ -29,6 +30,9 @@ def progreso():
                 ia=0.,video=0.,n_foto=0,n_video=0,fotogramas=0,lectura=0.,verificacion=0.,rss=0,
                 reusados=0,parciales=0,plan="",error_fase="")
 
+TAREAS=("simular","exportar","iniciar","repasar","agrupar","prever_orden","aplicar_orden","deshacer_orden")
+LECTURAS=("consulta","resumen","rejilla","incidencias","posicion","informe","atributos","vista","detalle","componentes")
+
 class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
     def __init__(self,clave,origen,memoria=False):
         Almacen.__init__(self,clave,origen,memoria)
@@ -38,6 +42,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
         self.simulacion=None
         self.informe=self.cargar("informe",None)
         self.avance=progreso()
+        self.rumbo=Rumbo("",{})
         self.motor={}
         self.pausado=False
         self.suspendido=None
@@ -66,6 +71,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
     def fase(self,nombre,total=0):
         self.t0=self.reloj()
         self.avance.update(fase=nombre,hechos=0,total=total,error_fase="")
+        self.rumbo.fase(nombre,total)
         self.confirmar()
 
     def estado(self):
@@ -80,6 +86,11 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
         a["velocidad"]=a["hechos"]/max(.01,dt)
         a["eta"]=int((a["total"]-a["hechos"])/max(.001,a["velocidad"])) if (
             dt>6 and a["hechos"]>=8 and a["total"]>=a["hechos"] and self.trabajo and not self.pausado) else None
+        hecha,a["queda"]=self.rumbo.medir(a,dt)
+        if self.pausado or not self.trabajo:
+            a["queda"]=None
+        # Sobre 10.000, para que la barra avance también en una colección muy grande.
+        a["hecha"]=10000 if a["fase"]=="Finalizado" else min(9999,int(hecha*10000))
         if self.memoria:
             a["tam_catalogo"]=self.escalar("PRAGMA page_count")*4096
             a["libres"]=(128<<20)-a["tam_catalogo"]
@@ -224,8 +235,15 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
         comprobar(op not in ("nueva_frase","pagina_ia","vista_ia"),"NUEVA_BUSQUEDA")
         if op=="consulta":
             return self.consulta(q["filtro"],q.get("revelar") is True)
+        # El repaso de las dudosas va por detrás y deja usar la biblioteca. Una tarea
+        # nueva ocupa su sitio. Lo que le faltaba sigue pendiente para otra vez.
+        detras=self.trabajo is not None and self.operacion=="repaso"
+        if detras and op in TAREAS:
+            self.detener()
+        elif detras and op not in LECTURAS:
+            self.confirmar()
         if op=="valores":
-            comprobar(not self.trabajo,"PENDIENTE")
+            comprobar(detras or not self.trabajo,"PENDIENTE")
             return self.valores(q)
         if op=="resumen":
             return self.totales()
@@ -246,7 +264,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
             return self.detalle(q)
         if op=="componentes":
             return self.componentes(q)
-        comprobar(not self.trabajo,"PENDIENTE")
+        comprobar(detras or not self.trabajo,"PENDIENTE")
         if op=="medicion":
             return self.medicion()
         if op=="charla":
@@ -268,7 +286,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
             if op=="destino":
                 self.simulacion=None
             return {}
-        if op in ("simular","exportar","iniciar","repasar","agrupar","prever_orden","aplicar_orden","deshacer_orden"):
+        if op in TAREAS:
             self.avance=progreso()
             self.suspendido=None
             self.pausas=0.
@@ -276,9 +294,13 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
             self.pausado=False
             self.operacion={"simular":"simulacion","exportar":"exportacion","iniciar":"analisis"}.get(op,op)
             self.ordenado=None
+            self.rumbo=Rumbo(self.operacion,self.cargar("ritmos",{}),op=="iniciar" and q["opciones"].get("caras") is True,
+                self.escalar("SELECT count(*) FROM resultados WHERE version=?",(self.cargar("version",""),)))
             if op in ("repasar","agrupar"):
                 comprobar(self.cargar("listo",False) and self.medios,"REVISION")
                 self.simulacion=self.orden=None
+                if op=="repasar":
+                    self.grafica=q.get("grafica") is True
                 self.trabajo=self.repasar() if op=="repasar" else self.agrupar()
             elif op=="prever_orden":
                 self.orden=None

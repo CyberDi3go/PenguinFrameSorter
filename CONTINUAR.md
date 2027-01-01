@@ -28,7 +28,7 @@ Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proye
 - **Repetidas son solo copias exactas.** Las parecidas van en otra lista y nunca se apartan solas. Las copias de más se guardan en **Repetidas apartadas**, no se pierden.
 - **El progreso vive en `~/.penguinFrameSorter`.** Es la única carpeta con permiso fijo en el Flatpak.
 - **Una IA para las fotos y otra para hablar.** SigLIP 2 so400m clasifica y busca. Qwen3-VL 4B entiende lo que se le pide y mira fotos concretas. Se cargan una vez y los procesos comparten esa memoria.
-- **Segunda mirada.** Al terminar, la red del asistente mira cada foto dudosa sin saber qué creía la primera. Solo se coloca si las dos coinciden. Si no, sigue dudosa. Mejor una duda que un error.
+- **Segunda mirada.** Al terminar, la red del asistente mira cada foto dudosa sin saber qué creía la primera. Solo se coloca si las dos coinciden. Si no, sigue dudosa. Mejor una duda que un error. Va por detrás mientras se usa la biblioteca, y una tarea nueva la detiene.
 - **Ordenar la misma carpeta es una elección.** Hace falta elegirlo, decir que hay otra copia y confirmar el resumen. Cada archivo se renombra con `RENAME_NOREPLACE`, se anota antes en un diario y se puede devolver a su sitio.
 - **El asistente propone y el código decide.** La red contesta con una forma fija. `asistente.py` quita todo lo que no esté en la frase y arregla sus descuidos con reglas escritas, que se comprueban en `pruebas/ordenes.py`. Los cambios se enseñan antes de aplicarse.
 - **Un tema por foto.** La red da una lista de números y una capa lineal propia elige el tema. Los umbrales separan seguro, dudoso y sin tema. Detalles y cifras en [MODELOS.md](manual/MODELOS.md).
@@ -36,16 +36,16 @@ Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proye
 
 ### La tarjeta gráfica
 
-Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de procesos pierde ese acceso antes de abrir una sola foto y solo queda un motor que puede usarla.
+Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de procesos pierde ese acceso antes de abrir una sola foto y solo quedan dos motores que pueden usarla, uno por cada IA.
 
-1. **Un programa aparte.** `seguridad/grafica.c` usa ggml con Vulkan, de Debian, y los controladores abiertos de AMD, Intel y NVIDIA (nouveau) que trae la plataforma de Flatpak. Cada uno tiene su lista cerrada de órdenes en `grafica.h`. `lanzar.c` crea los motores dormidos antes de limitar al resto, y solo los despierta cuando ha comprobado el paquete entero.
-2. **No sabe nada.** Recibe cuadrados de píxeles ya reducidos y devuelve números. No tiene carpetas, red ni nombres. Lee los modelos, prepara la tarjeta y después pierde el permiso de abrir archivos o crear procesos.
-3. **No se le cree.** `pfsorter/grafica.py` compara con el procesador un dibujo de control, seis imágenes de prueba, las 20 primeras fotos y una de cada 50. Si algo no coincide, se cierra y sigue el procesador con los mismos resultados.
+1. **Programas aparte.** `seguridad/grafica.c` lleva la red que clasifica y `seguridad/repaso.c` la segunda IA. Comparten las barreras de `tarjeta.h`. Usan ggml con Vulkan, de Debian, y los controladores abiertos de AMD, Intel y NVIDIA (nouveau) que trae la plataforma de Flatpak. Cada uno tiene su lista cerrada de órdenes en `grafica.h`. `lanzar.c` crea los motores dormidos antes de limitar al resto, y solo los despierta cuando ha comprobado el paquete entero.
+2. **No sabe nada.** Recibe píxeles ya reducidos y devuelve números, o el nombre de un tema de una lista cerrada. No tiene carpetas, red ni nombres. Lee los modelos, prepara la tarjeta y después pierde el permiso de abrir archivos o crear procesos.
+3. **No se le cree.** `pfsorter/grafica.py` compara con el procesador un dibujo de control, seis imágenes de prueba, las 20 primeras fotos y una de cada 50. Si algo no coincide, se cierra y sigue el procesador con los mismos resultados. La segunda IA se compara en las 12 primeras dudosas y en una de cada 100, y admite hasta una distinta de cada cuatro, porque son fotos en el límite y el cálculo no es idéntico.
 4. **Encendida de serie, con interruptor en Opciones.** Sin una tarjeta compatible, con un fallo o con el permiso quitado, trabaja el procesador.
 
 **Riesgo que queda.** El motor habla con el controlador de la tarjeta en el núcleo, que es código enorme. El filtro admite solo las órdenes necesarias, pero un fallo grave de ese controlador podría saltarse el aislamiento. Quien no lo quiera puede retirar el permiso. Está explicado en [SEGURIDAD.md](manual/SEGURIDAD.md#la-tarjeta-gráfica).
 
-**Lo que falta.** Se ha probado con una tarjeta simulada dentro del paquete instalado. Los controladores de AMD, Intel (i915) y nouveau de Mesa preparan la red y responden con tarjetas simuladas, usando solo las órdenes permitidas. Intel con `xe` tiene su lista sacada del código de Mesa, sin simular. Hacen falta ensayos en tarjetas físicas, y el modo de matrices cooperativas solo se acepta si pasa la comprobación. Una gráfica integrada se usa solo si no es más lenta que el procesador. El controlador oficial de NVIDIA queda fuera, porque es cerrado, pide otros dispositivos y sus órdenes no se pueden filtrar una a una.
+**Lo que falta.** Se ha probado con una tarjeta simulada dentro del paquete instalado. Los controladores de AMD, Intel (i915) y nouveau de Mesa preparan la red y responden con tarjetas simuladas, usando solo las órdenes permitidas. Intel con `xe` tiene su lista sacada del código de Mesa, sin simular. El motor de la segunda IA arrancó y respondió con una tarjeta AMD simulada. Con las simuladas de Intel y nouveau no llegó a arrancar, y en ese caso sigue el procesador. Hacen falta ensayos en tarjetas físicas, y el modo de matrices cooperativas solo se acepta si pasa la comprobación. Una gráfica integrada se usa solo si no es más lenta que el procesador. El controlador oficial de NVIDIA queda fuera, porque es cerrado, pide otros dispositivos y sus órdenes no se pueden filtrar una a una.
 
 ### Cómo mejorar la IA
 
@@ -91,7 +91,7 @@ Penguin Frame Sorter organizes photos and videos by topic on the user's own comp
 - **Duplicates are exact copies only.** Similar photos have their own list and are never set aside automatically. Extra copies are kept in **Duplicates set aside**.
 - **Progress lives in `~/.penguinFrameSorter`.** It is the only folder with a permanent Flatpak grant.
 - **One AI for photos and one for talking.** SigLIP 2 so400m sorts and searches. Qwen3-VL 4B understands requests and looks at specific photos. Loaded once and shared between processes.
-- **Second look.** When done, the assistant's network looks at each unsure photo without knowing what the first one thought. It is filed only if both agree. Otherwise it stays unsure. A doubt is better than a mistake.
+- **Second look.** When done, the assistant's network looks at each unsure photo without knowing what the first one thought. It is filed only if both agree. Otherwise it stays unsure. A doubt is better than a mistake. It runs in the background while the library is in use, and a new job stops it.
 - **Organizing the same folder is a choice.** It has to be chosen, the person states there is another copy and confirms the summary. Each file is renamed with `RENAME_NOREPLACE`, logged first in a journal and can be put back.
 - **The assistant proposes and the code decides.** The network answers in a fixed shape. `asistente.py` removes anything that is not in the phrase and repairs its slips with written rules, checked in `pruebas/ordenes.py`. Changes are shown before they are applied.
 - **One topic per photo.** The network returns numbers and our own linear layer picks the topic. Thresholds separate sure, unsure and no topic. See [MODELOS.md](manual/MODELOS.md#english).
@@ -99,16 +99,16 @@ Penguin Frame Sorter organizes photos and videos by topic on the user's own comp
 
 ### The graphics card
 
-Flatpak gives the card to the whole app or to nobody. So every other process loses that access before opening a single photo, and only one engine is left able to use it.
+Flatpak gives the card to the whole app or to nobody. So every other process loses that access before opening a single photo, and only two engines are left able to use it, one for each AI.
 
-1. **A separate program.** `seguridad/grafica.c` uses ggml with Vulkan, from Debian, and the open AMD, Intel and NVIDIA (nouveau) drivers shipped by the Flatpak platform. Each one has its closed list of commands in `grafica.h`. `lanzar.c` creates the engines asleep before restricting everything else, and only wakes them once the whole package has been verified.
-2. **It knows nothing.** It receives squares of already reduced pixels and returns numbers. It has no folders, network or names. It reads the models, prepares the card and then loses the right to open files or create processes.
-3. **It is not trusted.** `pfsorter/grafica.py` compares a control drawing, six test images, the first 20 photos and one in every 50 against the processor. If anything differs it is closed and the processor carries on with the same results.
+1. **Separate programs.** `seguridad/grafica.c` runs the network that classifies and `seguridad/repaso.c` the second AI. They share the barriers in `tarjeta.h`. They use ggml with Vulkan, from Debian, and the open AMD, Intel and NVIDIA (nouveau) drivers shipped by the Flatpak platform. Each one has its closed list of commands in `grafica.h`. `lanzar.c` creates the engines asleep before restricting everything else, and only wakes them once the whole package has been verified.
+2. **It knows nothing.** It receives already reduced pixels and returns numbers, or the name of a topic from a closed list. It has no folders, network or names. It reads the models, prepares the card and then loses the right to open files or create processes.
+3. **It is not trusted.** `pfsorter/grafica.py` compares a control drawing, six test images, the first 20 photos and one in every 50 against the processor. If anything differs it is closed and the processor carries on with the same results. The second AI is compared on the first 12 unsure photos and one in every 100, and up to one in four may differ, because these are borderline photos and the computation is not identical.
 4. **On by default, with a switch in Preferences.** Without a supported card, after a failure or with the permission removed, the processor does the work.
 
 **Remaining risk.** The engine talks to the card's kernel driver, which is a huge amount of code. The filter only allows the commands it needs, but a serious flaw in that driver could bypass the isolation. Anyone who prefers not to take it can remove the permission, as explained in [SEGURIDAD.md](manual/SEGURIDAD.md#the-graphics-card).
 
-**What is missing.** It was tested with a simulated card inside the installed package. Mesa's AMD, Intel (i915) and nouveau drivers prepare the network and answer with simulated cards, using only the allowed commands. Intel with `xe` has its list taken from Mesa's source, not simulated. It needs tests on physical cards, and the cooperative matrix mode is only accepted if it passes the check. Integrated graphics are used only if they are not slower than the processor. NVIDIA's official driver is left out, because it is closed, needs other devices and its commands cannot be filtered one by one.
+**What is missing.** It was tested with a simulated card inside the installed package. Mesa's AMD, Intel (i915) and nouveau drivers prepare the network and answer with simulated cards, using only the allowed commands. Intel with `xe` has its list taken from Mesa's source, not simulated. The second AI's engine started and answered with a simulated AMD card. With the simulated Intel and nouveau ones it did not start, and then the processor carries on. It needs tests on physical cards, and the cooperative matrix mode is only accepted if it passes the check. Integrated graphics are used only if they are not slower than the processor. NVIDIA's official driver is left out, because it is closed, needs other devices and its commands cannot be filtered one by one.
 
 ### Improving the AI
 

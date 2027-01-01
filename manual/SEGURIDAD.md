@@ -13,7 +13,7 @@ No hay una auditoría independiente ni garantía de ausencia de fallos. Ten siem
 | Permiso de Flatpak | Para qué |
 |---|---|
 | `x11` | Mostrar la ventana |
-| `dri` | Usar la tarjeta gráfica. Solo un proceso conserva este acceso |
+| `dri` | Usar la tarjeta gráfica. Solo dos programas pequeños conservan este acceso |
 | `~/.penguinFrameSorter`, se crea si no existe | Guardar el progreso |
 | Carpeta que eliges en la ventana del escritorio | Leer tus fotos, ordenarlas ahí mismo si lo pides o escribir las copias |
 
@@ -80,11 +80,11 @@ Con **contraseña** se cifran las rutas, los nombres, las huellas y los resultad
 
 Solo se usa con los controladores libres de AMD, Intel y NVIDIA (nouveau), y solo para la IA.
 
-- La maneja un programa aparte que recibe píxeles reducidos y devuelve números. No ve archivos, nombres ni rutas, y no tiene red.
+- La manejan dos programas aparte, uno por cada IA. Reciben píxeles reducidos y devuelven números o el nombre de un tema de la lista. No ven archivos, nombres ni rutas, y no tienen red. Lo que escribes al asistente tampoco les llega.
 - Cada controlador tiene su propia lista cerrada de órdenes. Lo demás se niega.
 - El controlador oficial de NVIDIA no se admite. Es cerrado, necesita abrir otros dispositivos y sus órdenes no se pueden filtrar una a una. Con él trabaja el procesador.
 - El resto de procesos pierde el acceso a la tarjeta antes de abrir tus fotos.
-- Sus respuestas se comparan con las del procesador. Si no coinciden, deja de usarse y los resultados no cambian.
+- Sus respuestas se comparan con las del procesador. Si no coinciden, deja de usarse. La segunda IA puede variar en alguna foto dudosa, y solo se descarta si difiere en más de una de cada cuatro.
 
 Se apaga en **Opciones → Usar la tarjeta gráfica**. Para retirar también el permiso de Flatpak:
 
@@ -122,7 +122,7 @@ There is no independent audit and no guarantee that it is free of bugs. Always k
 | Flatpak permission | Purpose |
 |---|---|
 | `x11` | Show the window |
-| `dri` | Use the graphics card. Only one process keeps this access |
+| `dri` | Use the graphics card. Only two small programs keep this access |
 | `~/.penguinFrameSorter`, created if missing | Save progress |
 | Folder chosen in the desktop window | Read your photos, organize them in place if you ask, or write the copies |
 
@@ -189,11 +189,11 @@ A **password** encrypts paths, names, fingerprints and results (libsodium Argon2
 
 It is only used with the free drivers for AMD, Intel and NVIDIA (nouveau), and only for the AI.
 
-- A separate program handles it. It receives reduced pixels and returns numbers. It sees no files, names or paths and has no network.
+- Two separate programs handle it, one for each AI. They receive reduced pixels and return numbers or the name of a topic from the list. They see no files, names or paths and have no network. What you write to the assistant never reaches them either.
 - Each driver has its own closed list of commands. Anything else is refused.
 - NVIDIA's official driver is not supported. It is closed, needs other devices opened and its commands cannot be filtered one by one. With it the processor does the work.
 - Every other process loses access to the card before your photos are opened.
-- Its answers are compared with the processor's. If they differ it is no longer used, and results do not change.
+- Its answers are compared with the processor's. If they differ it is no longer used. The second AI may vary on an unsure photo, and it is only dropped if more than one in four differ.
 
 Turn it off in **Preferences → Use the graphics card**. To remove the Flatpak permission as well:
 

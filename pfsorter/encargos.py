@@ -17,6 +17,7 @@ import numpy as np
 from base import codigo,comprobar,enviar,ipc,pedir,recibir,Fallo
 import asistente
 from revision import VISTAS_REVISAR
+from rumbo import Rumbo
 from formatos import detectar
 
 DIM=1152
@@ -33,6 +34,7 @@ COMO,IGUAL,COMO_AMPLIO=.75,.81,.68
 # Entre dos caras de la misma persona.
 CARA=.45
 ADJUNTA="adjunta"
+MINIMO_TARJETA=24
 # Fotos elegidas a mano: entre cuántas se busca y cuántas sirven de ejemplo a la vez.
 VARIAS,MODELOS=2000,12
 CAMPOS=("frase","sin","texto","desde","hasta","como","cara")
@@ -309,20 +311,31 @@ class Encargos:
             WHERE r.tipo='foto' AND """+VISTAS_REVISAR["Por revisar"]+" ORDER BY g.rowid").fetchall()
                 if "repaso" not in self.resultado(g)]
 
+    def guardar_ritmos(self):
+        """Lo que tarda este equipo, para calcular mejor el tiempo la próxima vez."""
+        self.guardar("ritmos",{k:round(self.rumbo.ritmos[k],5) for k in self.rumbo.medidos})
+
     def repasar(self):
         """La red del asistente mira cada dudosa sin saber qué creía la primera.
 
         A doubt is settled only when both agree, and nothing else changes. Each
         answer is saved, so this can stop at any time and go on another day."""
-        self.operacion="repaso"
         lista=self.por_repasar()
         if not lista:
             return
+        self.operacion="repaso"
+        self.rumbo=Rumbo("repaso",self.cargar("ritmos",{}))
         self.fase("Una segunda IA mira las dudosas",len(lista))
-        self.cerrar_charla()
-        canal=ipc(pedir(self.medios,"charla"))
+        # Con pocas dudas no compensa preparar la tarjeta.
+        abrir=lambda:ipc(pedir(self.medios,"repaso",grafica=self.grafica and len(lista)>=MINIMO_TARJETA))
+        canal=abrir()
+        respondidas=0
         try:
             for i,g in enumerate(lista):
+                if self.escalar("SELECT 1 FROM manual WHERE gid=? AND k>0",(g,)):
+                    # Mientras tanto alguien la ha puesto en su sitio.
+                    self.avance["hechos"]+=1
+                    continue
                 try:
                     v=self.vista(dict(u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)),revelar=True,lado=512))
                 except (Fallo,OSError) as e:
@@ -331,25 +344,40 @@ class Encargos:
                     self.avance["hechos"]+=1
                     yield
                     continue
-                try:
-                    enviar(canal,dict(clase="elegir",w=v["w"],h=v["h"]),bloque=bytes(v["_bin"]))
-                    while not select.select([canal],[],[],.04)[0]:
-                        yield
-                    tema=recibir(canal)["tema"]
-                except (Fallo,OSError,KeyError):
+                res=None
+                while res is None:
+                    try:
+                        enviar(canal,dict(clase="elegir",w=v["w"],h=v["h"]),bloque=bytes(v["_bin"]))
+                        while not select.select([canal],[],[],.04)[0]:
+                            yield
+                        res=recibir(canal)
+                        tema=res["tema"]
+                        respondidas+=1
+                    except (Fallo,OSError,KeyError):
+                        if not respondidas:
+                            break
+                        # Tras una pausa larga el proceso se ha cerrado solo. Se abre otro.
+                        res=None
+                        respondidas=0
+                        canal.close()
+                        canal=abrir()
+                if res is None:
                     # Sin memoria o sin respuesta. Lo que falta sigue dudoso, sin perder nada.
                     break
+                self.motor.update(grafica=res.get("grafica",""),codigo=res.get("codigo",0))
                 comprobar(type(tema) is int and (tema==0 or tema in self.umbrales),"CHARLA")
                 dato=self.resultado(g)
                 dato["repaso"]=tema
                 self.sql("UPDATE resultados SET dato=? WHERE gid=?",(self.cod(dato),g))
                 self.etiquetar(g,dato)
+                self.resumen_actual=None
                 self.avance["hechos"]+=1
                 if i%8==7:
                     self.confirmar()
                 yield
         finally:
             canal.close()
+            self.guardar_ritmos()
             self.resumen_actual=None
             self.guardar("epoca",self.cargar("epoca",0)+1)
             self.confirmar()

@@ -80,6 +80,7 @@ pfsorter/privacidad.py
 pfsorter/puntero.py
 pfsorter/recinto.py
 pfsorter/revision.py
+pfsorter/rumbo.py
 pfsorter/rutas.py
 pfsorter/seleccion.py
 pfsorter/simbolos.py
@@ -205,6 +206,8 @@ seguridad/lanzar.c
 seguridad/limites.h
 seguridad/onnxruntime_c_api.h
 seguridad/redes.c
+seguridad/repaso.c
+seguridad/tarjeta.h
 seguridad/video.c
 seguridad/zbar.map
 terceros/aves.tsv

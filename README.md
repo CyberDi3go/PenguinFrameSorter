@@ -103,7 +103,7 @@ No. Funciona con cualquier procesador Intel o AMD de 64 bits. Si tu tarjeta sirv
 
 | Tarjeta | Qué hace |
 |---|---|
-| AMD | La usa a partir de 2 GB de memoria propia |
+| AMD | La usa a partir de 2 GB de memoria propia, y también para la segunda IA a partir de unos 6 GB |
 | Intel | La usa si va más rápido que tu procesador |
 | NVIDIA con el controlador libre (nouveau) | La usa |
 | NVIDIA con el controlador oficial | Trabaja el procesador. Ese controlador es cerrado y no se puede aislar igual |

@@ -143,7 +143,10 @@ static char *entorno(const char *k) {
  * aplicación. Nacen aquí porque todos los demás procesos pierden enseguida, y
  * para siempre, las órdenes de dispositivo. No hacen nada hasta que el paquete
  * entero coincide con su inventario. Sin permiso no se crea ninguno. */
-#define MOTORES 4
+/* Cuatro para clasificar y ocho para la segunda IA. Cada uno sirve una vez y,
+ * mientras espera, no hace nada. control.py usa los mismos números. */
+#define MOTORES 12
+#define CLASIFICAN 4
 #define PRIMERO 200
 static int permiso_grafica(void) {
     char b[65536];
@@ -175,7 +178,7 @@ static int motores(int *aviso,int canal[MOTORES]) {
                sin_volcados() || read(puerta[0],&c,1)!=1 || c!=1 || dup2(s[1],0)) _exit(1);
             close_range(1,~0U,0);
             char *args[]={"grafica",NULL},*vacio[]={NULL};
-            execve("/app/bin/nucleo/grafica/motor",args,vacio);
+            execve(n<CLASIFICAN?"/app/bin/nucleo/grafica/motor":"/app/bin/nucleo/grafica/repaso",args,vacio);
             _exit(1);
         }
         close(s[1]);
@@ -272,8 +275,10 @@ int main(void) {
 #ifdef DISTRIBUCION_FLATPAK
     if(graficos>0) {
         /* El paquete ya está comprobado. Cada motor se encierra por su cuenta. */
-        const char ya[MOTORES]={1,1,1,1};
-        char cifra[2]={(char)('0'+graficos),0};
+        char ya[MOTORES];
+        char cifra[12];
+        memset(ya,1,sizeof(ya));
+        snprintf(cifra,sizeof(cifra),"%d",graficos);
         if(write(aviso,ya,(size_t)graficos)!=graficos) return 106;
         for(int i=0;i<graficos;i++) if(fcntl(PRIMERO+i,F_SETFD,0)) return 106;
         setenv("PFSORTER_GRAFICA",cifra,1);

@@ -1507,9 +1507,17 @@ class Cliente:
         dudas={r for r,e in antes.items() if e and not any(a==1 for _,a in e.values())}
         contar(["dudosas",len(dudas),"de",len(antes)])
         assert dudas and self.p("rejilla")["repasables"]==len(dudas)
-        self.p("repasar")
+        # Mientras repasa se puede mirar, filtrar y corregir. Lo corregido a mano se queda así.
+        mia=sorted(dudas)[-1]
+        ficha=next(f for f in self.p("consulta",filtro=dict(vista="Todas las rutas",limite=120),revelar=True)["filas"] if f["ruta"]==mia)
+        assert self.p("repasar")["trabajando"]
+        self.p("accion",accion="etiqueta",grupos=[ficha["gid"]],k=8,valor=1)
+        assert self.p("resumen")["rutas"]==len(antes) and self.p("estado")["trabajando"]
+        self.p("valores",campo="fecha")
         e=self.esperar(tope=1500)
         despues=fichas()
+        assert despues[mia][8][1]==1 and [k for k,(_,a) in despues[mia].items() if a==1]==[8]
+        despues[mia]=antes[mia]
         assert e["operacion"]=="repaso" and e["listo"] and e["progreso"]["hechos"]==len(dudas)
         assert self.p("rejilla")["repasables"]==0
         resueltas=[]

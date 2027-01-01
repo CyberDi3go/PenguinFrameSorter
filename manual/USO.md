@@ -23,7 +23,7 @@ Flathub solo se usa para descargar la plataforma compartida de Freedesktop. Si t
 1. Abre la aplicación y elige la carpeta donde están tus fotos y vídeos. Al analizarla solo se lee.
 2. Marca **Tengo otra copia de estas fotos** y pulsa **Continuar**. Ten siempre una copia de seguridad aparte.
 3. Si hay carpetas que no quieres tocar, márcalas. No se abrirán.
-4. Pulsa **Empezar**. Al acabar, una segunda IA repasa las dudosas. Puedes esperar o pulsar **Ver mis carpetas ya**.
+4. Pulsa **Empezar**. Al acabar entras en tus carpetas. Mientras las usas, una segunda IA repasa las dudosas. El círculo de arriba muestra cuánto lleva. Púlsalo para pausarla o pararla.
 5. Cada foto está en la carpeta de su tema. Haz clic para entrar y doble clic para verla en grande. Hasta aquí no se ha tocado ningún archivo.
 6. Pulsa **Ordenar** y elige una de las dos formas.
 
@@ -80,7 +80,7 @@ En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas O
 - **No guardar nada en el disco.** Para una prueba. Al cerrar se pierde todo y no se pueden crear copias.
 - **Agrupar rostros.** Junta caras parecidas. Solo tú pones nombres. Si no lo activas, el asistente te lo ofrece la primera vez que busques a una persona, sin repetir el análisis.
 - **Ocultar lo sensible** (Opciones). Tapa documentos e imágenes delicadas hasta que pulses en ellas.
-- **Repasar las dudosas** (Opciones). Al terminar, una segunda IA mira las fotos dudosas y coloca solo las que las dos ven igual. Viene activado y tarda más cuantas más dudas haya.
+- **Repasar las dudosas** (Opciones). Al terminar, una segunda IA mira las fotos dudosas y coloca solo las que las dos ven igual. Trabaja mientras usas la aplicación. Si creas copias u ordenas, se para y puedes seguirla desde **Por revisar**.
 - **Usar la tarjeta gráfica** (Opciones). Viene activada. Sirve con AMD, con Intel y con NVIDIA si usa el controlador libre, y se comprueba en cada análisis. Abajo a la izquierda pone **GPU** mientras se usa.
 
 ### Si algo no va
@@ -128,7 +128,7 @@ Flathub is only used to fetch the shared Freedesktop platform. Version 1.0 updat
 1. Open the app and choose the folder that holds your photos and videos. Analyzing it only reads.
 2. Check **I have another copy of these photos** and press **Continue**. Always keep a separate backup.
 3. Check any folders you do not want touched. They will not be opened.
-4. Press **Start**. At the end, a second AI checks the unsure ones. You can wait or press **See my folders now**.
+4. Press **Start**. When it ends you go into your folders. While you use them, a second AI checks the unsure ones. The circle at the top shows its progress. Press it to pause or stop it.
 5. Each photo is in the folder of its topic. Click to enter, double click to view. No file has been touched so far.
 6. Press **Organize** and choose one of the two ways.
 
@@ -185,7 +185,7 @@ The main menu (`F10`) offers light, dark and OLED black themes, language and siz
 - **Save nothing to disk.** For a quick try. Everything is lost on closing and no copies can be created.
 - **Group faces.** Gathers similar faces. Only you provide names. If it is off, the assistant offers it the first time you look for a person, without repeating the analysis.
 - **Hide sensitive content** (Preferences). Covers documents and delicate images until you click them.
-- **Check the unsure ones** (Preferences). At the end, a second AI looks at the unsure photos and files only those both see the same way. On by default. The more doubts, the longer it takes.
+- **Check the unsure ones** (Preferences). At the end, a second AI looks at the unsure photos and files only those both see the same way. It works while you use the app. If you create copies or organize, it stops and you can continue it from **To review**.
 - **Use the graphics card** (Preferences). On by default. For AMD, Intel, and NVIDIA with the free driver, and checked on every analysis. The bottom left corner shows **GPU** while it is in use.
 
 ### Troubleshooting

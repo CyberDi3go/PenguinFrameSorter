@@ -31,6 +31,16 @@ PLAZOS=[300,45,90]
 IMAGEN,CONFORME,DISTINTO=1,2,3
 # La integrada va bien, pero en este equipo el procesador acaba antes.
 LENTA=27
+# Los primeros motores que crea el arranque clasifican. Los demás son de la segunda IA.
+CLASIFICAN=4
+# La segunda IA se compara con el procesador en las primeras fotos y luego en una de cada tantas.
+COMPARA,REPITE=12,100
+
+
+def limpio(nombre):
+    """El nombre de la tarjeta viene del controlador. Solo letras, cifras y pocos signos."""
+    nombre=nombre.split(b"\0")[0].decode("ascii","replace")
+    return "".join(c for c in nombre if c.isalnum() or c in " ()-.,/_")[:60].strip() or "Vulkan"
 
 
 class Motor:
@@ -55,8 +65,7 @@ class Motor:
         nombre,_,self.segundos,self.dedicada=SALUDO.unpack(self.leer(SALUDO.size))
         comprobar(serie==0 and 1<=a<=LOTE and dim==self.red.dim)
         self.lote=a
-        nombre=nombre.split(b"\0")[0].decode("ascii","replace")
-        return {"tarjeta":"".join(c for c in nombre if c.isalnum() or c in " ()-.,/_")[:60].strip() or "Vulkan"}
+        return {"tarjeta":limpio(nombre)}
 
     def calcular(self,cuadrados):
         """Lista de cuadrados RGB a vectores de longitud uno."""
@@ -285,3 +294,101 @@ class Reparto:
         self.canal=None
         self.listo=False
         self.estado={"grafica":""}
+
+
+class Segunda:
+    """La segunda IA en la tarjeta, vista desde el proceso que repasa las dudosas.
+
+    Mientras el motor se prepara sigue el procesador, y esas mismas fotos sirven
+    para comparar los dos. Con demasiadas diferencias, o si el motor falla, todo
+    lo que queda lo hace el procesador. Solo salen píxeles ya reducidos."""
+    def __init__(self,motores,fijo,forma):
+        self.motores=list(motores)
+        self.mensaje=b"".join(struct.pack("<2I",len(t),c)+t for t,c in
+                              ((t.encode("utf-8"),int(c)) for t,c in (*fijo,(forma,False))))
+        self.partes=len(fijo)
+        self.casos=[]
+        self.sock=None
+        self.codigo=0
+        self.empezar()
+
+    def empezar(self):
+        """El primer intento usa las matrices de la tarjeta. El segundo no."""
+        self.soltar()
+        self.lista=self.buena=False
+        self.hechas=self.iguales=self.distintas=self.serie=0
+        if self.motores:
+            self.sock=self.motores.pop(0)
+            self.sock.settimeout(PLAZOS[0])
+            self.fin=time.monotonic()+PLAZOS[0]
+            try:
+                self.sock.sendall(CABECERA.pack(CLAVE,0,self.partes,int(bool(self.motores)))+self.mensaje)
+            except OSError:
+                pass  # Ya terminó. Queda por leer el motivo.
+
+    def soltar(self):
+        if self.sock is not None:
+            self.sock.close()
+        self.sock=None
+
+    def estado(self):
+        if self.buena:
+            return {"grafica":self.tarjeta}
+        return {"grafica":"preparando"} if self.sock is not None else {"grafica":"procesador","codigo":self.codigo}
+
+    def leer_saludo(self):
+        clave,serie,a,b=CABECERA.unpack(bytes(_exacto(self.sock,16)))
+        comprobar(clave==CLAVE)
+        if serie==0xffffffff:
+            self.codigo=a
+            raise Fallo("MODELO")
+        nombre,_,_=struct.unpack("<64sQd",bytes(_exacto(self.sock,80)))
+        comprobar(serie==0 and 512<=a<=4096 and 16<=b<=4096)
+        self.lado,self.cabe=a,b
+        self.tarjeta=limpio(nombre)
+        self.lista=True
+
+    def preguntar(self,rgb,w,h):
+        comprobar(0<w<=self.lado and 0<h<=self.lado and len(rgb)==w*h*3)
+        self.serie+=1
+        self.sock.settimeout(PLAZOS[2])
+        self.sock.sendall(CABECERA.pack(CLAVE,self.serie,w,h)+rgb)
+        clave,serie,n,_=CABECERA.unpack(bytes(_exacto(self.sock,16)))
+        comprobar(clave==CLAVE and serie==self.serie and 0<n<=self.cabe)
+        return bytes(_exacto(self.sock,n)).decode("utf-8","replace").strip()
+
+    def comparar(self,suya,propia):
+        """Las dudosas son difíciles y alguna puede salir distinta. Más de una de cada cuatro, no."""
+        self.iguales+=suya==propia
+        self.distintas+=suya!=propia
+        comprobar(self.distintas*4<=max(COMPARA,self.iguales+self.distintas),"MODELO")
+
+    def elegir(self,rgb,w,h,propio):
+        """El nombre del tema. Propio lo calcula el procesador cuando hace falta."""
+        while self.sock is not None:
+            try:
+                if not self.lista:
+                    if not select.select([self.sock],[],[],0)[0]:
+                        comprobar(time.monotonic()<self.fin)
+                        break
+                    self.leer_saludo()
+                if not self.buena:
+                    if len(self.casos)<COMPARA:
+                        break
+                    for *foto,suyo in self.casos:
+                        self.comparar(self.preguntar(*foto),suyo)
+                    self.buena=True
+                nombre=self.preguntar(rgb,w,h)
+                self.hechas+=1
+                if self.hechas%REPITE:
+                    return nombre
+                mio=propio(rgb,w,h)
+                self.comparar(nombre,mio)
+                return mio
+            except (OSError,Fallo) as e:
+                detalle_prueba(e)
+                self.empezar()
+        mio=propio(rgb,w,h)
+        if self.sock is not None and len(self.casos)<COMPARA:
+            self.casos.append((rgb,w,h,mio))
+        return mio

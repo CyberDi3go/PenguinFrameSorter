@@ -94,7 +94,7 @@ QPushButton#ficha { border-radius:15px; min-height:22px; padding:2px 14px; font-
 QPushButton#ficha:checked { background:@acento_fondo; color:@sobre_color; }
 QPushButton#alerta { background:@peligro_fondo; color:@sobre_color; }
 QPushButton#alerta:hover { background:@peligro_encima; }
-QPushButton[redondo="true"], QPushButton#plano[redondo="true"] { border-radius:15px; padding:0;
+QPushButton[redondo="true"], QPushButton#plano[redondo="true"] { border-radius:8px; padding:0;
      min-width:26px; max-width:26px; min-height:26px; max-height:26px; }
 QPushButton[redondo="grande"], QPushButton#plano[redondo="grande"] { border-radius:20px; padding:0;
      min-width:36px; max-width:36px; min-height:36px; max-height:36px; }

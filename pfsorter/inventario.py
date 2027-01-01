@@ -426,6 +426,7 @@ class Inventario:
             cursor=iter(seleccion)
         else:
             cursor=self.por_turnos()
+        self.rumbo.conocidas=self.escalar("SELECT count(*) FROM grupos g JOIN resultados r ON r.gid=g.gid WHERE r.version=?",(self.version,))
         self.fase("Muestra visual" if muestra else "Clasificando por temas",muestra or cant)
         inicio_visual=self.reloj()
         agotado=False
@@ -630,6 +631,7 @@ class Inventario:
         if recinto.FLATPAK:
             yield from self.revisar_vigencia()
         self.rendimiento(q["modo"]=="muestra")
+        self.guardar_ritmos()
         self.guardar("listo",True)
         self.guardar("muestra",q["modo"]=="muestra")
         self.guardar("pendiente","")

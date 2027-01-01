@@ -162,23 +162,15 @@ class Copias(QDialog):
         self.sub.setChecked(owner.preferencias.get("subcarpetas",True))
         self.anio=QCheckBox()
         self.anio.setAccessibleName(tr("Separar por año y mes"))
-        self.priv=QCheckBox()
-        self.priv.setAccessibleName(tr("Incluir los documentos y lo sensible"))
         self.ok=boton(tr("Siguiente"),self.simular,"primario")
         self.destino.textChanged.connect(self.validar_destino)
         self.validar_destino()
         r=owner.galeria.res
-        self.priv.setChecked(bool(r["privadas"]))
-        sensibles=None
-        if r["privadas"]:
-            sensibles=renglon(tr("Incluir los documentos, vídeos y otro contenido sensible"),
-                tr("Son {0}. Irán a la carpeta de su tema, como las demás.",formato(r["privadas"])),self.priv)
         self.setLayout(caja([fila(etiqueta(tr("Crear copias ordenadas"),"h2"),1,etiqueta(tr("Paso 1 de 2"),"menor")),
             etiqueta(tr("Se crea una carpeta nueva con tus fotos por temas. Los originales no se mueven, no se cambian y no se borran."),"texto",True),
             lista(renglon(tr("Guardar en"),self.destino,boton(tr("Elegir…"),self.elegir,nombre="copias"),"carpeta"),
                   renglon(tr("Usar subcarpetas"),tr("Animales / Perros. Sin marcar, todos los animales van juntos en Animales."),self.sub),
-                  renglon(tr("Separar por año y mes"),tr("Dentro de cada tema, según la fecha de la foto."),self.anio),
-                  sensibles),
+                  renglon(tr("Separar por año y mes"),tr("Dentro de cada tema, según la fecha de la foto."),self.anio)),
             etiqueta(tr("Las {0} copias repetidas irán a «{1}» y en cada tema quedará una sola. Si algún día quieres liberar espacio, bastará con borrar esa carpeta.",
                 formato(r["adicionales"]),ramas_copias(en_ingles())[2]),"texto",True) if r["adicionales"] else None,
             1,fila(boton(tr("Cancelar"),self.reject),1,self.ok)],margen=24,espacio=16))
@@ -202,11 +194,12 @@ class Copias(QDialog):
             return
         self.owner.destino=self.destino.text().rstrip("/")
         self.accept()
-        privadas=self.priv.isChecked()
+        # El resumen cuenta con lo sensible y pide ahí el permiso, una sola vez.
+        privadas=bool(self.owner.galeria.res["privadas"])
         juntas=not self.sub.isChecked()
         self.owner.recordar(subcarpetas=not juntas)
-        QTimer.singleShot(0,lambda:self.owner.ejecutar("simular",destino=self.owner.destino,
-             fecha=self.anio.isChecked(),privados=privadas,temas_privados=privadas,carpetas_en=en_ingles(),juntas=juntas))
+        self.owner.copia=dict(destino=self.owner.destino,fecha=self.anio.isChecked(),carpetas_en=en_ingles(),juntas=juntas)
+        QTimer.singleShot(0,lambda:self.owner.ejecutar("simular",privados=privadas,temas_privados=privadas,**self.owner.copia))
 
 class Simulacion(QDialog):
     """Paso 2. The exact plan, checked without writing, and its consent."""
@@ -230,7 +223,7 @@ class Simulacion(QDialog):
         self.continuar.toggled.connect(self.cambiar_ruta)
         self.ruta=etiqueta("","menor",True)
         self.privado=etiqueta("","ambar",True)
-        self.permiso=QCheckBox(tr("Copiar también los documentos y el contenido sensible"))
+        self.permiso=QCheckBox(tr("Copiar también los documentos y el contenido sensible · {0}",n("privadas")))
         self.permiso.setVisible(bool(d["privados"]))
         self.permiso.toggled.connect(self.refrescar)
         self.lista=QListWidget()
@@ -242,6 +235,7 @@ class Simulacion(QDialog):
         self.bytes=etiqueta("","h3",True)
         self.cabe=etiqueta("","verde")
         self.crear=boton(tr("Crear copias"),self.iniciar,"primario")
+        self.sin=boton(tr("Seguir sin ellos"),self.excluir)
         self.setLayout(caja([fila(etiqueta(tr("Revisar las copias"),"h2"),1,etiqueta(tr("Paso 2 de 2"),"menor")),
              etiqueta(tr("Comprobado sin escribir nada."),"texto"),self.continuar,
              lista(renglon(tr("Guardar en"),self.ruta,None,"carpeta"),
@@ -249,7 +243,7 @@ class Simulacion(QDialog):
                    renglon(self.bytes,self.cabe,None,"hecho")),
              fila(etiqueta(tr("Carpetas que se crearán"),"h3"),1,self.arbol),(self.lista,1),
              etiqueta("\n".join(notas),"ambar",True) if notas else None,self.privado,self.permiso,
-             fila(boton(tr("Cancelar"),self.reject),1,self.crear)],margen=24,espacio=13))
+             fila(boton(tr("Cancelar"),self.reject),1,self.sin,self.crear)],margen=24,espacio=13))
         self.refrescar()
     def abrir_arbol(self):
         v=QDialog(self)
@@ -309,9 +303,14 @@ class Simulacion(QDialog):
         faltan=c.get("sin_autorizar",0)
         self.privado.setText(tr("{0} elementos sensibles no se copiarán porque no los has incluido.",formato(faltan)) if faltan else "")
         self.privado.setVisible(bool(faltan))
+        self.sin.setVisible(bool(d["privados"]) and not self.permiso.isChecked())
         self.crear.setText(tr("Seguir copiando") if re else tr("Crear copias"))
         self.crear.setEnabled((not d["privados"] or self.permiso.isChecked()) and cabe and
                          not c.get("incompatibles") and bool(d["arbol"]))
+    def excluir(self):
+        """Un resumen nuevo sin lo sensible. Aquí todavía no se copia nada."""
+        self.accept()
+        QTimer.singleShot(0,lambda:self.owner.ejecutar("simular",privados=False,temas_privados=False,**self.owner.copia))
     def iniciar(self):
         d=self.d
         continuar=self.continuar.isChecked()

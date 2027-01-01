@@ -103,7 +103,7 @@ No. It works on any 64-bit Intel or AMD processor. If your card is supported it 
 
 | Card | What happens |
 |---|---|
-| AMD | Used from 2 GB of its own memory |
+| AMD | Used from 2 GB of its own memory, and also for the second AI from about 6 GB |
 | Intel | Used if it is faster than your processor |
 | NVIDIA with the free driver (nouveau) | Used |
 | NVIDIA with the official driver | The processor does the work. That driver is closed and cannot be isolated the same way |

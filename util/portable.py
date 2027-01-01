@@ -101,16 +101,18 @@ if a.flatpak:
             "-D_FORTIFY_SOURCE=3","-shared","-Wl,-z,now,-z,relro,-z,noexecstack,-z,defs",
             "seguridad/barrera.c","plataformas/flatpak/reglas.c","-o",str(lib/"barrera.so")],check=True)
     (lib/"barrera.so").chmod(0o600)
-    # El único programa que puede usar la tarjeta gráfica, en su propia carpeta.
-    # Usa las bibliotecas y el controlador del tiempo de ejecución oficial.
-    motor=core/"grafica/motor"
-    sp.run(["gcc","-std=gnu17","-O2","-Wall","-Wextra","-Werror","-Wno-deprecated-declarations","-fPIE","-pie",
-            "-fstack-protector-strong","-D_FORTIFY_SOURCE=3","-s","-Wl,-z,now,-z,relro,-z,noexecstack",
-            "-I"+str(extraido/"usr/include/x86_64-linux-gnu"),"-I"+str(extraido/"usr/include"),
-            "seguridad/grafica.c",str(oficial.obtener("libssl-dev","usr/lib/x86_64-linux-gnu/libcrypto.a")[0]),
-            "-L"+str(motor.parent),"-l:libggml.so.1","-l:libggml-base.so.1","-lm",
-            "-Wl,-rpath,$ORIGIN,--allow-shlib-undefined","-o",str(motor)],check=True)
-    motor.chmod(0o700)
+    # Los dos únicos programas que pueden usar la tarjeta gráfica, en su propia carpeta.
+    # Usan las bibliotecas y el controlador del tiempo de ejecución oficial.
+    carpeta=core/"grafica"
+    copiar(lib/"charla.so",carpeta/"charla.so")
+    for nombre,fuente,puente in (("motor","grafica.c",[]),("repaso","repaso.c",["-l:charla.so"])):
+        sp.run(["gcc","-std=gnu17","-O2","-Wall","-Wextra","-Werror","-Wno-deprecated-declarations","-fPIE","-pie",
+                "-fstack-protector-strong","-D_FORTIFY_SOURCE=3","-s","-Wl,-z,now,-z,relro,-z,noexecstack",
+                "-I"+str(extraido/"usr/include/x86_64-linux-gnu"),"-I"+str(extraido/"usr/include"),
+                "seguridad/"+fuente,str(oficial.obtener("libssl-dev","usr/lib/x86_64-linux-gnu/libcrypto.a")[0]),
+                "-L"+str(carpeta),*puente,"-l:libggml.so.1","-l:libggml-base.so.1","-lm",
+                "-Wl,-rpath,$ORIGIN,--allow-shlib-undefined","-o",str(carpeta/nombre)],check=True)
+        (carpeta/nombre).chmod(0o700)
 if a.laboratorio:
     for nom in ("inspector.py","integracion.py","interfaz_qa.py","cliente_qa.py"):
         if (BASE/"pruebas"/nom).is_file():

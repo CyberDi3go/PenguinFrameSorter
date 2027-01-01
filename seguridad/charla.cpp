@@ -22,7 +22,7 @@
 
 #define PUBLICA extern "C" __attribute__((visibility("default")))
 
-static const int CONTEXTO = 6144, LOTE = 512;
+static const int LOTE = 512;
 
 /* Una parte del mensaje. Con píxeles es una foto y sin ellos es texto. */
 struct parte {
@@ -37,6 +37,7 @@ struct charla {
     llama_context *ctx = nullptr;
     mtmd_context *ojos = nullptr;
     llama_pos base = 0;
+    int contexto = 0;
     ~charla() {
         if (ojos) mtmd_free(ojos);
         if (ctx) llama_free(ctx);
@@ -49,34 +50,46 @@ static void callar(enum ggml_log_level, const char *, void *) {}
 
 PUBLICA void charla_cerrar(void *p) { delete static_cast<charla *>(p); }
 
-PUBLICA void *charla_abrir(const char *motores, const char *red, const char *ojos, int hilos) try {
+/* Con tarjeta, motores es la biblioteca de Vulkan y todo el cálculo va a ella. Solo
+ * puede pedirlo el motor de repaso.c. Los demás procesos no pueden abrirla.
+ * With a card, every layer runs on it. Only the confined engine can ask for that. */
+PUBLICA void *charla_abrir(const char *motores, const char *red, const char *ojos, int hilos, int contexto, const char *tarjeta) try {
     llama_log_set(callar, nullptr);
     mtmd_log_set(callar, nullptr);
     mtmd_helper_log_set(callar, nullptr);
-    if (hilos < 1 || hilos > 32) return nullptr;
+    if (hilos < 1 || hilos > 32 || contexto < 1024 || contexto > 8192) return nullptr;
     /* Solo el motor de procesador que corresponde a este equipo. */
     ggml_backend_load_all_from_path(motores);
+    if (tarjeta && !ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU) && !ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_IGPU) &&
+        !ggml_backend_load(tarjeta)) return nullptr;
     llama_backend_init();
     std::unique_ptr<charla> c(new charla);
-    ggml_backend_dev_t ninguna[] = {nullptr};
+    ggml_backend_dev_t usar[] = {nullptr, nullptr};
+    if (tarjeta) {
+        for (size_t i = 0; i < ggml_backend_dev_count() && !usar[0]; i++)
+            if (ggml_backend_dev_type(ggml_backend_dev_get(i)) != GGML_BACKEND_DEVICE_TYPE_CPU) usar[0] = ggml_backend_dev_get(i);
+        if (!usar[0]) return nullptr;
+    }
+    c->contexto = contexto;
     auto m = llama_model_default_params();
-    m.devices = ninguna;
-    m.n_gpu_layers = 0;
+    m.devices = usar;
+    m.n_gpu_layers = tarjeta ? 999 : 0;
     m.load_mode = LLAMA_LOAD_MODE_MMAP;
     m.use_extra_bufts = false;
     c->red = llama_model_load_from_file(red, m);
     if (!c->red) return nullptr;
     auto x = llama_context_default_params();
-    x.n_ctx = CONTEXTO;
+    x.n_ctx = contexto;
     x.n_batch = x.n_ubatch = LOTE;
     x.n_seq_max = 1;
     x.n_threads = x.n_threads_batch = hilos;
-    x.offload_kqv = x.op_offload = false;
+    x.offload_kqv = x.op_offload = tarjeta != nullptr;
     x.no_perf = true;
     c->ctx = llama_init_from_model(c->red, x);
     if (!c->ctx) return nullptr;
     auto o = mtmd_context_params_default();
-    o.use_gpu = o.warmup = o.print_timings = false;
+    o.warmup = o.print_timings = false;
+    o.use_gpu = tarjeta != nullptr;
     o.n_threads = hilos;
     o.image_max_tokens = 576;
     c->ojos = mtmd_init_from_file(ojos, c->red, o);
@@ -105,7 +118,7 @@ static llama_pos poner(charla *c, const parte *p, size_t n, llama_pos desde, boo
     }
     mtmd::input_chunks_ptr trozos(mtmd_input_chunks_init());
     if (!trozos || mtmd_tokenize_from_parts(c->ojos, trozos.get(), lista.data(), n, false)) return -1;
-    if (desde + mtmd_helper_get_n_pos(trozos.get()) > CONTEXTO - 640) return -1;
+    if (desde + mtmd_helper_get_n_pos(trozos.get()) > c->contexto - (c->contexto > 4096 ? 640 : 64)) return -1;
     llama_pos fin = desde;
     if (mtmd_helper_eval_chunks(c->ojos, c->ctx, trozos.get(), desde, 0, LOTE, final, &fin)) return -1;
     return fin;

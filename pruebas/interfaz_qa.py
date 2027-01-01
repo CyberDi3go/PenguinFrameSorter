@@ -128,6 +128,7 @@ def paso(w):
     while w.trabajando:
         QTest.qWait(180)
         assert time.monotonic()-t<190
+    hasta(lambda:not w.detras,190)
     QTest.qWait(900)
     # Al terminar se ven carpetas, no una lista ni un aviso que interpretar.
     g=w.galeria
@@ -599,8 +600,26 @@ def muestra(w):
         QTimer.singleShot(8000,vigilar)
     QTimer.singleShot(10000,vigilar)
     hasta(lambda:not w.trabajando,830)
+    # Las carpetas se ven ya. El repaso de las dudosas sigue por detrás, con su círculo arriba.
     g=w.galeria
-    assert w.disponible and g.interior.currentIndex()==0
+    assert w.disponible and w.detras and w.anillo.isVisible() and w.stack.currentIndex()==2 and w.expo.isVisible()
+    w.anillo.click()
+    assert w.tarea_flotante.isVisible() and not w.menu_flotante.isVisible() and "%" in w.tarea_texto.text()
+    QTest.qWait(200)
+    captura(w,"repaso-detras")
+    w.tarea_pausa.click()
+    assert w.detras and w.tarea_en_pausa and w.tarea_pausa.text()==tr("Reanudar")
+    w.tarea_pausa.click()
+    assert w.detras and not w.tarea_en_pausa
+    w.bmenu.click()
+    assert w.menu_flotante.isVisible() and not w.tarea_flotante.isVisible()
+    w.cerrar_menu()
+    g.entrar(carpetas(w)[0])
+    hasta(lambda:g.interior.currentIndex()==1 and g.total>0)
+    w.ir("Biblioteca")
+    hasta(lambda:not w.detras,830)
+    assert not w.anillo.isVisible() and g.interior.currentIndex()==0
+    contar("REPASO_DETRAS_OK")
     contar(["galeria",g.res["rutas"],g.res["principales"],g.res["adicionales"],g.res["privadas"],g.res["conjuntos"]])
     assert g.res["adicionales"]==2
     # Las portadas de las carpetas salen de sus propias fotos.
@@ -719,8 +738,9 @@ def muestra(w):
 
 def comprobar_exportacion(w,base):
     from dialogos import Ordenar,Copias,Simulacion,Informe
-    from PyQt5.QtWidgets import QTreeWidget,QPlainTextEdit
+    from PyQt5.QtWidgets import QCheckBox,QTreeWidget,QPlainTextEdit
     hechos=[]
+    descartada=[]
     def esperar():
         if w.cerrando:
             return
@@ -741,14 +761,28 @@ def comprobar_exportacion(w,base):
             m.ok.click()
         elif hechos==["elegir"]:
             assert isinstance(m,Copias)
-            # Un permiso, con subcarpetas y sin fechas mientras no se pidan.
-            assert m.sub.isChecked() and not m.anio.isChecked() and m.priv.isChecked()
+            # Con subcarpetas y sin fechas mientras no se pidan. El permiso se pide solo en el resumen.
+            assert m.sub.isChecked() and not m.anio.isChecked() and len(m.findChildren(QCheckBox))==2
             assert not m.ok.isEnabled()
             m.destino.setText(base+"/copias")
             assert m.ok.isEnabled()
             captura(m,"crear-copias")
             hechos.append("destino")
             m.ok.click()
+        elif hechos==["elegir","destino"] and not descartada:
+            # Sin dar permiso se puede seguir, con otro resumen que deja fuera lo sensible.
+            assert isinstance(m,Simulacion) and not m.crear.isEnabled() and m.sin.isVisible()
+            descartada.append(m.d["cuentas"]["privadas"])
+            m.sin.click()
+        elif hechos==["elegir","destino"] and len(descartada)==1:
+            assert isinstance(m,Simulacion) and not m.d["privados"] and not m.d["temas_privados"]
+            assert m.d["cuentas"]["sin_autorizar"]==descartada[0]>0 and m.privado.isVisible()
+            assert not m.permiso.isVisible() and not m.sin.isVisible() and m.crear.isEnabled()
+            captura(m,"previa-sin-sensible")
+            descartada.append("vista")
+            hechos.clear()
+            m.reject()
+            QTimer.singleShot(0,w.expo.click)
         elif hechos==["elegir","destino"]:
             assert isinstance(m,Simulacion) and m.d["cuentas"]["principales"]==26
             assert m.d["temas_privados"] and not m.d["anio"]
@@ -769,7 +803,7 @@ def comprobar_exportacion(w,base):
             m.arbol.click()
             assert hechos[-1]=="arbol"
             m.permiso.click()
-            assert m.crear.isEnabled()
+            assert m.crear.isEnabled() and not m.sin.isVisible()
             hechos.append("crear")
             m.crear.click()
         else:
@@ -781,7 +815,7 @@ def comprobar_exportacion(w,base):
         QTimer.singleShot(120,esperar)
     QTimer.singleShot(120,esperar)
     w.expo.click()
-    hasta(lambda:hechos[-1]=="fin",90)
+    hasta(lambda:hechos[-1:]==["fin"],90)
     assert w.peticion("informe")["filas"]==[]
     informe=Informe(w,"informe")
     informe.show()
@@ -828,7 +862,7 @@ def lotes(w):
     a.arrancar.click()
     assert w.trabajando
     contar("Analizando la galería sintética para el ejercicio de corrección")
-    hasta(lambda:not w.trabajando,830)
+    hasta(lambda:not w.trabajando and not w.detras,830)
     g=w.galeria
     assert w.disponible and w.memoria==ram and w.expo.isVisible()!=ram
     def todas():

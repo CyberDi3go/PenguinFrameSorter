@@ -203,9 +203,10 @@ class PorRevisar(QScrollArea):
             enlace("Todas las rutas",tr("Todas las rutas"),tr("Cada archivo con su ubicación."),"carpeta"))
         self.listo=etiqueta(tr("No queda nada por revisar."),"texto")
         # Solo aparece si quedan dudosas que la segunda IA no ha mirado.
-        self.repasar=boton(tr("Que otra IA mire las dudosas"),lambda:owner.ejecutar("repasar"),"","duda")
+        self.repasar=boton(tr("Que otra IA mire las dudosas"),owner.repasar,"","duda")
         self.repasar.hide()
         self.hay_segunda=owner.hay_segunda
+        self.repasando=lambda:owner.detras
         w=QWidget()
         w.setLayout(caja([centrado(self.listo,pendientes,fila(1,self.repasar,1),etiqueta(tr("Otras listas"),"ceja"),otras,ancho=680,espacio=12),1],margen=24))
         self.setWidget(w)
@@ -214,7 +215,7 @@ class PorRevisar(QScrollArea):
         self.bts=owner.bts
         self.repasables=0
     def ofrecer_repaso(self):
-        self.repasar.setVisible(bool(self.repasables) and self.hay_segunda())
+        self.repasar.setVisible(bool(self.repasables) and self.hay_segunda() and not self.repasando())
     def showEvent(self,ev):
         # Los resultados pueden llegar antes de saber qué modelos hay.
         super().showEvent(ev)
