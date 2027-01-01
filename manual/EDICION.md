@@ -48,6 +48,8 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Línea de progreso.** No se ensancha ni se encoge al cambiar las cifras.
 - **Botones.** Los de icono son redondos. El borde azul del foco sale al usar el teclado y no con el ratón.
 - **Mosaicos y varios escritorios.** Al volver de otro escritorio, la ventana ya no se va al centro. Cabe también en media pantalla de 1920 puntos, con la barra lateral plegada en iconos.
+- **Monitor apagado.** Al apagarlo y encenderlo con la aplicación abierta, todo quedaba descolocado y con otra escala. Ahora cada ventana recupera su tamaño y su sitio. Comprobado quitando y devolviendo la única pantalla de un GNOME 48, con la ventana normal, maximizada y con un diálogo abierto.
+- **Barra de KDE y XFCE.** La ventana lleva también el nombre que miran ellos. En GNOME 48 se ha comprobado que deja fijarla. En KDE y XFCE no se ha probado.
 - **Aviso al terminar.** Si estás en otra ventana, el escritorio te avisa. No lleva nombres ni rutas.
 - **Detalles.** La fecha de una foto se lee como «9 ago 2024, 10:11» y el diálogo de ordenar ya no queda recortado por abajo.
 
@@ -120,6 +122,8 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Progress line.** It no longer grows or shrinks as the digits change.
 - **Buttons.** Icon buttons are round. The blue focus border shows with the keyboard and not with the mouse.
 - **Tiling and workspaces.** Coming back from another workspace no longer moves the window to the center. It also fits half of a 1920-point screen, with the sidebar folded to icons.
+- **Monitor turned off.** Turning it off and on with the app open left everything out of place and at the wrong scale. Now each window gets its size and place back. Checked by removing and returning the only screen of a GNOME 48 desktop, with the window normal, maximized and with a dialog open.
+- **KDE and XFCE panels.** The window also carries the name they look at. Pinning was checked on GNOME 48. KDE and XFCE were not tested.
 - **Notice when done.** If you are in another window, the desktop lets you know. It carries no names or paths.
 - **Details.** A photo's date reads "Aug 9, 2024, 10:11" and the organize dialog is no longer cut off at the bottom.
 

@@ -907,6 +907,29 @@ def entorno(pantalla):
     z,d=pantalla.geometry(),pantalla.devicePixelRatio()
     return pantalla.name(),len(QApplication.screens()),round(20*escala_propia(pantalla)),round(z.width()*d/16),round(z.height()*d/16)
 
+def sin_pantalla(pantalla):
+    """Qt pone una pantalla inventada, con el nombre del servidor, cuando se va la última."""
+    return pantalla.name().startswith(":")
+
+def lugares_abiertos():
+    """Dónde está cada ventana visible, para devolverla ahí si la pantalla se va y vuelve."""
+    return [(w,w.pos(),w.size(),w.isMaximized()) for w in QApplication.topLevelWidgets()
+            if isinstance(w,(QMainWindow,QDialog)) and w.isVisible() and not w.isMinimized()]
+
+def recolocar(lugares):
+    for w,sitio,medida,maxima in lugares:
+        try:
+            if not w.isVisible() or w.isMinimized():
+                continue
+            if maxima!=w.isMaximized():
+                w.showMaximized() if maxima else w.showNormal()
+            # También maximizada. El escritorio contesta con la medida verdadera y
+            # Qt deja de usar la que calculó sin pantalla.
+            w.resize(medida)
+            w.move(sitio)
+        except RuntimeError:
+            continue  # Un diálogo que ya se cerró.
+
 def cambiar_tamano(ventana,pct,igual=False):
     """Recrear las ventanas nativas con otro factor. El contenido no cambia.
     Con igual, la ventana abarca lo mismo que antes, como pide otra pantalla."""

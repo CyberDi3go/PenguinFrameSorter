@@ -203,6 +203,23 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
                 assert abs(real-base*elegido/100)<=1 and w.tam.text()==f"{elegido} %",(dpi,elegido,real,w.tam.text())
         w.ampliar(0)
         reposo()
+    # Un monitor que se apaga desaparece y Qt se inventa una pantalla. Mientras
+    # tanto no se toca nada, y al volver cada ventana recupera su tamaño y su sitio.
+    import interfaz
+    from PyQt5.QtCore import QPoint
+    antes=(w.pos(),w.size(),estilo.tamano(w.screen()))
+    QTest.qWait(2600)
+    assert w.sitio in w.lugares and not w.volviendo
+    de_verdad=interfaz.sin_pantalla
+    interfaz.sin_pantalla=lambda p:True
+    QTest.qWait(1200)
+    w.resize(w.minimumSize())
+    w.move(antes[0]+QPoint(5,3))
+    QTest.qWait(1500)
+    assert w.volviendo and not w.reajuste.isActive() and w.size()!=antes[1]
+    interfaz.sin_pantalla=de_verdad
+    QTest.qWait(2200)
+    assert (w.pos(),w.size(),estilo.tamano(w.screen()))==antes and not w.volviendo,(antes,w.pos(),w.size())
     # La muestra se ajusta a los píxeles reales y al 100 % no se reescala.
     from visor import Lienzo
     im=Lienzo()

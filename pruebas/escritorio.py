@@ -125,6 +125,9 @@ nombre=[n.value.value for n in arbol.body if isinstance(n,ast.Assign) and n.targ
 assert nombre==[ID]
 arranque=[ast.unparse(n.args[0]) for n in ast.walk(arbol) if isinstance(n,ast.Call) and ast.unparse(n.func)=="QApplication"]
 assert arranque==["[APLICACION]"],arranque
+# GNOME mira el nombre de arranque. KDE y XFCE, el de la aplicación.
+nombres=[ast.unparse(n.args[0]) for n in ast.walk(arbol) if isinstance(n,ast.Call) and ast.unparse(n.func)=="app.setApplicationName"]
+assert nombres==["APLICACION"],nombres
 assert "StartupWMClass={ID}" in (BASE/"util/flatpak.py").read_text("utf-8")
 assert "StartupWMClass="+ID in (BASE/"pfsorter/control.py").read_text("utf-8")
 # Los porcentajes que ofrece la ventana son los que se pueden guardar.

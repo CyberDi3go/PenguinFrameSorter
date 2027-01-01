@@ -292,6 +292,15 @@ class Ventana(Marco,QMainWindow):
         self.reajuste.setInterval(600)
         self.reajuste.timeout.connect(self.reajustar)
         self.sitio=entorno(self.screen())
+        # Un monitor que se apaga desaparece para el escritorio. Al volver, cada
+        # ventana recupera el tamaño y el sitio que tenía.
+        self.lugares={}
+        self.ahora=None
+        self.volviendo=0
+        self.con_pantalla=not sin_pantalla(self.screen())
+        self.vigia=QTimer(self)
+        self.vigia.timeout.connect(self.vigilar_pantalla)
+        self.vigia.start(1000)
         self.medida=None
         self.rotular_tamano()
         self.pagina_actual(0)
@@ -436,13 +445,35 @@ class Ventana(Marco,QMainWindow):
             self.rotular_tamano()
         return super().event(ev)
 
+    def vigilar_pantalla(self):
+        """Recordar los sitios solo cuando llevan un segundo quietos en una pantalla de verdad."""
+        self.rotular_tamano()
+        if self.volviendo or self.reajuste.isActive():
+            self.volviendo=max(0,self.volviendo-1)
+            self.ahora=None
+            return
+        antes,self.ahora=self.ahora,lugares_abiertos()
+        if self.ahora and self.ahora==antes:
+            self.lugares.pop(self.sitio,None)
+            self.lugares[self.sitio]=antes
+            if len(self.lugares)>8:
+                self.lugares.pop(next(iter(self.lugares)))
+
     def rotular_tamano(self):
         p=self.screen()
+        if self.con_pantalla and sin_pantalla(p):
+            # Sin monitor no hay medidas que valgan. No se toca nada hasta que vuelva.
+            self.reajuste.stop()
+            self.sitio=None
+            self.volviendo=15
+            return
         sitio=entorno(p)
         if sitio!=self.sitio:
             # Otra pantalla u otra escala. Esperar a que la ventana se quede quieta.
+            if self.sitio and self.sitio[1]!=sitio[1]:
+                self.volviendo=15
             self.sitio=sitio
-            self.reajuste.start()
+            self.reajuste.start(2500 if self.volviendo and sitio not in self.lugares else 600)
         k,todos=aumento(p),aumentos(p)
         if (tamano(p),k,todos)==self.medida:
             return
@@ -454,13 +485,19 @@ class Ventana(Marco,QMainWindow):
 
     def reajustar(self):
         """Adaptar el tamaño a la pantalla en la que ha quedado la ventana."""
-        if self.cerrando or not self.isVisible() or self.isMinimized():
+        if self.cerrando:
             return
-        if QApplication.activeModalWidget() or QApplication.activePopupWidget():
-            self.reajuste.start()
+        if not self.isVisible() or self.isMinimized():
+            self.sitio=None
             return
         if abs(objetivo(self.screen())-tamano(self.screen()))>4:
+            if QApplication.activeModalWidget() or QApplication.activePopupWidget():
+                self.reajuste.start()
+                return
             cambiar_tamano(self,objetivo(self.screen()),True)
+        if self.volviendo and self.sitio in self.lugares:
+            recolocar(self.lugares[self.sitio])
+            self.volviendo=0
         self.rotular_tamano()
 
     def ampliar(self,paso):
@@ -1144,7 +1181,9 @@ def mostrar_interfaz(sock,fallo,ajustes={}):
         puntero.preparar(puntero.del_escritorio(),escala_propia(app.primaryScreen()),
                          escala_escritorio(app.primaryScreen())/100)
     elegir_idioma(ajustes.get("idioma","es"))
-    app.setApplicationName("Penguin Frame Sorter")
+    # KDE y XFCE miran este nombre para unir la ventana con su acceso. GNOME, el anterior.
+    app.setApplicationName(APLICACION)
+    app.setApplicationDisplayName("Penguin Frame Sorter")
     app.setOrganizationName("Penguin Frame Sorter")
     app.setQuitOnLastWindowClosed(True)
     comprobar(not B.sin_conexiones())
