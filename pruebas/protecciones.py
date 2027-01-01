@@ -23,6 +23,7 @@ from almacen import misma_carpeta
 from base import DIR,Fallo,canal,cerrar,enviar,huella,recibir,serializar
 from conceptos import ARCHIVOS_MODELOS,ERRORES_SEGUIDOS,MAX_PROCESOS,PERFILES,REDES,tope_procesos
 from inventario import Inventario
+from rumbo import Rumbo
 from planes import Planes
 from rutas import acceso,recorrer
 
@@ -314,8 +315,9 @@ def escasez():
             self.motor=dict(clip=True,ocr=False,caras=False)
             self.avance=collections.Counter()
             self.tope,self.vivos,self.maximo,self.vistos=tope,0,0,[]
-        def escalar(self,q):
-            return self.sql(q).fetchone()[0]
+            self.rumbo=Rumbo("analisis",{})
+        def escalar(self,q,d=()):
+            return self.sql(q,d).fetchone()[0]
         def id(self,k):
             return "x"
         def reloj(self):

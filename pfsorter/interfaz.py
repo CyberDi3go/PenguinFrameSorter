@@ -78,26 +78,34 @@ class Trabajo(QWidget):
         self.fase=etiqueta("","h3",True)
         self.fase.setAlignment(Qt.AlignCenter)
         self.texto=Cifras("texto",Qt.AlignHCenter)
-        self.cuenta=Cifras("menor")
         self.nota=etiqueta("","menor",True)
-        self.metrica=etiqueta("","menor",True)
-        self.metrica.setAlignment(Qt.AlignCenter)
+        self.nota.setAlignment(Qt.AlignCenter)
         self.progreso=QProgressBar()
         self.progreso.setTextVisible(False)
         self.pausa=boton(tr("Pausar"),self.pausar)
         self.pausado=self.aplazable=False
         self.cancelar=boton(tr("Cancelar"),self.parar)
-        self.contadores=[Cifras("numero") for _ in range(3)]
+        self.datos={k:Cifras("texto") for k in ("archivos","paso","leido","problemas","calcula")}
         self.incidencia=etiqueta("","texto",True)
         self.incidencia.setAlignment(Qt.AlignCenter)
         self.volver=boton(tr("Volver"),self.regresar,"primario")
-        self.detalles=panel(fila(*[columna(v,etiqueta(t,"menor"),espacio=2) for t,v in zip([tr("Archivos"),tr("Leído"),tr("Incidencias")],self.contadores)],espacio=20),linea(),self.cuenta,self.nota,margen=16,espacio=10)
+        # Una línea por dato, con el nombre a un lado y la cifra al otro.
+        piezas=[]
+        for k,rotulo in (("archivos",tr("Archivos")),("paso",tr("En este paso")),("leido",tr("Leído del disco")),
+                         ("problemas",tr("Con problemas")),("calcula",tr("Calcula"))):
+            piezas+=([linea()] if piezas else [])+[fila(etiqueta(rotulo,"menor"),1,self.datos[k])]
+        self.detalles=QWidget()
+        self.detalles.setLayout(columna(panel(*piezas,margen=14,espacio=9),self.nota,espacio=12))
+        self.detalles.layout().setContentsMargins(0,0,0,0)
         self.detalles.hide()
+        self.dibujo=Dibujo("carpeta-azul",96)
         self.mas=boton(tr("Ver detalles"),self.alternar,"plano")
-        self.setLayout(caja([1,(Dibujo("carpeta-azul",96),0,Qt.AlignCenter),centrado(self.titulo,self.fase,self.progreso,self.texto,self.metrica,
+        self.setLayout(caja([1,(self.dibujo,0,Qt.AlignCenter),centrado(self.titulo,self.fase,self.progreso,self.texto,
             self.incidencia,fila(1,self.cancelar,self.pausa,self.volver,1),fila(1,self.mas,1),self.detalles,ancho=560),2],margen=24,espacio=15))
     def alternar(self):
         self.detalles.setVisible(self.detalles.isHidden())
+        # El dibujo deja su sitio a la lista, para que quepa en ventanas bajas.
+        self.dibujo.setVisible(self.detalles.isHidden())
         self.mas.setText(tr("Ver detalles") if self.detalles.isHidden() else tr("Ocultar detalles"))
     def aviso(self,texto=""):
         """Solo cuando algo lo pide. Lo demás está en los detalles."""
@@ -114,7 +122,8 @@ class Trabajo(QWidget):
         self.progreso.setRange(0,0)
         self.titulo.setText(tr("Preparando"))
         self.texto.setText(tr("Comprobando que todo está en orden."))
-        self.cuenta.clear()
+        for v in self.datos.values():
+            v.setText("—")
         self.nota.setText("" if self.owner.memoria else
             tr("Todo se va guardando. Puedes cerrar la aplicación y seguir otro día por donde ibas."))
         self.aviso(tr("Esta sesión está solo en memoria. No cierres la aplicación hasta terminar.") if self.owner.memoria else "")
@@ -139,16 +148,16 @@ class Trabajo(QWidget):
         else:
             self.progreso.setRange(0,0)
             self.texto.setText(tr("Archivos encontrados  ·  ")+formato(p["hechos"]) if p["hechos"] else "")
-        self.cuenta.setText(tr("En este paso  ·  ")+formato(p["hechos"])+(tr(" de ")+formato(p["total"]) if p["total"] else ""))
-        self.contadores[0].setText(formato(p["rutas"] or p["hechos"]))
-        self.contadores[1].setText(bytes_humanos(p["bytes"]+p["en_copia"]))
-        self.contadores[2].setText(formato(p["incidencias"]))
+        self.datos["archivos"].setText(formato(p["rutas"] or p["hechos"]))
+        self.datos["paso"].setText(formato(p["hechos"])+(tr(" de ")+formato(p["total"]) if p["total"] else ""))
+        self.datos["leido"].setText(bytes_humanos(p["bytes"]+p["en_copia"]))
+        self.datos["problemas"].setText(formato(p["incidencias"]))
         etiqueta_motor="CPU"
         if a["motor"] and not a["motor"].get("clip"):
             etiqueta_motor=tr("Clasificación visual inactiva")
         elif a["motor"]:
             etiqueta_motor=self.owner.poner_motor(a["motor"])
-        self.metrica.setText({"CPU":tr("Trabaja el procesador."),"GPU":tr("Trabaja la tarjeta gráfica.")}.get(etiqueta_motor,etiqueta_motor))
+        self.datos["calcula"].setText({"CPU":tr("Procesador"),"GPU":tr("Tarjeta gráfica")}.get(etiqueta_motor,etiqueta_motor))
         if a["operacion"]=="exportacion":
             self.nota.setText(tr("Una interrupción conserva las salidas verificadas. Los provisionales permanecen marcados como incompletos."))
         if not a["trabajando"]:
