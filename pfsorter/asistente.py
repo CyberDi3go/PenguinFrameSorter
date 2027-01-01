@@ -766,6 +766,8 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     return r
 
 # Palabras que acompañan a una petición sin pedir nada más.
+_NUMEROS={p:n for n,ps in enumerate(("","un una uno one","dos two","tres three","cuatro four","cinco five","seis six","siete seven","ocho eight","nueve nine","diez ten"))
+          for p in ps.split()}
 _CORTESIA={_singular(p) for p in """por favor porfa gracias oye vale venga bueno pues ahora luego despues solo solamente tambien ademas ya si no me te se le les nos
    lo la los las eso esto esa ese esos esas este esta estos estas aquel aquella ellas ellos ella suyo suya mi mis tu tus nuestro nuestra
    quiero quisiera querria necesito puedes podrias puede gustaria haz hazme hacer crea crear nueva nuevo carpeta tema sitio lugar album llame llama llamada llamado llamar
@@ -787,6 +789,13 @@ _VERBO=re.compile(r"(?:abr|elimin|borr|quit|sac|muev|mov|pas|pon|met|llev|guard|
                   r"|open(?:s|ed)?$|sav(?:e|ing)$|display$|list$")
 _DE_TEXTO=re.compile(r"(?:documento|papel|carta|cartel|texto|palabra|frase|letrero|habl|trat|mencion|pon|dig|dic|lea|leer|escrit|document|paper|letter|sign|say|word|text|writt|about|talk|mention|note)")
 
+_ESAS_TANTAS=re.compile(r"\b(?:estas|estos|esas|esos|las|los|these|those|the)\s+(\w+)(?:\s+(?:fotos?|videos?|imagenes|photos?|videos?|elegidas|seleccionadas|selected|de)\b|\s*$|\s+(?:a|en|to|into|in)\b)")
+
+def cuantas(frase):
+    """Cuántas dice la persona que ha elegido: «estas tres» es 3. Cero si no lo dice."""
+    x=_ESAS_TANTAS.search(simple(frase))
+    return 0 if not x else int(x[1]) if x[1].isdigit() and len(x[1])<7 else _NUMEROS.get(x[1],0)
+
 def sin_atender(frase,r):
     """Palabras con sentido que la orden no recoge. Se avisan en vez de callarlas."""
     dichas={p for k in ("busca","sin","texto","carpeta","destino","persona") for p in _raices(r[k])}
@@ -798,7 +807,7 @@ def sin_atender(frase,r):
         q=" ".join(_raices(p))
         if (not q or len(q)<2 or _VERBO.match(simple(p)) or r["texto"] and _DE_TEXTO.match(simple(p)) or q in dichas or q in _CORTESIA or q in _RELLENO or simple(p) in _ARTICULOS|_PEDIR|_SALIR|_CORTA|_PRONOMBRES or
                 r["tipo"] and simple(p) in _VIDEO|_FOTO or (r["desde"] or r["hasta"]) and (simple(p) in _TIEMPO or any(c.isdigit() for c in p)) or
-                r["cuantas"] and p.isdigit() or de_calidad and simple(p).startswith(de_calidad)):
+                r["cuantas"] and (p.isdigit() or simple(p) in _NUMEROS) or cuantas(frase) and (p.isdigit() or simple(p) in _NUMEROS) or de_calidad and simple(p).startswith(de_calidad)):
             continue
         faltan.append(p)
     return faltan

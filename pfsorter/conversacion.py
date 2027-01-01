@@ -21,6 +21,18 @@ MIRADAS,MODELOS=6,12
 ANCHO=372
 PASO=250
 
+class Dicho(QLabel):
+    """Una frase de la conversación, siempre con el alto que pide su ancho."""
+    def ajustar(self):
+        self.setMinimumHeight(max(0,self.heightForWidth(self.width())))
+    def resizeEvent(self,e):
+        super().resizeEvent(e)
+        self.ajustar()
+    def changeEvent(self,e):
+        super().changeEvent(e)
+        if e.type() in (QEvent.StyleChange,QEvent.FontChange):
+            self.ajustar()
+
 class Entrada(QPlainTextEdit):
     """Crece con la frase. Intro envía y Mayúsculas con Intro cambia de línea."""
     enviada=pyqtSignal()
@@ -150,7 +162,7 @@ class Conversacion(QFrame):
 
     # Burbujas ---------------------------------------------------------------
     def decir(self,texto,mia=False):
-        q=QLabel()
+        q=Dicho()
         q.setTextFormat(Qt.PlainText)
         q.setObjectName("dicho" if mia else "respuesta")
         # Una palabra interminable también tiene que poder partirse.
@@ -161,8 +173,7 @@ class Conversacion(QFrame):
         ancho=ANCHO-28-(44 if mia else 14)
         natural=q.sizeHint().width()+2
         q.setWordWrap(True)
-        q.setMaximumWidth(ancho)
-        q.setMinimumWidth(min(ancho,natural))
+        q.setFixedWidth(min(ancho,natural))
         return q
     def ofrecer(self,botones,vertical=False):
         """Botones bajo la última respuesta. Los de antes dejan de servir."""
@@ -483,6 +494,10 @@ class Conversacion(QFrame):
         g=self.g
         orden=o["orden"]
         k=0
+        dichas=asistente.cuantas(self.frase) if o["fotos"]=="elegidas" and not self.foto else 0
+        n=self.cuantas_elegidas()
+        if dichas and n and dichas!=n:
+            return self.decir(tr("Hablas de {0}, pero hay {1} elegidas. Revisa cuáles son y pídemelo otra vez.",formato(dichas),formato(n)))
         if orden=="mover":
             if not o["destino"]:
                 self.falta=o

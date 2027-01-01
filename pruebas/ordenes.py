@@ -81,6 +81,9 @@ def run():
     for frase,nombre in (("a Viajes","Viajes"),("en la carpeta Mascotas","Mascotas"),("una nueva que se llame Setup","Setup"),
                          ("to a new folder called Trips","Trips"),("no, déjalo",""),("deshaz lo último",""),("¿cuál hay?",""),("busca coches","")):
         assert a.es_nombre(frase)==nombre,(frase,a.es_nombre(frase))
+    for frase,n in (("mueve estas tres a otro sitio",3),("aparta estos 12 vídeos",12),("move these two to Trips",2),("mueve estas a Viajes 2019",0),("las de 2019",0),("fotos de un perro",0)):
+        assert a.cuantas(frase)==n,(frase,a.cuantas(frase))
+    assert a.sin_atender("mueve estas tres a Viajes",dict(a.VACIA,orden="mover",fotos="elegidas",destino="Viajes"))==[]
     for frase,temas in (("perros y gatos",(12,221)),("coches, motos y aviones",(261,262,263)),("dogs or cats",(12,221)),("nieve y montañas",()),("memes de gatos",())):
         assert a.concepto(frase)==(temas,bool(temas)),(frase,a.concepto(frase))
     assert a.mala_calidad("coches rojos")==("coches rojos",False)
