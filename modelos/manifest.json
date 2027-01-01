@@ -45,7 +45,7 @@
     "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/main/PE-Core-B16-224.pt",
     "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
     "conversion": "util/pesos.py",
-    "sha256": "7e70197e213b914c02e884fd0a801c0f1c5a871ac2c256df720785697c74bf95"
+    "sha256": "626c1288ec12619c5633abe2b44227aa4f061f7daa20e5400ab73b2b0bcde375"
   },
   "rapido.onnx": {
     "proveedor": "Meta",
@@ -55,7 +55,7 @@
     "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/main/PE-Core-B16-224.pt",
     "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
     "conversion": "util/pesos.py",
-    "sha256": "7802b1ac5d1dfff97872444ab22e919c7471b1fd6ef9c423bec7be75398eb45d"
+    "sha256": "280431c5b809d27697725f93b4be3768b3d1d7b5cf00e6ac0023e9268ec0a0d6"
   },
   "sface.onnx": {
     "proveedor": "OpenCV Zoo",

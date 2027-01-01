@@ -15,7 +15,7 @@ def run():
     with tempfile.TemporaryDirectory(prefix="pfsorter-kit-") as temporal:
         base=Path(temporal).resolve()
         with patch.object(kit,"base",base):
-            for d in ("manual","pruebas/evidencia","build","util","terceros","modelos","assets"):
+            for d in ("manual","pruebas/evidencia","build","util","terceros/papirus","modelos","assets"):
                 (base/d).mkdir(parents=True)
             for nombre in kit.GRAFICOS:
                 # Changing even a single byte requires a new manual review.

@@ -18,7 +18,7 @@ conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso
      "fauna":["fauna --ajuste","fauna"],
      "monitores":["cotidianas --ajuste","cotidianas"],"juegos":["cotidianas --juegos"],
      "programas":["programas --ajuste","programas"],"clips":["cortes_fauna"],"git":["git_local"],
-     "flatpak":["contexto_flatpak","paquetes_local","protecciones","resumen_local"],"movimiento":["movimiento"],
+     "flatpak":["conversor","contexto_flatpak","paquetes_local","protecciones","resumen_local"],"movimiento":["movimiento"],
      "busqueda":["vocabulario","busqueda_ram","exclusiones","buscador","privacidad_busqueda","gui --buscar","gui --buscar --ingles"],
      "breves":["breves"],
      "resoluciones":["resoluciones","resoluciones --etiquetas"],
@@ -37,7 +37,7 @@ def prueba(entrada):
     aislado=["/usr/bin/unshare","-cmfinp","--mount-proc","--keep-caps","--propagation","private"]
     programa=["/usr/bin/python3","-B","pruebas/"+modulo+".py"]
     if modulo in ("primer_muro","test_muros","test_fallos","color","volumen","consultas","carpetas","idiomas","canal","clasificador",
-                  "agrupaciones","selector","vocabulario","git_local","contexto_flatpak","busqueda_ram","paquetes_local","protecciones","resumen_local"):
+                  "agrupaciones","selector","vocabulario","git_local","contexto_flatpak","busqueda_ram","paquetes_local","protecciones","resumen_local","conversor"):
         return aislado+programa
     if modulo=="arch_entorno":
         return aislado+["/usr/bin/python3","-B","pruebas/caso_b.py","./pruebas/arch_entorno.py"]
