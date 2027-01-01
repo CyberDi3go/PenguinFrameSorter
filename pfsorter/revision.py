@@ -13,7 +13,10 @@ from temas import TEMAS,CARPETAS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CARPETA
 # Por debajo no se enseña ni como duda.
 DUDA=.35
 # Parecido entre vectores a partir del que un ejemplo corregido a mano cuenta.
-EJEMPLO,MARGEN_EJEMPLO,PENDIENTE_EJEMPLO=.69,.04,2.5
+# Cada modelo tiene su escala. Con estos valores, el 98,5 % de las parejas
+# medidas con imágenes públicas compartía tema.
+EJEMPLO={"rapido":.69,"preciso":.78}
+MARGEN_EJEMPLO,PENDIENTE_EJEMPLO=.04,2.5
 _PROTEGEN=",".join(map(str,PROTEGEN))
 
 # Las tres listas no se solapan. Con lo que ya tiene tema suman el total.
@@ -91,6 +94,7 @@ class Revision:
         puntos={int(k):list(v) for k,v in res.get("puntos",{}).items()}
         if self.referencias and res.get("vector"):
             v=vector(res["vector"])
+            minimo=EJEMPLO[self.opciones.get("modelo","rapido")]
             for (k,valor),ej in self.referencias.items():
                 if valor!="1" or k==11 or k in TEMAS and TEMAS[k][3]=="ref":
                     continue
@@ -98,8 +102,8 @@ class Revision:
                 otros=self.referencias.get((k,"-1"))
                 if otros is not None and float(np.max(otros@v))>cerca-MARGEN_EJEMPLO:
                     continue
-                if cerca>EJEMPLO:
-                    ev=min(.9,.35+(cerca-EJEMPLO)*PENDIENTE_EJEMPLO)
+                if cerca>minimo:
+                    ev=min(.9,.35+(cerca-minimo)*PENDIENTE_EJEMPLO)
                     if ev>puntos.get(k,[0])[0]:
                         puntos[k]=[ev,5]
         manual={k:int(v) for k,v in self.sql("SELECT k,v FROM manual WHERE gid=? AND k>0",(g,))}
@@ -532,12 +536,16 @@ class Revision:
             c+=["r.carpeta=?"];args.append(self.id(f["carpeta"].strip("/")))
         palabras=f.get("buscar","").strip()[:200]
         tipo,ks=texto_categorias(palabras,{k:n for k,n,_ in self.categorias()})
+        # El nombre completo de una persona gana a un tema que se llame igual.
+        gente=[p for p,n,_ in self.personas() if simple(palabras)==simple(n)] if ks or tipo else []
+        if gente:
+            tipo,ks="",[]
         if f.get("tipo"):
             tipo=f["tipo"]
         if tipo:
             c+=["r.tipo=?"];args.append(tipo)
-        if palabras and not ks and not tipo:
-            gente=[p for p,n,_ in self.personas() if simple(palabras) in simple(n)]
+        if gente or palabras and not ks and not tipo:
+            gente=gente or [p for p,n,_ in self.personas() if simple(palabras) in simple(n)]
             if gente:
                 c+=["+g.privado=0","g.gid IN (SELECT gid FROM rostros WHERE persona IN ("+
                     ",".join("?"*len(gente))+"))"]

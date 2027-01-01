@@ -49,6 +49,10 @@ def simular(m):
         if not privado:
             numero=i-1 if i%64==2 else i
             d["meta"]["dh"]=hashlib.sha256(str(numero).encode()).hexdigest()[:16]
+            # El parecido exige además que coincida el contenido visual.
+            if i%64 in (1,2):
+                v=np.random.default_rng(numero).normal(size=128)
+                d["vector"]=base64.b64encode((v/np.linalg.norm(v)).astype("<f2").tobytes()).decode()
         if cara:
             d["caras"]=[[caras[(i//40)%len(caras)],[.2,.3,.2,.3]]]
         m.sql("INSERT INTO resultados VALUES(?,?,?)",(g,m.version,m.cod(d)))
@@ -100,7 +104,8 @@ def consultas(m):
     por_nombre=consultar("Nombre exacto",1,buscar="ENTRADA 142601.JPG")
     assert por_nombre[0]["ruta"]=="Grupo 713/entrada 142601.jpg"
     consultar("Filtro por fecha",160000,fecha="2021-08")
-    consultar("Consulta de dos etiquetas",(total-1)//12+1,buscar="perro junto al ordenador")
+    # Cada foto lleva un solo tema, así que dos temas suman sus resultados.
+    consultar("Consulta de dos etiquetas",sum(1 for i in range(total) if i%4==0 or i%3==0),buscar="perro junto al ordenador")
     consultar("Vídeos por categoría",20000,buscar="vídeos de loros")
     consultar("Solo marcadores",40000,vista="Revisión privada",pos=39700)
     consultar("Parecidos",b["similares"],vista="Similares y ráfagas")

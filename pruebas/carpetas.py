@@ -70,6 +70,24 @@ def decidir(m):
         assert len(e)<=1 and all(p[k][0]==max(v[0] for j,v in p.items() if j!=11 and temas.TEMAS[j][3]!="ref") for k in e)
     print("400 combinaciones al azar. Como mucho un tema por foto y siempre el de más evidencia.")
 
+def aprender(m):
+    """Un ejemplo corregido a mano cuenta según la escala de cada modelo."""
+    import base64,numpy as np
+    ejemplo=np.zeros(16,"f");ejemplo[0]=1
+    antes=m.opciones
+    m.referencias={(12,"1"):ejemplo[None]}
+    try:
+        for modelo,coseno,propone in (("rapido",.6,0),("rapido",.75,1),("preciso",.75,0),("preciso",.9,1)):
+            m.opciones=dict(antes,modelo=modelo)
+            g=alta(m,7,{})
+            v=ejemplo*coseno;v[1]=(1-coseno**2)**.5
+            m.etiquetar(g,dict(puntos={},vector=base64.b64encode(v.astype("<f2").tobytes()).decode()))
+            assert (12 in estados(m,g))==bool(propone),(modelo,coseno)
+            m.sql("DELETE FROM grupos WHERE gid=?",(g,));m.sql("DELETE FROM resultados WHERE gid=?",(g,))
+    finally:
+        m.opciones,m.referencias=antes,{}
+    print("Ejemplos corregidos a mano, con el umbral propio de cada modelo.")
+
 def cuadricula(m):
     m.sql("DELETE FROM grupos");m.sql("DELETE FROM etiquetas");m.sql("UPDATE rutas SET activo=0")
     azar=random.Random(7)
@@ -220,6 +238,7 @@ def caso(base,clave):
         m.umbrales={k:u for k,_,u in m.categorias()}
         m.referencias={}
         decidir(m)
+        aprender(m)
         cuadricula(m)
         m.cerrar()
     else:
