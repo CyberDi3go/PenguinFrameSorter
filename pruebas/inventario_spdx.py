@@ -36,10 +36,10 @@ def estructura(a):
     assert a["spdxVersion"]=="SPDX-2.3" and a["SPDXID"]=="SPDXRef-DOCUMENT"
     ps=a["packages"]
     enlaces=a["relationships"]
-    assert len(ps)==len(enlaces)==137
+    assert (len(ps),len(enlaces))==(129,131)
     ids={p["SPDXID"] for p in ps}
     assert len(ids)==len(ps) and not a["SPDXID"] in ids
-    dominios={"deb.debian.org","ffmpeg.org","huggingface.co",
+    dominios={"deb.debian.org","ffmpeg.org","huggingface.co","openaipublic.azureedge.net",
               "raw.githubusercontent.com","media.githubusercontent.com"}
     for p in ps:
         suma,=p["checksums"]
@@ -49,7 +49,7 @@ def estructura(a):
             assert url.scheme=="https" and url.netloc in dominios
             assert not url.fragment and not url.query and url.path.startswith("/")
     assert collections.Counter(e["relationshipType"] for e in enlaces)=={
-        "GENERATED_FROM":123,"OTHER":7,"DEPENDS_ON":6,"DESCRIBES":1}
+        "GENERATED_FROM":112,"OTHER":7,"DEPENDS_ON":11,"DESCRIBES":1}
     visitados={a["SPDXID"]}
     pendientes=enlaces[:]
     while pendientes:

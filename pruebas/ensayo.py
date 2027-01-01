@@ -88,15 +88,17 @@ class Laboratorio:
     def interrumpir(self,op,adicional=None):
         p=self.lanzar(op)
         lector=p.stderr
+        # La red grande tarda más en analizar las primeras fotos en una CPU modesta.
+        tope=300 if "--preciso" in sys.argv else 70
         try:
             t=time.monotonic()
-            while select.select([lector],[],[],70)[0]:
+            while select.select([lector],[],[],tope)[0]:
                 s=lector.readline()
                 if not s:
                     raise RuntimeError("Sin pausa de verificación")
                 if b"LISTO_PARA_INTERRUMPIR" in s:
                     break
-                assert time.monotonic()-t<70
+                assert time.monotonic()-t<tope
             else:
                 raise TimeoutError("Sin respuesta")
             if adicional:

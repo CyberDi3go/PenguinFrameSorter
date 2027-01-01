@@ -1,0 +1,3984 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "comment": "Inventario de procedencia a nivel de paquete. Los archivos .deb son referencias, no instaladores de la aplicación. Los listados de archivos, fuentes y avisos se suministran por separado. Plataforma externa requerida y no incluida: org.freedesktop.Platform/x86_64/26.08.",
+  "creationInfo": {
+    "created": "2027-01-01T12:00:00Z",
+    "creators": [
+      "Tool: PenguinFrameSorter-inventario-2.0"
+    ]
+  },
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "urn:uuid:665f0ca2-c674-5a1e-801d-3a404aedf0fb",
+  "name": "PenguinFrameSorter-2.0-flatpak-x86_64",
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-PenguinFrameSorter",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e505991f8328ef804f437adaee7db15a7232472df29d8bbeb054e6dffd1b10b1"
+        }
+      ],
+      "comment": "Suma del lanzador estático. SHA-256 del inventario de su núcleo ebd447bd19172c48c6658496f243fd3d5317a449ebb9b74528a47119e399bf02. La licencia indicada corresponde al código propio. Véanse los avisos de cada componente.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "GPL-3.0-or-later",
+      "name": "PenguinFrameSorter",
+      "packageFileName": "PenguinFrameSorter",
+      "versionInfo": "2.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f5a0546098f38bad5843380521781fe7214e5a283d3bed63f79c505545f262af"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente base-files 13.8+deb13u8. Ficheros incorporados directamente al núcleo según archivos.tsv, 0.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/base-files@13.8%2Bdeb13u8?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/base-files.txt, licencias/textos/AGPL-3.0, licencias/textos/Apache-2.0, licencias/textos/Artistic, licencias/textos/Artistic-2.0, licencias/textos/BSD, licencias/textos/BSL-1.0, licencias/textos/CC-BY-3.0, licencias/textos/CC-BY-4.0, licencias/textos/CC-BY-SA-3.0, licencias/textos/CC-BY-SA-4.0, licencias/textos/CC0-1.0, licencias/textos/GFDL-1.1, licencias/textos/GFDL-1.2, licencias/textos/GFDL-1.3, licencias/textos/GPL-1, licencias/textos/GPL-2, licencias/textos/GPL-3, licencias/textos/LGPL-2, licencias/textos/LGPL-2.1, licencias/textos/LGPL-3, licencias/textos/MPL-1.1, licencias/textos/MPL-2.0, licencias/textos/OFL-1.1.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "base-files",
+      "packageFileName": "base-files_13.8+deb13u8_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "13.8+deb13u8"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "86635b3d25b3655fc11cb3ecc3af59f0bf19643b02b94f2de48bd10253cdba12"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente fonts-dejavu 2.37-8. Ficheros incorporados directamente al núcleo según archivos.tsv, 2.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/f/fonts-dejavu/fonts-dejavu-core_2.37-8_all.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/fonts-dejavu-core@2.37-8?arch=all&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/fonts-dejavu-core.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "fonts-dejavu-core",
+      "packageFileName": "fonts-dejavu-core_2.37-8_all.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.37-8"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-3",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3003e98a5debfdeadc7040a7f715fe9fe6fb67f68deacf6049b54e30f07fc014"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente fonts-dejavu 2.37-8. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/f/fonts-dejavu/fonts-dejavu-mono_2.37-8_all.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/fonts-dejavu-mono@2.37-8?arch=all&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/fonts-dejavu-mono.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "fonts-dejavu-mono",
+      "packageFileName": "fonts-dejavu-mono_2.37-8_all.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.37-8"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-4",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a4dbb3dc2f8b012a881cd2be5b39e14b779a69dc9c1688eb15a8ea13f33fcb96"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente fonts-inter 4.1+ds-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 4.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/f/fonts-inter/fonts-inter_4.1+ds-1_all.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/fonts-inter@4.1%2Bds-1?arch=all&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/fonts-inter.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "fonts-inter",
+      "packageFileName": "fonts-inter_4.1+ds-1_all.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "4.1+ds-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-5",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "78c6d7692890990a27cb1d5bbd95b7bfe47a4183ffafec5b30f689f9b58ec6f7"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente abseil 20240722.0-4. Ficheros incorporados directamente al núcleo según archivos.tsv, 35.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/a/abseil/libabsl20240722_20240722.0-4_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libabsl20240722@20240722.0-4?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libabsl20240722.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libabsl20240722",
+      "packageFileName": "libabsl20240722_20240722.0-4_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "20240722.0-4"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-6",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "212b399aae2f7299203d261a57e49372e09565a9a5ea971905f94a3960366c05"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente gcc-14 14.2.0-19. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/gcc-14/libatomic1_14.2.0-19_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libatomic1@14.2.0-19?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libatomic1",
+      "packageFileName": "libatomic1_14.2.0-19_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "14.2.0-19"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-7",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4af245ecafc30bfa1de9d20af02fec96654ead2f06b1dac40cb03fc9eb0bfbe6"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente lapack 3.12.1-6. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/l/lapack/libblas3_3.12.1-6_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libblas3@3.12.1-6?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libblas3.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libblas3",
+      "packageFileName": "libblas3_3.12.1-6_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.12.1-6"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-8",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "db46824c60fee46aff3cc0be3e5f736bc606cae669b1fb17516a41e8073251a9"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente brotli 1.1.0-2+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 3.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/b/brotli/libbrotli1_1.1.0-2+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libbrotli1@1.1.0-2%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libbrotli1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libbrotli1",
+      "packageFileName": "libbrotli1_1.1.0-2+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.1.0-2+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-9",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cba4cda04244b5e481bb15524bc3c983a7d1b6f330013b9b381706a2fcb65310"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente bzip2 1.0.8-6. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/b/bzip2/libbz2-1.0_1.0.8-6_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libbz2-1.0@1.0.8-6?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libbz2-1.0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libbz2-1.0",
+      "packageFileName": "libbz2-1.0_1.0.8-6_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.0.8-6"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-10",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e9bb3497fa0def62266ef6300d07ce830ef52d52922352723417d3719ef87f0e"
+        }
+      ],
+      "comment": "Debian 13, trixie-security. Paquete fuente glibc 2.41-12+deb13u6. Ficheros incorporados directamente al núcleo según archivos.tsv, 0.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian-security/pool/updates/main/g/glibc/libc6_2.41-12+deb13u6_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libc6.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libc6",
+      "packageFileName": "libc6_2.41-12+deb13u6_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.41-12+deb13u6"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-11",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "42cd121817d11f30cf61dde1c7697a7e011264f41f349aef184b221e73190dd1"
+        }
+      ],
+      "comment": "Debian 13, trixie-security. Paquete fuente glibc 2.41-12+deb13u6. Ficheros incorporados directamente al núcleo según archivos.tsv, 0.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian-security/pool/updates/main/g/glibc/libc6-dev_2.41-12+deb13u6_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libc6-dev@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libc6-dev.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libc6-dev",
+      "packageFileName": "libc6-dev_2.41-12+deb13u6_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.41-12+deb13u6"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-12",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "89fc4d34fc7a28ad6f0fcd0c561ab253b9dedf6f77f5a000b47c276c8295bf67"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libcap2 1:2.75-10+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libc/libcap2/libcap2_2.75-10+deb13u1+b3_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libcap2@1%3A2.75-10%2Bdeb13u1%2Bb3?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libcap2.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libcap2",
+      "packageFileName": "libcap2_2.75-10+deb13u1+b3_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1:2.75-10+deb13u1+b3"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-13",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e0cc014fe6e6ffb5c9a353ffa5af4c118e0010de419d8454c42256f9d2a52b21"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente cpuinfo 0.0~git20250327.39ea79a-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/c/cpuinfo/libcpuinfo0_0.0~git20250327.39ea79a-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libcpuinfo0@0.0~git20250327.39ea79a-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libcpuinfo0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libcpuinfo0",
+      "packageFileName": "libcpuinfo0_0.0~git20250327.39ea79a-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.0~git20250327.39ea79a-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-14",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8c64de4465a8ae1ca23e1dada1dfc73d7b431540fd5ae18f21430928576d5b05"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente dav1d 1.5.1-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/d/dav1d/libdav1d7_1.5.1-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libdav1d7@1.5.1-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libdav1d7.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libdav1d7",
+      "packageFileName": "libdav1d7_1.5.1-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.5.1-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-15",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d31c57efd9f75dbc86732f016ef7fb244edd9d0908186aaeddc7b6fb9109ff99"
+        }
+      ],
+      "comment": "Debian 13, trixie-security. Paquete fuente dbus 1.16.6-0+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian-security/pool/updates/main/d/dbus/libdbus-1-3_1.16.6-0+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libdbus-1-3@1.16.6-0%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libdbus-1-3.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libdbus-1-3",
+      "packageFileName": "libdbus-1-3_1.16.6-0+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.16.6-0+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-16",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "747f146e2349f9fed31a9fd76e2a70307f0e5f66e9eb878744476a0c3c0dca0f"
+        }
+      ],
+      "comment": "Debian 13, trixie-security. Paquete fuente libde265 1.1.3-0+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian-security/pool/updates/main/libd/libde265/libde265-0_1.1.3-0+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libde265-0@1.1.3-0%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libde265-0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libde265-0",
+      "packageFileName": "libde265-0_1.1.3-0+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.1.3-0+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-17",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5fe37fb79d53f5c91da6ba3ac4c1a8453e1f2b1ff0e0ea45189c5338bbfdbf82"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libdeflate 1.23-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libd/libdeflate/libdeflate0_1.23-2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libdeflate0@1.23-2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libdeflate0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libdeflate0",
+      "packageFileName": "libdeflate0_1.23-2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.23-2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-18",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bd43b8c185a78d108548b30da6a695aabb6644ce0dd266892da2d10cfe471067"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente double-conversion 3.3.1-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/d/double-conversion/libdouble-conversion3_3.3.1-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libdouble-conversion3@3.3.1-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libdouble-conversion3.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libdouble-conversion3",
+      "packageFileName": "libdouble-conversion3_3.3.1-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.3.1-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-19",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "feff874772cae904ae4d24e917b35664952bec4b4ae9100a4edda5a7fa746832"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente expat 2.9.0-1~deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/e/expat/libexpat1_2.9.0-1~deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libexpat1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libexpat1",
+      "packageFileName": "libexpat1_2.9.0-1~deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.9.0-1~deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-20",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0ebdc340de33333639c3c63874cd4b15ac2e83dfa1ef3053b7eefaf4919f4f68"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libffi 3.4.8-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libf/libffi/libffi8_3.4.8-2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libffi8@3.4.8-2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libffi8.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libffi8",
+      "packageFileName": "libffi8_3.4.8-2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.4.8-2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-21",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7ae91ec59857cc8e375eb2bdd371a4a69daea38f7787d06d474a847867d852b1"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente fontconfig 2.15.0-2.3. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/f/fontconfig/libfontconfig1_2.15.0-2.3_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libfontconfig1@2.15.0-2.3?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libfontconfig1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libfontconfig1",
+      "packageFileName": "libfontconfig1_2.15.0-2.3_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.15.0-2.3"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-22",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b57a449c874f2cc126a48149daa27b8d1a8935fbf1609ccfe28ca1610d00ee29"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente freetype 2.13.3+dfsg-1+deb13u2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/f/freetype/libfreetype6_2.13.3+dfsg-1+deb13u2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libfreetype6@2.13.3%2Bdfsg-1%2Bdeb13u2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libfreetype6.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libfreetype6",
+      "packageFileName": "libfreetype6_2.13.3+dfsg-1+deb13u2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.13.3+dfsg-1+deb13u2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-23",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ca6f2d36d96b19b3eb71405b0b80134d8c89380b02204a2512e5c58ceb090628"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente gcc-14 14.2.0-19. Ficheros incorporados directamente al núcleo según archivos.tsv, 0.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/gcc-14/libgcc-14-dev_14.2.0-19_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libgcc-14-dev@14.2.0-19?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libgcc-14-dev",
+      "packageFileName": "libgcc-14-dev_14.2.0-19_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "14.2.0-19"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-24",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3c71917b490d1a17aed43196a2787a256ecf060526cdb20216a74bedc061b150"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente gcc-14 14.2.0-19. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/gcc-14/libgcc-s1_14.2.0-19_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libgcc-s1",
+      "packageFileName": "libgcc-s1_14.2.0-19_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "14.2.0-19"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-25",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "11b62b53f4704de557e44b510e18a1a2106bcd9a3fc31a475a45952a9aa3dbb2"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente gcc-14 14.2.0-19. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/gcc-14/libgfortran5_14.2.0-19_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libgfortran5@14.2.0-19?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libgfortran5",
+      "packageFileName": "libgfortran5_14.2.0-19_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "14.2.0-19"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-26",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "619328ccf9ad6c621298f9daf5e695ff50e993a6d45dd0d7f6217e1bd2d1c4ce"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente giflib 5.2.2-1+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/giflib/libgif7_5.2.2-1+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libgif7@5.2.2-1%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libgif7.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libgif7",
+      "packageFileName": "libgif7_5.2.2-1+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "5.2.2-1+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-27",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "87fa2f6e5abaed4ed385fac879c8dd735af719ee2300222d901793c66e041678"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libglvnd 1.7.0-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libg/libglvnd/libgl1_1.7.0-1+b2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libgl1@1.7.0-1%2Bb2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libgl1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libgl1",
+      "packageFileName": "libgl1_1.7.0-1+b2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.7.0-1+b2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-28",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e2baf92c57d1db1753e5781a61450d9a01e7833c7bd2dfe87776a6811c11ecc2"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente glib2.0 2.84.4-3~deb13u5. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/glib2.0/libglib2.0-0t64_2.84.4-3~deb13u5_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libglib2.0-0t64@2.84.4-3~deb13u5?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libglib2.0-0t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libglib2.0-0t64",
+      "packageFileName": "libglib2.0-0t64_2.84.4-3~deb13u5_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.84.4-3~deb13u5"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-29",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "887f74008166549ce9e100c906aa937e95d6e5ce1c8d86efe8c95fd953359b9c"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libglvnd 1.7.0-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libg/libglvnd/libglvnd0_1.7.0-1+b2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libglvnd0@1.7.0-1%2Bb2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libglvnd0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libglvnd0",
+      "packageFileName": "libglvnd0_1.7.0-1+b2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.7.0-1+b2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-30",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2721fdca0fe3bd963cb39482eabc253af52b88f4a7f6dbb69e475549daf5af3b"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libglvnd 1.7.0-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libg/libglvnd/libglx0_1.7.0-1+b2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libglx0@1.7.0-1%2Bb2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libglx0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libglx0",
+      "packageFileName": "libglx0_1.7.0-1+b2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.7.0-1+b2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-31",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "72b7a1a33c48f3195efeb044111b34ae684b1e640bb6495c832443b798601cd5"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente gcc-14 14.2.0-19. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/gcc-14/libgomp1_14.2.0-19_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libgomp1@14.2.0-19?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libgomp1",
+      "packageFileName": "libgomp1_14.2.0-19_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "14.2.0-19"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-32",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1769ba3ed3c1fc75b7fbe02678e32aa24391205813eceef4e1e3500015d12ee3"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente graphite2 1.3.14-2+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/graphite2/libgraphite2-3_1.3.14-2+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libgraphite2-3@1.3.14-2%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libgraphite2-3.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libgraphite2-3",
+      "packageFileName": "libgraphite2-3_1.3.14-2+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.3.14-2+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-33",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "932165b933e5eb633293afe984a983ebe89cb27c923ce7208626f1da6c0c7941"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente harfbuzz 10.2.0-1+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/h/harfbuzz/libharfbuzz0b_10.2.0-1+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libharfbuzz0b@10.2.0-1%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libharfbuzz0b.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libharfbuzz0b",
+      "packageFileName": "libharfbuzz0b_10.2.0-1+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "10.2.0-1+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-34",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3e1f7e842d7347c57aa67b443e5c09868bb6ddae7ad93b95ddd1cff926c04ce0"
+        }
+      ],
+      "comment": "Debian 13, trixie-security. Paquete fuente libheif 1.23.7-2~deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian-security/pool/updates/main/libh/libheif/libheif-plugin-dav1d_1.23.7-2~deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libheif-plugin-dav1d@1.23.7-2~deb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libheif-plugin-dav1d.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libheif-plugin-dav1d",
+      "packageFileName": "libheif-plugin-dav1d_1.23.7-2~deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.23.7-2~deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-35",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1866d9f4411fb13f273dec2b962e955a38019cf223196e3579d90f987dca9526"
+        }
+      ],
+      "comment": "Debian 13, trixie-security. Paquete fuente libheif 1.23.7-2~deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian-security/pool/updates/main/libh/libheif/libheif-plugin-libde265_1.23.7-2~deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libheif-plugin-libde265@1.23.7-2~deb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libheif-plugin-libde265.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libheif-plugin-libde265",
+      "packageFileName": "libheif-plugin-libde265_1.23.7-2~deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.23.7-2~deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-36",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1a47ecc0d8dd5e2307d070fb03cac5a65fdb1de8b42bf034b8923282adab68bb"
+        }
+      ],
+      "comment": "Debian 13, trixie-security. Paquete fuente libheif 1.23.7-2~deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian-security/pool/updates/main/libh/libheif/libheif1_1.23.7-2~deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libheif1@1.23.7-2~deb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libheif1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libheif1",
+      "packageFileName": "libheif1_1.23.7-2~deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.23.7-2~deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-37",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "540c4ff28255fbfa89468061b722dfc2b773b0c1ecf163a063202482dea5b119"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente highway 1.2.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/h/highway/libhwy1t64_1.2.0-2+b2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libhwy1t64@1.2.0-2%2Bb2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libhwy1t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libhwy1t64",
+      "packageFileName": "libhwy1t64_1.2.0-2+b2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.2.0-2+b2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-38",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "38185997162793b5dfb768644badc57852879784a2f9d83c6c4e47efa5e36698"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libice 2:1.1.1-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libi/libice/libice6_1.1.1-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libice6@2%3A1.1.1-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libice6.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libice6",
+      "packageFileName": "libice6_1.1.1-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2:1.1.1-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-39",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c1bf762996de9ecba9b9d871e4928a8090f023a3e9e7fa3240b3d90f892a01dc"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente icu 76.1-4. Ficheros incorporados directamente al núcleo según archivos.tsv, 3.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/i/icu/libicu76_76.1-4_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libicu76@76.1-4?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libicu76.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libicu76",
+      "packageFileName": "libicu76_76.1-4_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "76.1-4"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-40",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "83a86fe813ca44d5c6ede86684d6ebe5c8f8b1b01d19743fa382315b38080b64"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libimagequant 2.18.0-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libi/libimagequant/libimagequant0_2.18.0-1+b2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libimagequant0@2.18.0-1%2Bb2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libimagequant0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libimagequant0",
+      "packageFileName": "libimagequant0_2.18.0-1+b2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.18.0-1+b2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-41",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "95cbc44561651e1b3385454df08e8f2efe84498f6963a85259be2cc2fe798709"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente jbigkit 2.1-6.1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/j/jbigkit/libjbig0_2.1-6.1+b2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libjbig0@2.1-6.1%2Bb2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libjbig0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libjbig0",
+      "packageFileName": "libjbig0_2.1-6.1+b2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.1-6.1+b2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-42",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5504299ad0e3c0a9ca9f962a68a650a040db52f9f416a109e74df48d55601d3f"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libjpeg-turbo 1:2.1.5-4. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libj/libjpeg-turbo/libjpeg62-turbo_2.1.5-4_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libjpeg62-turbo@1%3A2.1.5-4?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libjpeg62-turbo.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libjpeg62-turbo",
+      "packageFileName": "libjpeg62-turbo_2.1.5-4_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1:2.1.5-4"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-43",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ddcb149f875b2ed6ab9160c59c1f46eef48b821005033e574dc829e6deacc26e"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente jpeg-xl 0.11.2-0.1~deb13u3. Ficheros incorporados directamente al núcleo según archivos.tsv, 2.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/j/jpeg-xl/libjxl0.11_0.11.2-0.1~deb13u3_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libjxl0.11@0.11.2-0.1~deb13u3?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libjxl0.11.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libjxl0.11",
+      "packageFileName": "libjxl0.11_0.11.2-0.1~deb13u3_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.11.2-0.1~deb13u3"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-44",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "abfc59c8410beee738617bb6daf86b295e45ec0bd08cc0e97bfecc3cfa40fe75"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente lapack 3.12.1-6. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/l/lapack/liblapack3_3.12.1-6_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/liblapack3@3.12.1-6?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/liblapack3.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "liblapack3",
+      "packageFileName": "liblapack3_3.12.1-6_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.12.1-6"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-45",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "32e53c2002ccea8c60c02779bea0ba49ac132fef702988a30d64af79b6617806"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente lcms2 2.16-2+deb13u2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/l/lcms2/liblcms2-2_2.16-2+deb13u2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/liblcms2-2@2.16-2%2Bdeb13u2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/liblcms2-2.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "liblcms2-2",
+      "packageFileName": "liblcms2-2_2.16-2+deb13u2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.16-2+deb13u2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-46",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e1f5fbc6fb616f5912b3cd843031ffe8e3a4fc1d0aa021b5858922c5c3655ac9"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente leptonlib 1.84.1-4. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/l/leptonlib/libleptonica6_1.84.1-4_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libleptonica6@1.84.1-4?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libleptonica6.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libleptonica6",
+      "packageFileName": "libleptonica6_1.84.1-4_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.84.1-4"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-47",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2e0c13c0ddbde12968c2c713c2e0474a5b78e90d5216031256a725e8c76aa31c"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente lerc 4.0.0+ds-5. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/l/lerc/liblerc4_4.0.0+ds-5_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/liblerc4@4.0.0%2Bds-5?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/liblerc4.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "liblerc4",
+      "packageFileName": "liblerc4_4.0.0+ds-5_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "4.0.0+ds-5"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-48",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b38acab30f295bf1066a6632e31cbd0a1980f2924b38040cda131d5dea5384ec"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente xz-utils 5.8.1-1+deb13u2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/x/xz-utils/liblzma5_5.8.1-1+deb13u2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/liblzma5@5.8.1-1%2Bdeb13u2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/liblzma5.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "liblzma5",
+      "packageFileName": "liblzma5_5.8.1-1+deb13u2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "5.8.1-1+deb13u2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-49",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0bd88d7ce2bda0626836267c02beb1ddf89e99eae26bd5c717ce5601faa075a9"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente md4c 0.5.2-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/m/md4c/libmd4c0_0.5.2-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libmd4c0@0.5.2-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libmd4c0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libmd4c0",
+      "packageFileName": "libmd4c0_0.5.2-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.5.2-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-50",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "11c88c9928bdc7b12d6711facb00c1f6a6c4aa9a4b8f0c5d7d088abfe3b4dfa9"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente onnx 1.17.0-3. Ficheros incorporados directamente al núcleo según archivos.tsv, 2.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/o/onnx/libonnx1t64_1.17.0-3+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libonnx1t64@1.17.0-3%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libonnx1t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libonnx1t64",
+      "packageFileName": "libonnx1t64_1.17.0-3+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-3+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-51",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bec9de1a9358cde5752196de028c8af33d67314285143a05369860bb74b13e80"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente onnxruntime 1.21.0+dfsg-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/o/onnxruntime/libonnxruntime1.21_1.21.0+dfsg-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libonnxruntime1.21@1.21.0%2Bdfsg-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libonnxruntime1.21.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libonnxruntime1.21",
+      "packageFileName": "libonnxruntime1.21_1.21.0+dfsg-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.21.0+dfsg-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-52",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7ddf6360e8845853ba3c9cfaefc2ad6b92b2627eb8564a257f5f2a4c857f8748"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente openjpeg2 2.5.3-2.1~deb13u2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/o/openjpeg2/libopenjp2-7_2.5.3-2.1~deb13u2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libopenjp2-7@2.5.3-2.1~deb13u2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libopenjp2-7.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libopenjp2-7",
+      "packageFileName": "libopenjp2-7_2.5.3-2.1~deb13u2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.5.3-2.1~deb13u2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-53",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e25b12fcd1f62185962a81499388fb9c25a7614b9513b6017489275bc7011a51"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente pcre2 10.46-1~deb13u3. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/pcre2/libpcre2-16-0_10.46-1~deb13u3_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libpcre2-16-0@10.46-1~deb13u3?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libpcre2-16-0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libpcre2-16-0",
+      "packageFileName": "libpcre2-16-0_10.46-1~deb13u3_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "10.46-1~deb13u3"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-54",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e226f661d918f04daf38cdbc4806b7ed7d6ef95c7eb0ade692fc350e31970040"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente pcre2 10.46-1~deb13u3. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/pcre2/libpcre2-8-0_10.46-1~deb13u3_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libpcre2-8-0@10.46-1~deb13u3?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libpcre2-8-0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libpcre2-8-0",
+      "packageFileName": "libpcre2-8-0_10.46-1~deb13u3_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "10.46-1~deb13u3"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-55",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0f8034d1c2547760430c81e8d87e5d6acd533a3493c80cf76dbecd0343b6773c"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libpng1.6 1.6.48-1+deb13u6. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libp/libpng1.6/libpng16-16t64_1.6.48-1+deb13u6_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libpng16-16t64@1.6.48-1%2Bdeb13u6?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libpng16-16t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libpng16-16t64",
+      "packageFileName": "libpng16-16t64_1.6.48-1+deb13u6_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.6.48-1+deb13u6"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-56",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "38c43ec79a043d2b2659fed321725049a7e457096a66691cf6eb0d3a1a8f0e85"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente protobuf 3.21.12-11+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/protobuf/libprotobuf32t64_3.21.12-11+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libprotobuf32t64@3.21.12-11%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libprotobuf32t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libprotobuf32t64",
+      "packageFileName": "libprotobuf32t64_3.21.12-11+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.21.12-11+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-57",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b9c134c4b499a41c31799751be1932428fb94a042907619a4b94141207b69ff1"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente pthreadpool 0.0~git20240616.560c60d-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/pthreadpool/libpthreadpool0_0.0~git20240616.560c60d-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libpthreadpool0@0.0~git20240616.560c60d-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libpthreadpool0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libpthreadpool0",
+      "packageFileName": "libpthreadpool0_0.0~git20240616.560c60d-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.0~git20240616.560c60d-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-58",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "aa4cdb7e15f5f445ab268160d428518a4daf2a086ee3e6ea30f6082785236dea"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente python3.13 3.13.5-2+deb13u5. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/python3.13/libpython3.13_3.13.5-2+deb13u5_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libpython3.13@3.13.5-2%2Bdeb13u5?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libpython3.13",
+      "packageFileName": "libpython3.13_3.13.5-2+deb13u5_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.13.5-2+deb13u5"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-59",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a4aa6a9a8c77f87bfe545e1d14ec42c001d189ace90e3aa75deec882b39dee49"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente python3.13 3.13.5-2+deb13u5. Ficheros incorporados directamente al núcleo según archivos.tsv, 268.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/python3.13/libpython3.13-minimal_3.13.5-2+deb13u5_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libpython3.13-minimal@3.13.5-2%2Bdeb13u5?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libpython3.13-minimal.txt, licencias/distribucion/libpython3.13-stdlib.txt, licencias/distribucion/libpython3.13.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libpython3.13-minimal",
+      "packageFileName": "libpython3.13-minimal_3.13.5-2+deb13u5_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.13.5-2+deb13u5"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-60",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "db161322a3481d2c0c3b9a3b9a03c3ab0e2b1718f54b88755fb4a3f939165b84"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente python3.13 3.13.5-2+deb13u5. Ficheros incorporados directamente al núcleo según archivos.tsv, 106.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/python3.13/libpython3.13-stdlib_3.13.5-2+deb13u5_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libpython3.13-stdlib@3.13.5-2%2Bdeb13u5?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libpython3.13-stdlib",
+      "packageFileName": "libpython3.13-stdlib_3.13.5-2+deb13u5_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.13.5-2+deb13u5"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-61",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7e60f353da5c7eaf11c8a67a9a3bac201a928489d39ca41515952b7eaacb82bf"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente qtbase-opensource-src 5.15.15+dfsg-6+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/q/qtbase-opensource-src/libqt5core5t64_5.15.15+dfsg-6+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libqt5core5t64@5.15.15%2Bdfsg-6%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libqt5core5t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libqt5core5t64",
+      "packageFileName": "libqt5core5t64_5.15.15+dfsg-6+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "5.15.15+dfsg-6+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-62",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "409a15e45c2b43b7531e5af5102639daadc299e8255dc57d2d6d04c4bcad418e"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente qtbase-opensource-src 5.15.15+dfsg-6+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/q/qtbase-opensource-src/libqt5dbus5t64_5.15.15+dfsg-6+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libqt5dbus5t64@5.15.15%2Bdfsg-6%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libqt5dbus5t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libqt5dbus5t64",
+      "packageFileName": "libqt5dbus5t64_5.15.15+dfsg-6+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "5.15.15+dfsg-6+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-63",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c23769130c0137f8f58badc1f6a85f02d092fff38dae67f149328db8a51e4ba9"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente qtbase-opensource-src 5.15.15+dfsg-6+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 3.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/q/qtbase-opensource-src/libqt5gui5t64_5.15.15+dfsg-6+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libqt5gui5t64@5.15.15%2Bdfsg-6%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libqt5gui5t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libqt5gui5t64",
+      "packageFileName": "libqt5gui5t64_5.15.15+dfsg-6+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "5.15.15+dfsg-6+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-64",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f7e45b68882fd969e4a1fd387d5d1239905915948820fe044ff96033808f76e9"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente qtbase-opensource-src 5.15.15+dfsg-6+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/q/qtbase-opensource-src/libqt5widgets5t64_5.15.15+dfsg-6+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libqt5widgets5t64@5.15.15%2Bdfsg-6%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libqt5widgets5t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libqt5widgets5t64",
+      "packageFileName": "libqt5widgets5t64_5.15.15+dfsg-6+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "5.15.15+dfsg-6+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-65",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "60ee4b595c2304531ff280f9c6f2d4a4371fa23878ba9504d0a15d3271307961"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libraw 0.21.4-2+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libr/libraw/libraw23t64_0.21.4-2+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libraw23t64@0.21.4-2%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libraw23t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libraw23t64",
+      "packageFileName": "libraw23t64_0.21.4-2+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.21.4-2+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-66",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "128136b987e90b41d1ace03348fcf42fbfb9fec8bb9294332b13eaeadfec4062"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente re2 20240702-3. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/r/re2/libre2-11_20240702-3+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libre2-11@20240702-3%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libre2-11.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libre2-11",
+      "packageFileName": "libre2-11_20240702-3+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "20240702-3+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-67",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "51934833d909588f7761fd84362114e90d8d2d38af57edf5df5c4a705e037547"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libwebp 1.5.0-0.1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libw/libwebp/libsharpyuv0_1.5.0-0.1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libsharpyuv0@1.5.0-0.1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libsharpyuv0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libsharpyuv0",
+      "packageFileName": "libsharpyuv0_1.5.0-0.1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.5.0-0.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-68",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "03038b3002e6f44322554e335d60d8ff87acfcf2e21c904b6866610a9913ee00"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libsm 2:1.2.6-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libs/libsm/libsm6_1.2.6-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libsm6@2%3A1.2.6-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libsm6.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libsm6",
+      "packageFileName": "libsm6_1.2.6-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2:1.2.6-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-69",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9ff9d97bb7ce3aee7f6e6ec3a785cdbe237454a7b9fd84728121bc4ef2bebebe"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libsodium 1.0.18-1+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libs/libsodium/libsodium23_1.0.18-1+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libsodium23@1.0.18-1%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libsodium23.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libsodium23",
+      "packageFileName": "libsodium23_1.0.18-1+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.0.18-1+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-70",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0a459adaffd901109f7811ab65f58e7a957b4907d05539cf3d1184efdcde0468"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente sqlite3 3.46.1-7+deb13u2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/s/sqlite3/libsqlite3-0_3.46.1-7+deb13u2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libsqlite3-0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libsqlite3-0",
+      "packageFileName": "libsqlite3-0_3.46.1-7+deb13u2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.46.1-7+deb13u2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-71",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "52ffcd5422192b8b351012cda12825e64eac316041cae498a3f7ece5687ef557"
+        }
+      ],
+      "comment": "Debian 13, trixie-security. Paquete fuente openssl 3.5.10-1~deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 0.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian-security/pool/updates/main/o/openssl/libssl-dev_3.5.10-1~deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libssl-dev@3.5.10-1~deb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libssl-dev.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libssl-dev",
+      "packageFileName": "libssl-dev_3.5.10-1~deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.5.10-1~deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-72",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0637cf06d62cb22ef7b285b2e9b43a2ad6c27efcd6cc477e4b17115ded573031"
+        }
+      ],
+      "comment": "Debian 13, trixie-security. Paquete fuente openssl 3.5.10-1~deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian-security/pool/updates/main/o/openssl/libssl3t64_3.5.10-1~deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libssl3t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libssl3t64",
+      "packageFileName": "libssl3t64_3.5.10-1~deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "3.5.10-1~deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-73",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ab1fa05837aa7a92aae748fd07a18a35f7d18bb4a71c4724fe2bbf0e32089de0"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente gcc-14 14.2.0-19. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/gcc-14/libstdc++6_14.2.0-19_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libstdc++6",
+      "packageFileName": "libstdc++6_14.2.0-19_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "14.2.0-19"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-74",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ab0d4127b5e46e6f8c015a1db15a62ba9ae274cdefa150083adf90ada0600ea1"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente systemd 257.13-1~deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/s/systemd/libsystemd0_257.13-1~deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libsystemd0@257.13-1~deb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libsystemd0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libsystemd0",
+      "packageFileName": "libsystemd0_257.13-1~deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "257.13-1~deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-75",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3261b2b3e1d6f5207512b93f531ef4b531f4160890b8e5cf4e65b989f6ba3ceb"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente tesseract 5.5.0-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 0.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/t/tesseract/libtesseract5_5.5.0-1+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libtesseract5@5.5.0-1%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libtesseract5.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libtesseract5",
+      "packageFileName": "libtesseract5_5.5.0-1+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "5.5.0-1+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-76",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6bb2038f36817ae1ee6d33df03917b21835dcc2e0f3e3e80a71390e83c171173"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente tiff 4.7.0-3+deb13u3. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/t/tiff/libtiff6_4.7.0-3+deb13u3_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libtiff6@4.7.0-3%2Bdeb13u3?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libtiff6.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libtiff6",
+      "packageFileName": "libtiff6_4.7.0-3+deb13u3_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "4.7.0-3+deb13u3"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-77",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c1bf4c4c3ff48c57fabf93307dfb56996b60cfa33927afc4158b5db36fb2721e"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente util-linux 2.41.5-0+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/u/util-linux/libuuid1_2.41.5-0+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libuuid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libuuid1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libuuid1",
+      "packageFileName": "libuuid1_2.41.5-0+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2.41.5-0+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-78",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c749744b04abdd1426b0c7718e516362c03a557c5151662092d6d4f2cef6e7c1"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libwebp 1.5.0-0.1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libw/libwebp/libwebp7_1.5.0-0.1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libwebp7@1.5.0-0.1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libwebp7.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libwebp7",
+      "packageFileName": "libwebp7_1.5.0-0.1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.5.0-0.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-79",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b6e4aba184b2c3f7ce88b3e49557fe0c38c909df54528ebe5e167ad651f0f593"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libwebp 1.5.0-0.1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libw/libwebp/libwebpdemux2_1.5.0-0.1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libwebpdemux2@1.5.0-0.1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libwebpdemux2.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libwebpdemux2",
+      "packageFileName": "libwebpdemux2_1.5.0-0.1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.5.0-0.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-80",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8bc86d509406ad496b6414c7068b3dadc0f8c502027973cbf1765c7bb54fabdf"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libwebp 1.5.0-0.1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libw/libwebp/libwebpmux3_1.5.0-0.1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libwebpmux3@1.5.0-0.1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libwebpmux3.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libwebpmux3",
+      "packageFileName": "libwebpmux3_1.5.0-0.1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.5.0-0.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-81",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b5a3fd3bf8c8fd0364bfb9bea00dcba7fc301229bd02dded084632d31f5b0fb3"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libx11 2:1.8.12-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libx11/libx11-6_1.8.12-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libx11-6@2%3A1.8.12-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libx11-6.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libx11-6",
+      "packageFileName": "libx11-6_1.8.12-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2:1.8.12-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-82",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e05f94d21a932fba5b09b9b13d99df776b155d3bc792c0e294451df9ffe1ba25"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libx11 2:1.8.12-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libx11/libx11-xcb1_1.8.12-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libx11-xcb1@2%3A1.8.12-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libx11-xcb1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libx11-xcb1",
+      "packageFileName": "libx11-xcb1_1.8.12-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "2:1.8.12-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-83",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "689a9f0e0ba3e2c65431f864871e303ee904de69dd28abfc462663fae030227f"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxau 1:1.0.11-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxau/libxau6_1.0.11-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxau6@1%3A1.0.11-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxau6.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxau6",
+      "packageFileName": "libxau6_1.0.11-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1:1.0.11-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-84",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "28f04c7fa76939bbc03fbaa1191dc58200c0c894d48ac6105a7039ba4d223b4a"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente xcb-util-wm 0.4.2-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/x/xcb-util-wm/libxcb-icccm4_0.4.2-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-icccm4@0.4.2-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-icccm4.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-icccm4",
+      "packageFileName": "libxcb-icccm4_0.4.2-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.4.2-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-85",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "81e2654e1b1da5cff9ea2bf46970a46eb5c81f1e35b1356691705e8cd6ab3ed6"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente xcb-util-image 0.4.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/x/xcb-util-image/libxcb-image0_0.4.0-2+b2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-image0@0.4.0-2%2Bb2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-image0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-image0",
+      "packageFileName": "libxcb-image0_0.4.0-2+b2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.4.0-2+b2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-86",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6989138382e5b9966aa731db68f851858c1d40cf8c98d7e5d7952c9e5a09d710"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente xcb-util-keysyms 0.4.1-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/x/xcb-util-keysyms/libxcb-keysyms1_0.4.1-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-keysyms1@0.4.1-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-keysyms1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-keysyms1",
+      "packageFileName": "libxcb-keysyms1_0.4.1-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.4.1-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-87",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f5d9fe5fdf797918f81f0abf6cfd4270bd54659540cddb4da709ab7154523214"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxcb 1.17.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-randr0_1.17.0-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-randr0@1.17.0-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-randr0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-randr0",
+      "packageFileName": "libxcb-randr0_1.17.0-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-88",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9bdd6247e45cea5047e4da883dabf168366474fb1b00a37bb194359ca1f975ab"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente xcb-util-renderutil 0.3.10-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/x/xcb-util-renderutil/libxcb-render-util0_0.3.10-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-render-util0@0.3.10-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-render-util0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-render-util0",
+      "packageFileName": "libxcb-render-util0_0.3.10-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.3.10-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-89",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7f6e36978e0f70a590fbad4042a692c70b50ca7cbcdc53fa7e9d9ab87933acc6"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxcb 1.17.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-render0_1.17.0-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-render0@1.17.0-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-render0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-render0",
+      "packageFileName": "libxcb-render0_1.17.0-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-90",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "eb94a643d66714929053e78ff8f38a90ce8af4ed854e3cbca0b14f8bbccc7bfc"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxcb 1.17.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-shape0_1.17.0-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-shape0@1.17.0-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-shape0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-shape0",
+      "packageFileName": "libxcb-shape0_1.17.0-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-91",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d1777a813f484e89f3dcaadd1d5f2b1a13e9313b6bf70eded16d8ce743208fef"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxcb 1.17.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-shm0_1.17.0-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-shm0@1.17.0-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-shm0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-shm0",
+      "packageFileName": "libxcb-shm0_1.17.0-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-92",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0ce4770ed1505be9ddc6473045e4662d062aff2f3077ee684265f01cfb543559"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxcb 1.17.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-sync1_1.17.0-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-sync1@1.17.0-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-sync1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-sync1",
+      "packageFileName": "libxcb-sync1_1.17.0-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-93",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c242371fdfc806aa5599290150c6008a723c9b0fdb34ac6688f1a4083682172a"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente xcb-util 0.4.1-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/x/xcb-util/libxcb-util1_0.4.1-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-util1@0.4.1-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-util1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-util1",
+      "packageFileName": "libxcb-util1_0.4.1-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.4.1-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-94",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f9c1aafc18bf9e4662e34bbaf3bb00f1f4e8c2fc1dd786fdfb6cb9cb6c64fae7"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxcb 1.17.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-xfixes0_1.17.0-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-xfixes0@1.17.0-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-xfixes0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-xfixes0",
+      "packageFileName": "libxcb-xfixes0_1.17.0-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-95",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0dc42702688c447855906f3a070de6a4cae8fb8fc3c817c085184975e5976e99"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxcb 1.17.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-xinerama0_1.17.0-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-xinerama0@1.17.0-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-xinerama0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-xinerama0",
+      "packageFileName": "libxcb-xinerama0_1.17.0-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-96",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "10f588b006a5a1a527c9971f4e9712d9aac12b98acd5d65c3f7b53a10ac36198"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxcb 1.17.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-xinput0_1.17.0-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-xinput0@1.17.0-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-xinput0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-xinput0",
+      "packageFileName": "libxcb-xinput0_1.17.0-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-97",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a46b8d860fbff32c8021dac6036d83859c24ad8700cd1b977cda116d37a2dd35"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxcb 1.17.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb-xkb1_1.17.0-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb-xkb1@1.17.0-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb-xkb1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb-xkb1",
+      "packageFileName": "libxcb-xkb1_1.17.0-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-98",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5c222a72d11b866447da31693254f738430726e3e065a384e82687b2fd2f978b"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxcb 1.17.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxcb/libxcb1_1.17.0-2+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxcb1@1.17.0-2%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxcb1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxcb1",
+      "packageFileName": "libxcb1_1.17.0-2+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.17.0-2+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-99",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0740dc760916b2008b45417a42a8fd7dd5de370fb57d31373f15034cda8acf0b"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxdmcp 1:1.1.5-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxdmcp/libxdmcp6_1.1.5-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxdmcp6@1%3A1.1.5-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxdmcp6.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxdmcp6",
+      "packageFileName": "libxdmcp6_1.1.5-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1:1.1.5-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-100",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b5cff6287d0d90b66224edfb7208709c5d35511215d87d2836919e4f7d367653"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxkbcommon 1.7.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxkbcommon/libxkbcommon-x11-0_1.7.0-2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxkbcommon-x11-0@1.7.0-2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxkbcommon-x11-0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxkbcommon-x11-0",
+      "packageFileName": "libxkbcommon-x11-0_1.7.0-2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.7.0-2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-101",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f75ee544f55acc6a271debfab3ea4ae0458afc89d81cfe1a71137e07d4895b86"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxkbcommon 1.7.0-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxkbcommon/libxkbcommon0_1.7.0-2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxkbcommon0@1.7.0-2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxkbcommon0.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxkbcommon0",
+      "packageFileName": "libxkbcommon0_1.7.0-2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.7.0-2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-102",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "da884404596e1c64482d7063bd866f7defd7ba06bac39c4ed4c7e7b4e3ae6b4d"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente xnnpack 0.0~git20241108.4ea82e5-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/x/xnnpack/libxnnpack0.20241108_0.0~git20241108.4ea82e5-2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxnnpack0.20241108@0.0~git20241108.4ea82e5-2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxnnpack0.20241108.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxnnpack0.20241108",
+      "packageFileName": "libxnnpack0.20241108_0.0~git20241108.4ea82e5-2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.0~git20241108.4ea82e5-2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-103",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9d042dfd5e613be1e02e6ddd0c5c4adef19c5eb08f6db838c2eba672c496dca4"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente libxrender 1:0.9.12-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/libx/libxrender/libxrender1_0.9.12-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libxrender1@1%3A0.9.12-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libxrender1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libxrender1",
+      "packageFileName": "libxrender1_0.9.12-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1:0.9.12-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-104",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9772d577f18473c0bed698e2d68dc4ae98668c3fe38cfb70598b6fab181df26f"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente zbar 0.23.93-8. Ficheros incorporados directamente al núcleo según archivos.tsv, 0.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/z/zbar/libzbar0t64_0.23.93-8_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libzbar0t64@0.23.93-8?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libzbar0t64.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libzbar0t64",
+      "packageFileName": "libzbar0t64_0.23.93-8_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "0.23.93-8"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-105",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "23a6f8a774d5dceda5f759b4ecdcdd652dfbefbf8271912e6a7ab0ee3250dc75"
+        }
+      ],
+      "comment": "Debian 13, trixie-security. Paquete fuente libzstd 1.5.7+dfsg-1+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libzstd1@1.5.7%2Bdfsg-1%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libzstd1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libzstd1",
+      "packageFileName": "libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.5.7+dfsg-1+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-106",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "eacb51b412e4621e4b6d631a479f6f0589522416e494d8da0e680f1863b5cb44"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente numpy 1:2.2.4+ds-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 160.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/n/numpy/python3-numpy_2.2.4+ds-1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/python3-numpy@1%3A2.2.4%2Bds-1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/python3-numpy.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "python3-numpy",
+      "packageFileName": "python3-numpy_2.2.4+ds-1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1:2.2.4+ds-1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-107",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "df0b2a77d6e4486a656dfadc89ab9d0a8a77bc4cc7242b26fba7217dc9b02870"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente pillow 11.1.0-5+deb13u4. Ficheros incorporados directamente al núcleo según archivos.tsv, 36.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/pillow/python3-pil_11.1.0-5+deb13u4_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/python3-pil@11.1.0-5%2Bdeb13u4?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/python3-pil.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "python3-pil",
+      "packageFileName": "python3-pil_11.1.0-5+deb13u4_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "11.1.0-5+deb13u4"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-108",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d93b3f57a17f2e9564e80bac3eadd897d38ad039a3f9cdfa55e51ee9ffd28a57"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente pyqt5 5.15.11+dfsg-2. Ficheros incorporados directamente al núcleo según archivos.tsv, 4.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/pyqt5/python3-pyqt5_5.15.11+dfsg-2_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/python3-pyqt5@5.15.11%2Bdfsg-2?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/python3-pyqt5.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "python3-pyqt5",
+      "packageFileName": "python3-pyqt5_5.15.11+dfsg-2_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "5.15.11+dfsg-2"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-109",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bd154411bd7bfd0c93352503f543f7636b157bf3d5c0e12c583709b497d2819a"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente pyqt5-sip 12.17.0-1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/pyqt5-sip/python3-pyqt5.sip_12.17.0-1+b1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/python3-pyqt5.sip@12.17.0-1%2Bb1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/python3-pyqt5.sip.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "python3-pyqt5.sip",
+      "packageFileName": "python3-pyqt5.sip_12.17.0-1+b1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "12.17.0-1+b1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-110",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8c27c342230503b73dfde629642c3b352e87b554e06d60cf58772f236a305ceb"
+        }
+      ],
+      "comment": "Debian 13, trixie. Paquete fuente zlib 1:1.3.dfsg+really1.3.1-1+deb13u1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1%2Bdeb13u1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/zlib1g.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "zlib1g",
+      "packageFileName": "zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+    },
+    {
+      "SPDXID": "SPDXRef-FFmpeg",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
+        }
+      ],
+      "comment": "Compilación reducida local. Consulte util/ffmpeg.sh y los avisos de FFmpeg.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "FFmpeg",
+      "packageFileName": "ffmpeg-8.1.4.tar.xz",
+      "versionInfo": "8.1.4"
+    },
+    {
+      "SPDXID": "SPDXRef-Codigo-tesseract",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f2fb34ca035b6d087a42875a35a7a5c4155fa9979c6132365b1e5a28ebc3fc11"
+        }
+      ],
+      "comment": "Fuente original de Debian para la compilación local con util/ocr.py.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/t/tesseract/tesseract_5.5.0.orig.tar.gz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "tesseract",
+      "packageFileName": "tesseract_5.5.0.orig.tar.gz",
+      "versionInfo": "5.5.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Codigo-zbar",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "212dfab527894b8bcbcc7cd1d43d63f5604a07473d31a5f02889e372614ebe28"
+        }
+      ],
+      "comment": "Fuente original de Debian para la compilación local con util/ocr.py.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/z/zbar/zbar_0.23.93.orig.tar.gz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "zbar",
+      "packageFileName": "zbar_0.23.93.orig.tar.gz",
+      "versionInfo": "0.23.93"
+    },
+    {
+      "SPDXID": "SPDXRef-ORTHeader",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7783e9664bdb0b1b36145b5c8587dd1bc9a399aa000edf2e3dd03003cafc6882"
+        }
+      ],
+      "comment": "Cabecera de compilación de Microsoft. La biblioteca de ejecución procede de Debian.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.21.0/include/onnxruntime/core/session/onnxruntime_c_api.h",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "ONNX Runtime C API",
+      "packageFileName": "onnxruntime_c_api.h",
+      "versionInfo": "1.21.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a"
+        }
+      ],
+      "comment": "OpenAI. Modelo o vocabulario incluido.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://openaipublic.azureedge.net/clip/bpe_simple_vocab_16e6.txt.gz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "Vocabulario de CLIP",
+      "packageFileName": "bpe.gz",
+      "versionInfo": "16e6"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+        }
+      ],
+      "comment": "Tesseract OCR. Modelo o vocabulario incluido.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "tessdata_fast English",
+      "packageFileName": "eng.traineddata",
+      "versionInfo": "bbef4675"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-3",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0b8e040c9e6e30880075e68225ed333de922a3b2c4153d6f0a1608f9d7e005f3"
+        }
+      ],
+      "comment": "Google. util/pesos.py",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "SigLIP 2 So400m/14 384",
+      "packageFileName": "preciso.onnx",
+      "versionInfo": "siglip2-so400m-patch14-384"
+    },
+    {
+      "SPDXID": "SPDXRef-Pesos-siglip2-so400m-patch14-384",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9f4f4a49f908ef0c979bce8ff5a5c0e88882dc6c5dc4304387cbbd152558e2c2"
+        }
+      ],
+      "comment": "Pesos de partida. No se distribuye el archivo original.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/e8e487298228002f3d8a82e0cd5c8ea9c567f57f/model.safetensors",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "SigLIP 2 So400m/14 384 original",
+      "packageFileName": "model.safetensors",
+      "versionInfo": "siglip2-so400m-patch14-384"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-4",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a9c785daacb64cbd7db71781f1e6b9a2141e48d976a27902d3b483daee9c84ab"
+        }
+      ],
+      "comment": "Meta. util/pesos.py",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "Perception Encoder Core B/16",
+      "packageFileName": "rapido-fichas.f16",
+      "versionInfo": "PE-Core-B16-224"
+    },
+    {
+      "SPDXID": "SPDXRef-Pesos-PE-Core-B16-224",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce"
+        }
+      ],
+      "comment": "Pesos de partida. No se distribuye el archivo original.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/a16450b46fef32363459920c2685a1b4ef13dcd9/PE-Core-B16-224.pt",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "Perception Encoder Core B/16 original",
+      "packageFileName": "PE-Core-B16-224.pt",
+      "versionInfo": "PE-Core-B16-224"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-5",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "626c1288ec12619c5633abe2b44227aa4f061f7daa20e5400ab73b2b0bcde375"
+        }
+      ],
+      "comment": "Meta. util/pesos.py",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "Perception Encoder Core B/16",
+      "packageFileName": "rapido-texto.onnx",
+      "versionInfo": "PE-Core-B16-224"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-6",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "280431c5b809d27697725f93b4be3768b3d1d7b5cf00e6ac0023e9268ec0a0d6"
+        }
+      ],
+      "comment": "Meta. util/pesos.py",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "Perception Encoder Core B/16",
+      "packageFileName": "rapido.onnx",
+      "versionInfo": "PE-Core-B16-224"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-7",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a"
+        }
+      ],
+      "comment": "OpenCV Zoo. Modelo o vocabulario incluido.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec_int8.onnx",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "SFace",
+      "packageFileName": "sface.onnx",
+      "versionInfo": "2021dec int8"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-8",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464"
+        }
+      ],
+      "comment": "Tesseract OCR. Modelo o vocabulario incluido.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/spa.traineddata",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "tessdata_fast español",
+      "packageFileName": "spa.traineddata",
+      "versionInfo": "72e901f1"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-9",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+        }
+      ],
+      "comment": "OpenCV Zoo. Modelo o vocabulario incluido.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "YuNet",
+      "packageFileName": "yunet.onnx",
+      "versionInfo": "2023mar"
+    },
+    {
+      "SPDXID": "SPDXRef-Papirus",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3831a487f813479ad3224fdbfb0c7023f23056899bc78c93737f341aa655558e"
+        }
+      ],
+      "comment": "Veintidós iconos sin cambios en terceros/papirus. util/papirus.py los convierte en los trazos de pfsorter/papirus.py.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/p/papirus-icon-theme/papirus-icon-theme_20250501.orig.tar.gz",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "GPL-3.0-only",
+      "name": "Papirus icon theme",
+      "packageFileName": "papirus-icon-theme_20250501.orig.tar.gz",
+      "versionInfo": "20250501"
+    },
+    {
+      "SPDXID": "SPDXRef-Temas-preciso",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4aaa0b220416ea1f5e3bfe0d0c83c47fbd65b5180c41b4f7fdaecea1833486ed"
+        }
+      ],
+      "comment": "Ajustada para este proyecto con imágenes públicas. Véase manual/PROCEDENCIA.md.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "GPL-3.0-or-later",
+      "name": "Capa de temas para el modelo preciso",
+      "packageFileName": "temas-preciso.f16",
+      "versionInfo": "2.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Temas-rapido",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c4ad456975c22e85315d92d6d9d08da8c4601563bb9fcb09ef0e03bb9b6da714"
+        }
+      ],
+      "comment": "Ajustada para este proyecto con imágenes públicas. Véase manual/PROCEDENCIA.md.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "GPL-3.0-or-later",
+      "name": "Capa de temas para el modelo rapido",
+      "packageFileName": "temas-rapido.f16",
+      "versionInfo": "2.0"
+    }
+  ],
+  "relationships": [
+    {
+      "relatedSpdxElement": "SPDXRef-PenguinFrameSorter",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
+      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
+      "relatedSpdxElement": "SPDXRef-Debian-1",
+      "relationshipType": "OTHER",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-2",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-3",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-4",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-5",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-6",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-7",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-8",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-9",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
+      "relatedSpdxElement": "SPDXRef-Debian-10",
+      "relationshipType": "OTHER",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
+      "relatedSpdxElement": "SPDXRef-Debian-11",
+      "relationshipType": "OTHER",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-12",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-13",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-14",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-15",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-16",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-17",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-18",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-19",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-20",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-21",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-22",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
+      "relatedSpdxElement": "SPDXRef-Debian-23",
+      "relationshipType": "OTHER",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-24",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-25",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-26",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-27",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-28",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-29",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-30",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-31",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-32",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-33",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-34",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-35",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-36",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-37",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-38",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-39",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-40",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-41",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-42",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-43",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-44",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-45",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-46",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-47",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-48",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-49",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-50",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-51",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-52",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-53",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-54",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-55",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-56",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-57",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-58",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-59",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-60",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-61",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-62",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-63",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-64",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-65",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-66",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-67",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-68",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-69",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-70",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
+      "relatedSpdxElement": "SPDXRef-Debian-71",
+      "relationshipType": "OTHER",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-72",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-73",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-74",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
+      "relatedSpdxElement": "SPDXRef-Debian-75",
+      "relationshipType": "OTHER",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-76",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-77",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-78",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-79",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-80",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-81",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-82",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-83",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-84",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-85",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-86",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-87",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-88",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-89",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-90",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-91",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-92",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-93",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-94",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-95",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-96",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-97",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-98",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-99",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-100",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-101",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-102",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-103",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
+      "relatedSpdxElement": "SPDXRef-Debian-104",
+      "relationshipType": "OTHER",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-105",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-106",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-107",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-108",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-109",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-110",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-FFmpeg",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Codigo-tesseract",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Codigo-zbar",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-ORTHeader",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Datos-1",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Datos-2",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Datos-3",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Pesos-siglip2-so400m-patch14-384",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-Datos-3"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Datos-4",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Pesos-PE-Core-B16-224",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-Datos-4"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Datos-5",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Pesos-PE-Core-B16-224",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-Datos-5"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Datos-6",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Pesos-PE-Core-B16-224",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-Datos-6"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Datos-7",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Datos-8",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Datos-9",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Papirus",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Temas-preciso",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Temas-rapido",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    }
+  ],
+  "spdxVersion": "SPDX-2.3"
+}

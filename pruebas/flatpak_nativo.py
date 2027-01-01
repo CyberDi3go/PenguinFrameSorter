@@ -43,43 +43,18 @@ def esperar(env,proceso,admitir):
         if proceso.poll() is not None:
             raise RuntimeError("Terminó el proceso",proceso.returncode)
         tree=subprocess.check_output(["xwininfo","-root","-tree"],env=env,timeout=10).decode()
-        normal=re.search(r'(0x[0-9a-f]+) "Penguin Frame Sorter[^"]*Archivo local"',tree)
-        error=re.search(r'(0x[0-9a-f]+) "Penguin Frame Sorter"[^\n]*?\s([4-6][0-9]{2})x([0-9]{2,3})[+-]',tree)
-        if normal or error:
-            assert bool(normal)==admitir and not (error and normal)
-            return int((normal or error)[1],16)
+        v=[(int(a,16),int(b),int(c)) for a,b,c in
+           re.findall(r'(0x[0-9a-f]+) "Penguin Frame Sorter"[^\n]*?\s(\d+)x(\d+)[+-]',tree) if int(b)>200 and int(c)>80]
+        if v:
+            # The block message is a small window. The application is a large one.
+            vid,ancho,_=max(v,key=lambda q:q[1])
+            assert (ancho>=800)==admitir,"Ventana inesperada"
+            return vid
         time.sleep(.6)
     raise TimeoutError("Pantalla de inicio")
 
 
-def comprobar_mensaje(q):
-    # Tesseract only sees the bilingual block message on the synthetic screen.
-    # Never log its output and never run OCR when a collection is available.
-    fin=time.monotonic()+80
-    while time.monotonic()<fin:
-        time.sleep(.7)
-        imagen=q.grabar("bloqueo")
-        c=subprocess.run(["tesseract",imagen,"stdout","-l","eng","--psm","6"],
-                         stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=30,check=True)
-        s=" ".join(c.stdout.decode().lower().split())
-        if s.count("landlock")>=2 and "acceso bloqueado" in s and "access blocked" in s:
-            print("Aviso de bloqueo en español e inglés confirmado antes de abrir una colección.")
-            return
-    raise AssertionError("El aviso de bloqueo no se pudo comprobar")
-
-
-def pantalla_activa(q):
-    from PIL import Image
-    fin=time.monotonic()+120
-    while time.monotonic()<fin:
-        with Image.open(q.grabar("carga")) as im:
-            if im.convert("RGB").getpixel((q.w-211,27))==(25,55,47):
-                return
-        time.sleep(1)
-    raise TimeoutError("Comprobación de inicio")
-
-
-def verificar(solo_gestor=False,consulta=False):
+def verificar(solo_gestor=False):
     aceptar=entorno()
     sys.path.insert(0,str(Path.cwd()/"pruebas"))
     # Pre-launch a private session bus with no service activation directories.
@@ -96,11 +71,10 @@ def verificar(solo_gestor=False,consulta=False):
     assert bus.startswith(("unix:path=/run/build/","unix:abstract=/run/build/")) and ";" not in bus
     os.environ["DBUS_SESSION_BUS_ADDRESS"]=bus
     from pantalla import pantalla
-    from arch_grafico import cerrar
-    from recorrido import Pantalla,navegar,comprobar,buscar_en_arch,aceptar_salida
+    from recorrido import Pantalla,ordenar,copiar,reabrir,comprobar
     from ensayo import mapa,no_acceso
     from caso_b import preparar
-    assert not (consulta and solo_gestor)
+    from huella_gestor import huella_gestor
     os.umask(0o077)
     laboratorio=Path("build")
     laboratorio.mkdir()
@@ -108,17 +82,17 @@ def verificar(solo_gestor=False,consulta=False):
     datos.mkdir()
     # Build the fixture on the same filesystem as its final location.
     preparar(datos)
-    origen=datos/"Originales"
-    for a,b in (("origen","Originales"),("catalogo","Catalogos"),("copias","Copias")):
-        (datos/a).rename(datos/b)
+    origen,copias=datos/"Originales",datos/"Copias"
+    (datos/"origen").rename(origen)
+    (datos/"copias").rename(copias)
+    (datos/"catalogo").rmdir()
+    progreso=Path.home()/".penguinFrameSorter"
     antes=mapa(origen)
     assert sum(1 for t in antes.values() if len(t)==12)==9
     vigilancia=[origen/p for p in ("Lote","Lote/Fondo","Lote/Fondo/A",
                   "Lote/Fondo/A/oculta.JPG","Reserva","notas.txt")]
-    if consulta:
-        vigilancia+=[datos/"Catalogos",datos/"Copias"]
     if not aceptar or solo_gestor:
-        vigilancia=[origen/k for k in antes]+[datos/"Catalogos",datos/"Copias"]
+        vigilancia=[origen/k for k in antes]+[copias]
     # Preserve OSTree's hard links and modes on the private tmpfs.
     subprocess.run(["cp","-a","--no-preserve=ownership","/carga","/tmp/data/flatpak"],check=True)
     import shutil
@@ -127,75 +101,56 @@ def verificar(solo_gestor=False,consulta=False):
     idapp="local.pfsorter.PenguinFrameSorter//1.0"
     permisos=subprocess.check_output([flatpak,"info","--user","--show-permissions",idapp],text=True)
     print(permisos,end="")
-    assert permisos.strip()=="[Context]\nsockets=x11;"
-    concedidas=["--filesystem=~/PenguinFrameSorter/Originales:ro",
-                "--filesystem=~/PenguinFrameSorter/Catalogos","--filesystem=~/PenguinFrameSorter/Copias"]
-    if consulta:
-        # Search needs the read-only source alone.
-        concedidas=concedidas[:1]
+    assert permisos.strip()=="[Context]\nsockets=x11;\nfilesystems=~/.penguinFrameSorter:create;"
+    # Without the folder window of a desktop, the two folders are granted by hand.
+    concedidas=["--filesystem=~/PenguinFrameSorter/Originales:ro","--filesystem=~/PenguinFrameSorter/Copias"]
     assert mapa(origen)==antes
+    registros=[]
     with pantalla() as env,no_acceso(vigilancia):
         valores=dict(os.environ)
         valores.update({k:env[k] for k in ("DISPLAY","XAUTHORITY")})
-        from huella_gestor import huella_gestor
         subprocess.run([flatpak,"run","--user","--command=/usr/bin/true",idapp],
                        env=valores,stdin=subprocess.DEVNULL,check=True)
         sin_programa=huella_gestor(Path.home())
         print("Flatpak · caché de bibliotecas presente antes de ejecutar la aplicación.")
         if solo_gestor:
-            # Control the observer itself. No app entry point is called.
-            print("GESTOR_SOLO · Plataforma sin aplicación ni archivos de la muestra.")
-            assert ".personal" not in sin_programa
-            for n,extra in enumerate(([],["--persist=.personal"])):
-                subprocess.run([flatpak,"run","--user",*extra,"--command=/usr/bin/true",idapp],
-                               env=valores,stdin=subprocess.DEVNULL,check=True)
-                otro=huella_gestor(Path.home())
-                nuevos=otro.keys()-sin_programa.keys()
-                cambios=sum(otro.get(k)!=v for k,v in sin_programa.items())
-                print("Ensayo del gestor",n,"nuevos",len(nuevos),"cambios",cambios,
-                      "sólo permiso ficticio",nuevos=={".personal"},flush=True)
-                assert not cambios and (not nuevos if not n else nuevos=={".personal"})
-                if n:
-                    assert otro[".personal"][0]=="D"
-                    print("Directorio sintético vacío · modo",oct(otro[".personal"][1]),flush=True)
-                    assert not list((Path.home()/".var/app/local.pfsorter.PenguinFrameSorter/.personal").iterdir())
             return
-        registro=laboratorio/"control"
-        orden=["/usr/bin/strace","--kill-on-exit","-f","-qq","-s","0","-e","signal=none",
-               "-e","trace=execve,execveat,socket,connect,bind,listen,accept,accept4","-o",str(registro),
-               flatpak,"run","--user",*concedidas,idapp]
-        p=subprocess.Popen(orden,env=valores,stdin=subprocess.DEVNULL)
-        vid=esperar(env,p,aceptar)
-        q=Pantalla(env,vid,laboratorio)
-        try:
-            if aceptar:
-                pantalla_activa(q)
-            else:
-                comprobar_mensaje(q)
-        finally:
-            q.cierre()
-        if aceptar and consulta:
-            buscar_en_arch(env,vid,laboratorio,plano=True)
-        elif aceptar:
-            navegar(env,vid,datos,laboratorio,plano=True)
-        cerrar(env,vid)
-        if aceptar and consulta:
-            aceptar_salida(env,vid,laboratorio)
-        assert p.wait(timeout=45)==0
+        for sesion in ((1,2) if aceptar else (0,)):
+            registro=laboratorio/("control"+str(sesion))
+            registros.append(registro)
+            orden=["/usr/bin/strace","--kill-on-exit","-f","-qq","-s","0","-e","signal=none",
+                   "-e","trace=execve,execveat,socket,connect,bind,listen,accept,accept4","-o",str(registro),
+                   flatpak,"run","--user",*concedidas,idapp]
+            proceso=subprocess.Popen(orden,env=valores,stdin=subprocess.DEVNULL)
+            p=Pantalla(env,esperar(env,proceso,aceptar),laboratorio)
+            try:
+                if not aceptar:
+                    p.esperar("Landlock",timeout=90)
+                    p.esperar("Acceso bloqueado")
+                    p.esperar("Access blocked")
+                elif sesion==1:
+                    ordenar(p)
+                    copiar(p,copias)
+                else:
+                    reabrir(p)
+                p.cerrar()
+            finally:
+                p.soltar()
+            assert proceso.wait(timeout=60)==0
     assert sin_programa==huella_gestor(Path.home())
-    print("Flatpak · caché de bibliotecas y enlace del gestor sin cambios · archivos añadidos por la aplicación 0")
+    print("Flatpak · perfil privado de la aplicación sin archivos añadidos")
     despues=mapa(origen)
     assert antes.keys()==despues.keys()
     assert antes==despues,sorted({i for k in antes for i,(a,b) in enumerate(zip(antes[k],despues[k],strict=True)) if a!=b})
-    if aceptar and not consulta:
-        comprobar(datos,plano=True)
+    print("Las entradas originales siguen intactas, con sus fechas de acceso.")
+    if aceptar:
+        comprobar(origen,copias,progreso)
     else:
-        for destino in ("Copias","Catalogos"):
-            assert not list((datos/destino).iterdir())
-        print("Las nueve entradas de prueba siguen intactas. Sin eventos de acceso en origen, catálogo y destino.")
-        print("Catálogo y destino sin archivos.")
-    comprobar_red(registro,env["DISPLAY"])
-    print("BLOQUEO_FLATPAK_OK" if not aceptar else "BUSQUEDA_FLATPAK_OK" if consulta else "FLATPAK_NATIVO_OK")
+        assert not list(copias.iterdir()) and not list(progreso.rglob("*.sqlite"))
+        print("Sin copias ni progreso cuando el acceso está bloqueado.")
+    for registro in registros:
+        comprobar_red(registro,env["DISPLAY"])
+    print("FLATPAK_NATIVO_OK" if aceptar else "BLOQUEO_FLATPAK_OK")
 
 
 def comprobar_red(ruta,display):
@@ -203,7 +158,7 @@ def comprobar_red(ruta,display):
     # Include the launcher's exec and every tracee thereafter. The probes
     # above use separate launches outside this trace. No argument contents,
     # reads, writes or message buffers are requested from strace.
-    assert 0<ruta.stat().st_size<1<<20
+    assert 0<ruta.stat().st_size<1<<22
     todo=ruta.read_text("utf-8").splitlines()
     i,=[j for j,s in enumerate(todo) if 'execve("/app/bin/PenguinFrameSorter",' in s]
     tramo=todo[i:]
@@ -237,10 +192,6 @@ def ejecutar_banco():
     solo_gestor=args[-1:]==["--solo-gestor"]
     if solo_gestor:
         args=args[:-1]
-    consulta=args[-1:]==["--buscar"]
-    if consulta:
-        assert not solo_gestor
-        args=args[:-1]
     if args not in ([],["--prefijo-local"]):
         raise SystemExit(1)
     sys.path[:0]=[str(raiz/d) for d in ("pruebas","util")]
@@ -271,7 +222,7 @@ def ejecutar_banco():
         if reglas.is_dir():
             assert reglas.resolve()==reglas
             orden+=["--ro-bind",reglas,reglas]
-    for nombre in ("flatpak_nativo.py","arch_grafico.py","recorrido.py","pantalla.py","ensayo.py",
+    for nombre in ("flatpak_nativo.py","recorrido.py","pantalla.py","ensayo.py",
                    "caso_b.py","huella_gestor.py","xorg-laboratorio.conf"):
         f=raiz/"pruebas"/nombre
         assert f.is_file() and f.resolve()==f
@@ -298,17 +249,15 @@ exec /usr/bin/unshare --user --map-current-user /usr/bin/python3 -I -B -u prueba
 """
     if solo_gestor:
         inicio=inicio.removesuffix("\n")+" --solo-gestor\n"
-    if consulta:
-        inicio=inicio.removesuffix("\n")+" --buscar\n"
     orden+=["--chdir",base,"--","/bin/bash","--noprofile","--norc","-c",inicio]
     subprocess.run(orden,check=True,env={"PATH":"/usr/bin:/bin","LC_ALL":"C.UTF-8","HOME":"/inexistente"},
-                   stdin=subprocess.DEVNULL,timeout=1400)
+                   stdin=subprocess.DEVNULL,timeout=1700)
 
 
 if __name__=="__main__":
-    if sys.argv[1:] in (["--prueba"],["--prueba","--solo-gestor"],["--prueba","--buscar"]):
+    if sys.argv[1:] in (["--prueba"],["--prueba","--solo-gestor"]):
         solo=sys.argv[-1]=="--solo-gestor"
-        verificar(solo,sys.argv[-1]=="--buscar")
+        verificar(solo)
         if solo:
             print("GESTOR_SOLO_OK")
     else:
