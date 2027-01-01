@@ -46,6 +46,10 @@ CASOS=(
  (0,0,"ordéname todas las fotos",dict(orden="ver",busca="fotos"),dict(orden="copiar",fotos="todas")),
  (0,0,"ordenadores",dict(orden="ver",busca="ordenadores"),dict(orden="ver",fotos="todas",busca="ordenadores")),
  (0,0,"fotos de mi mesa ordenada",dict(orden="ver",busca="mesa ordenada"),dict(orden="ver",fotos="todas",busca="mesa ordenada")),
+ # Lo que la red suelta de la petición vuelve, si es algo que se puede ver.
+ (0,0,"memes de gatos",dict(orden="ver",busca="gatos",tipo="video"),dict(orden="ver",fotos="todas",busca="memes de gatos")),
+ (0,0,"facturas de 2023",dict(orden="ver",desde="2023-01-01",hasta="2023-12-31"),dict(orden="ver",fotos="todas",busca="facturas",desde="2023-01-01",hasta="2023-12-31")),
+ (0,0,"mete los perros y los gatos en Mascotas",dict(orden="mover",carpeta="Perros",destino="Mascotas"),dict(orden="mover",fotos="todas",busca="perros y los gatos",destino="Mascotas")),
  (30,1,"fotos de este verano",dict(orden="ver"),dict(orden="ver")),
  (30,1,"en qué otras fotos salgo yo aquí",dict(orden="misma_persona"),dict(orden="misma_persona",fotos="elegidas")),
  # Sobre la foto elegida.

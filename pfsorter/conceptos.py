@@ -30,10 +30,10 @@ def indice_mb(disponible,perfil):
     """Cap a growing, in-memory index. Never preallocate or spill to a file."""
     if type(disponible) is int:
         if perfil=="Máxima precisión" and disponible>=12<<30:
-            return 768
+            return 1536
         if perfil in ("Equilibrado","Máxima precisión") and disponible>=8<<30:
-            return 512
-    return 256
+            return 768
+    return 384
 
 # Cada medio usa procesos propios, aislados y con límites de tiempo y memoria.
 # El supervisor deja libre un hilo y ajusta la cifra a la RAM disponible.

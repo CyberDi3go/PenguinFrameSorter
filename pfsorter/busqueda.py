@@ -62,8 +62,8 @@ def comprobar_muestras(res):
     return t,bytes(v)
 
 class Buscador:
-    def __init__(self,motor,frase,indice=256):
-        comprobar(type(indice) is int and indice in (256,512,768),"SELECCION")
+    def __init__(self,motor,frase,indice=384):
+        comprobar(type(indice) is int and indice in (384,768,1536),"SELECCION")
         self.tope_vectores=indice<<20
         comprobar(motor.memoria and motor.opciones["caras"] is False and
                   motor.opciones["ocr"] is False,"SOLO_RAM")

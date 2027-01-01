@@ -317,7 +317,7 @@ def escasez():
             return 0
         def fase(self,*_):
             pass
-        guardar=confirmar=fase
+        guardar=confirmar=anotar_busca=fase
         def resultado(self,g):
             return {}
         def cod(self,x):

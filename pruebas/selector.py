@@ -275,7 +275,7 @@ def resumen_falso():
     categorias=[(1,"Caras y retratos",.68),(12,"Perros",.68),(13,"Loros",.68)]
     return dict(rutas=20,principales=20,adicionales=0,privadas=0,muestra=False,categorias=categorias),dict(
         epoca=1,total=20,portada="",protegidas=0,propias=[],repetidas=0,repetidas_bytes=0,parecidas=0,
-        revisar=dict(dudosas=10,sin_tema=0,fallidas=0),carpetas=[
+        revisar=dict(dudosas=10,sin_tema=0,fallidas=0),repasables=0,carpetas=[
             ficha(7,10,c="animales",hojas=[ficha(2,k=12),ficha(5,10,k=13)]),ficha(3,c="personas",hojas=[ficha(3,k=1)])])
 
 def fotogramas(g,idioma):
@@ -358,13 +358,15 @@ def navegar(idioma):
     owner.encabezar=lambda *a:cabeceras.append(a)
     owner.burbuja=lambda s:None
     owner.hay_segunda=lambda:False
+    olvidos=[]
+    owner.charla=SimpleNamespace(olvidar=lambda:olvidos.append(1),seleccion=lambda:None)
     owner.stack=SimpleNamespace(setCurrentIndex=lambda i:None)
     llamadas=[]
     def peticion(op,**datos):
         assert op=="consulta" and datos["revelar"] is True
         f=datos["filtro"]
         llamadas.append(f)
-        n=15 if f["buscar"] else {"":20,"candidatas":10,"aceptadas":5}[f["estado_tema"]]
+        n=15 if f["buscar"] or f.get("pedidos") else {"":20,"candidatas":10,"aceptadas":5}[f["estado_tema"]]
         return dict(total=n,filas=[dict(privado=False,gid=i,u=i,estado="OK",tipo="video") for i in range(n)])
     owner.peticion=peticion
     g=Galeria(owner)
@@ -396,7 +398,14 @@ def navegar(idioma):
     g.todos.setChecked(True)
     assert not g.accion("etiqueta",1,13) and not g.todos.isChecked()
     g.buscar.returnPressed.emit()
-    assert g.todos.isEnabled() and g.ultimo_filtro["buscar"]=="ejemplo" and g.ultimo_filtro["k"]==0 and g.total==15
+    # Una frase se busca por lo que se ve. Con pinta de archivo, por su nombre.
+    f=g.ultimo_filtro
+    assert g.todos.isEnabled() and not f["buscar"] and [p["frase"] for p in f["pedidos"]]==["ejemplo"] and f["k"]==0 and g.total==15
+    g.buscar.setText("ejemplo.jpg")
+    assert not g.todos.isEnabled()
+    g.buscar.returnPressed.emit()
+    f=g.ultimo_filtro
+    assert g.todos.isEnabled() and f["buscar"]=="ejemplo.jpg" and not f.get("pedidos") and f["k"]==0 and g.total==15
     g.atras()
     assert g.estado=="candidatas" and not g.buscar.text() and g.total==10
     g.atras()
@@ -409,7 +418,8 @@ def navegar(idioma):
     destinos=g.destinos()
     assert {k for k,_ in destinos}=={1,12,13} and len({n for _,n in destinos})==3
     g.descartar_perfil()
-    assert not g.datos and not q.count() and not g.total and not g.todos.isEnabled() and not g.camino
+    # La conversación también se olvida al cambiar de colección.
+    assert olvidos and not g.datos and not q.count() and not g.total and not g.todos.isEnabled() and not g.camino
     print(idioma,"· carpetas, temas, dudosas, búsqueda sin aplicar, atrás y cambio de perfil comprobados")
 
 with tempfile.TemporaryDirectory(dir="/dev/shm") as d:

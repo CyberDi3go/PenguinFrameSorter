@@ -751,6 +751,18 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         r["busca"]=sin_relleno(frase)
         if set(simple(r["busca"]).split())<=_NADA|_RELLENO:
             r["busca"]=""
+    if r["fotos"]=="todas" and r["orden"] in ("ver","contar","mover","apartar","conservar") and not (r["texto"] or r["sin"] or r["persona"]):
+        # «Memes de gatos» no es la carpeta de gatos. Si la red suelta algo que se puede ver, vuelve.
+        faltan=[p for p in sin_atender(frase,r) if concepto(p)[0]]
+        if faltan:
+            resto=sin_nombres(frase,(r["destino"],)) if r["destino"] else frase
+            entera=completar(resto," ".join((r["busca"] or r["carpeta"],*faltan)))
+            entera=" ".join(p for p in entera.split() if not gastadas(simple(p)))
+            if entera:
+                r["busca"],r["carpeta"]=sin_relleno(entera),""
+                igual=carpeta_de(r["busca"],carpetas)
+                if igual and igual!=r["destino"]:
+                    r["carpeta"],r["busca"]=igual,""
     concreta=any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad"))
     if r["orden"] in CON_FOTOS:
         r["fotos"]="elegidas"

@@ -175,7 +175,7 @@ def paso(w):
     f=Filtros(g)
     if en_ingles():
         assert "confianza" not in f.campos
-        assert f.campos["calidad"].itemData(2)=="Borrosa" and f.campos["calidad"].itemText(2)=="Blurry"
+        assert f.campos["calidad"].itemData(3)=="Borrosa" and f.campos["calidad"].itemText(3)=="Blurry"
         contar("FILTRO_BILINGUE_OK")
     f.show()
     QTest.qWait(120)

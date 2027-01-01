@@ -86,7 +86,7 @@ Los dos modelos fallan más al distinguir un juego de una captura de pantalla, y
 
 ### Material de ajuste y de examen
 
-La capa de temas se ajustó con imágenes públicas de licencia abierta. No se usó ninguna foto de usuarios. Las imágenes no se distribuyen con la aplicación ni con el código.
+La capa de temas se ajustó con imágenes públicas de licencia abierta. No se usó ninguna foto de usuarios. Las imágenes no se distribuyen con la aplicación ni con el código. También aprendió de 1.888 versiones estropeadas de esas mismas fotos de ajuste.
 
 | Conjunto | Licencia declarada | Uso |
 |---|---|---|

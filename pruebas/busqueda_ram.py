@@ -25,7 +25,7 @@ def rechazar(codigo,fn,*args):
         return
     raise AssertionError("Faltó un rechazo")
 
-def crear(tamano=256):
+def crear(tamano=384):
     m=SimpleNamespace(memoria=True,opciones={"ocr":False,"caras":False},trabajo=None,
                         avance={"fotogramas":0,"n_foto":0,"n_video":0})
     b=Buscador(m,"test",tamano)
@@ -64,11 +64,11 @@ def negativos():
     par=muestra(-b.consulta)["_bin"]+c
     assert puntuar(par,b.consulta)==(1.,1) and puntuar(par,-b.consulta)==(1.,0)
     # Force both memory limits independently at low cost.
-    for mb in (-1,0,257,1024,True,None,"512",512.0):
+    for mb in (-1,0,385,1024,True,None,"768",768.0):
         rechazar("SELECCION",crear,mb)
-    for gb,esperado in ((7,(256,256,256)),(8,(256,512,512)),(11,(256,512,512)),(12,(256,512,768))):
+    for gb,esperado in ((7,(384,384,384)),(8,(384,768,768)),(11,(384,768,768)),(12,(384,768,1536))):
         assert tuple(indice_mb(gb<<30,p) for p in ("Ahorro","Equilibrado","Máxima precisión"))==esperado
-    assert indice_mb(None,"Máxima precisión")==indice_mb((8<<30)-1,"Equilibrado")==256
+    assert indice_mb(None,"Máxima precisión")==indice_mb((8<<30)-1,"Equilibrado")==384
     anterior=busqueda.FICHAS
     try:
         b.tope_vectores=PASO+64
@@ -89,7 +89,7 @@ def paridad():
     # Test every possible frame count, ties and the short final batch against
     # the single-path scorer. Repeat with the same and a new text direction.
     rng=np.random.default_rng(8149)
-    b=crear(512)
+    b=crear(768)
     for i in range(593):
         n=1+i%18
         m=rng.normal(size=(n,DIM)).astype("f")
@@ -111,7 +111,7 @@ def paridad():
     print("Búsqueda por lotes · 593 fichas con 1 a 18 muestras, 3 consultas y 1.779 instantes coincidentes.")
 
 def escala(n,mixta=False):
-    b=crear(512 if mixta else 256)
+    b=crear(768 if mixta else 384)
     t=time.monotonic()
     v=np.zeros(DIM,dtype="f")
     for i in range(n):
@@ -128,7 +128,7 @@ def escala(n,mixta=False):
     fin=time.monotonic()
     assert b.estado()["repetir"] and len(b.vectores)==n
     if mixta:
-        assert b.estado()["limite"]==512<<20 and b.tam_vectores>256<<20 and b.instante[10]==6
+        assert b.estado()["limite"]==768<<20 and b.tam_vectores>384<<20 and b.instante[10]==6
         assert b.m.avance["fotogramas"]==n*16//10
     assert 0<b.pagina({})["total"]<n
     rechazar("SELECCION",b.pagina,{"ampliar":1})
@@ -156,13 +156,13 @@ def escala(n,mixta=False):
         fin-t,consultas-fin,time.monotonic()-consultas))
     print("Presupuesto aplicado",b.estado()["bytes"],"bytes · RSS máximo",resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,"KiB")
     if mixta:
-        print("BUSQUEDA_MIXTA_OK · 160000 fichas, 7 muestras por vídeo y presupuesto de 512 MiB.")
+        print("BUSQUEDA_MIXTA_OK · 160000 fichas, 7 muestras por vídeo y presupuesto de 768 MiB.")
     else:
         print("BUSQUEDA_RAM_OK · Sin imágenes, lectura, decodificación ni tiempos de inferencia.")
 
 if __name__=="__main__":
     negativos()
     paridad()
-    # Con 1024 valores por muestra caben 131.000 en 256 MiB y 262.000 en 512.
+    # Con 1152 valores por muestra caben 170.000 en 384 MiB y 340.000 en 768.
     escala(120000)
     escala(160000,True)
