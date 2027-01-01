@@ -1,6 +1,5 @@
 """Navegación local sin QFileDialog, portales, historial ni previsualizaciones."""
 from estilo import *
-from base import recinto
 from conceptos import PERFILES,MAX_PROCESOS,indice_mb,tope_procesos
 from explorar import entrada_tema,tema_valido
 from base import ruta_visible
@@ -109,8 +108,7 @@ class Portada(QWidget):
         self.avanzar.setEnabled(False)
         self.falta=etiqueta("","ambar",True)
         self.falta.setAlignment(Qt.AlignCenter)
-        self.solo=QCheckBox(tr("Tengo otra copia de estas fotos") if recinto.FLATPAK
-                            else tr("He elegido material desechable de prueba"))
+        self.solo=QCheckBox(tr("Tengo otra copia de estas fotos"))
         self.solo.toggled.connect(self.validar)
         self.ram=QCheckBox(tr("No guardar nada en el disco"))
         self.ram.setEnabled(False)
@@ -127,7 +125,7 @@ class Portada(QWidget):
         self.avanzadas.setLayout(caja([linea(),
             renglon(tr("Carpeta del progreso"),columna_en(fila((self.trabajo,1),self.elegir_cat),self.aviso_cat)),linea(),
             renglon(self.asegurar,columna_en(self.clave,self.aviso_clave)),linea(),
-            renglon(self.ram,tr("Para una prueba rápida. Al cerrar se pierde todo y no se pueden crear copias."))],espacio=0))
+            renglon(self.ram,tr("Al cerrar se pierde todo y no se pueden crear copias."))],espacio=0))
         self.avanzadas.hide()
         self.desplegar=simbolo(boton("",self.alternar,"plano","avanzadas"),"abajo",tr("Mostrar las opciones avanzadas"))
         self.advertencia=etiqueta("","menor",True)

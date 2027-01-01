@@ -1,5 +1,6 @@
 """Diálogos de simulación, informes privados, personas y categorías."""
 from estilo import *
+from idioma import instante_legible
 from conceptos import ramas_copias
 from galeria import cuantas
 
@@ -395,14 +396,14 @@ class Informe(QDialog):
                 lineas.append(tr("Bytes idénticos y SHA-256 verificado · ")+formato(a["bytes"])+" bytes")
                 nombres={"modo":tr("Permisos (octal)"),"uid":tr("Usuario"),"gid":tr("Grupo"),"atime":tr("Acceso"),
                     "mtime":tr("Modificación"),"ctime":tr("Cambio de estado"),"nacimiento":tr("Creación"),"xattr":tr("Atributos extendidos")}
-                lineas.append(tr("Valores de cada ruta · tiempos Unix en nanosegundos · −1 si la creación no consta"))
+                lineas.append(tr("Valores de cada ruta · horas en UTC"))
                 for k,rotulo in nombres.items():
                     def texto(v):
                         if k=="modo":
                             return oct(v)
                         if k=="xattr":
                             return ", ".join(sorted(mostrar(x) for x in v)) or tr("Ninguno")
-                        return str(v)
+                        return instante_legible(v) if k in ("atime","mtime","ctime","nacimiento") else str(v)
                     lineas.append(rotulo+tr("\nOrigen     ")+texto(a["origen"][k])+tr("\nCopia       ")+texto(a["copia"][k]))
         t.setPlainText("\n\n".join(lineas))
         q.setLayout(caja([t,fila(1,boton(tr("Volver"),q.accept))],margen=18))
@@ -452,6 +453,7 @@ class Personas(QDialog):
         self.filas=[]
         self.nombre=campo(tr("Nombre elegido por ti"))
         self.nombre.setMaxLength(80)
+        self.nombre.setMinimumWidth(200)
         self.n=len(owner.galeria.indices())
         self.lista=QListWidget()
         self.lista.setViewMode(QListWidget.IconMode)

@@ -81,6 +81,15 @@ for lengua,esperada in (("en","Aug 9, 2024, 10:11"),("es","9 ago 2024, 10:11")):
     idioma.elegir_idioma(lengua)
     assert idioma.fecha_legible("2024-08-09T10:11:12.5+02:00")==esperada
 assert [idioma.fecha_legible(x) for x in ("","2024-00-01","sin fecha")]==["","2024-00-01","sin fecha"]
+# Ningún texto de la aplicación habla de material de prueba.
+from ingles import INGLES
+assert not [k for k,v in INGLES.items() if "desechable" in k or "de prueba" in k or "disposable" in v or "test file" in v]
+# La ficha de una foto explica qué la acompaña sin siglas sueltas.
+from visor import relacion_legible
+assert [relacion_legible(x) for x in ("XMP","LIVE")]==["Tiene un archivo de ajustes (XMP)","Foto en movimiento, con su vídeo"]
+# Las horas de una copia conservan todas sus cifras, aun antes de 1970 o fuera del calendario.
+assert [idioma.instante_legible(x) for x in (1723198272000000005,-2,-1,10**30)]==[
+    "9 ago 2024, 10:11:12,000000005","31 dic 1969, 23:59:59,999999998","No consta",str(10**30)]
 
 # El borde del foco sale con el teclado y no con el ratón.
 from PyQt5.QtTest import QTest

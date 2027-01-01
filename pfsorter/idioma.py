@@ -5,6 +5,7 @@ file name, a personal name or a search in the translation dictionary. Never
 format a user-supplied template. No plugins, network, settings files or cache.
 """
 import re
+from datetime import datetime,timedelta
 from temas import TEMAS,CARPETAS
 from ingles import INGLES
 
@@ -42,6 +43,17 @@ def fecha_legible(s):
     mes=MESES[en_ingles()].split()[int(d[2])-1]
     dia=f"{mes} {int(d[3])}, {d[1]}" if en_ingles() else f"{int(d[3])} {mes} {d[1]}"
     return dia+(f", {d[4]}" if d[4] else "")
+
+def instante_legible(ns):
+    """Nanosegundos Unix como fecha y hora UTC, sin perder ninguna cifra. Un −1 es que no consta."""
+    if ns==-1:
+        return tr("No consta")
+    s,resto=divmod(ns,10**9)
+    try:
+        d=(datetime(1970,1,1)+timedelta(seconds=s)).isoformat()
+    except OverflowError:
+        return str(ns)
+    return fecha_legible(d)+d[16:19]+decimal(f".{resto:09d}")
 
 def decimal(s):
     return s if en_ingles() else s.replace(".",",")

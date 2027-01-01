@@ -4,7 +4,6 @@ The UI never receives embeddings. Each page has a short-lived identifier,
 so late previews cannot unmask a different page or a new search.
 """
 from estilo import *
-from base import recinto
 from frases import interpretar
 from conceptos import BUSQUEDA
 
@@ -31,8 +30,7 @@ class EntradaIA(QWidget):
         self.origen.setAccessibleName(tr("Carpeta de origen"))
         self.frase=entrada_tema()
         self.aviso=etiqueta("","menor",True)
-        self.solo=QCheckBox(tr("Tengo otra copia de estas fotos") if recinto.FLATPAK
-                            else tr("He elegido material desechable de prueba"))
+        self.solo=QCheckBox(tr("Tengo otra copia de estas fotos"))
         self.avanzar=boton(tr("Continuar"),self.continuar,"pildora","prepararBusqueda")
         self.avanzar.setEnabled(False)
         self.elegir=boton(tr("Elegir…"),lambda:owner.elegir(self.origen,tr("Elegir carpeta de origen")),nombre="rutaBusqueda")

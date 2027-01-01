@@ -54,7 +54,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Final del análisis.** Los vídeos se reparten entre las fotos y los últimos archivos son fotos. Antes podían quedar varios vídeos para el final, con la tarjeta parada.
 - **Barra de KDE y XFCE.** La ventana lleva también el nombre que miran ellos. En GNOME 48 se ha comprobado que deja fijarla. En KDE y XFCE no se ha probado.
 - **Aviso al terminar.** Si estás en otra ventana, el escritorio te avisa. No lleva nombres ni rutas.
-- **Detalles.** La fecha de una foto se lee como «9 ago 2024, 10:11» y el diálogo de ordenar ya no queda recortado por abajo.
+- **Detalles.** La fecha de una foto se lee como «9 ago 2024, 10:11» y el diálogo de ordenar ya no queda recortado por abajo. Las fechas del informe de copias también se leen, con la hora en UTC. La casilla de la otra copia dice lo mismo en todas las variantes.
 
 ### Expectativas que han cambiado
 
@@ -131,7 +131,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **End of the analysis.** Videos are spread among the photos and the last files are photos. Before, several videos could be left for the end, with the card idle.
 - **KDE and XFCE panels.** The window also carries the name they look at. Pinning was checked on GNOME 48. KDE and XFCE were not tested.
 - **Notice when done.** If you are in another window, the desktop lets you know. It carries no names or paths.
-- **Details.** A photo's date reads "Aug 9, 2024, 10:11" and the organize dialog is no longer cut off at the bottom.
+- **Details.** A photo's date reads "Aug 9, 2024, 10:11" and the organize dialog is no longer cut off at the bottom. Dates in the copy report are readable too, with the time in UTC. The other-copy checkbox says the same in every variant.
 
 ### Expectations that changed
 

@@ -3,6 +3,11 @@ from estilo import *
 from idioma import fecha_legible
 from conceptos import RAZONES,muestra_tema
 
+def relacion_legible(clase):
+    """Qué acompaña a la foto, sin las siglas internas del catálogo."""
+    return {"LIVE":tr("Foto en movimiento, con su vídeo"),"RAW_JPEG":tr("La misma toma en RAW y en JPEG")}.get(
+        clase,tr("Tiene un archivo de ajustes ({0})",clase))
+
 class Lienzo(QScrollArea):
     def __init__(self):
         super().__init__()
@@ -237,7 +242,7 @@ class Visor(QDialog):
             if equipo and equipo!=m["codec"]:
                 notas.append(tr("Decodificador · {0}",equipo))
         if d["relaciones"]:
-            notas.append(" · ".join(sorted(set(tr(z[2])+(tr(" por revisar") if not z[3] else "") for z in d["relaciones"]))))
+            notas+=sorted({relacion_legible(z[2])+(tr(" · por revisar") if not z[3] else "") for z in d["relaciones"]})
         if m.get("movimiento"):
             notas.append(tr("Movimiento integrado · ")+m["video_integrado"] if m.get("video_integrado") else tr("Foto con movimiento · solo imagen fija"))
         if m.get("solo_previa"):
