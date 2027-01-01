@@ -24,12 +24,18 @@ TEMAS={
 
 # Capturas de los README, hechas con los dibujos de pruebas/arte.py.
 CAPTURAS={
-    "assets/animales.en.webp":("8105ea5794f8e400d4aebac72adec215aa004dc9c6814cd8db0fc2732da12a85",),
-    "assets/animales.es.webp":("b403c85dca983f46b49f5ae9d1ac488fc568dabc8106c2800dbf5cdd0c0fa9a1",),
-    "assets/carpetas.en.webp":("6f8095e2a05ad350b623d6cfeae8d436f2fc45106f6a43060edda3bb84c209bd",),
-    "assets/carpetas.es.webp":("2b6ede3742f14281aa10b1a5bb05a2f35436d5300b8bd8011d63222ff48cca13",),
-    "assets/claro.en.webp":("97571ad3c761da36fdedf628768e343f05cdad293827114dfffd909bab80a32c",),
-    "assets/claro.es.webp":("be22ba8e279044675eacbcb181b934ebbce43390a151998a6c84c0a4e5d6bcc4",),
+    "assets/animales.en.webp":("6782e1c8e7aad0492a840a92858541e4e2e7caa533b8d3fa5257c8273fb6571d",
+        "8105ea5794f8e400d4aebac72adec215aa004dc9c6814cd8db0fc2732da12a85",),
+    "assets/animales.es.webp":("24d16712517322c30dbc1d859143a0843728da4d2726683a99014881cccba0a8",
+        "b403c85dca983f46b49f5ae9d1ac488fc568dabc8106c2800dbf5cdd0c0fa9a1",),
+    "assets/carpetas.en.webp":("70d3d4788ba7889e9ff0fd23f83a0fb799bf5fd4cf5d726703d0a1c7704ab51a",
+        "6f8095e2a05ad350b623d6cfeae8d436f2fc45106f6a43060edda3bb84c209bd",),
+    "assets/carpetas.es.webp":("4fe6f7231a425b6a1b905ddfe44fb79d2a0f31059c5e77c940ccef815433282c",
+        "2b6ede3742f14281aa10b1a5bb05a2f35436d5300b8bd8011d63222ff48cca13",),
+    "assets/claro.en.webp":("424fb34fa41a1d97ddf05389b4c2f4daa2efcaf0e8d373651de6eeb5fcaaa4b6",
+        "97571ad3c761da36fdedf628768e343f05cdad293827114dfffd909bab80a32c",),
+    "assets/claro.es.webp":("c9377f458a8d1843b8bdb95b8e7600931d2a7a617990ef7191232728b4130541",
+        "be22ba8e279044675eacbcb181b934ebbce43390a151998a6c84c0a4e5d6bcc4",),
 }
 BINARIOS={**TEMAS,**CAPTURAS}
 

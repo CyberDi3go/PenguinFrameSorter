@@ -113,7 +113,7 @@ def desarrollo():
         yield ("monitor",monitor(im,i))
         a,b=im.size
         yield ("recorte",im.crop((a//12,b//8,11*a//12,7*b//8)))
-    for i,tipo in enumerate(["apuntes","perro","privada","paisaje","familia","ave"]):
+    for i,tipo in enumerate(["apuntes","perro","privada","paisaje","persona","ave"]):
         yield ("otra",escena(tipo,i+331))
 
 
