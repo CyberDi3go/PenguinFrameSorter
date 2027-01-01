@@ -33,7 +33,7 @@ Measured with 2,198 public images that were not used to tune the app. **Results 
 
 ## Install
 
-Linux x86_64 with Flatpak, X11 or Xwayland and kernel **6.10 or later**. 16 GB of RAM and about 6 GB of free disk space. It works on any 64-bit processor. With a compatible AMD graphics card, [it uses it to go faster](manual/SEGURIDAD.md#the-graphics-card).
+Linux x86_64 with Flatpak, X11 or Xwayland and kernel **6.10 or later**. 16 GB of RAM and about 15 GB of free disk space to install it, 5 GB once installed. It works on any 64-bit processor. With a compatible AMD graphics card, [it uses it to go faster](manual/SEGURIDAD.md#the-graphics-card).
 
 1. Download every file of the [latest release](https://github.com/CyberDi3go/PenguinFrameSorter/releases) into the same folder and open a terminal there.
 

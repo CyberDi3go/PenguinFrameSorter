@@ -121,7 +121,8 @@ def cotejar(raiz):
         clave="files/bin/"+s[66:]
         assert clave not in items and ".." not in Path(clave).parts
         items[clave]=s[:64]
-    ejecutables={"files/bin/PenguinFrameSorter","files/bin/nucleo/bin/pfsorter-core"}
+    # El motor de la tarjeta gráfica es un programa aparte.
+    ejecutables={"files/bin/PenguinFrameSorter","files/bin/nucleo/bin/pfsorter-core","files/bin/nucleo/grafica/motor"}
     assert archivo(d/"metadata")==items.pop("metadata")
     vacios={"files/.ref"}
     comprobados=0

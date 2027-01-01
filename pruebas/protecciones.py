@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Regresiones sin medios reales. Run inside the isolated test environment only."""
+import ast
 import collections
 from contextlib import contextmanager,closing
 import os
@@ -61,6 +62,10 @@ class Sonda(Inventario):
 
 def modelos():
     nombres=ARCHIVOS_MODELOS
+    # Los mismos que comprueba el programa. Si falta uno en la lista, el Flatpak no analiza nada.
+    fuente=ast.parse((base/"pfsorter/vision.py").read_text("utf-8"))
+    huellas,=[ast.literal_eval(n.value) for n in fuente.body if isinstance(n,ast.Assign) and n.targets[0].id=="MODELOS"]
+    assert sorted(nombres)==sorted(huellas),"La lista de modelos del paquete no es la del programa"
     completos=dict.fromkeys(nombres,True)
     recinto.verificar_modelos(completos)
     for k in nombres:

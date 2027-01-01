@@ -33,7 +33,7 @@ Medido con 2.198 imágenes públicas que no se usaron para ajustar la aplicació
 
 ## Instalar
 
-Linux x86_64 con Flatpak, X11 o Xwayland y núcleo **6.10 o posterior**. 16 GB de RAM y unos 6 GB libres en el disco. Funciona en cualquier procesador de 64 bits. Si tienes una tarjeta gráfica AMD compatible, [la usa para ir más deprisa](manual/SEGURIDAD.md#la-tarjeta-gráfica).
+Linux x86_64 con Flatpak, X11 o Xwayland y núcleo **6.10 o posterior**. 16 GB de RAM y unos 15 GB libres para instalarlo, que luego se quedan en 5. Funciona en cualquier procesador de 64 bits. Si tienes una tarjeta gráfica AMD compatible, [la usa para ir más deprisa](manual/SEGURIDAD.md#la-tarjeta-gráfica).
 
 1. Descarga todos los archivos de la [última versión](https://github.com/CyberDi3go/PenguinFrameSorter/releases) en una misma carpeta y abre una terminal en ella.
 

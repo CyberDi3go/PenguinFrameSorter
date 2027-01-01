@@ -6,7 +6,7 @@
 
 ### Instalar
 
-Necesitas Linux x86_64 con Flatpak, un escritorio con X11 o Xwayland y un núcleo con Landlock ABI 5 o superior (Linux 6.10 o posterior). Hacen falta 16 GB de RAM y unos 6 GB libres en el disco.
+Necesitas Linux x86_64 con Flatpak, un escritorio con X11 o Xwayland y un núcleo con Landlock ABI 5 o superior (Linux 6.10 o posterior). Hacen falta 16 GB de RAM y unos 15 GB libres para instalarlo, que luego se quedan en 5.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -111,7 +111,7 @@ Tus fotos y tus copias se quedan donde están, ordenadas o no. El progreso de `~
 
 ### Install
 
-You need Linux x86_64 with Flatpak, a desktop with X11 or Xwayland, and a kernel with Landlock ABI 5 or later (Linux 6.10 or newer). It needs 16 GB of RAM and about 6 GB of free disk space.
+You need Linux x86_64 with Flatpak, a desktop with X11 or Xwayland, and a kernel with Landlock ABI 5 or later (Linux 6.10 or newer). It needs 16 GB of RAM and about 15 GB of free disk space to install it, 5 GB once installed.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

@@ -24,7 +24,7 @@ REDES={
 # La red del asistente, en lenguaje y en imagen. Se comprueba al abrir el chat.
 CHARLA=("charla.gguf","charla-ojos.gguf")
 BUSQUEDA=("preciso.onnx","preciso-texto.onnx","preciso-fichas.q8","preciso-palabras.model")
-ARCHIVOS_MODELOS=(*(k+".onnx" for k in REDES),*BUSQUEDA[1:],"spa.traineddata","eng.traineddata","sface.onnx","yunet.onnx")
+ARCHIVOS_MODELOS=(*(k+".onnx" for k in REDES),*BUSQUEDA[1:],*CHARLA,"spa.traineddata","eng.traineddata","sface.onnx","yunet.onnx")
 
 def indice_mb(disponible,perfil):
     """Cap a growing, in-memory index. Never preallocate or spill to a file."""

@@ -8,7 +8,7 @@
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "urn:uuid:82fe8d09-1082-539b-bdd7-e0abfddf8987",
+  "documentNamespace": "urn:uuid:f693244f-a13e-58a9-9ee4-cfac9e18c28b",
   "name": "PenguinFrameSorter-2.0-flatpak-x86_64",
   "packages": [
     {
@@ -16,10 +16,10 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8adfe68e653d35ece616269c7bea6f5105f2384b34cc07e36764a748d9bbefb7"
+          "checksumValue": "5a7985624a1ae1b109ed40c291c1272910968dd087e00849117f2fb217c1432b"
         }
       ],
-      "comment": "Suma del lanzador estático. SHA-256 del inventario de su núcleo 489f257984065cad1fc9c4e2e16201a5dc462de91afd15c06e7446f46ad2bc27. La licencia indicada corresponde al código propio. Véanse los avisos de cada componente.",
+      "comment": "Suma del lanzador estático. SHA-256 del inventario de su núcleo 14075c192e17dcaf2770f33c7b2c143765cf7f8ebfc4d6393b0557624b8ab6e8. La licencia indicada corresponde al código propio. Véanse los avisos de cada componente.",
       "copyrightText": "NOASSERTION",
       "downloadLocation": "NONE",
       "filesAnalyzed": false,
@@ -705,6 +705,60 @@
       "checksums": [
         {
           "algorithm": "SHA256",
+          "checksumValue": "d1089e090769d79f90cd2f4c51a7c019395997d25010863fc5eb9e487427bb8d"
+        }
+      ],
+      "comment": "Debian 13, trixie-backports. Paquete fuente ggml 1.1.1-3~bpo13+1. Ficheros incorporados directamente al núcleo según archivos.tsv, 18.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/ggml/libggml1_1.1.1-3~bpo13+1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libggml1@1.1.1-3~bpo13%2B1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libggml1.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libggml1",
+      "packageFileName": "libggml1_1.1.1-3~bpo13+1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.1.1-3~bpo13+1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-27",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "933727bb6ccddcdc469339dc06c0114c475c1c1d1d442087270eb883797423bc"
+        }
+      ],
+      "comment": "Debian 13, trixie-backports. Paquete fuente ggml 1.1.1-3~bpo13+1. Ficheros incorporados directamente al núcleo según archivos.tsv, 1.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://deb.debian.org/debian/pool/main/g/ggml/libggml1-backend-vulkan_1.1.1-3~bpo13+1_amd64.deb",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:deb/debian/libggml1-backend-vulkan@1.1.1-3~bpo13%2B1?arch=amd64&distro=debian-13",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseComments": "Consulte licencias/distribucion/libggml1-backend-vulkan.txt.",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "libggml1-backend-vulkan",
+      "packageFileName": "libggml1-backend-vulkan_1.1.1-3~bpo13+1_amd64.deb",
+      "supplier": "Organization: Debian",
+      "versionInfo": "1.1.1-3~bpo13+1"
+    },
+    {
+      "SPDXID": "SPDXRef-Debian-28",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
           "checksumValue": "619328ccf9ad6c621298f9daf5e695ff50e993a6d45dd0d7f6217e1bd2d1c4ce"
         }
       ],
@@ -728,7 +782,7 @@
       "versionInfo": "5.2.2-1+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-27",
+      "SPDXID": "SPDXRef-Debian-29",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -755,7 +809,7 @@
       "versionInfo": "1.7.0-1+b2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-28",
+      "SPDXID": "SPDXRef-Debian-30",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -782,7 +836,7 @@
       "versionInfo": "2.84.4-3~deb13u5"
     },
     {
-      "SPDXID": "SPDXRef-Debian-29",
+      "SPDXID": "SPDXRef-Debian-31",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -809,7 +863,7 @@
       "versionInfo": "1.7.0-1+b2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-30",
+      "SPDXID": "SPDXRef-Debian-32",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -836,7 +890,7 @@
       "versionInfo": "1.7.0-1+b2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-31",
+      "SPDXID": "SPDXRef-Debian-33",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -862,7 +916,7 @@
       "versionInfo": "14.2.0-19"
     },
     {
-      "SPDXID": "SPDXRef-Debian-32",
+      "SPDXID": "SPDXRef-Debian-34",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -889,7 +943,7 @@
       "versionInfo": "1.3.14-2+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-33",
+      "SPDXID": "SPDXRef-Debian-35",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -916,7 +970,7 @@
       "versionInfo": "10.2.0-1+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-34",
+      "SPDXID": "SPDXRef-Debian-36",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -943,7 +997,7 @@
       "versionInfo": "1.23.7-2~deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-35",
+      "SPDXID": "SPDXRef-Debian-37",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -970,7 +1024,7 @@
       "versionInfo": "1.23.7-2~deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-36",
+      "SPDXID": "SPDXRef-Debian-38",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -997,7 +1051,7 @@
       "versionInfo": "1.23.7-2~deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-37",
+      "SPDXID": "SPDXRef-Debian-39",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1024,7 +1078,7 @@
       "versionInfo": "1.2.0-2+b2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-38",
+      "SPDXID": "SPDXRef-Debian-40",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1051,7 +1105,7 @@
       "versionInfo": "2:1.1.1-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-39",
+      "SPDXID": "SPDXRef-Debian-41",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1078,7 +1132,7 @@
       "versionInfo": "76.1-4"
     },
     {
-      "SPDXID": "SPDXRef-Debian-40",
+      "SPDXID": "SPDXRef-Debian-42",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1105,7 +1159,7 @@
       "versionInfo": "2.18.0-1+b2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-41",
+      "SPDXID": "SPDXRef-Debian-43",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1132,7 +1186,7 @@
       "versionInfo": "2.1-6.1+b2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-42",
+      "SPDXID": "SPDXRef-Debian-44",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1159,7 +1213,7 @@
       "versionInfo": "1:2.1.5-4"
     },
     {
-      "SPDXID": "SPDXRef-Debian-43",
+      "SPDXID": "SPDXRef-Debian-45",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1186,7 +1240,7 @@
       "versionInfo": "0.11.2-0.1~deb13u3"
     },
     {
-      "SPDXID": "SPDXRef-Debian-44",
+      "SPDXID": "SPDXRef-Debian-46",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1213,7 +1267,7 @@
       "versionInfo": "3.12.1-6"
     },
     {
-      "SPDXID": "SPDXRef-Debian-45",
+      "SPDXID": "SPDXRef-Debian-47",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1240,7 +1294,7 @@
       "versionInfo": "2.16-2+deb13u2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-46",
+      "SPDXID": "SPDXRef-Debian-48",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1267,7 +1321,7 @@
       "versionInfo": "1.84.1-4"
     },
     {
-      "SPDXID": "SPDXRef-Debian-47",
+      "SPDXID": "SPDXRef-Debian-49",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1294,7 +1348,7 @@
       "versionInfo": "4.0.0+ds-5"
     },
     {
-      "SPDXID": "SPDXRef-Debian-48",
+      "SPDXID": "SPDXRef-Debian-50",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1321,7 +1375,7 @@
       "versionInfo": "5.8.1-1+deb13u2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-49",
+      "SPDXID": "SPDXRef-Debian-51",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1348,7 +1402,7 @@
       "versionInfo": "0.5.2-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-50",
+      "SPDXID": "SPDXRef-Debian-52",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1375,7 +1429,7 @@
       "versionInfo": "1.17.0-3+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-51",
+      "SPDXID": "SPDXRef-Debian-53",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1402,7 +1456,7 @@
       "versionInfo": "1.21.0+dfsg-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-52",
+      "SPDXID": "SPDXRef-Debian-54",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1429,7 +1483,7 @@
       "versionInfo": "2.5.3-2.1~deb13u2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-53",
+      "SPDXID": "SPDXRef-Debian-55",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1456,7 +1510,7 @@
       "versionInfo": "10.46-1~deb13u3"
     },
     {
-      "SPDXID": "SPDXRef-Debian-54",
+      "SPDXID": "SPDXRef-Debian-56",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1483,7 +1537,7 @@
       "versionInfo": "10.46-1~deb13u3"
     },
     {
-      "SPDXID": "SPDXRef-Debian-55",
+      "SPDXID": "SPDXRef-Debian-57",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1510,7 +1564,7 @@
       "versionInfo": "1.6.48-1+deb13u6"
     },
     {
-      "SPDXID": "SPDXRef-Debian-56",
+      "SPDXID": "SPDXRef-Debian-58",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1537,7 +1591,7 @@
       "versionInfo": "3.21.12-11+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-57",
+      "SPDXID": "SPDXRef-Debian-59",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1564,7 +1618,7 @@
       "versionInfo": "0.0~git20240616.560c60d-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-58",
+      "SPDXID": "SPDXRef-Debian-60",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1590,7 +1644,7 @@
       "versionInfo": "3.13.5-2+deb13u5"
     },
     {
-      "SPDXID": "SPDXRef-Debian-59",
+      "SPDXID": "SPDXRef-Debian-61",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1617,7 +1671,7 @@
       "versionInfo": "3.13.5-2+deb13u5"
     },
     {
-      "SPDXID": "SPDXRef-Debian-60",
+      "SPDXID": "SPDXRef-Debian-62",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1643,7 +1697,7 @@
       "versionInfo": "3.13.5-2+deb13u5"
     },
     {
-      "SPDXID": "SPDXRef-Debian-61",
+      "SPDXID": "SPDXRef-Debian-63",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1670,7 +1724,7 @@
       "versionInfo": "5.15.15+dfsg-6+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-62",
+      "SPDXID": "SPDXRef-Debian-64",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1697,7 +1751,7 @@
       "versionInfo": "5.15.15+dfsg-6+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-63",
+      "SPDXID": "SPDXRef-Debian-65",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1724,7 +1778,7 @@
       "versionInfo": "5.15.15+dfsg-6+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-64",
+      "SPDXID": "SPDXRef-Debian-66",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1751,7 +1805,7 @@
       "versionInfo": "5.15.15+dfsg-6+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-65",
+      "SPDXID": "SPDXRef-Debian-67",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1778,7 +1832,7 @@
       "versionInfo": "0.21.4-2+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-66",
+      "SPDXID": "SPDXRef-Debian-68",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1805,7 +1859,7 @@
       "versionInfo": "20240702-3+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-67",
+      "SPDXID": "SPDXRef-Debian-69",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1832,7 +1886,7 @@
       "versionInfo": "1.5.0-0.1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-68",
+      "SPDXID": "SPDXRef-Debian-70",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1859,7 +1913,7 @@
       "versionInfo": "2:1.2.6-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-69",
+      "SPDXID": "SPDXRef-Debian-71",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1886,7 +1940,7 @@
       "versionInfo": "1.0.18-1+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-70",
+      "SPDXID": "SPDXRef-Debian-72",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1913,7 +1967,7 @@
       "versionInfo": "3.46.1-7+deb13u2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-71",
+      "SPDXID": "SPDXRef-Debian-73",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1940,7 +1994,7 @@
       "versionInfo": "3.5.10-1~deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-72",
+      "SPDXID": "SPDXRef-Debian-74",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1967,7 +2021,7 @@
       "versionInfo": "3.5.10-1~deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-73",
+      "SPDXID": "SPDXRef-Debian-75",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1993,7 +2047,7 @@
       "versionInfo": "14.2.0-19"
     },
     {
-      "SPDXID": "SPDXRef-Debian-74",
+      "SPDXID": "SPDXRef-Debian-76",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2020,7 +2074,7 @@
       "versionInfo": "257.13-1~deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-75",
+      "SPDXID": "SPDXRef-Debian-77",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2047,7 +2101,7 @@
       "versionInfo": "5.5.0-1+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-76",
+      "SPDXID": "SPDXRef-Debian-78",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2074,7 +2128,7 @@
       "versionInfo": "4.7.0-3+deb13u3"
     },
     {
-      "SPDXID": "SPDXRef-Debian-77",
+      "SPDXID": "SPDXRef-Debian-79",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2101,7 +2155,7 @@
       "versionInfo": "2.41.5-0+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-78",
+      "SPDXID": "SPDXRef-Debian-80",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2128,7 +2182,7 @@
       "versionInfo": "1.5.0-0.1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-79",
+      "SPDXID": "SPDXRef-Debian-81",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2155,7 +2209,7 @@
       "versionInfo": "1.5.0-0.1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-80",
+      "SPDXID": "SPDXRef-Debian-82",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2182,7 +2236,7 @@
       "versionInfo": "1.5.0-0.1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-81",
+      "SPDXID": "SPDXRef-Debian-83",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2209,7 +2263,7 @@
       "versionInfo": "2:1.8.12-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-82",
+      "SPDXID": "SPDXRef-Debian-84",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2236,7 +2290,7 @@
       "versionInfo": "2:1.8.12-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-83",
+      "SPDXID": "SPDXRef-Debian-85",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2263,7 +2317,7 @@
       "versionInfo": "1:1.0.11-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-84",
+      "SPDXID": "SPDXRef-Debian-86",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2290,7 +2344,7 @@
       "versionInfo": "0.4.2-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-85",
+      "SPDXID": "SPDXRef-Debian-87",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2317,7 +2371,7 @@
       "versionInfo": "0.4.0-2+b2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-86",
+      "SPDXID": "SPDXRef-Debian-88",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2344,7 +2398,7 @@
       "versionInfo": "0.4.1-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-87",
+      "SPDXID": "SPDXRef-Debian-89",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2371,7 +2425,7 @@
       "versionInfo": "1.17.0-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-88",
+      "SPDXID": "SPDXRef-Debian-90",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2398,7 +2452,7 @@
       "versionInfo": "0.3.10-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-89",
+      "SPDXID": "SPDXRef-Debian-91",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2425,7 +2479,7 @@
       "versionInfo": "1.17.0-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-90",
+      "SPDXID": "SPDXRef-Debian-92",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2452,7 +2506,7 @@
       "versionInfo": "1.17.0-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-91",
+      "SPDXID": "SPDXRef-Debian-93",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2479,7 +2533,7 @@
       "versionInfo": "1.17.0-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-92",
+      "SPDXID": "SPDXRef-Debian-94",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2506,7 +2560,7 @@
       "versionInfo": "1.17.0-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-93",
+      "SPDXID": "SPDXRef-Debian-95",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2533,7 +2587,7 @@
       "versionInfo": "0.4.1-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-94",
+      "SPDXID": "SPDXRef-Debian-96",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2560,7 +2614,7 @@
       "versionInfo": "1.17.0-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-95",
+      "SPDXID": "SPDXRef-Debian-97",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2587,7 +2641,7 @@
       "versionInfo": "1.17.0-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-96",
+      "SPDXID": "SPDXRef-Debian-98",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2614,7 +2668,7 @@
       "versionInfo": "1.17.0-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-97",
+      "SPDXID": "SPDXRef-Debian-99",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2641,7 +2695,7 @@
       "versionInfo": "1.17.0-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-98",
+      "SPDXID": "SPDXRef-Debian-100",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2668,7 +2722,7 @@
       "versionInfo": "1.17.0-2+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-99",
+      "SPDXID": "SPDXRef-Debian-101",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2695,7 +2749,7 @@
       "versionInfo": "1:1.1.5-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-100",
+      "SPDXID": "SPDXRef-Debian-102",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2722,7 +2776,7 @@
       "versionInfo": "1.7.0-2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-101",
+      "SPDXID": "SPDXRef-Debian-103",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2749,7 +2803,7 @@
       "versionInfo": "1.7.0-2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-102",
+      "SPDXID": "SPDXRef-Debian-104",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2776,7 +2830,7 @@
       "versionInfo": "0.0~git20241108.4ea82e5-2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-103",
+      "SPDXID": "SPDXRef-Debian-105",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2803,7 +2857,7 @@
       "versionInfo": "1:0.9.12-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-104",
+      "SPDXID": "SPDXRef-Debian-106",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2830,7 +2884,7 @@
       "versionInfo": "0.23.93-8"
     },
     {
-      "SPDXID": "SPDXRef-Debian-105",
+      "SPDXID": "SPDXRef-Debian-107",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2857,7 +2911,7 @@
       "versionInfo": "1.5.7+dfsg-1+deb13u1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-106",
+      "SPDXID": "SPDXRef-Debian-108",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2884,7 +2938,7 @@
       "versionInfo": "1:2.2.4+ds-1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-107",
+      "SPDXID": "SPDXRef-Debian-109",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2911,7 +2965,7 @@
       "versionInfo": "11.1.0-5+deb13u4"
     },
     {
-      "SPDXID": "SPDXRef-Debian-108",
+      "SPDXID": "SPDXRef-Debian-110",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2938,7 +2992,7 @@
       "versionInfo": "5.15.11+dfsg-2"
     },
     {
-      "SPDXID": "SPDXRef-Debian-109",
+      "SPDXID": "SPDXRef-Debian-111",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2965,7 +3019,7 @@
       "versionInfo": "12.17.0-1+b1"
     },
     {
-      "SPDXID": "SPDXRef-Debian-110",
+      "SPDXID": "SPDXRef-Debian-112",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -3008,6 +3062,24 @@
       "name": "FFmpeg",
       "packageFileName": "ffmpeg-8.1.4.tar.xz",
       "versionInfo": "8.1.4"
+    },
+    {
+      "SPDXID": "SPDXRef-llama.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "87cb77fd756841d039532370ff466dba10261c6968fccc00f2a8f037ee42c90e"
+        }
+      ],
+      "comment": "Fuente de Debian. Solo la biblioteca y la lectura de imágenes, con util/charla.sh. Sin servidor, red ni programas.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://snapshot.debian.org/file/3a1a208234f7120e497def811dc1cf1a5ec315c8",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "llama.cpp",
+      "packageFileName": "llama.cpp_1.1.0+dfsg.orig.tar.xz",
+      "versionInfo": "1.1.0"
     },
     {
       "SPDXID": "SPDXRef-Codigo-tesseract",
@@ -3068,21 +3140,39 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a"
+          "checksumValue": "30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d"
         }
       ],
-      "comment": "OpenAI. Modelo o vocabulario incluido.",
+      "comment": "Alibaba Cloud, Qwen. Modelo o vocabulario incluido.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://openaipublic.azureedge.net/clip/bpe_simple_vocab_16e6.txt.gz",
+      "downloadLocation": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/1cd86afb9a95c410a6038ab3b40d8b578c892266/mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf",
       "filesAnalyzed": false,
       "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "Vocabulario de CLIP",
-      "packageFileName": "bpe.gz",
-      "versionInfo": "16e6"
+      "licenseDeclared": "Apache-2.0",
+      "name": "Qwen3-VL 4B Instruct, imagen",
+      "packageFileName": "charla-ojos.gguf",
+      "versionInfo": "Qwen3-VL-4B-Instruct-GGUF"
     },
     {
       "SPDXID": "SPDXRef-Datos-2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a"
+        }
+      ],
+      "comment": "Alibaba Cloud, Qwen. Modelo o vocabulario incluido.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/1cd86afb9a95c410a6038ab3b40d8b578c892266/Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "Qwen3-VL 4B Instruct",
+      "packageFileName": "charla.gguf",
+      "versionInfo": "Qwen3-VL-4B-Instruct-GGUF"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-3",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -3100,11 +3190,11 @@
       "versionInfo": "bbef4675"
     },
     {
-      "SPDXID": "SPDXRef-Datos-3",
+      "SPDXID": "SPDXRef-Datos-4",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0b8e040c9e6e30880075e68225ed333de922a3b2c4153d6f0a1608f9d7e005f3"
+          "checksumValue": "f564fd75566fc2a6a74c8b756014e6729522b0405d9d5f70733ed188224fda7a"
         }
       ],
       "comment": "Google. util/pesos.py",
@@ -3114,7 +3204,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0",
       "name": "SigLIP 2 So400m/14 384",
-      "packageFileName": "preciso.onnx",
+      "packageFileName": "preciso-fichas.q8",
       "versionInfo": "siglip2-so400m-patch14-384"
     },
     {
@@ -3136,79 +3226,61 @@
       "versionInfo": "siglip2-so400m-patch14-384"
     },
     {
-      "SPDXID": "SPDXRef-Datos-4",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "a9c785daacb64cbd7db71781f1e6b9a2141e48d976a27902d3b483daee9c84ab"
-        }
-      ],
-      "comment": "Meta. util/pesos.py",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "NONE",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "Apache-2.0",
-      "name": "Perception Encoder Core B/16",
-      "packageFileName": "rapido-fichas.f16",
-      "versionInfo": "PE-Core-B16-224"
-    },
-    {
-      "SPDXID": "SPDXRef-Pesos-PE-Core-B16-224",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce"
-        }
-      ],
-      "comment": "Pesos de partida. No se distribuye el archivo original.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/a16450b46fef32363459920c2685a1b4ef13dcd9/PE-Core-B16-224.pt",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "Apache-2.0",
-      "name": "Perception Encoder Core B/16 original",
-      "packageFileName": "PE-Core-B16-224.pt",
-      "versionInfo": "PE-Core-B16-224"
-    },
-    {
       "SPDXID": "SPDXRef-Datos-5",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "626c1288ec12619c5633abe2b44227aa4f061f7daa20e5400ab73b2b0bcde375"
+          "checksumValue": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2"
         }
       ],
-      "comment": "Meta. util/pesos.py",
+      "comment": "Google. Modelo o vocabulario incluido.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "NONE",
+      "downloadLocation": "https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/e8e487298228002f3d8a82e0cd5c8ea9c567f57f/tokenizer.model",
       "filesAnalyzed": false,
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0",
-      "name": "Perception Encoder Core B/16",
-      "packageFileName": "rapido-texto.onnx",
-      "versionInfo": "PE-Core-B16-224"
+      "name": "Vocabulario de SigLIP 2",
+      "packageFileName": "preciso-palabras.model",
+      "versionInfo": "siglip2-so400m-patch14-384"
     },
     {
       "SPDXID": "SPDXRef-Datos-6",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "280431c5b809d27697725f93b4be3768b3d1d7b5cf00e6ac0023e9268ec0a0d6"
+          "checksumValue": "f2a60329e6f9439b0a111b9bbbbedb0953cdd5f94747bd2216de651870b3f567"
         }
       ],
-      "comment": "Meta. util/pesos.py",
+      "comment": "Google. util/pesos.py",
       "copyrightText": "NOASSERTION",
       "downloadLocation": "NONE",
       "filesAnalyzed": false,
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0",
-      "name": "Perception Encoder Core B/16",
-      "packageFileName": "rapido.onnx",
-      "versionInfo": "PE-Core-B16-224"
+      "name": "SigLIP 2 So400m/14 384",
+      "packageFileName": "preciso-texto.onnx",
+      "versionInfo": "siglip2-so400m-patch14-384"
     },
     {
       "SPDXID": "SPDXRef-Datos-7",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0b8e040c9e6e30880075e68225ed333de922a3b2c4153d6f0a1608f9d7e005f3"
+        }
+      ],
+      "comment": "Google. util/pesos.py",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NONE",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "SigLIP 2 So400m/14 384",
+      "packageFileName": "preciso.onnx",
+      "versionInfo": "siglip2-so400m-patch14-384"
+    },
+    {
+      "SPDXID": "SPDXRef-Datos-8",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -3226,7 +3298,7 @@
       "versionInfo": "2021dec int8"
     },
     {
-      "SPDXID": "SPDXRef-Datos-8",
+      "SPDXID": "SPDXRef-Datos-9",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -3244,7 +3316,7 @@
       "versionInfo": "72e901f1"
     },
     {
-      "SPDXID": "SPDXRef-Datos-9",
+      "SPDXID": "SPDXRef-Datos-10",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -3269,7 +3341,7 @@
           "checksumValue": "3831a487f813479ad3224fdbfb0c7023f23056899bc78c93737f341aa655558e"
         }
       ],
-      "comment": "Veintidós iconos sin cambios en terceros/papirus. util/papirus.py los convierte en los trazos de pfsorter/papirus.py.",
+      "comment": "Veinticinco iconos sin cambios en terceros/papirus. util/papirus.py los convierte en los trazos de pfsorter/papirus.py.",
       "copyrightText": "NOASSERTION",
       "downloadLocation": "https://deb.debian.org/debian/pool/main/p/papirus-icon-theme/papirus-icon-theme_20250501.orig.tar.gz",
       "filesAnalyzed": false,
@@ -3284,7 +3356,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4aaa0b220416ea1f5e3bfe0d0c83c47fbd65b5180c41b4f7fdaecea1833486ed"
+          "checksumValue": "acba1aa0c8239b4d96cbf982c02caa7176da61a310afcfcd2ba5f32e7aeb955d"
         }
       ],
       "comment": "Ajustada para este proyecto con imágenes públicas. Véase manual/PROCEDENCIA.md.",
@@ -3293,26 +3365,8 @@
       "filesAnalyzed": false,
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "GPL-3.0-or-later",
-      "name": "Capa de temas para el modelo preciso",
+      "name": "Capa de temas",
       "packageFileName": "temas-preciso.f16",
-      "versionInfo": "2.0"
-    },
-    {
-      "SPDXID": "SPDXRef-Temas-rapido",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "c4ad456975c22e85315d92d6d9d08da8c4601563bb9fcb09ef0e03bb9b6da714"
-        }
-      ],
-      "comment": "Ajustada para este proyecto con imágenes públicas. Véase manual/PROCEDENCIA.md.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "NONE",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "GPL-3.0-or-later",
-      "name": "Capa de temas para el modelo rapido",
-      "packageFileName": "temas-rapido.f16",
       "versionInfo": "2.0"
     }
   ],
@@ -3677,9 +3731,8 @@
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
-      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
       "relatedSpdxElement": "SPDXRef-Debian-71",
-      "relationshipType": "OTHER",
+      "relationshipType": "GENERATED_FROM",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
@@ -3688,8 +3741,9 @@
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
+      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
       "relatedSpdxElement": "SPDXRef-Debian-73",
-      "relationshipType": "GENERATED_FROM",
+      "relationshipType": "OTHER",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
@@ -3698,9 +3752,8 @@
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
-      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
       "relatedSpdxElement": "SPDXRef-Debian-75",
-      "relationshipType": "OTHER",
+      "relationshipType": "GENERATED_FROM",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
@@ -3709,8 +3762,9 @@
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
+      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
       "relatedSpdxElement": "SPDXRef-Debian-77",
-      "relationshipType": "GENERATED_FROM",
+      "relationshipType": "OTHER",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
@@ -3844,9 +3898,8 @@
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
-      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
       "relatedSpdxElement": "SPDXRef-Debian-104",
-      "relationshipType": "OTHER",
+      "relationshipType": "GENERATED_FROM",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
@@ -3855,8 +3908,9 @@
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
+      "comment": "Referencia de construcción, enlace, fuentes o avisos. No implica que se ejecute el paquete completo.",
       "relatedSpdxElement": "SPDXRef-Debian-106",
-      "relationshipType": "GENERATED_FROM",
+      "relationshipType": "OTHER",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
@@ -3880,7 +3934,22 @@
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
+      "relatedSpdxElement": "SPDXRef-Debian-111",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Debian-112",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
       "relatedSpdxElement": "SPDXRef-FFmpeg",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-llama.cpp",
       "relationshipType": "GENERATED_FROM",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
@@ -3915,17 +3984,12 @@
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Pesos-siglip2-so400m-patch14-384",
-      "relationshipType": "GENERATED_FROM",
-      "spdxElementId": "SPDXRef-Datos-3"
-    },
-    {
       "relatedSpdxElement": "SPDXRef-Datos-4",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Pesos-PE-Core-B16-224",
+      "relatedSpdxElement": "SPDXRef-Pesos-siglip2-so400m-patch14-384",
       "relationshipType": "GENERATED_FROM",
       "spdxElementId": "SPDXRef-Datos-4"
     },
@@ -3935,17 +3999,12 @@
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Pesos-PE-Core-B16-224",
-      "relationshipType": "GENERATED_FROM",
-      "spdxElementId": "SPDXRef-Datos-5"
-    },
-    {
       "relatedSpdxElement": "SPDXRef-Datos-6",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Pesos-PE-Core-B16-224",
+      "relatedSpdxElement": "SPDXRef-Pesos-siglip2-so400m-patch14-384",
       "relationshipType": "GENERATED_FROM",
       "spdxElementId": "SPDXRef-Datos-6"
     },
@@ -3953,6 +4012,11 @@
       "relatedSpdxElement": "SPDXRef-Datos-7",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Pesos-siglip2-so400m-patch14-384",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-Datos-7"
     },
     {
       "relatedSpdxElement": "SPDXRef-Datos-8",
@@ -3965,17 +4029,17 @@
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
+      "relatedSpdxElement": "SPDXRef-Datos-10",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-PenguinFrameSorter"
+    },
+    {
       "relatedSpdxElement": "SPDXRef-Papirus",
       "relationshipType": "GENERATED_FROM",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     },
     {
       "relatedSpdxElement": "SPDXRef-Temas-preciso",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-PenguinFrameSorter"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Temas-rapido",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-PenguinFrameSorter"
     }

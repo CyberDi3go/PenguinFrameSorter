@@ -105,7 +105,7 @@ def verificar(solo_gestor=False):
     idapp="local.pfsorter.PenguinFrameSorter//1.0"
     permisos=subprocess.check_output([flatpak,"info","--user","--show-permissions",idapp],text=True)
     print(permisos,end="")
-    assert permisos.strip()=="[Context]\nsockets=x11;\nfilesystems=~/.penguinFrameSorter:create;"
+    assert permisos.strip()=="[Context]\nsockets=x11;\ndevices=dri;\nfilesystems=~/.penguinFrameSorter:create;"
     # Without the folder window of a desktop, the two folders are granted by hand.
     concedidas=["--filesystem=~/PenguinFrameSorter/Originales:ro","--filesystem=~/PenguinFrameSorter/Copias"]
     assert mapa(origen)==antes
