@@ -137,7 +137,7 @@ class Trabajo(QWidget):
             self.texto.setText(avance(a))
         else:
             self.progreso.setRange(0,0)
-            self.texto.setText(formato(p["hechos"]) if p["hechos"] else "")
+            self.texto.setText(tr("Archivos encontrados  ·  ")+formato(p["hechos"]) if p["hechos"] else "")
         self.cuenta.setText(tr("En este paso  ·  ")+formato(p["hechos"])+(tr(" de ")+formato(p["total"]) if p["total"] else ""))
         self.contadores[0].setText(formato(p["rutas"] or p["hechos"]))
         self.contadores[1].setText(bytes_humanos(p["bytes"]+p["en_copia"]))

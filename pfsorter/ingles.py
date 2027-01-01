@@ -958,6 +958,7 @@ INGLES = {
     "Lo hace el procesador.": "The processor is doing it.",
     "Tus carpetas están listas. Sigo mirando las dudosas.": "Your folders are ready. I am still checking the unsure ones.",
     "Repaso parado. Puedes seguirlo en «Por revisar».": "Check stopped. You can continue it in “To review”.",
+    "Archivos encontrados  ·  ": "Files found  ·  ",
     "Repaso terminado.": "Check finished.",
     "Repasar las dudosas": "Check the unsure ones",
     "Al terminar, una segunda IA las mira. Solo coloca las que las dos ven igual.": "When done, a second AI looks at them. It only files those both see the same way.",
