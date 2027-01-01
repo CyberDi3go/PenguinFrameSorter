@@ -414,7 +414,7 @@ class Control:
             self.lector_pid=None
 
     def iniciar(self,q):
-        comprobar(q.get("modo") in ("todo","muestra","reanudar","busqueda") and
+        comprobar(q.get("modo") in ("todo","muestra","reanudar","guardado","busqueda") and
                   self.buscar==(q["modo"]=="busqueda"),"SELECCION")
         motor.validar_opciones(q.get("opciones"),self.buscar)
         # The window proposes this value. The supervisor enforces it.
@@ -624,6 +624,11 @@ class Control:
         if op=="ajustes":
             comprobar(recinto.FLATPAK and set(q)=={"op","valores"},"SELECCION")
             return pedir(self.supervisor,"ajustes",valores=q["valores"])
+        if op=="olvidar":
+            # Con una colección abierta solo se puede contar. Su catálogo está en uso.
+            comprobar(recinto.FLATPAK and set(q)=={"op","contar"} and type(q["contar"]) is bool and
+                      (q["contar"] or self.cliente is None),"SELECCION")
+            return pedir(self.supervisor,"olvidar",contar=q["contar"])
         if op=="mostrar":
             comprobar(recinto.FLATPAK and set(q)=={"op","ventana"} and self.info["ventanas"],"SELECCION")
             return pedir(self.supervisor,"mostrar",ventana=q["ventana"])
@@ -808,6 +813,12 @@ def supervisar(s_gui,analista,datos,auth,ventanas,vigiladas):
                     elif q["op"]=="ajustes":
                         recinto.guardar_ajustes(q["valores"])
                         r={}
+                    elif q["op"]=="olvidar":
+                        sub,pid=hijo(recinto.olvidar,q["contar"])
+                        try:
+                            r=inicio_hijo(sub)
+                        finally:
+                            terminar(sub,pid)
                     elif q["op"]=="mostrar":
                         with cerrar(recinto.carpeta_progreso()) as fd:
                             r=pedir(ventanas,"mostrar",fd=fd,ventana=q["ventana"])

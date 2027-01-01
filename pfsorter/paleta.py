@@ -15,7 +15,7 @@ TONOS={
     "lateral":("#2e2e32","#ebebed"), "dialogo":("#36363a","#fafafb"),
     "emergente":("#36363a","#ffffff"), "tarjeta":("#343437","#ffffff"),
     "tarjeta_dialogo":("#46464a","#ffffff"), "miniatura":("#39393d","#e4e4e7"),
-    "burbuja":("#505053","#3d3d42"), "visor":("#101012","#1d1d20"),
+    "tramo":("#6a6a6e","#ffffff"), "burbuja":("#505053","#3d3d42"), "visor":("#101012","#1d1d20"),
     # Texto
     "texto":("#ffffff","#2f2f34"), "tenue":("#c8c8ca","#56565a"), "inactivo":("#919193","#8a8a8e"),
     "sobre_color":("#ffffff","#ffffff"),

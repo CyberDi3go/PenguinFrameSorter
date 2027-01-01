@@ -9,6 +9,7 @@ import unicodedata
 from datetime import datetime
 import numpy as np
 from base import *
+from caras import Caras,LADO_CARAS
 from conceptos import muestra_tema,PERFILES
 from inventario import interrumpir_canales
 from temas import TEMAS,CARPETAS,DOCUMENTOS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CARPETA
@@ -40,10 +41,6 @@ def vector(s):
 
 def fragmentos(dh):
     return [str(i)+dh[i:i+4] for i in range(0,16,4)]
-
-def facial(v):
-    bits=np.packbits(v>0)
-    return [f"{i}:{int(b)}" for i,b in enumerate(bits[:10])]
 
 def _indice(palabras):
     return {p:k for k,lista in palabras.items() for p in lista.split()}
@@ -301,41 +298,6 @@ class Revision:
         for k in partes:
             self.sql("INSERT OR IGNORE INTO indice VALUES(?,?,?)",(k,g,dh))
 
-    def asignar_rostro(self,g,b,rect,repeticion=0):
-        # Repeated detections with identical embeddings still represent two
-        # independent boxes. Preserve existing ids for the first occurrence.
-        uid=self.id(g+"/cara/"+b+("/"+str(repeticion) if repeticion else ""))
-        v=vector(b)
-        claves=facial(v)
-        pref=self.escalar("SELECT persona FROM decisiones_cara WHERE id=?",(uid,),None)
-        manual=int(pref is not None)
-        if pref is None:
-            similares={}
-            comprobados=set()
-            for c in claves:
-                for i,p,d in self.sql("""SELECT r.id,r.persona,r.vec FROM facial f JOIN rostros r ON f.id=r.id
-                           JOIN grupos g ON g.gid=r.gid WHERE f.b=? AND g.privado=0 AND r.persona<>''
-                           AND (r.id=r.persona OR r.manual=1) AND r.gid<>? LIMIT 20""",(c,g)):
-                    if i in comprobados:
-                        continue
-                    comprobados.add(i)
-                    similitud=float(v@vector(self.leer(d)))
-                    if similitud>0:
-                        similares[p]=max(similitud,similares.get(p,0))
-            pref=uid
-            if similares:
-                primero=max(similares,key=similares.get)
-                mejor=similares.pop(primero)
-                # A plausible runner-up or a second detection in the same
-                # photo keeps this face separate. Manual decisions win.
-                if (mejor>=.58 and mejor-max(similares.values(),default=0)>=.06 and
-                    not self.escalar("SELECT 1 FROM rostros WHERE gid=? AND persona=?",(g,primero))):
-                    pref=primero
-        self.sql("INSERT OR REPLACE INTO rostros VALUES(?,?,?,?,?,?)",(uid,g,pref,self.cod(b),json.dumps(rect),manual))
-        # Never substitute an inferred match for a trusted example.
-        if pref and (manual or pref==uid):
-            self.db.executemany("INSERT OR IGNORE INTO facial VALUES(?,?)",[(c,uid) for c in claves])
-
     def indizar(self):
         self.fase("Similares y personas",self.escalar("SELECT count(*) FROM grupos WHERE privado=0"))
         # SQLite mantiene en memoria el índice temporal acotado por tiempo.
@@ -370,7 +332,7 @@ class Revision:
                     r=self.por_uid(self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)))
                     fd=self.ruta_fd(r)
                     try:
-                        curso[self.solicitar(fd,r,"rostros")]=(g,fd)
+                        curso[self.solicitar(fd,r,"rostros",LADO_CARAS)]=(g,fd)
                     except BaseException as e:
                         os.close(fd)
                         if codigo(e)!="OCUPADO" or not curso:
@@ -401,12 +363,44 @@ class Revision:
             interrumpir_canales(curso)
         self.confirmar()
 
-    def agrupar_caras(self,g,res):
-        if self.sin_papeles(g):
+    def juntar_caras(self):
+        """Una persona por grupo de caras. Lo que alguien nombró o separó no se toca.
+
+        Every face is compared again, so the result does not depend on the
+        order in which photos arrived. The saved vectors are reused."""
+        lista=self.sql("SELECT gid FROM grupos WHERE privado=0 AND estado='OK' ORDER BY rowid").fetchall()
+        self.fase("Juntando las caras iguales",len(lista))
+        dichas=dict(self.sql("SELECT id,persona FROM decisiones_cara"))
+        filas,datos,fotos,fijas=[],[],[],{}
+        for i,(g,) in enumerate(lista):
             veces=collections.Counter()
-            for b,rect in res.get("caras",[]):
-                self.asignar_rostro(g,b,rect,veces[b])
+            for b,rect in self.resultado(g).get("caras",()) if self.sin_papeles(g) else ():
+                # Dos recuadros con los mismos números siguen siendo dos caras.
+                uid=self.id(g+"/cara/"+b+("/"+str(veces[b]) if veces[b] else ""))
                 veces[b]+=1
+                p=dichas.get(uid)
+                filas.append([uid,g,p,self.cod(b),json.dumps(rect),int(p is not None)])
+                if p!="":
+                    if p:
+                        fijas[len(datos)]=p
+                    datos.append((len(filas)-1,vector(b)))
+                    fotos.append(g)
+            self.avance["hechos"]+=1
+            if i%64==63:
+                yield
+        if datos:
+            c=Caras(np.array([v for _,v in datos]),fotos,fijas)
+            datos=[i for i,_ in datos]
+            yield from c.juntar()
+            for k,caras in enumerate(c.grupo):
+                if caras:
+                    p=c.fija[k] or min(filas[datos[i]][0] for i in caras)
+                    for i in caras:
+                        filas[datos[i]][2]=p
+        self.sql("DELETE FROM rostros")
+        for i in range(0,len(filas),2000):
+            self.db.executemany("INSERT INTO rostros VALUES(?,?,?,?,?,?)",filas[i:i+2000])
+            yield
 
     def agrupar(self):
         """Buscar las caras de una biblioteca ya clasificada, sin volver a analizarla."""
@@ -418,14 +412,7 @@ class Revision:
             yield from self.preparar_motor()
             comprobar(self.motor.get("caras"),"MODELO")
             yield from self.mirar_caras()
-            lista=self.sql("""SELECT gid FROM grupos WHERE privado=0 AND estado='OK'
-                ORDER BY gid IN (SELECT gid FROM decisiones_cara) DESC,rowid""").fetchall()
-            self.fase("Juntando las caras iguales",len(lista))
-            for i,(g,) in enumerate(lista):
-                self.agrupar_caras(g,self.resultado(g))
-                self.avance["hechos"]+=1
-                if i%64==63:
-                    yield
+            yield from self.juntar_caras()
             self.guardar("opciones",self.opciones)
             hecho=True
         finally:
@@ -437,22 +424,20 @@ class Revision:
             self.confirmar()
 
     def indizar_publicas(self):
-        for g,u in self.sql("""SELECT gid,primero FROM grupos WHERE privado=0 AND estado='OK'
-                ORDER BY gid IN (SELECT gid FROM decisiones_cara) DESC,rowid"""):
+        for g,u in self.sql("SELECT gid,primero FROM grupos WHERE privado=0 AND estado='OK' ORDER BY rowid"):
             res=self.resultado(g)
             if self.referencias:
                 self.etiquetar(g,res)
             dh=res.get("meta",{}).get("dh")
             if dh:
                 self.semejantes(g,u,res["meta"])
-            if self.opciones["caras"] and self.motor.get("caras"):
-                self.agrupar_caras(g,res)
             self.avance["hechos"]+=1
             if self.avance["hechos"]%128==0:
                 self.confirmar()
             yield
 
     def personas(self):
+        """[clave, nombre, fotos]. Sin nombre mientras la persona no se lo ponga."""
         lista=[]
         if not self.cargar("listo",False) or not self.opciones.get("caras"):
             return lista
@@ -461,29 +446,111 @@ class Revision:
         for p,n,c in self.sql("""SELECT r.persona,p.nombre,count(DISTINCT r.gid) AS n FROM rostros r JOIN grupos g ON r.gid=g.gid
                 LEFT JOIN personas p ON r.persona=p.persona WHERE g.privado=0 AND r.persona<>''
                 GROUP BY r.persona ORDER BY p.nombre IS NOT NULL DESC,n DESC,r.persona LIMIT 500"""):
-            lista.append([p,self.leer(n) if n else "Grupo "+p[:6],c])
+            lista.append([p,self.leer(n) if n else "",c])
         return lista
 
     def galeria_caras(self,q):
+        """Las personas que más salen, con su cara más grande. Quien sale una vez va aparte."""
         comprobar(self.cargar("listo",False) and self.opciones.get("caras"),"SELECCION")
-        pos=limite(q.get("pos",0),0,10000000)
+        sueltas=q.get("sueltas") is True
+        if q.get("para") is not None:
+            return self.quien_puede_ser(q["para"])
+        nombradas=q.get("nombradas") is True
+        solas="SELECT persona FROM rostros WHERE persona<>'' GROUP BY persona HAVING count(DISTINCT gid)=1"
         filas=[]
-        for p,n,c,u,b in self.sql("""WITH pagina AS (
-            SELECT r.persona AS p,count(DISTINCT r.gid) AS n,min(r.id) AS ejemplo
-            FROM rostros r JOIN grupos g ON r.gid=g.gid
+        for p,n,c,_,b,u in self.sql(f"""SELECT r.persona,nom.nombre,count(DISTINCT r.gid) AS veces,
+            max(json_extract(r.region,'$[2]')*json_extract(r.region,'$[3]')),r.region,g.primero
+            FROM rostros r JOIN grupos g ON r.gid=g.gid LEFT JOIN personas nom ON nom.persona=r.persona
             WHERE g.privado=0 AND g.estado='OK' AND r.persona<>'' GROUP BY r.persona
-            ORDER BY n DESC,p LIMIT 25 OFFSET ?)
-            SELECT a.p,nom.nombre,a.n,g.primero,r.region FROM pagina a
-            JOIN rostros r ON r.id=a.ejemplo JOIN grupos g ON r.gid=g.gid
-            LEFT JOIN personas nom ON nom.persona=a.p ORDER BY a.n DESC,a.p""",(pos,)):
-            filas.append(dict(p=p,nombre=self.leer(n) if n else "Grupo "+p[:6],n=c,u=u,caja=json.loads(b)))
-        return dict(pos=pos,filas=filas[:24],mas=len(filas)>24)
+            HAVING {"nom.nombre IS NOT NULL" if nombradas else "veces=1 AND nom.nombre IS NULL" if sueltas else "veces>1 OR nom.nombre IS NOT NULL"}
+            ORDER BY veces DESC,r.persona LIMIT 1000"""):
+            filas.append(dict(p=p,nombre=self.leer(n) if n else "",n=c,u=u,caja=json.loads(b)))
+        quedan=self.escalar(f"SELECT count(*) FROM ({solas}) WHERE persona NOT IN (SELECT persona FROM personas)")
+        return dict(filas=filas,sueltas=quedan)
+
+    def caras_de(self,p,grupos=None):
+        """Caras de una persona o de unas fotos, sin repetir las lecturas del catálogo."""
+        r=[]
+        for g in (None,) if grupos is None else grupos:
+            r+=self.sql("SELECT r.id,r.gid,r.persona,r.vec FROM rostros r JOIN grupos g ON g.gid=r.gid WHERE g.privado=0"+
+                        (" AND r.persona=?" if p else "")+(" AND r.gid=?" if g is not None else "")+" LIMIT 1000",
+                        ([p] if p else [])+([g] if g is not None else [])).fetchall()
+        return r
+
+    def rasgo(self,caras):
+        """Cara media de unas cuantas, o None."""
+        if not caras:
+            return None
+        v=np.mean([vector(self.leer(c)) for c in caras[:24]],axis=0)
+        return v/max(1e-6,float(np.linalg.norm(v)))
+
+    def quien_puede_ser(self,para):
+        """Las personas con nombre, primero las que más se parecen a lo elegido."""
+        comprobar(type(para) is dict and type(para.get("persona","")) is str and type(para.get("grupos",[])) is list and
+                  len(para.get("grupos",[]))<=1000 and (para.get("persona") or para.get("grupos")),"SELECCION")
+        filas=self.galeria_caras(dict(nombradas=True))["filas"]
+        suyas=self.caras_de(para.get("persona",""),para["grupos"][:60] if para.get("grupos") else None)
+        muestra=[vector(self.leer(v)) for *_,v in suyas[:60]]
+        parecido={}
+        if muestra:
+            m=np.array(muestra)
+            for f in filas:
+                r=self.rasgo([v for *_,v in self.caras_de(f["p"])[:24]])
+                parecido[f["p"]]=float((m@r).mean() if para.get("persona") else (m@r).max()) if r is not None else -1.
+        filas=[f for f in filas if f["p"]!=para.get("persona")]
+        filas.sort(key=lambda f:(-parecido.get(f["p"],-1.),-f["n"]))
+        return dict(filas=filas,sueltas=0,caras=len(suyas))
+
+    def asignar_cara(self,q):
+        """Decir de quién son unas fotos sueltas. Con varias caras en una foto, se
+        elige la que se parece a esa persona, y si no está claro no se toca."""
+        grupos=q["grupos"]
+        nombre=mostrar(q.get("nombre","")).strip()[:80]
+        comprobar(type(grupos) is list and 1<=len(grupos)<=1000 and nombre,"SELECCION")
+        origen=q.get("persona","")
+        lote=1+self.escalar("SELECT max(lote) FROM historial")
+        fotos={g:self.caras_de(origen,[g]) for g in dict.fromkeys(grupos)}
+        if q.get("cara"):
+            # La persona ha señalado cuál de las caras de la foto es.
+            fotos={g:[c for c in caras if c[0]==q["cara"]] for g,caras in fotos.items()}
+        destino=next((p for p,n in self.sql("SELECT persona,nombre FROM personas").fetchall()
+                      if simple(self.leer(n))==simple(nombre)),"")
+        ejemplos=[c[3] for c in self.caras_de(destino)] if destino else []
+        ref=self.rasgo(ejemplos or [c[0][3] for c in fotos.values() if len(c)==1])
+        elegidas,dudosas,vacias=[],0,0
+        for caras in fotos.values():
+            if not caras:
+                vacias+=1
+            elif len(caras)==1:
+                elegidas.append(caras[0])
+            else:
+                s=sorted(((float(vector(self.leer(c[3]))@ref),c) for c in caras),key=lambda x:-x[0]) if ref is not None else []
+                if s and s[0][0]>=.3 and s[0][0]-s[1][0]>=.1:
+                    elegidas.append(s[0][1])
+                else:
+                    dudosas+=1
+        if elegidas:
+            if not destino:
+                destino=os.urandom(16).hex()
+                self.sql("INSERT INTO historial VALUES(?,?,?,?)",(lote,destino,-5,None))
+                self.sql("INSERT INTO personas VALUES(?,?)",(destino,self.cod(nombre)))
+            for i,*_ in elegidas:
+                self.sql("INSERT INTO historial SELECT ?,id,-4,json_array(persona,manual) FROM rostros WHERE id=?",(lote,i))
+                self.sql("UPDATE rostros SET persona=?,manual=1 WHERE id=?",(destino,i))
+                self.sql("INSERT OR REPLACE INTO decisiones_cara SELECT id,gid,persona FROM rostros WHERE id=?",(i,))
+            self.guardar("epoca",1+self.cargar("epoca",0))
+            self.confirmar()
+        caras=[]
+        if dudosas==len(fotos)==1:
+            u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(grupos[0],))
+            caras=[dict(id=i,u=u,caja=json.loads(self.escalar("SELECT region FROM rostros WHERE id=?",(i,)))) for i,*_ in fotos[grupos[0]]]
+        return dict(personas=self.personas(),persona=destino,hechas=len(elegidas),dudosas=dudosas,vacias=vacias,caras=caras)
 
     def recordar_caras(self,p,seleccion,lote):
         filtro=" FROM rostros WHERE persona=? AND gid IN (SELECT gid FROM grupos WHERE privado=0)"
         args=[p]
         if seleccion is not None:
-            comprobar(1<=len(seleccion)<=120,"SELECCION")
+            comprobar(1<=len(seleccion)<=1000,"SELECCION")
             filtro+=" AND gid IN ("+",".join("?"*len(seleccion))+")"
             args+=seleccion
         self.sql("""INSERT INTO historial SELECT ?,id,-4,json_array(persona,manual)"""+filtro,[lote,*args])
@@ -491,6 +558,8 @@ class Revision:
 
     def gestionar_cara(self,q):
         comprobar(self.cargar("listo",False) and self.opciones.get("caras"),"SELECCION")
+        if q["accion"]=="asignar":
+            return self.asignar_cara(q)
         p=q["persona"]
         comprobar(bool(p),"SELECCION")
         comprobar(self.escalar("""SELECT count(*) FROM rostros r JOIN grupos g ON g.gid=r.gid
@@ -503,25 +572,45 @@ class Revision:
             previo=self.escalar("SELECT nombre FROM personas WHERE persona=?",(p,),None)
             self.sql("INSERT INTO historial VALUES(?,?,?,?)",(lote,p,-5,previo))
             self.recordar_caras(p,None,lote)
-            self.sql("INSERT OR REPLACE INTO personas VALUES(?,?)",(p,self.cod(nombre)))
-            self.sql("UPDATE rostros SET manual=1 WHERE persona=?",(p,))
+            # El mismo nombre es la misma persona. Así se juntan dos grupos.
+            otra=next((q for q,n in self.sql("SELECT persona,nombre FROM personas WHERE persona<>?",(p,)).fetchall()
+                       if simple(self.leer(n))==simple(nombre) and self.escalar("SELECT 1 FROM rostros WHERE persona=?",(q,))),"")
+            if otra:
+                self.sql("DELETE FROM personas WHERE persona=?",(p,))
+                self.sql("UPDATE rostros SET persona=?,manual=1 WHERE persona=?",(otra,p))
+                p=otra
+            else:
+                self.sql("INSERT OR REPLACE INTO personas VALUES(?,?)",(p,self.cod(nombre)))
+                self.sql("UPDATE rostros SET manual=1 WHERE persona=?",(p,))
         elif op=="unir":
             con=q["con"]
             comprobar(con and con!=p and self.escalar("SELECT 1 FROM rostros WHERE persona=?",(con,)),"SELECCION")
             self.recordar_caras(p,None,lote)
             self.sql("UPDATE rostros SET persona=?,manual=1 WHERE persona=? AND gid IN (SELECT gid FROM grupos WHERE privado=0)",(con,p))
-        elif op in ("separar","error"):
+        elif op=="error":
             self.recordar_caras(p,q["grupos"],lote)
-            nuevo=os.urandom(16).hex() if op=="separar" else ""
             for g in q["grupos"]:
-                self.sql("UPDATE rostros SET persona=?,manual=1 WHERE gid=? AND persona=? AND gid IN (SELECT gid FROM grupos WHERE privado=0)",(nuevo,g,p))
+                self.sql("UPDATE rostros SET persona='',manual=1 WHERE gid=? AND persona=? AND gid IN (SELECT gid FROM grupos WHERE privado=0)",(g,p))
+        elif op=="separar":
+            # Las demás también se dan por vistas, para que no vuelvan a juntarse con estas.
+            comprobar(1<=len(q["grupos"])<=1000,"SELECCION")
+            self.recordar_caras(p,None,lote)
+            fuera=[x for g in q["grupos"] for x in self.sql("SELECT id,gid,vec FROM rostros WHERE gid=? AND persona=?",(g,p))]
+            comprobar(fuera,"SELECCION")
+            self.sql("UPDATE rostros SET manual=1 WHERE persona=?",(p,))
+            c=Caras(np.array([vector(self.leer(v)) for _,_,v in fuera]),[g for _,g,_ in fuera])
+            for _ in c.juntar():
+                pass
+            for caras in filter(None,c.grupo):
+                nuevo=os.urandom(16).hex()
+                self.db.executemany("UPDATE rostros SET persona=? WHERE id=?",[(nuevo,fuera[i][0]) for i in caras])
         else:
             raise Fallo("SELECCION")
         self.sql("""INSERT OR REPLACE INTO decisiones_cara SELECT id,gid,persona FROM rostros
                  WHERE id IN (SELECT gid FROM historial WHERE lote=? AND k=-4)""",(lote,))
         self.guardar("epoca",1+self.cargar("epoca",0))
         self.confirmar()
-        return {"personas":self.personas()}
+        return {"personas":self.personas(),"persona":p}
 
     def valores(self,q):
         """Solo se muestran ejemplos públicos activos. Se descifra una
@@ -681,7 +770,7 @@ class Revision:
 
     def consulta(self,f,revelar=False):
         base,args,agrupada=self.predicado(f,True)
-        limite=limite_entero(f.get("limite",48),1,120)
+        limite=limite_entero(f.get("limite",48),1,480)
         pos=limite_entero(f.get("pos",0),0,10000000)
         vista=f.get("vista","Biblioteca")
         sencilla=not any(v for k,v in f.items() if k not in ("vista","limite","pos"))

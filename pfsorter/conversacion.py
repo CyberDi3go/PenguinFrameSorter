@@ -14,6 +14,7 @@ from idioma import nombre_carpeta
 from temas import TEMAS,CARPETAS
 import asistente
 from asistente import simple
+from faltas import sin_faltas
 
 # Fotos elegidas por las que se puede preguntar a la vez, y las que sirven de ejemplo.
 MIRADAS,MODELOS=6,12
@@ -111,9 +112,11 @@ class Conversacion(QFrame):
         pie=QWidget()
         pie.setLayout(columna(self.adjunto,self.ficha,caja([(self.badjuntar,0,Qt.AlignBottom),(self.entrada,1),(self.benviar,0,Qt.AlignBottom)],True,espacio=8),espacio=5))
         pie.layout().setContentsMargins(14,6,14,14)
+        self.bborrar=boton(tr("Borrar conversación"),self.borrar,"liga","borrarCharla")
+        self.bborrar.setToolTip(tr("No queda nada de lo hablado. Tus fotos siguen igual."))
         cima=QWidget()
         cima.setLayout(fila(etiqueta(tr("Asistente"),"h3"),1,
-            boton(tr("Empezar de nuevo"),self.limpiar,"liga","limpiarCharla"),
+            self.bborrar,
             simbolo(boton("",self.alternar,"plano","cerrarCharla"),"cerrar",tr("Ocultar el asistente (Ctrl+K)"))))
         cima.layout().setContentsMargins(16,0,8,0)
         cima.setFixedHeight(56)
@@ -143,11 +146,26 @@ class Conversacion(QFrame):
         self.hide()
         self.owner.plegar()
         self.owner.bcharla.setChecked(False)
+    def borrar(self):
+        """Borrar la conversación entera. Cerrar el proceso de la IA suelta también lo que tenía en memoria."""
+        self.terminar()
+        self.entrada.clear()
+        self.entrada.document().clearUndoRedoStacks()
+        if self.foto:
+            self.quitar_foto()
+        self.limpiar()
+        self.owner.bus.pedir("charla_fin",lambda _:None)
+        self.owner.burbuja(tr("Conversación borrada"))
+        self.seleccion()
+        self.habilitar()
+        self.entrada.setFocus()
     def limpiar(self):
         """Olvidar lo hablado. No cambia nada de la biblioteca."""
         self.turno+=1
-        self.tras_caras=None
+        self.tras_caras=self.falta=None
         self.anterior=[]
+        self.miradas=[]
+        self.frase=""
         self.pensando=self.acciones=None
         caja_=self.cuerpo.layout()
         while caja_.count()>1:
@@ -324,7 +342,8 @@ class Conversacion(QFrame):
         if nombre:
             # Es la respuesta a «¿a qué carpeta?». No hace falta volver a interpretar nada.
             return self.cambiar(dict(falta,destino=asistente.carpeta_de(nombre,self.carpetas()) or nombre))
-        self.frase=" ".join(frase.split())
+        self.frase=sin_faltas(" ".join(frase.split()),asistente.conocidas(),self.carpetas(),
+            [n for _,n,_ in self.g.res.get("personas",[]) if n])
         self.miradas=[]
         self.pensar(tr("Preparando el asistente…") if self.en_curso=="preparar" else tr("Pensando…"))
         self.pedir("orden",self.frase)
@@ -447,7 +466,7 @@ class Conversacion(QFrame):
     def ensenar(self,lugar):
         self.owner.marcar_seccion("Biblioteca")
         self.owner.pagina_actual(2)
-        self.g.ir_a(lugar)
+        self.g.ir_a_resultado(lugar)
 
     # Cumplir ------------------------------------------------------------------
     def cumplir(self,frase,o):
@@ -456,10 +475,6 @@ class Conversacion(QFrame):
         if asistente.de_repetidas(frase,o):
             self.decir(tr("No borro nada. Al ordenar en carpetas, una de cada se queda en su tema y las copias exactas van a «Repetidas apartadas». Estas son."))
             return self.ensenar(self.g.sitio("Repetidas"))
-        # Lo que no se ha entendido se dice. Callarlo sería hacer otra cosa.
-        faltan=asistente.sin_atender(frase,o) if orden in ("ver","contar","mover","quitar","apartar","conservar","desmarcar") else []
-        if faltan:
-            self.decir(tr("No sé qué hacer con «{0}» y no lo tengo en cuenta."," ".join(faltan)))
         if orden in ("ver","contar"):
             return self.ver(o)
         if orden in ("mover","quitar","apartar","conservar","desmarcar"):
@@ -665,7 +680,7 @@ class Conversacion(QFrame):
     def pedir_caras(self,seguir):
         """Las caras no se miran hasta que hacen falta. Después se sigue con lo pedido."""
         if self.owner.memoria:
-            return self.decir(tr("Para eso hace falta «Agrupar rostros», en las opciones avanzadas al empezar."))
+            return self.decir(tr("Para eso hace falta «Agrupar por personas», en las opciones avanzadas al empezar."))
         def buscar():
             self.tras_caras=seguir
             self.owner.ejecutar("agrupar")

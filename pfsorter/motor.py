@@ -272,6 +272,8 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
         if op=="charla_estado":
             return self.estado_charla()
         if op=="charla_fin":
+            # Tampoco se queda en memoria lo último que se buscó.
+            self.frases=None
             return self.cerrar_charla()
         if op=="adjunta":
             return self.adjuntar(q)
@@ -292,7 +294,8 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
             self.pausas=0.
             self.t0=self.inicio=time.monotonic()
             self.pausado=False
-            self.operacion={"simular":"simulacion","exportar":"exportacion","iniciar":"analisis"}.get(op,op)
+            self.operacion=("apertura" if op=="iniciar" and q.get("modo")=="guardado" else
+                            {"simular":"simulacion","exportar":"exportacion","iniciar":"analisis"}.get(op,op))
             self.ordenado=None
             self.rumbo=Rumbo(self.operacion,self.cargar("ritmos",{}),op=="iniciar" and q["opciones"].get("caras") is True,
                 self.escalar("SELECT count(*) FROM resultados WHERE version=?",(self.cargar("version",""),)))
@@ -333,7 +336,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
                     self.buscador=Buscador(self,q.pop("frase",None),q.get("indice"))
                     self.trabajo=self.buscador.ejecutar()
                 else:
-                    self.trabajo=self.ejecutar_analisis(q)
+                    self.trabajo=self.retomar(q) if q.get("modo")=="guardado" else self.ejecutar_analisis(q)
             self.paso()
             return self.estado()
         if op in ("accion","cara","categoria"):
@@ -379,7 +382,7 @@ def servidor(sock,fd,origen,clave):
         raise Fallo("CATALOGO") from None
     del clave
     enviar(sock,{"exclusiones":m.cargar("exclusiones"),"opciones":m.opciones,
-                 "reanudar":bool(m.cargar("perfil",None)),"categorias":m.categorias(),
+                 "reanudar":bool(m.cargar("perfil",None)),"listo":m.cargar("listo",False) is True,"categorias":m.categorias(),
                  "memoria":memoria,"cifrado":bool(m.cofre.k),"posicion":m.cargar("posicion",0)})
     try:
         while True:

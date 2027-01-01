@@ -25,6 +25,7 @@ This program is distributed in the hope that it will be useful, **without any wa
 - **Asistente / Assistant.** llama.cpp (The ggml authors, MIT), código de Debian sin cambios / unmodified Debian source
 - **Tarjeta gráfica / Graphics card.** ggml (The ggml authors, MIT), paquete oficial de Debian / official Debian package
 - **Iconos / Icons.** [Papirus](licencias/Papirus.txt) (Papirus Development Team, GPL-3.0)
+- **Palabras parecidas / Similar words.** [Lista](licencias/Palabras.txt) calculada con / computed with SCOWL y / and hunspell-es
 - **Letra / Font.** Inter (The Inter Project Authors, SIL OFL 1.1)
 - [YuNet](licencias/YuNet.txt) · [SFace](licencias/SFace.txt) · [Tesseract](licencias/Tesseract.txt)
 

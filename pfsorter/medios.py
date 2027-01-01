@@ -172,11 +172,11 @@ def combinar(modelos,src,q,control):
             comprobar(recibir(src).get("fin"),"ANALISIS")
             if modelos["detector"] is None:
                 raise Fallo("MODELO")
-            lienzo,cajas=detectar(modelos["detector"],img)
+            cajas=detectar(modelos["detector"],img)
             if modelos["identidad"] is not None:
                 for p,rect,pts in cajas:
                     if p>=.83 and min(rect[2:])>=28:
-                        v=describir(modelos["identidad"],lienzo,pts)
+                        v=describir(modelos["identidad"],img,pts)
                         caras.append([codificar(v),[round(float(a/640),5) for a in rect]])
             return {"caras":caras,"persona":bool(cajas)}
         p,vec,priv,ocr,delicado=puntuar(modelos,img,ocr,clave,vistas,peso)

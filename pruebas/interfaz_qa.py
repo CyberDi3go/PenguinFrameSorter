@@ -133,7 +133,7 @@ def paso(w):
     # Al terminar se ven carpetas, no una lista ni un aviso que interpretar.
     g=w.galeria
     assert w.stack.currentIndex()==2 and w.lateral.isVisible() and g.interior.currentIndex()==0
-    assert len(w.nav.buttons())==3 and set(w.cuentas)=={"Biblioteca","Repetidas","Revisar"}
+    assert len(w.nav.buttons())==4 and set(w.cuentas)=={"Biblioteca","Personas","Repetidas","Revisar"}
     filas=carpetas(w)
     assert filas[0]["nombre"]==tr("Todas") and g.datos["total"]==4
     captura(w,"carpetas")
@@ -152,6 +152,22 @@ def paso(w):
     QTest.qWait(210)
     assert g.total==4 and g.interior.currentIndex()==1 and w.volver.isVisible()
     captura(w,"galeria")
+    # La barra lateral se encoge y se despliega con su botón, con las fotos puestas.
+    for ancho in (64,224):
+        fotos=g.lista.width()
+        w.blateral.click()
+        QTest.qWait(60)
+        assert w.telon.isVisible() and 64<=w.lateral.width()<=224
+        QTest.qWait(600)
+        assert not w.telon.isVisible() and w.lateral.width()==ancho and w.plegada==(ancho==64) and g.total==4
+        assert g.lista.width()-fotos==(160 if ancho==64 else -160) and w.nombre.isVisible()==(ancho==224)
+    w.blateral.click()
+    w.resize(1400,850)
+    assert not w.telon.isVisible() and w.plegada
+    w.blateral.click()
+    w.resize(1420,860)
+    QTest.qWait(160)
+    assert not w.plegada and w.lateral.width()==224 and w.bts["Biblioteca"].text().strip()==tr("Carpetas")
     w.volver.click()
     assert g.interior.currentIndex()==0 and not w.volver.isVisible()
     w.bts["Repetidas"].click()
@@ -178,9 +194,9 @@ def paso(w):
         w.cambiar_tema(CLARO)
         assert tema_claro() and g.total==3
     g.lista.item(0).setSelected(True)
-    assert g.barra.isVisible() and g.serie.isVisible() and g.serie.isEnabled()
+    assert g.barra.isVisible() and g.mas.isVisible()
     cantidad=g.filas[0]["n"]
-    g.serie.click()
+    dict(g.acciones())[tr("Ver todas sus copias")]()
     assert g.vista_actual=="Todas las rutas" and g.total==cantidad and sum(e["principal"] for e in g.filas)==1
     contar("GRUPO_COMPLETO_OK")
     from galeria import Filtros,Valores
@@ -219,7 +235,7 @@ def paso(w):
     w.ir("Selección")
     a.aplicar(a.raices|{"Lote adicional"})
     assert not w.disponible and not g.buscar.text() and not g.nombres and not g.res and not g.filtros and not g.datos
-    assert g.total==0 and not g.filas and not g.pix and not g.pendientes and not g.ultimo_filtro
+    assert g.total==0 and not g.filas and not g.pix and not g.sin_vista and not g.ultimo_filtro
     assert not g.cuadricula.count() and not w.expo.isVisible() and not w.reportes.isVisibleTo(w.menu_flotante)
     QTest.qWait(170)
     assert not g.pix
@@ -572,7 +588,7 @@ def al_mostrar(titulo,accion):
 
 def muestra(w):
     from visor import Visor,Comparar
-    from dialogos import Rendimiento,Personas
+    from dialogos import Rendimiento
     hasta(lambda:bool(w.info))
     presentacion(w)
     w.resize(1480,955)
@@ -671,17 +687,56 @@ def muestra(w):
     QTest.qWait(1200)
     captura(w,"panoramica")
     w.resize(1440,905)
-    assert g.res["personas"]
-    h=Personas(w)
-    h.show()
-    hasta(lambda:h.lista.count()>0 and not h.lista.item(0).icon().isNull())
-    captura(h,"rostros")
-    h.reject()
-    QTest.qWait(120)
+    # Personas: una cara por persona, se abre, se le pone nombre y se saca lo que no es suyo.
+    assert g.res["personas"] and g.res["caras"]
+    donde=w.galeria.lugar
+    w.bts["Personas"].click()
+    caras=g.gente.caras
+    hasta(lambda:caras.count()>0 and caras.pix)
+    primera=caras.item(0).data(Qt.UserRole)
+    assert primera["nombre"]==tr("¿Quién es?") and w.ubicacion.text()==tr("Personas") and g.gente.vacio.isHidden()
+    captura(w,"personas")
+    g.entrar(primera)
+    QTest.qWait(250)
+    n=g.total
+    assert n>1 and g.solo_persona() and g.quien.isVisible() and w.ubicacion.text()==tr("¿Quién es?")
+    g.quien.setText("Ana de Ensayo")
+    QTest.keyClick(g.quien,Qt.Key_Return)
+    QTest.qWait(250)
+    assert w.ubicacion.text()=="Ana de Ensayo" and g.total==n and not g.quien.isVisible()
+    assert not g.ajena.isVisible()
+    g.lista.item(0).setSelected(True)
+    assert g.ajena.isVisible()
+    captura(w,"persona")
+    g.ajena.click()
+    QTest.qWait(250)
+    assert g.total==n-1
+    g.volver_atras()
+    QTest.qWait(250)
+    assert g.total==n
+    w.volver.click()
+    QTest.qWait(150)
+    assert "Ana de Ensayo" in [caras.item(i).data(Qt.UserRole)["nombre"] for i in range(caras.count())]
+    # Botón derecho sobre una cara: los nombres ya puestos, a un clic. Con una letra bailada, también.
+    otra=next((caras.item(i).data(Qt.UserRole) for i in range(caras.count()) if caras.item(i).data(Qt.UserRole).get("anonima")),None)
+    if otra:
+        cuantas_habia=caras.count()
+        g.menu_cara(otra,w.mapToGlobal(QPoint(400,300)))
+        menu=QApplication.activePopupWidget()
+        nombres=[x.text() for x in menu.actions()]
+        assert "Ana de Ensayo" in nombres and tr("Otra persona…") in nombres
+        captura(menu,"quien-es")
+        menu.close()
+        g.decir_quien("Ana de Ensyao",otra["portada"])
+        QTest.qWait(250)
+        assert [n for _,n,_ in g.res["personas"] if n]==["Ana de Ensayo"] and caras.count()==cuantas_habia-1
+        contar("QUIEN_ES_OK")
+    g.ir_a(donde,False)
+    QTest.qWait(250)
     normales=[i for i,e in enumerate(g.filas) if e["estado"]=="OK" and e["tipo"]!="video" and not e["privado"]]
     for i in normales[:2]:
         g.lista.item(i).setSelected(True)
-    assert g.comparar.isVisible() and g.comparar.isEnabled()
+    assert g.mas.isVisible() and [t for t,_ in g.acciones()]==[tr("Comparar las dos")]
     x=Comparar(g,normales[:2])
     x.show()
     QTest.qWait(1200)
@@ -920,12 +975,11 @@ def lotes(w):
         todas()
         seleccionar(rutas)
         def responder(d):
-            assert isinstance(d,MoverA) and not d.ok.isEnabled()
+            assert isinstance(d,MoverA) and len(d.filas)>30 and d.nueva.isHidden()
             d.filtro.setText(g.nombres[k])
-            hasta(lambda:d.ok.isEnabled(),5)
-            i=next(i for i in range(d.lista.count()) if d.lista.item(i).data(Qt.UserRole)==k)
-            assert not d.lista.item(i).isHidden()
-            d.lista.setCurrentRow(i)
+            assert d.visibles[0]["destino"]==k and d.nueva.isHidden()
+            primera=d.carpetas.item(0)
+            assert primera.data(Qt.UserRole)["nombre"]==g.nombres[k]
             QTest.qWait(70)
             for q in d.findChildren(QLabel):
                 if q.wordWrap() and q.isVisible():
@@ -933,8 +987,11 @@ def lotes(w):
                     assert 0<h<=q.height()
             if foto:
                 captura(d,"mover")
-            boton(d,"Cancelar" if cancelar else "Mover").click()
-        hecho=al_abrir(tr("Mover a otra carpeta"),responder)
+            if cancelar:
+                boton(d,"Cancelar").click()
+            else:
+                QTest.mouseClick(d.carpetas.viewport(),Qt.LeftButton,pos=d.carpetas.visualItemRect(primera).center())
+        hecho=al_abrir(tr("Cambiar de carpeta"),responder)
         g.mover.click()
         assert hecho
     originales={x:aceptadas(x) for x in (figura_a,figura_c,visita)}
@@ -948,12 +1005,14 @@ def lotes(w):
     w.ir("Biblioteca")
     cuadro={f["nombre"]:f for f in carpetas(w)}
     assert nombre_carpeta("paisajes") in cuadro and nombre_carpeta("animales") in cuadro
-    # «No es de aquí» la saca de la carpeta abierta.
+    # «Ninguna» la saca de la carpeta abierta sin llevarla a otra.
     g.ir_a(g.sitio(k=13,estado="aceptadas"))
     assert local[visita] in {r["gid"] for r in g.filas}
     seleccionar([visita])
-    assert g.negar.isVisible() and not g.confirmar.isVisible()
-    g.negar.click()
+    assert g.mover.isVisible() and not g.confirmar.isVisible()
+    hecho=al_abrir(tr("Cambiar de carpeta"),lambda d:d.usar(d.filas[-1]))
+    g.mover.click()
+    assert hecho
     assert local[visita] not in {r["gid"] for r in g.filas} and 13 not in aceptadas(visita)
     g.volver_atras()
     assert aceptadas(visita)=={13}
@@ -970,9 +1029,9 @@ def lotes(w):
     def nueva(d):
         d.filtro.setText(propia)
         QTest.qWait(60)
-        assert d.nueva.isVisible() and not d.ok.isEnabled()
+        assert d.nueva.isVisible() and not d.visibles
         d.nueva.click()
-    hecho=al_abrir(tr("Mover a otra carpeta"),nueva)
+    hecho=al_abrir(tr("Cambiar de carpeta"),nueva)
     g.mover.click()
     assert hecho
     w.ir("Biblioteca")
@@ -987,21 +1046,23 @@ def lotes(w):
         todas()
         g.todos.click()
         assert g.todos.isChecked()
-        elegido=al_abrir(tr("Marcar"),lambda d:boton(d,"Apartar").click())
+        elegido=al_abrir(tr("Cambiar de carpeta"),lambda d:d.usar(next(f for f in d.filas if f["destino"]==232)))
         confirmado=al_abrir("Penguin Frame Sorter",lambda d:boton(d,"Aplicar a todo" if aceptar else "Volver").click())
-        g.marcar.click()
+        g.mover.click()
         assert elegido and confirmado
-    assert all(r["marca"]==0 for r in g.filas)
+    def juntas():
+        todas()
+        assert len(g.filas)==26
+        return sum({t[0] for t in r["etiquetas"] if t[3]==1}=={232} for r in g.filas)
+    antes=juntas()
+    assert antes<26
     agrupar(False)
-    todas()
-    assert all(r["marca"]==0 for r in g.filas)
+    assert juntas()==antes
     agrupar(True)
-    todas()
-    assert len(g.filas)==26 and all(r["marca"]==-1 for r in g.filas)
+    assert juntas()==26
     g.volver_atras()
-    todas()
-    assert len(g.filas)==26 and all(r["marca"]==0 for r in g.filas)
-    contar("FILTRO_COMPLETO_OK · cancelación, 26 marcas, 1 deshacer")
+    assert juntas()==antes
+    contar("FILTRO_COMPLETO_OK · cancelación, 26 movidas, 1 deshacer")
     if ram:
         QTimer.singleShot(100,confirmar)
     w.close()

@@ -403,6 +403,54 @@ def mudanza(sock,antes,nuevo):
     enviar(sock,{"hecho":True})
 
 
+GUARDADOS=("memoria.sqlite-journal","memoria.sqlite",*RESTOS)
+
+
+def olvidar(sock,contar):
+    """Delete the saved progress of every source, or only count it.
+
+    It is a role with our own folder and nothing else, so it cannot reach a photo.
+    Only the fixed file names of a catalog are removed. A catalog in use, or a
+    folder with anything else inside, is left as it is and counted apart."""
+    import fcntl
+    from base import B,DIR,Fallo,cerrar,comprobar,enviar,proteger
+    limitar([(DATOS,CATALOGO)])
+    proteger(lectura=False)
+    r=dict(carpetas=0,bytes=0,fuera=0)
+    try:
+        raiz=os.open(PROPIO,DIR|os.O_NOFOLLOW)
+    except FileNotFoundError:
+        enviar(sock,r)
+        return
+    with cerrar(raiz):
+        comprobar(B.montaje(raiz)==_DATOS[0],"CATALOGO")
+        for clave in sorted(os.listdir(raiz)):
+            if not re.fullmatch("[0-9a-f]{24}",clave):
+                continue
+            try:
+                with cerrar(os.open(clave,DIR|os.O_NOFOLLOW,dir_fd=raiz)) as a,cerrar(os.open(LIBRO,DIR|os.O_NOFOLLOW,dir_fd=a)) as b:
+                    fcntl.flock(b,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                    comprobar(os.fstat(b).st_uid==os.getuid() and B.montaje(b)==_DATOS[0],"CATALOGO")
+                    nombres=os.listdir(b)
+                    comprobar(set(nombres)<=set(GUARDADOS),"CATALOGO")
+                    fichas=[os.stat(n,dir_fd=b,follow_symlinks=False) for n in nombres]
+                    comprobar(all(stat.S_ISREG(t.st_mode) and t.st_uid==os.getuid() for t in fichas),"CATALOGO")
+                    if not nombres:
+                        continue
+                    if not contar:
+                        for n in GUARDADOS:
+                            if n in nombres:
+                                os.unlink(n,dir_fd=b)
+                        os.fsync(b)
+                    r["carpetas"]+=1
+                    r["bytes"]+=sum(t.st_size for t in fichas)
+            except FileNotFoundError:
+                continue
+            except (OSError,Fallo):
+                r["fuera"]+=1
+    enviar(sock,r)
+
+
 def vaciar_resto(raiz):
     """Empty the unfinished copy left by the first 2.0. It is our own duplicate.
 
@@ -422,7 +470,8 @@ def vaciar_resto(raiz):
 
 VALORES={"tema":("oscuro","claro","negro"),"idioma":("es","en"),"zoom":(0,100,125,150,175,200,250,300),
          "aumento":(50,65,80,90,100,110,125,150,175,200),"calculo":("auto","cpu"),
-         "ocultar":(False,True),"subcarpetas":(False,True),"asistente":(False,True),"repaso":(False,True)}
+         "ocultar":(False,True),"subcarpetas":(False,True),"asistente":(False,True),"repaso":(False,True),
+         "paginas":(False,True),"barra":(False,True)}
 
 def leer_ajustes():
     """Interface choices only. Anything unexpected is ignored as a whole."""
@@ -468,9 +517,10 @@ def carpeta_progreso():
         os.mkdir(PROPIO,0o700)
     except FileExistsError:
         pass
-    # The desktop refuses descriptors opened without following links.
+    # The desktop refuses a descriptor opened without following links, and also one
+    # that could write. A plain O_PATH descriptor of a writable folder counts as such.
     comprobar(stat.S_ISDIR(os.lstat(PROPIO).st_mode),"VENTANA")
-    fd=os.open(PROPIO,os.O_PATH|os.O_DIRECTORY|os.O_CLOEXEC)
+    fd=os.open(PROPIO,os.O_RDONLY|os.O_DIRECTORY|os.O_CLOEXEC)
     comprobar(B.montaje(fd)==_DATOS[0],"VENTANA")
     return fd
 

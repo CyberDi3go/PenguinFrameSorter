@@ -14,6 +14,7 @@
 #include "mtmd.h"
 #include "mtmd-helper.h"
 #include "ggml-backend.h"
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <memory>
@@ -133,22 +134,40 @@ PUBLICA int charla_base(void *q, const parte *p, size_t n) try {
     return c->base;
 } catch (...) { return -1; }
 
-PUBLICA int charla_turno(void *q, const parte *p, size_t n, const char *gramatica, int maximo, char *salida, size_t cabe) try {
+/* Siempre la palabra más probable entre las que deja la gramática. En «seguro» queda la
+ * probabilidad de la respuesta entera frente a las demás que también valían.
+ * Always the likeliest allowed token. «seguro» gets the probability of the whole
+ * answer against the other allowed ones. */
+PUBLICA int charla_turno(void *q, const parte *p, size_t n, const char *gramatica, int maximo, char *salida, size_t cabe, double *seguro) try {
     auto c = static_cast<charla *>(q);
     if (!c || c->base <= 0 || !p || n < 1 || n > 64 || !gramatica || maximo < 1 || maximo > 600 || !salida) return -1;
     if (!llama_memory_seq_rm(llama_get_memory(c->ctx), 0, c->base, -1)) return -2;
     llama_pos pos = poner(c, p, n, c->base, true);
     if (pos < 0) return -3;
     auto v = llama_model_get_vocab(c->red);
-    std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)> s(
-        llama_sampler_chain_init(llama_sampler_chain_default_params()), llama_sampler_free);
-    auto g = llama_sampler_init_grammar(v, gramatica, "root");
-    if (!s || !g) return -4;
-    llama_sampler_chain_add(s.get(), g);
-    llama_sampler_chain_add(s.get(), llama_sampler_init_greedy());
+    std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)> g(llama_sampler_init_grammar(v, gramatica, "root"), llama_sampler_free);
+    if (!g) return -4;
+    const int n_vocab = llama_vocab_n_tokens(v);
+    std::vector<llama_token_data> lista(static_cast<size_t>(n_vocab));
+    if (seguro) *seguro = 1;
     size_t hecho = 0;
     for (int i = 0; i < maximo; i++) {
-        llama_token t = llama_sampler_sample(s.get(), c->ctx, -1);
+        const float *puntos = llama_get_logits_ith(c->ctx, -1);
+        if (!puntos) return -4;
+        for (llama_token k = 0; k < n_vocab; k++) lista[static_cast<size_t>(k)] = {k, puntos[k], 0};
+        llama_token_data_array d = {lista.data(), lista.size(), -1, false};
+        llama_sampler_apply(g.get(), &d);
+        size_t mejor = 0;
+        for (size_t k = 1; k < d.size; k++)
+            if (d.data[k].logit > d.data[mejor].logit) mejor = k;
+        if (!d.size || !std::isfinite(d.data[mejor].logit)) return -4;
+        llama_token t = d.data[mejor].id;
+        if (seguro) {
+            double suma = 0;
+            for (size_t k = 0; k < d.size; k++) suma += std::exp(double(d.data[k].logit) - d.data[mejor].logit);
+            *seguro /= suma;
+        }
+        llama_sampler_accept(g.get(), t);
         if (llama_vocab_is_eog(v, t)) return static_cast<int>(hecho);
         char trozo[256];
         int k = llama_token_to_piece(v, t, trozo, sizeof trozo, 0, false);

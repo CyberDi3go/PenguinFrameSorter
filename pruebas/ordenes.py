@@ -6,7 +6,9 @@ photos than the sentence says, and no phrase may end in a deletion.
 """
 import os,sys
 sys.path.insert(0,"pfsorter")
+os.environ["PFSORTER_LIB"]=os.path.abspath("build/barrera.so")
 import asistente as a
+from faltas import sin_faltas
 
 CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Astrofotografía|Cohetes|Coches|Ordenadores y servidores|Componentes|Cables y conectores|Juegos|Capturas|Memes|Papeles|Recibos|Documentos sensibles|Otros objetos".split("|")
 GENTE=["Ana","Abuelo"]
@@ -118,6 +120,18 @@ def run():
         assert a.de_repetidas(frase,dict(a.VACIA,orden="apartar",fotos="estas"))==si,frase
     assert a.mala_calidad("coches rojos")==("coches rojos",False)
     assert a.abre_carpeta("abre coches") and a.abre_carpeta("la carpeta de coches") and not a.abre_carpeta("coches")
+    # Las faltas corrientes se arreglan. Lo que existe, los nombres y lo que va entre comillas no se toca.
+    def limpia(frase):
+        return sin_faltas(frase,a.conocidas(),CARPETAS,("María","John"))
+    for mal,bien in (("bsuca fotos de cohces rojos","busca fotos de coches rojos"),("muestrame los portatilse","muestrame los portatiles"),
+                     ("las fotso de ordenaodres","las fotos de ordenadores"),("kiero ver abiones","quiero ver aviones"),
+                     ("fotos de la cuidad","fotos de la ciudad"),("fotos con Jhon en la pisicna","fotos con John en la piscina"),
+                     ("show me pictues of dosg","show me pictures of dogs"),("montanas nevaads","montanas nevadas")):
+        assert limpia(mal)==bien,(mal,limpia(mal))
+    for frase in ("plata y oro","la planta del piso","el pato y el plato","fotos que ponga gaot","«cohce» escrito","las de mi perro Tobi","cuantas fotos hay de las seleccionadas"):
+        assert limpia(frase)==frase,(frase,limpia(frase))
+    sobran=[(f,limpia(f)) for _,_,f,*_ in CASOS if limpia(f)!=f and "coxe" not in f]
+    assert not sobran,sobran
     print("ORDENES_OK ·",len(CASOS),"peticiones")
 
 if __name__=="__main__":

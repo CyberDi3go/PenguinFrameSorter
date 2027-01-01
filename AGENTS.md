@@ -16,7 +16,7 @@ Proyecto de **CyberDi3go** · A **CyberDi3go** project · Rama / branch `main` �
 6. **Repetidas / Duplicates.** Solo tamaño, SHA-256 y bytes iguales. Lo parecido nunca se trata como repetido. / Only equal size, SHA-256 and bytes. Similar is never a duplicate.
 7. **Copias / Copies.** Primero un resumen sin escribir. Después crear en exclusiva, releer, comparar y publicar sin reemplazar. Lo no verificado queda como incompleto. / Dry run first. Then create exclusively, read back, compare and publish without replacing. Anything unverified stays incomplete.
 8. **Decisiones / Decisions.** Lo que corrige la persona manda sobre la IA y sobrevive a un nuevo análisis. El asistente solo propone: `asistente.py` descarta lo que no esté en la petición y nada cambia sin confirmar. / A person's correction overrides the AI and survives a new analysis. The assistant only proposes: `asistente.py` drops anything that is not in the request and nothing changes without confirmation.
-9. **Interfaz / Interface.** Simple, con tres secciones. Textos cortos con `tr("…")` y su traducción en `ingles.py`. Comprueba español, inglés, claro, oscuro, negro y tamaños del 100 % al 300 %. / Simple, three sections. Short texts through `tr("…")` with the translation in `ingles.py`. Check Spanish, English, light, dark, black and sizes from 100% to 300%.
+9. **Interfaz / Interface.** Simple, con cuatro secciones. Textos cortos con `tr("…")` y su traducción en `ingles.py`. Comprueba español, inglés, claro, oscuro, negro y tamaños del 100 % al 300 %. / Simple, four sections. Short texts through `tr("…")` with the translation in `ingles.py`. Check Spanish, English, light, dark, black and sizes from 100% to 300%.
 10. **Dependencias / Dependencies.** Oficiales, fijadas por SHA-256 y con licencia compatible. Un modelo no puede ejecutar código al cargarse. / Official, pinned by SHA-256 and license compatible. Loading a model must not execute code.
 11. **Integridad / Integrity.** No cambies una suma para que algo pase. Averigua la diferencia, regenérala con `util/renovar.py` y guarda la anterior en `terceros/historico/`. / Never change a checksum to make something pass. Find the difference, renew it with `util/renovar.py` and keep the old one in `terceros/historico/`.
 12. **Pruebas / Tests.** Solo datos sintéticos o públicos con licencia. Nunca una colección personal. No borres ni relajes una prueba para que salga bien. Si cambia lo esperado, dilo en el commit. / Only synthetic or licensed public data, never a personal collection. Never delete or relax a test to make it pass. If expectations change, say so in the commit.
@@ -46,15 +46,18 @@ Los nombres internos están en español. Rutas relativas a `pfsorter/` salvo que
 | `rutas.py`, `inventario.py` | Comprobación de carpetas, recorrido, exclusiones y repetidas | Folder checks, traversal, exclusions and duplicates |
 | `medios.py`, `decodificar.py`, `formatos.py` | Lectura de fotos y vídeos en procesos limitados | Photo and video decoding in limited processes |
 | `vision.py`, `clasificador.py` | Modelos de IA y capa de temas | AI models and topic layer |
+| `nombres.py` | Corrige un nombre mal escrito si ya existe uno casi igual | Corrects a misspelled name when a nearly equal one exists |
+| `caras.py` | Junta las caras de cada persona | Groups the faces of each person |
 | `temas.py`, `clases.py`, `temas-*.f16` | Temas, carpetas, frases y pesos de la capa | Topics, folders, phrases and layer weights |
 | `privacidad.py` | Lectura de texto y códigos, solo como señal | Text and code reading, only as a signal |
 | `busqueda.py`, `frases.py`, `explorar.py` | Búsqueda con palabras en memoria | In-memory word search |
 | `almacen.py`, `motor.py`, `revision.py` | Catálogo SQLite con un solo escritor, trabajos, filtros y correcciones | SQLite catalog with one writer, jobs, filters and corrections |
+| `faltas.py`, `reales.py` | Corrige faltas en las peticiones, y palabras que no lo son | Fixes typos in requests, and words that are not typos |
 | `asistente.py`, `conversar.py`, `encargos.py`, `conversacion.py` | Asistente: reglas de las órdenes, proceso de la red, búsqueda y panel | Assistant: order rules, model process, search and panel |
 | `planes.py`, `exportar.py` | Resumen previo y copias verificadas | Dry run and verified copies |
 | `ordenar.py`, `mover.py` | Ordenar en la misma carpeta: plan y diario, y el único proceso que mueve | Organize in place: plan and journal, and the only process that moves |
 | `estadisticas.py`, `guardar_txt.py` | Informe voluntario en intervalos, sin datos personales | Optional report in ranges, no personal data |
-| `interfaz.py`, `seleccion.py`, `carpetas.py`, `galeria.py`, `visor.py`, `dialogos.py` | Ventana, inicio, cuadrícula, visor y diálogos | Window, start page, grid, viewer and dialogs |
+| `interfaz.py`, `seleccion.py`, `carpetas.py`, `galeria.py`, `visor.py`, `dialogos.py`, `ajustes.py` | Ventana, inicio, cuadrícula, visor, diálogos y opciones | Window, start page, grid, viewer, dialogs and settings |
 | `puntero.py` | Punteros del ratón propios, con el tamaño del escritorio | Own mouse pointers, at the size the desktop sets |
 | `estilo.py`, `paleta.py`, `simbolos.py`, `papirus.py`, `emblema.py` | Colores, tamaños, iconos y logotipo | Colors, sizes, icons and logo |
 | `idioma.py`, `ingles.py` | Traducción | Translation |
@@ -106,5 +109,6 @@ Los nombres internos están en español. Rutas relativas a `pfsorter/` salvo que
 - No recorras `/dev/shm` ni uses `find /` mientras se prueba. Los ensayos comparan fechas de acceso. / Do not walk `/dev/shm` or run `find /` during tests. They compare access times.
 - `ejemplos`, `camaras`, `movimiento`, `breves` y `busqueda` usan muestras públicas que se preparan aparte y se identifican en `terceros/`. / These groups use public samples prepared separately and identified in `terceros/`.
 - `ordenes` comprueba las reglas del asistente sin la red. `mudanza` y `ordenar` comprueban que mover nunca borra ni pisa y que se puede volver atrás. / `ordenes` checks the assistant rules without the model. `mudanza` and `ordenar` check that moving never deletes or overwrites and can be undone.
+- `guardado` comprueba que una carpeta ya terminada se abre sin volver a leer las fotos. / `guardado` checks that a finished folder opens without reading the photos again.
 - `progreso` mata el programa a mitad y comprueba que sigue donde estaba. `protecciones` cubre memoria, disco y archivos ilegibles. `tamanos` recorre la interfaz en pantallas de distintas densidades. / `progreso` kills the program halfway and checks it resumes. `protecciones` covers memory, disk and unreadable files. `tamanos` walks the interface at several densities.
 - Resultados de la 2.0 en [EDICION.md](manual/EDICION.md). / 2.0 results in [EDICION.md](manual/EDICION.md#english).

@@ -6,7 +6,7 @@ belong to the topics a person creates and new built-in ones start at 201.
 """
 import re
 
-VERSION_TEMAS=2
+VERSION_TEMAS=3
 
 # (clave, nombre ES, nombre EN). El orden es el de la pantalla a igualdad de fotos.
 CARPETAS=(
@@ -54,6 +54,7 @@ TEMAS={
  251:("tecnologia","Periféricos y audio","Peripherals and audio",""),
  255:("tecnologia","Componentes","Components",""),
  254:("tecnologia","Cables y conectores","Cables and connectors",""),
+ 256:("tecnologia","Impresión y diseño 3D","3D printing and design",""),
  253:("tecnologia","Aparatos","Devices","resto"),
  6:("videojuegos","Juegos","Games","resto"),
  252:("videojuegos","Consolas y mandos","Consoles and controllers",""),
@@ -66,6 +67,7 @@ TEMAS={
  10:("comida","Comida y bebida","Food and drink",""),
  282:("objetos","Herramientas","Tools",""),
  283:("objetos","Cajas y paquetes","Boxes and parcels",""),
+ 284:("objetos","Minerales y fósiles","Minerals and fossils",""),
  281:("objetos","Otros objetos","Other objects","resto"),
  11:("documentos","Documentos sensibles","Sensitive documents","priv"),
 }
@@ -134,6 +136,7 @@ PALABRAS={
  5:"ordenador ordenadores computadora pc portatil portatiles monitor monitores servidor servidores rack setup computer computers laptop laptops monitors desktop server servers",
  251:"periferico perifericos teclado teclados raton ratones microfono microfonos auricular auriculares cascos altavoz altavoces webcam keyboard keyboards mouse microphone microphones headphones headset speaker speakers",
  255:"componente componentes grafica graficas disco discos ssd placa procesador ventilador component components gpu motherboard processor",
+ 256:"impresion3d 3d filamento pieza piezas modelado printing filament printed render cad",
  253:"aparato aparatos dispositivo dispositivos electronica movil telefono camara impresora television aire acondicionado electrodomestico device devices electronics phone camera printer appliance",
  254:"cable cables conector conectores enchufe cargador router wire wires connector connectors plug charger",
  6:"juego juegos videojuego videojuegos partida partidas ocio game games gaming gameplay videogame videogames",
@@ -146,6 +149,7 @@ PALABRAS={
  272:"recibo recibos ticket tickets factura facturas receipt receipts invoice invoices",
  10:"comida comidas bebida bebidas plato platos postre cafe food meal meals drink drinks dish dishes coffee",
  281:"objeto objetos ropa zapatos juguete juguetes object objects clothes shoes toy toys",
+ 284:"mineral minerales fosil fosiles roca rocas piedra piedras meteorito meteoritos cristal cristales cuarzo geoda minerals fossil fossils rock rocks stone stones meteorite meteorites crystal crystals quartz geode",
  282:"herramienta herramientas tornillo tornillos destornillador taladro martillo tool tools screw screws screwdriver drill hammer",
  283:"caja cajas paquete paquetes embalaje box boxes parcel parcels package packages",
  11:"privado privados sensible sensibles dni pasaporte private sensitive passport confidential",

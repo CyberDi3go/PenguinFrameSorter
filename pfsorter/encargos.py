@@ -18,6 +18,7 @@ from base import codigo,comprobar,enviar,ipc,pedir,recibir,Fallo
 import asistente
 from revision import VISTAS_REVISAR
 from rumbo import Rumbo
+from caras import LADO_CARAS
 from formatos import detectar
 
 DIM=1152
@@ -258,7 +259,7 @@ class Encargos:
             caras=[]
             if m.get("caras"):
                 caras=[np.frombuffer(base64.b64decode(c),dtype="<f2").astype("f")
-                       for c,_ in self.leer_medio(a["fd"],a["r"],"rostros")["caras"]]
+                       for c,_ in self.leer_medio(a["fd"],a["r"],"rostros",LADO_CARAS)["caras"]]
             a["rasgos"]=(v/np.maximum(np.linalg.norm(v,axis=1,keepdims=True),1e-6),caras)
         return a["rasgos"]
 

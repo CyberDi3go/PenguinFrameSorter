@@ -8,6 +8,7 @@ holds no folder, media, catalog or model access and cannot open connections
 after its single local bus connection has been established.
 """
 import array
+import contextlib
 import os
 import re
 import socket
@@ -224,12 +225,9 @@ class Bus:
             t,h,cuerpo=self.mensaje()
             self.avisos=[(h,cuerpo)] if t==4 else []
 
-    def elegir(self,i,ingles,ventana,inicio):
-        """Una carpeta o, con i=1, una sola foto. Nunca las dos cosas ni varias.
-
-        The desktop remembers the last folder and complains if it is gone, so the
-        window always starts in one that exists. It grants nothing by itself."""
-        titulo,aceptar=TITULOS[i]
+    @contextlib.contextmanager
+    def peticion(self):
+        """Escuchar la respuesta de una petición antes de hacerla."""
         ficha="pfsorter"+os.urandom(12).hex()
         ruta=OBJETO+"/request/"+self.nombre[1:].replace(".","_")+"/"+ficha
         regla="type='signal',sender='"+SERVICIO+"',interface='org.freedesktop.portal.Request',path='"+ruta+"'"
@@ -237,6 +235,18 @@ class Bus:
         self.s.settimeout(30)
         self.llamar(DBUS,"/org/freedesktop/DBus",DBUS,"AddMatch","s",regla)
         try:
+            yield ficha,ruta
+        finally:
+            self.s.settimeout(30)
+        self.llamar(DBUS,"/org/freedesktop/DBus",DBUS,"RemoveMatch","s",regla)
+
+    def elegir(self,i,ingles,ventana,inicio):
+        """Una carpeta o, con i=1, una sola foto. Nunca las dos cosas ni varias.
+
+        The desktop remembers the last folder and complains if it is gone, so the
+        window always starts in one that exists. It grants nothing by itself."""
+        titulo,aceptar=TITULOS[i]
+        with self.peticion() as (ficha,ruta):
             r,=self.llamar(SERVICIO,OBJETO,"org.freedesktop.portal.FileChooser","OpenFile","ssa{sv}",
                 "x11:%x"%ventana,titulo[ingles],{"handle_token":Variante("s",ficha),"modal":Variante("b",True),
                 "directory":Variante("b",i!=1),"accept_label":Variante("s",aceptar[ingles]),
@@ -244,9 +254,6 @@ class Bus:
             comprobar(r==ruta,"VENTANA")
             self.s.settimeout(None)
             estado,datos=self.esperar(ruta)
-        finally:
-            self.s.settimeout(30)
-        self.llamar(DBUS,"/org/freedesktop/DBus",DBUS,"RemoveMatch","s",regla)
         if estado==1:
             return {"cancelado":True}
         comprobar(estado==0,"VENTANA")
@@ -256,11 +263,13 @@ class Bus:
         return {"ruta":os.fsdecode(descifrar(uris[0][7:]))}
 
     def mostrar(self,fd,ventana):
-        """Show one fixed folder of this app in the file manager. Nothing is read."""
-        self.s.settimeout(30)
-        self.avisos=[]
-        self.llamar(SERVICIO,OBJETO,"org.freedesktop.portal.OpenURI","OpenDirectory","sha{sv}",
-                    "x11:%x"%ventana,0,{},fd=fd)
+        """Show one fixed folder of this app in the file manager. Nothing is read.
+
+        The desktop answers the call at once and says later if it opened it."""
+        with self.peticion() as (ficha,ruta):
+            r,=self.llamar(SERVICIO,OBJETO,"org.freedesktop.portal.OpenURI","OpenDirectory","sha{sv}",
+                           "x11:%x"%ventana,0,{"handle_token":Variante("s",ficha)},fd=fd)
+            comprobar(r==ruta and self.esperar(ruta)[0]==0,"VENTANA")
         return {}
 
 def servidor(sock):

@@ -47,12 +47,14 @@ class Charla:
         self.lib.charla_abrir.restype=C.c_void_p
         self.lib.charla_abrir.argtypes=[C.c_char_p]*3+[C.c_int]*2+[C.c_char_p]
         self.lib.charla_base.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t]
-        self.lib.charla_turno.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t,C.c_char_p,C.c_int,C.c_char_p,C.c_size_t]
+        self.lib.charla_turno.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t,C.c_char_p,C.c_int,C.c_char_p,C.c_size_t,C.POINTER(C.c_double)]
         modelos=os.environ.get("PFSORTER_MODELOS","/modelos")+"/"
         motores=os.environ.get("PFSORTER_NATIVE","/lib")+"/motores"
         self.h=self.lib.charla_abrir(os.fsencode(motores),*(os.fsencode(modelos+k) for k in CHARLA),hilos,6144,None)
         comprobar(self.h,"MODELO")
         self.fijo=None
+        # Probabilidad de la última respuesta frente a las demás que valían.
+        self.seguro=C.c_double()
 
     def preparar(self,carpetas,gente,hoy):
         if self.fijo!=(carpetas,gente,hoy):
@@ -73,7 +75,7 @@ class Charla:
 
     def turno(self,lista,forma,maximo):
         b=C.create_string_buffer(8192)
-        n=self.lib.charla_turno(self.h,*partes(lista),forma.encode("utf-8"),maximo,b,len(b))
+        n=self.lib.charla_turno(self.h,*partes(lista),forma.encode("utf-8"),maximo,b,len(b),C.byref(self.seguro))
         comprobar(n>0,"CHARLA")
         return b.raw[:n].decode("utf-8","replace")
 

@@ -70,6 +70,10 @@ def simular(m):
         if j%40000==0:
             estado("Indexados",j)
     assert j==160000
+    t2=instante()
+    for _ in m.juntar_caras():
+        pass
+    estado("Caras reunidas en",round(instante()-t2,3),"s")
     m.guardar("listo",True)
     m.confirmar()
     estado("Índices completos en",round(instante()-t,3),"s, bytes del catálogo",os.stat(m.archivo).st_size)
@@ -111,6 +115,14 @@ def consultas(m):
     consultar("Parecidos",b["similares"],vista="Similares y ráfagas")
     consultar("Galería de personas",5000,vista="Con personas")
     p,nombre,n=b["personas"][0]
+    if not nombre:
+        # La segunda vuelta reabre el catálogo y el nombre tiene que seguir ahí.
+        nombre="Grupo de ensayo"
+        m.gestionar_cara(dict(accion="nombrar",persona=p,nombre=nombre))
+        assert m.accion(dict(accion="deshacer"))["cambios"]==n
+        m.gestionar_cara(dict(accion="nombrar",persona=p,nombre=nombre))
+        b=m.totales()
+    assert next(x[1] for x in b["personas"] if x[0]==p)==nombre=="Grupo de ensayo"
     apariciones=consultar("Filtro de persona",n,persona=p)
     assert apariciones==consultar("Nombre de persona",n,buscar=nombre)
     assert all(not f["privado"] for f in apariciones)

@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse,os,sys,subprocess,tempfile
 base=Path(__file__).resolve().parents[1]
-conjuntos={"basicas":["primer_muro","test_muros","test_fallos","mudanza","ordenar","ordenes","consultas","caso_b","metadatos","color","clasificador","ensayo","detencion","cortes","progreso"],
+conjuntos={"basicas":["primer_muro","test_muros","test_fallos","mudanza","ordenar","ordenes","consultas","caso_b","metadatos","color","clasificador","ensayo","detencion","cortes","progreso","guardado"],
      "contenidos":["matriz","animaciones","multipagina","codigos","calidad","rostros","reserva","medidas","perfiles","rafagas"],
      "carpetas":["carpetas"],
      "interfaz":["selector","escritorio","tamanos","gui --sonda","gui --muestra","gui --memoria","gui --fallo","gui --interrumpir"],

@@ -1,7 +1,9 @@
-"""Cuadrícula de carpetas y página de lo que queda por revisar.
+"""Cuadrícula de carpetas, rueda suave y página de lo que queda por revisar.
 
 Covers stay in RAM and follow the same reveal rules as any other preview.
 """
+import math
+from PyQt5.QtCore import QEasingCurve,QElapsedTimer,QVariantAnimation
 from estilo import *
 from papirus import ICONOS
 
@@ -76,8 +78,170 @@ class Dibujante(QStyledItemDelegate):
             texto(162,d["dudas"],12,False,"aviso")
         p.restore()
 
-class Cuadricula(QListWidget):
+class Suave(QListWidget):
+    """La rueda desliza la lista hasta su sitio en vez de saltar."""
+    PASO,FRENO=150,.07
+    def __init__(self):
+        super().__init__()
+        self.meta=self.va=0.
+        self.pulso=QTimer(self)
+        self.pulso.setTimerType(Qt.PreciseTimer)
+        self.pulso.setInterval(8)
+        self.pulso.timeout.connect(self.deslizar)
+        self.reloj=QElapsedTimer()
+    def wheelEvent(self,ev):
+        b=self.verticalScrollBar()
+        giro=ev.angleDelta().y()
+        # Un panel táctil ya da el movimiento exacto.
+        if not ev.pixelDelta().isNull() or not giro or ev.modifiers():
+            self.pulso.stop()
+            super().wheelEvent(ev)
+            return
+        ev.accept()
+        if not self.pulso.isActive() or abs(self.va-b.value())>2:
+            self.va=self.meta=float(b.value())
+        # Cambiar de sentido responde al momento.
+        if (self.meta-self.va)*-giro<0:
+            self.meta=self.va
+        self.meta=min(float(b.maximum()),max(float(b.minimum()),self.meta-giro/120*self.PASO))
+        if not self.pulso.isActive():
+            self.reloj.start()
+            self.pulso.start()
+    def deslizar(self):
+        b=self.verticalScrollBar()
+        if abs(self.va-b.value())>2:
+            # Alguien ha movido la barra o ha cambiado la lista.
+            self.pulso.stop()
+            return
+        t=min(.05,self.reloj.restart()/1000)
+        self.va+=(self.meta-self.va)*(1-math.exp(-t/self.FRENO))
+        if abs(self.meta-self.va)<.5:
+            self.va=self.meta
+            self.pulso.stop()
+        b.setValue(round(self.va))
+
+class Telon(QWidget):
+    """Lo de antes se funde con lo de después mientras se mueve la barra lateral.
+
+    The list is laid out once, not on every frame, so the movement stays smooth."""
+    TIEMPO,CABECERA=240,56
+    def __init__(self,padre,barra):
+        super().__init__(padre)
+        self.barra=barra
+        self.fotos=()
+        self.anima=QVariantAnimation(self)
+        self.anima.setDuration(self.TIEMPO)
+        self.anima.setEasingCurve(QEasingCurve.OutCubic)
+        self.anima.valueChanged.connect(self.paso)
+        self.anima.finished.connect(self.acabar)
+        self.hide()
+    @staticmethod
+    def retrato(w):
+        d=w.devicePixelRatioF()
+        pix=QPixmap((QSizeF(w.size())*d).toSize())
+        pix.setDevicePixelRatio(d)
+        pix.fill(tinta("ventana"))
+        w.render(pix,QPoint(),QRegion(),QWidget.DrawChildren)
+        return pix
+    def mover(self,antes,despues,a,b,fin):
+        self.fotos,self.a,self.b,self.fin=(antes,despues),a,b,fin
+        self.setGeometry(self.parentWidget().rect().adjusted(1,1,-1,-1))
+        # Las esquinas de la ventana siguen redondas.
+        borde=QPainterPath()
+        borde.addRoundedRect(QRectF(self.rect()),13,13)
+        self.clearMask() if self.window().lleno() else self.setMask(QRegion(borde.toFillPolygon().toPolygon()))
+        self.show()
+        self.raise_()
+        self.barra.raise_()
+        self.anima.setStartValue(float(a))
+        self.anima.setEndValue(float(b))
+        self.anima.start()
+    def paso(self,x):
+        if self.fotos:
+            self.barra.resize(round(x),self.barra.height())
+            self.update()
+    def acabar(self):
+        """También corta una animación a medias, por ejemplo al cambiar el tamaño de la ventana."""
+        if self.fotos:
+            self.fotos=()
+            self.anima.stop()
+            self.hide()
+            self.fin()
+    def paintEvent(self,ev):
+        if not self.fotos:
+            return
+        x=self.barra.width()
+        p=QPainter(self)
+        p.fillRect(self.rect(),tinta("ventana"))
+        antes,despues=self.fotos
+        ancho,medio=self.width(),(self.width()+max(self.a,self.b))//2
+        # En la cabecera, el título va con la barra y los botones no se mueven.
+        p.setClipRect(QRect(x,0,medio-x,self.CABECERA),Qt.IntersectClip)
+        p.drawPixmap(x,0,despues)
+        p.setClipping(False)
+        p.setClipRect(QRect(medio,0,ancho-medio,self.CABECERA))
+        p.drawPixmap(self.b,0,despues)
+        p.setClipRect(QRect(x,self.CABECERA,ancho-x,self.height()-self.CABECERA))
+        p.drawPixmap(x,0,antes)
+        p.setOpacity(max(0.,min(1.,(x-self.a)/(self.b-self.a))))
+        p.drawPixmap(x,0,despues)
+        p.end()
+
+class Hueco(QWidget):
+    """Sitio de la barra lateral. Ella va encima y se mueve por su cuenta."""
+    def __init__(self,barra):
+        super().__init__()
+        self.barra=barra
+    def resizeEvent(self,ev):
+        super().resizeEvent(ev)
+        self.seguir()
+    def moveEvent(self,ev):
+        super().moveEvent(ev)
+        self.seguir()
+    def seguir(self):
+        self.barra.setGeometry(self.x(),self.y(),self.barra.width(),self.height())
+
+class Retratista(Dibujante):
+    """La cara de una persona en un círculo, su nombre y en cuántas fotos sale."""
+    LADO=118
+    def paint(self,p,op,ix):
+        d=ix.data(Qt.UserRole)
+        if not d:
+            return
+        p.save()
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        r=QRectF(op.rect).adjusted(4,4,-4,-4)
+        foco=op.state & QStyle.State_HasFocus and self.vista.con_teclado
+        if op.state & QStyle.State_MouseOver or foco:
+            p.setPen(QPen(tinta("foco"),2) if foco else Qt.NoPen)
+            p.setBrush(tinta("encima"))
+            p.drawRoundedRect(r.adjusted(1,1,-1,-1),12,12)
+        lado=self.LADO
+        zona=QRectF(r.center().x()-lado/2,r.top()+10,lado,lado)
+        pix=self.vista.pix.get(d.get("portada"))
+        p.setPen(Qt.NoPen)
+        if pix:
+            # Como pincel, el borde del círculo queda suave.
+            pincel=QBrush(pix)
+            pincel.setTransform(QTransform.fromTranslate(zona.x(),zona.y()).scale(lado/pix.width(),lado/pix.height()))
+            p.setBrush(pincel)
+            p.drawEllipse(zona)
+        else:
+            p.setBrush(tinta("encima"))
+            p.drawEllipse(zona)
+            pintar(p,"personas",QRectF(zona.center().x()-24,zona.center().y()-24,48,48),tinta("tenue"))
+        for alto,s,tam,negrita,tono in ((137,d["nombre"],13,not d.get("anonima"),"tenue" if d.get("anonima") else "texto"),
+                                        (157,d["detalle"],12,False,"tenue")):
+            p.setFont(tipografia(tam,negrita))
+            p.setPen(tinta(tono))
+            p.drawText(QRectF(r.left()+4,r.top()+alto,r.width()-8,20),Qt.AlignCenter,
+                       p.fontMetrics().elidedText(s,Qt.ElideRight,int(r.width()-10)))
+        p.restore()
+
+class Cuadricula(Suave):
     abierta=pyqtSignal(object)
+    LADO=320
     def __init__(self,owner):
         super().__init__()
         self.owner=owner
@@ -142,7 +306,8 @@ class Cuadricula(QListWidget):
         if i is None:
             return
         self.pendientes.remove(i)
-        u=self.item(i).data(Qt.UserRole)["portada"]
+        d=self.item(i).data(Qt.UserRole)
+        u=d["portada"]
         self.cargando=True
         turno=self.revision
         def recibida(z):
@@ -150,7 +315,7 @@ class Cuadricula(QListWidget):
                 return
             self.cargando=False
             if "_bin" in z:
-                pix=imagen_rgb(z)
+                pix=self.recortar(imagen_rgb(z),d)
                 if not pix.isNull():
                     self.pix[u]=pix
                     self.viewport().update()
@@ -159,7 +324,9 @@ class Cuadricula(QListWidget):
                 self.owner.fallo(z["error"])
                 return
             QTimer.singleShot(0,self.siguiente)
-        self.owner.bus.pedir("vista",recibida,u=u,lado=320,revelar=not self.owner.ocultar)
+        self.owner.bus.pedir("vista",recibida,u=d.get("u",u),lado=self.LADO,revelar=not self.owner.ocultar)
+    def recortar(self,pix,d):
+        return pix
     def showEvent(self,ev):
         super().showEvent(ev)
         QTimer.singleShot(0,self.siguiente)
@@ -167,53 +334,27 @@ class Cuadricula(QListWidget):
         super().resizeEvent(ev)
         QTimer.singleShot(0,self.siguiente)
 
-class Enlace(QPushButton):
-    """Un renglón entero que se pulsa, con su cuenta y una flecha."""
-    def __init__(self,titulo,detalle,dibujo,funcion):
+class PorRevisar(QWidget):
+    """Las carpetas con fotos que la IA no tiene claras. Se abre una y se dice si son de ahí."""
+    def __init__(self,owner,abrir):
         super().__init__()
-        self.setObjectName("enlace")
-        self.setAutoDefault(False)
-        self.setAccessibleName(titulo)
-        self.cuenta=etiqueta("","menor")
-        textos=columna(etiqueta(titulo,"h3"),etiqueta(detalle,"menor"),espacio=2)
-        linea_entera=caja([Dibujo(dibujo,20,"texto"),None,self.cuenta,Dibujo("sigue",16)],True,espacio=12)
-        linea_entera.insertLayout(1,textos,1)
-        linea_entera.setContentsMargins(14,6,12,6)
-        self.setLayout(linea_entera)
-        for w in self.findChildren(QWidget):
-            w.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.clicked.connect(lambda _:funcion())
-
-class PorRevisar(QScrollArea):
-    """Lo que la IA no supo colocar. Debajo, otras listas de consulta."""
-    def __init__(self,owner,ver_dudas):
-        super().__init__()
-        def enlace(vista,titulo,detalle,dibujo):
-            b=Enlace(titulo,detalle,dibujo,lambda:owner.ir(vista) if vista!="Por revisar" else ver_dudas())
-            owner.bts[vista]=b
-            return b
-        pendientes=lista(
-            enlace("Por revisar",tr("Dudosas"),tr("La IA tiene una idea, pero necesita que la confirmes."),"duda"),
-            enlace("Sin clasificar",tr("Sin tema"),tr("No encajan en ninguna carpeta."),"foto"),
-            enlace("No se pudo analizar",tr("No se abrieron"),tr("Archivos dañados o de un formato sin lector."),"alerta"))
-        otras=lista(
-            enlace("Similares y ráfagas",tr("Parecidas"),tr("Fotos casi iguales. No son copias repetidas."),"copias"),
-            enlace("Conservadas",tr("Conservadas"),tr("Las que has marcado para conservar."),"hecho"),
-            enlace("Apartadas",tr("Apartadas"),tr("Las que has apartado. Los originales siguen en su sitio."),"menos"),
-            enlace("Todas las rutas",tr("Todas las rutas"),tr("Cada archivo con su ubicación."),"carpeta"))
-        self.listo=etiqueta(tr("No queda nada por revisar."),"texto")
+        self.listo=etiqueta("","texto",True)
+        self.carpetas=Cuadricula(owner)
+        self.carpetas.abierta.connect(abrir)
         # Solo aparece si quedan dudosas que la segunda IA no ha mirado.
-        self.repasar=boton(tr("Que otra IA mire las dudosas"),lambda:owner.repasar(),"","duda")
+        self.repasar=boton(tr("Que otra IA las mire"),lambda:owner.repasar(),"","duda")
         self.repasar.hide()
         self.hay_segunda=owner.hay_segunda
         self.repasando=lambda:owner.detras
-        w=QWidget()
-        w.setLayout(caja([centrado(self.listo,pendientes,fila(1,self.repasar,1),etiqueta(tr("Otras listas"),"ceja"),otras,ancho=680,espacio=12),1],margen=24))
-        self.setWidget(w)
-        self.setWidgetResizable(True)
-        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.bts=owner.bts
+        arriba=fila((self.listo,1),self.repasar,espacio=12)
+        arriba.setContentsMargins(0,0,24,0)
+        self.setLayout(columna(arriba,(self.carpetas,1),espacio=10))
         self.repasables=0
+    def poner(self,filas):
+        self.listo.setText(tr("La IA duda de estas. Abre una carpeta y di si están bien ahí.") if filas else tr("No queda nada por revisar. Todo está en su carpeta."))
+        self.carpetas.poner(filas)
+    def vaciar(self):
+        self.carpetas.vaciar()
     def ofrecer_repaso(self):
         self.repasar.setVisible(bool(self.repasables) and self.hay_segunda() and not self.repasando())
     def showEvent(self,ev):
@@ -221,10 +362,74 @@ class PorRevisar(QScrollArea):
         super().showEvent(ev)
         self.ofrecer_repaso()
     def contar(self,r):
-        q=r["revisar"]
-        for vista,n in (("Por revisar",q["dudosas"]),("Sin clasificar",q["sin_tema"]),
-                        ("No se pudo analizar",q["fallidas"]),("Similares y ráfagas",r["parecidas"])):
-            self.bts[vista].cuenta.setText(formato(n))
         self.repasables=r["repasables"]
         self.ofrecer_repaso()
-        self.listo.setVisible(not any(q.values()))
+
+class Retratos(Cuadricula):
+    """Las caras, recortadas de una foto de cada persona. Nada se guarda en disco."""
+    LADO=960
+    opciones=pyqtSignal(object,QPoint)
+    def __init__(self,owner):
+        super().__init__(owner)
+        self.setItemDelegate(Retratista(self))
+    def mousePressEvent(self,ev):
+        # El botón derecho enseña el menú y no abre a la persona.
+        if ev.button()==Qt.RightButton:
+            ev.accept()
+            return
+        super().mousePressEvent(ev)
+    def contextMenuEvent(self,ev):
+        q=self.currentItem() if ev.reason()==QContextMenuEvent.Keyboard else self.itemAt(ev.pos())
+        ev.accept()
+        if q is not None and q.data(Qt.UserRole).get("portada"):
+            sitio=self.visualItemRect(q).center() if ev.reason()==QContextMenuEvent.Keyboard else ev.pos()
+            self.opciones.emit(q.data(Qt.UserRole),self.viewport().mapToGlobal(sitio))
+    def recortar(self,pix,d):
+        # La caja va de 0 a 1 en un cuadrado con la foto centrada.
+        lado=max(pix.width(),pix.height())
+        x,y,w,h=d["caja"]
+        medio=min(max(w,h)*lado*.68,pix.width()/2,pix.height()/2)
+        cx=(x+w/2-.5)*lado+pix.width()/2
+        cy=(y+h/2-.5)*lado+pix.height()/2
+        cx=min(max(cx,medio),pix.width()-medio)
+        cy=min(max(cy,medio),pix.height()-medio)
+        cara=pix.copy(QRect(int(cx-medio),int(cy-medio),max(1,int(2*medio)),max(1,int(2*medio))))
+        return cara if cara.width()<=360 else cara.scaled(360,360,Qt.KeepAspectRatio,Qt.SmoothTransformation)
+
+class Gente(QWidget):
+    """Una cara por persona. Se abre y salen todas sus fotos."""
+    def __init__(self,owner,abrir):
+        super().__init__()
+        self.texto=etiqueta("","texto",True)
+        self.caras=Retratos(owner)
+        self.caras.abierta.connect(abrir)
+        self.titulo=etiqueta("","h2")
+        self.titulo.setAlignment(Qt.AlignCenter)
+        self.nota=etiqueta("","texto",True)
+        self.nota.setAlignment(Qt.AlignCenter)
+        self.nota.setFixedWidth(430)
+        self.empezar=boton(tr("Buscar a las personas"),lambda:owner.ejecutar("agrupar"),"primario","buscarPersonas")
+        self.vacio=QWidget()
+        self.vacio.setLayout(caja([1,(Dibujo("personas"),0,Qt.AlignCenter),(self.titulo,0,Qt.AlignCenter),
+            fila(1,self.nota,1),(self.empezar,0,Qt.AlignCenter),2],espacio=12))
+        arriba=fila((self.texto,1))
+        arriba.setContentsMargins(0,0,24,0)
+        self.setLayout(columna(arriba,(self.caras,1),(self.vacio,1),espacio=10))
+    def poner(self,filas,texto=""):
+        self.texto.setText(texto)
+        self.texto.show()
+        self.caras.show()
+        self.vacio.hide()
+        self.caras.poner(filas)
+        self.caras.setFocus()
+    def avisar(self,titulo,nota,empezar=False):
+        """Sin caras que enseñar: por qué, y el botón si se puede hacer algo."""
+        self.caras.vaciar()
+        self.caras.hide()
+        self.texto.hide()
+        self.titulo.setText(titulo)
+        self.nota.setText(nota)
+        self.empezar.setVisible(empezar)
+        self.vacio.show()
+    def vaciar(self):
+        self.caras.vaciar()

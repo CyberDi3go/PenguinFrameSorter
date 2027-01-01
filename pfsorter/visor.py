@@ -129,7 +129,7 @@ class Visor(QDialog):
         self.privada=boton(tr("Mostrar"),self.abrir_privada,"primario")
         self.preferir=boton(tr("Dejar esta como la buena"),self.representar)
         self.copias=boton(tr("Ver sus ubicaciones"),self.rutas)
-        self.mover=boton(tr("Mover a…"),self.mover_a,nombre="moverVisor")
+        self.mover=simbolo(boton(" "+tr("Cambiar de carpeta"),self.mover_a,nombre="moverVisor"),"carpeta")
         self.zoom=deslizador(0,240,0)
         self.zoom.setMaximumWidth(130)
         self.zoom.valueChanged.connect(self.im.cambiar)
@@ -153,14 +153,9 @@ class Visor(QDialog):
         top=fila(self.anterior,self.posicion,self.siguiente,1,self.titulo,1,
                  etiqueta("Zoom","menor"),self.zoom,boton(tr("Cerrar"),self.accept))
         centro=fila((self.im,1),scroll)
-        self.apartar=boton(tr("Apartar"),lambda:self.decidir(-1))
-        self.apartar.setToolTip(tr("Solo la marca. No borra ni mueve el original. Tecla A."))
-        self.conservar=boton(tr("Conservar"),lambda:self.decidir(1))
-        self.conservar.setToolTip(tr("Tecla C."))
-        abajo=fila(1,self.apartar,self.conservar,simbolo(boton("",self.deshacer,"plano"),"deshacer",tr("Deshacer el último cambio (Ctrl+Z)")),1)
+        abajo=fila(1,simbolo(boton("",self.deshacer,"plano"),"deshacer",tr("Deshacer el último cambio (Ctrl+Z)")),1)
         self.setLayout(caja([top,centro,self.mini,abajo],margen=18,espacio=12))
-        for tecla,accion in (("Left",lambda:self.ir(-1)),("Right",lambda:self.ir(1)),
-                             ("A",lambda:self.decidir(-1)),("C",lambda:self.decidir(1))):
+        for tecla,accion in (("Left",lambda:self.ir(-1)),("Right",lambda:self.ir(1))):
             QShortcut(QKeySequence(tecla),self,activated=accion).setAutoRepeat(False)
         QShortcut(QKeySequence("Ctrl+Z"),self,activated=self.deshacer)
         QShortcut(QKeySequence("Space"),self,activated=self.alternar)
@@ -169,8 +164,7 @@ class Visor(QDialog):
     def keyPressEvent(self,ev):
         # Al volver de otro diálogo, el compositor puede entregar el evento
         # directamente al visor antes de reactivar sus atajos de ventana.
-        teclas={Qt.Key_Left:lambda:self.ir(-1),Qt.Key_Right:lambda:self.ir(1),
-                Qt.Key_A:lambda:self.decidir(-1),Qt.Key_C:lambda:self.decidir(1)}
+        teclas={Qt.Key_Left:lambda:self.ir(-1),Qt.Key_Right:lambda:self.ir(1)}
         if ev.key() in teclas and ev.modifiers()==Qt.NoModifier:
             ev.accept()
             if not ev.isAutoRepeat():
@@ -332,11 +326,16 @@ class Visor(QDialog):
         if not 0<=nuevo<len(self.g.filas):
             if not 0<=self.g.pos+nuevo<self.g.total:
                 return
-            self.g.pagina(delta)
+            if self.g.por_paginas():
+                self.g.pagina(delta)
+                nuevo=0 if delta>0 else len(self.g.filas)-1
+            else:
+                self.g.traer(True)
             if not self.g.filas:
                 self.reject()
                 return
-            nuevo=0 if delta>0 else len(self.g.filas)-1
+            if nuevo>=len(self.g.filas):
+                return
         self.indice=nuevo
         self.cargar()
     def representar(self):
@@ -346,7 +345,7 @@ class Visor(QDialog):
             self.alerta.setText(tr("Esta irá a su tema. Las demás, a Repetidas apartadas."))
     def mover_a(self):
         from galeria import MoverA
-        d=MoverA(self.g)
+        d=MoverA(self.g,[self.g.filas[self.indice]])
         if d.exec_() and d.k and self.dato and self.g.accion("mover",1,d.k,grupos=[self.dato["gid"]]):
             self.cambios=True
             self.categorias.setText(self.g.nombres.get(d.k) or tr("Carpeta nueva"))
@@ -418,13 +417,6 @@ class Visor(QDialog):
         if v.exec_() and self.destino:
             self.accept()
         v.deleteLater()
-    def decidir(self,v):
-        if self.g.accion("marca",v,grupos=[self.g.filas[self.indice]["gid"]]):
-            self.cambios=True
-            if self.g.pos+self.indice+1>=self.g.total:
-                self.accept()
-            else:
-                self.ir(1)
     def deshacer(self):
         resultado=self.g.owner.peticion("accion",accion="deshacer")
         if resultado and resultado["cambios"]:

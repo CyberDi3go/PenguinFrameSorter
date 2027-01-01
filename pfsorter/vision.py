@@ -281,12 +281,19 @@ def detectar(red,img,umbral=.78):
                 break
         else:
             unicas.append((p,(x,y,w,h),pts))
-    return a,unicas[:12]
+    return unicas[:12]
 
-def describir(red,im,pts):
+def describir(red,img,pts):
+    """La cara se recorta de la foto, y no del lienzo de 640, donde queda pequeña."""
     referencia=np.array([[38.2946,51.6963],[73.5318,51.5014],[56.0252,71.7366],
                          [41.5493,92.3655],[70.7299,92.2041]],dtype="f")
     a=np.column_stack((referencia,np.ones(5,dtype="f")))
-    coef=np.linalg.lstsq(a,pts,rcond=None)[0].T
+    escala=640/max(img.size)
+    margen=[(640-round(x*escala))//2 for x in img.size]
+    coef=np.linalg.lstsq(a,(pts-margen)/escala,rcond=None)[0].T
+    # Una cara muy grande se reduce antes, para no saltarse píxeles.
+    menos=max(1,int(np.hypot(*coef[:,0])))
+    im=img.reduce(menos) if menos>1 else img
+    coef=coef/menos
     cara=im.transform((112,112),Image.Transform.AFFINE,tuple(coef.flatten()),Image.Resampling.BILINEAR)
     return norma(next(iter(red.evaluar(np.asarray(cara)).values())))

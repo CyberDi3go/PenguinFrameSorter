@@ -2,9 +2,9 @@
 import os
 
 # Partes de un análisis y segundos por elemento mientras este equipo no da los suyos.
-RITMOS=dict(leer=.02,aux=.01,mirar=.6,juntar=.002,parecer=.002,caras=.15,cotejar=.0005,dudar=max(1.5,24/max(1,os.cpu_count()/2)))
+RITMOS=dict(leer=.02,aux=.01,mirar=.6,juntar=.002,parecer=.002,caras=.15,reunir=.001,cotejar=.0005,dudar=max(1.5,24/max(1,os.cpu_count()/2)))
 PARTES={"Firmas, SHA-256 y bytes":"leer","Auxiliares":"aux","Clasificando por temas":"mirar","Muestra visual":"mirar",
-        "Relacionando archivos que van juntos":"juntar","Buscando caras":"caras","Similares y personas":"parecer",
+        "Relacionando archivos que van juntos":"juntar","Buscando caras":"caras","Juntando las caras iguales":"reunir","Similares y personas":"parecer",
         "Comprobando el inventario de origen":"cotejar","Una segunda IA mira las dudosas":"dudar"}
 # Comienzo y anchura de cada fase en las demás tareas.
 TRAMOS={"exportacion":{"Comprobando el inventario de origen":(0,.08),"Copias y verificación":(.08,.8),"Comprobación final de las rutas":(.88,.12)},
@@ -23,7 +23,7 @@ class Rumbo:
         self.operacion=operacion
         self.medidos=set(ritmos)&set(RITMOS)
         self.ritmos={**RITMOS,**{k:float(ritmos[k]) for k in self.medidos}}
-        self.partes=["dudar"] if operacion=="repaso" else ["leer","aux","mirar","juntar",*["caras"]*caras,"parecer","cotejar"]
+        self.partes=["dudar"] if operacion=="repaso" else ["leer","aux","mirar","juntar",*["caras","reunir"]*caras,"parecer","cotejar"]
         self.n={}
         self.conocidas=conocidas
         self.parte=""

@@ -10,9 +10,12 @@ from seleccion import Portada,Alcance,Selector
 from explorar import EntradaIA,ResultadosIA
 from galeria import Galeria,cuantas
 from conversacion import Conversacion
-from dialogos import Ordenar,Mudanza,Simulacion,Informe,Etiquetas,Personas,Rendimiento
+from carpetas import Hueco,Telon
+from ajustes import acerca,grupo,opciones_ui
+from dialogos import Ordenar,Mudanza,Simulacion,Informe,Etiquetas,Rendimiento
 
 VERSION="2.0"
+ANCHA,ESCASA=224,64      # Barra lateral con nombres y solo con iconos.
 APLICACION="local.pfsorter.PenguinFrameSorter"
 
 # Los pasos del análisis, con palabras corrientes. Los nombres internos no cambian.
@@ -131,7 +134,7 @@ class Trabajo(QWidget):
         p=a["progreso"]
         self.pausado=a["pausa"]
         self.pausa.setText(tr("Reanudar") if self.pausado else tr("Pausar"))
-        self.titulo.setText(tr({"analisis":"Analizando tus fotos","simulacion":"Preparando las copias",
+        self.titulo.setText(tr({"analisis":"Analizando tus fotos","apertura":"Abriendo tus fotos","simulacion":"Preparando las copias",
                              "exportacion":"Creando las copias","agrupar":"Buscando a las personas","prever_orden":"Preparando las carpetas",
                              "aplicar_orden":"Moviendo tus fotos a sus carpetas","deshacer_orden":"Devolviendo tus fotos a su sitio"}.get(a["operacion"],"Procesando")))
         if a["operacion"]=="agrupar" and not self.aplazable:
@@ -239,7 +242,9 @@ class Ventana(Marco,QMainWindow):
         # Barra lateral. Solo tres sitios.
         self.lateral=QFrame()
         self.lateral.setObjectName("rail")
-        self.lateral.setFixedWidth(224)
+        self.lateral.resize(ANCHA,1)
+        self.hueco=Hueco(self.lateral)
+        self.hueco.setFixedWidth(ANCHA)
         self.nav=QButtonGroup(self.lateral)
         self.nav.setExclusive(True)
         self.cuentas={}
@@ -263,11 +268,13 @@ class Ventana(Marco,QMainWindow):
         self.plegada=False
         self.nombre=etiqueta("Penguin\nFrame Sorter","h3")
         self.lateral.setLayout(caja([fila(self.marca,self.nombre,1,espacio=10),
-            seccion("Biblioteca",tr("Carpetas"),"carpeta"),seccion("Repetidas",tr("Repetidas"),"copias"),
+            seccion("Biblioteca",tr("Carpetas"),"carpeta"),seccion("Personas",tr("Personas"),"personas"),seccion("Repetidas",tr("Repetidas"),"copias"),
             seccion("Revisar",tr("Por revisar"),"duda"),1,self.calculo],margen=10,espacio=4))
         self.lateral.layout().setContentsMargins(9,13,9,13)
         self.lateral.layout().insertSpacing(1,10)
         # Cabecera
+        self.blateral=simbolo(boton("",self.alternar_barra,"plano","barra"),"lateral",tr("Encoger o desplegar la barra lateral (F9)"))
+        QShortcut(QKeySequence("F9"),self,activated=lambda:self.blateral.isVisible() and self.alternar_barra()).setAutoRepeat(False)
         self.volver=simbolo(boton("",self.atras,"plano","atras"),"atras",tr("Atrás"))
         self.ubicacion=etiqueta("Penguin Frame Sorter","barra")
         self.detalle=etiqueta("","menor")
@@ -305,14 +312,15 @@ class Ventana(Marco,QMainWindow):
         banda=QFrame()
         banda.setObjectName("banda")
         banda.setFixedHeight(56)
-        banda.setLayout(fila(self.volver,(titulos,3),(self.galeria.buscar,2),self.bcharla,self.expo,self.anillo,self.bmenu,
+        banda.setLayout(fila(self.blateral,self.volver,(titulos,3),(self.galeria.buscar,2),self.bcharla,self.expo,self.anillo,self.bmenu,
             BotonVentana("minimizar",tr("Minimizar"),self.showMinimized),BotonVentana("maximizar",tr("Maximizar"),self.maximizar),
             BotonVentana("cerrar",tr("Cerrar"),self.close),espacio=8))
         banda.layout().setContentsMargins(16,0,12,0)
         for w in (self.portada,self.alcance,self.galeria,self.proceso,self.entrada,self.visual):
             v=QWidget()
             v.setLayout(caja([w]))
-            v.layout().setContentsMargins(24,4,24,16)
+            # Las fotos llegan hasta el borde, con la barra de desplazamiento pegada a él.
+            v.layout().setContentsMargins(*((24,4,0,0) if w is self.galeria else (24,4,24,16)))
             if w not in (self.galeria,self.visual):
                 hoja_larga=QScrollArea()
                 hoja_larga.setWidgetResizable(True)
@@ -324,8 +332,11 @@ class Ventana(Marco,QMainWindow):
         derecha.setLayout(columna(banda,fila((self.stack,1),self.charla,espacio=0),espacio=0))
         w=QWidget()
         w.setObjectName("fondo")
-        w.setLayout(fila(self.lateral,(derecha,1),espacio=0))
+        w.setLayout(fila(self.hueco,(derecha,1),espacio=0))
         w.layout().setContentsMargins(1,1,1,1)
+        self.derecha=derecha
+        self.lateral.setParent(w)
+        self.telon=Telon(w,self.lateral)
         self.setCentralWidget(w)
         for flotante in (self.menu_flotante,self.tarea_flotante):
             flotante.setParent(w)
@@ -369,9 +380,9 @@ class Ventana(Marco,QMainWindow):
                     ((OSCURO,tr("Tema oscuro")),(CLARO,tr("Tema claro")),(NEGRO,tr("Tema negro para pantallas OLED")))}
         self.idioma=entrada("Español" if en_ingles() else "English",self.cambiar_idioma)
         self.bts["Selección"]=entrada(tr("Cambiar de carpeta…"),lambda:self.ir("Selección"))
+        self.nuevas=entrada(tr("Buscar fotos nuevas"),self.buscar_nuevas,"nuevas")
         self.bts["Buscar con IA"]=entrada(tr("Buscar sin guardar nada…"),lambda:self.ir("Buscar con IA"))
         self.ajustes=entrada(tr("Gestionar carpetas…"),self.etiquetas)
-        self.personas=entrada(tr("Personas…"),self.personas_ui)
         self.reportes=entrada(tr("Informes…"),self.informes,"informes")
         self.configurar=entrada(tr("Opciones"),self.opciones)
         self.ayuda=entrada(tr("Guía rápida"),self.guia)
@@ -380,8 +391,8 @@ class Ventana(Marco,QMainWindow):
         self.rotular_tema()
         tamanos_menu=fila(etiqueta(tr("Tamaño"),""),1,self.menor,self.tam,self.mayor,espacio=2)
         tamanos_menu.setContentsMargins(12,0,4,0)
-        m=panel(fila(1,*self.temas.values(),1,espacio=18),linea(),tamanos_menu,self.idioma,linea(),self.bts["Selección"],self.bts["Buscar con IA"],self.ajustes,
-                self.personas,self.reportes,linea(),self.configurar,self.ayuda,self.acerca,estilo="menu",margen=8,espacio=2)
+        m=panel(fila(1,*self.temas.values(),1,espacio=18),linea(),tamanos_menu,self.idioma,linea(),self.nuevas,self.bts["Selección"],self.bts["Buscar con IA"],self.ajustes,
+                self.reportes,linea(),self.configurar,self.ayuda,self.acerca,estilo="menu",margen=8,espacio=2)
         m.setFixedWidth(280)
         return self.sombrear(m)
     def sombrear(self,m):
@@ -508,21 +519,51 @@ class Ventana(Marco,QMainWindow):
                 w.style().unpolish(w)
                 w.style().polish(w)
     def plegar(self):
-        """En una ventana estrecha, la barra lateral se queda en sus iconos."""
-        sitio=self.width()-224-self.charla.width()*(not self.charla.isHidden())
-        if self.plegada==(sitio<MINIMO[0]-224):
+        """La barra lateral con nombres o solo con iconos. En una ventana estrecha, siempre encogida."""
+        sitio=self.width()-ANCHA-self.charla.width()*(not self.charla.isHidden())
+        estrecha=sitio<MINIMO[0]-ANCHA
+        self.blateral.setVisible(not estrecha and not self.lateral.isHidden())
+        self.poner_barra(estrecha or self.preferencias.get("barra",True) is False)
+    def alternar_barra(self):
+        self.telon.acabar()
+        self.recordar(barra=self.plegada)
+        self.poner_barra(not self.plegada,True)
+    def poner_barra(self,plegada,animar=False):
+        if self.plegada==plegada:
             return
-        self.plegada=not self.plegada
-        self.lateral.setFixedWidth(64 if self.plegada else 224)
-        for w in (self.nombre,*self.cuentas.values()):
-            w.setVisible(not self.plegada)
-        self.rotular_calculo()
-        for clave in self.cuentas:
-            b=self.bts[clave]
-            b.setText("" if self.plegada else "  "+b.accessibleName())
-            b.setToolTip(b.accessibleName() if self.plegada else "")
+        self.telon.acabar()
+        ancho=ESCASA if plegada else ANCHA
+        antes=Telon.retrato(self.derecha) if animar else None
+        self.plegada=plegada
+        def rotular():
+            for w in (self.nombre,*self.cuentas.values()):
+                w.setVisible(not plegada)
+            self.rotular_calculo()
+            for clave in self.cuentas:
+                b=self.bts[clave]
+                b.setText("" if plegada else "  "+b.accessibleName())
+                b.setToolTip(b.accessibleName() if plegada else "")
+            self.lateral.resize(ancho,self.lateral.height())
+        self.hueco.setFixedWidth(ancho)
+        if not animar:
+            rotular()
+            return
+        # El contenido se coloca una vez, ya en su sitio final. Solo se mueve su imagen.
+        desde=self.lateral.width()
+        self.centralWidget().layout().activate()
+        self.galeria.redimensionar()
+        despues=Telon.retrato(self.derecha)
+        for n in self.cuentas.values():
+            n.hide()
+        if not plegada:
+            # Los nombres ya están puestos y la barra los va descubriendo.
+            rotular()
+            self.lateral.resize(desde,self.lateral.height())
+        self.telon.mover(antes,despues,desde,ancho,rotular)
     def resizeEvent(self,ev):
         super().resizeEvent(ev)
+        if hasattr(self,"telon"):
+            self.telon.acabar()
         self.plegar()
         if hasattr(self,"panel_abierto"):
             self.cerrar_menu()
@@ -564,7 +605,7 @@ class Ventana(Marco,QMainWindow):
             self.pagina_actual(0)
     def marcar_seccion(self,clave):
         self.nav.setExclusive(False)
-        for k in ("Biblioteca","Repetidas","Revisar"):
+        for k in ("Biblioteca","Personas","Repetidas","Revisar"):
             self.bts[k].setChecked(k==clave)
         self.nav.setExclusive(True)
 
@@ -739,7 +780,9 @@ class Ventana(Marco,QMainWindow):
                          (k=="Selección" or self.disponible)))
         i=self.stack.currentIndex()
         dentro=self.disponible and not self.trabajando and not self.buscar
-        self.lateral.setVisible(dentro and i in (1,2))
+        for w in (self.lateral,self.hueco):
+            w.setVisible(dentro and i in (1,2))
+        self.plegar()
         self.galeria.buscar.setVisible(dentro and i==2)
         self.resumen_posible=(self.disponible or self.resumen_listo) and not self.trabajando
         self.reportes.setVisible(self.resumen_posible)
@@ -750,7 +793,7 @@ class Ventana(Marco,QMainWindow):
         elif not self.bcharla.isHidden() and self.preferencias.get("asistente") and self.charla.isHidden():
             self.charla.mostrar(foco=False)
         self.ajustes.setVisible(dentro)
-        self.personas.setVisible(dentro and bool(self.galeria.res.get("personas")))
+        self.nuevas.setVisible(dentro and not self.detras)
         self.bts["Selección"].setVisible(bool(self.origen) and not self.buscar)
         self.bts["Buscar con IA"].setVisible(not self.buscar)
         self.configurar.setEnabled(bool(self.info) and not self.trabajando)
@@ -847,6 +890,9 @@ class Ventana(Marco,QMainWindow):
         self.trabajo="" if buscar else self.portada.trabajo.text().rstrip("/")
         self.alcance.cargar(r)
         self.pagina_actual(1)
+        # Lo que ya está analizado se abre sin más pasos.
+        if r.get("listo") is True and not buscar and not self.alcance.pendientes and not self.alcance.cambio:
+            self.alcance.seguir("guardado")
     def ir(self,vista):
         if self.trabajando:
             return
@@ -880,16 +926,16 @@ class Ventana(Marco,QMainWindow):
         elif self.disponible:
             g=self.galeria
             self.pagina_actual(2)
-            if vista in ("Biblioteca","Revisar"):
+            if vista in ("Biblioteca","Revisar","Personas"):
                 self.marcar_seccion(vista)
-                g.ir_a(("inicio",) if vista=="Biblioteca" else ("revisar",),False)
+                g.ir_a({"Biblioteca":("inicio",),"Revisar":("revisar",)}.get(vista,("personas",)),False)
             elif vista=="Repetidas":
                 self.marcar_seccion(vista)
                 g.ir_a(g.sitio(vista),False)
             else:
                 self.marcar_seccion("Revisar")
                 g.camino=[("revisar",)]
-                g.colocar(("dudas",) if vista=="Por revisar" else g.sitio(vista))
+                g.colocar(g.sitio(vista))
 
     def ejecutar(self,op,**kw):
         self.resumen_listo=False
@@ -987,7 +1033,10 @@ class Ventana(Marco,QMainWindow):
             self.resultados("Biblioteca")
         if a["operacion"]=="agrupar" and self.disponible:
             self.pagina_actual(2)
-            self.charla.con_caras(p["fase"]!="Cancelado")
+            if self.charla.tras_caras is None:
+                self.ir("Personas")
+            else:
+                self.charla.con_caras(p["fase"]!="Cancelado")
         if a["operacion"]=="simulacion" and a["simulacion"]:
             Simulacion(self,a["simulacion"]).exec_()
         elif a["operacion"]=="prever_orden" and a["orden"]:
@@ -1066,12 +1115,6 @@ class Ventana(Marco,QMainWindow):
     def etiquetas(self):
         if Etiquetas(self).exec_():
             self.resultados()
-    def personas_ui(self):
-        if not self.galeria.res.get("personas"):
-            mensaje(self,tr("Sin grupos de personas"),tr("Activa «Agrupar rostros» en las opciones avanzadas al empezar. No se miran las caras de los documentos ni las que no se vean con claridad."))
-            return
-        if Personas(self).exec_():
-            self.resultados()
     def resumen_local(self):
         if self.trabajando or not self.resumen_posible:
             return
@@ -1125,36 +1168,8 @@ class Ventana(Marco,QMainWindow):
               detalle_destino,fila(1,boton(tr("Cerrar"),d.accept))],margen=21,espacio=15))
         d.exec_()
 
-    def info_modelos(self):
-        a=self.info
-        if not a:
-            return
-        m=a["modelos"]
-        partes=((tr("Reconocimiento de fotos"),("preciso.onnx",)),
-                (tr("Búsqueda con palabras"),("preciso-texto.onnx","preciso-fichas.q8","preciso-palabras.model")),
-                (tr("Lectura de texto"),("spa.traineddata","eng.traineddata")),(tr("Personas"),("yunet.onnx","sface.onnx")))
-        lineas=["  •  "+n+"    "+(tr("Verificado") if all(m.get(k) for k in ks) else tr("Inactivo")) for n,ks in partes]
-        mensaje(self,tr("Modelos y formatos"),"\n".join(lineas)+
-            (tr("\n\nLa lectura de texto está apagada porque el equipo puede pasar memoria al disco.") if a["swap"] else "")+
-            tr("\n\nTodo se ejecuta en tu equipo, sin conexión. Cada modelo se comprueba antes de usarlo."
-               "\n\nAbre las fotos habituales, HEIC, AVIF, JPEG XL, RAW de cámara y los vídeos más comunes. Lo que no se pueda abrir aparece en Por revisar."))
-
     def creditos(self):
-        d=QDialog(self)
-        d.setWindowTitle(tr("Acerca de"))
-        d.setMinimumWidth(420)
-        logo=QLabel()
-        logo.setPixmap(icono_pfsorter(96,3))
-        def centro(t,nombre):
-            q=etiqueta(t,nombre,True)
-            q.setAlignment(Qt.AlignCenter)
-            return q
-        logo.setAlignment(Qt.AlignCenter)
-        d.setLayout(caja([logo,centro("Penguin Frame Sorter","h1"),centro(tr("Versión {0}",VERSION),"h3"),
-            centro(tr("Ordena fotos y vídeos por temas en tu equipo, sin conexión y sin borrar nunca nada."),"texto"),
-            centro(tr("Un proyecto de CyberDi3go. Software libre con licencia GPL-3.0-or-later, sin ninguna garantía."),"menor"),
-            fila(1,boton(tr("Modelos y formatos"),self.info_modelos),boton(tr("Cerrar"),d.accept,"primario"),1)],margen=28,espacio=14))
-        d.exec_()
+        acerca(self,VERSION)
 
     def importar_modelos(self):
         dlg=Selector(self,tr("Elegir carpeta local de modelos"),self.info.get("inicio","/"))
@@ -1166,71 +1181,7 @@ class Ventana(Marco,QMainWindow):
                 mensaje(self,tr("Modelos verificados"),tr("Se usarán en esta sesión sin copiarlos. Conserva la carpeta conectada y separada de tus archivos."))
 
     def opciones(self):
-        d=QDialog(self)
-        d.setMinimumWidth(560)
-        d.setWindowTitle(tr("Opciones"))
-        ocultar=QCheckBox()
-        ocultar.setAccessibleName(tr("Ocultar lo sensible"))
-        ocultar.setChecked(self.ocultar)
-        def alternar(v):
-            self.ocultar=v
-            self.recordar(ocultar=v)
-            if self.disponible:
-                self.galeria.vaciar()
-                self.resultados()
-        ocultar.toggled.connect(alternar)
-        automatico=boton(tr("Automático"),lambda:(d.accept(),QTimer.singleShot(0,lambda:self.ampliar(0))))
-        sitio=self.info.get("progreso","")
-        abrir=boton(tr("Abrir carpeta"),self.abrir_progreso)
-        abrir.setEnabled(bool(self.info.get("ventanas")))
-        progreso=None
-        if sitio:
-            progreso=renglon(tr("Progreso guardado"),tr("Está en {0}",mostrar(sitio)),abrir)
-        # Solo el paquete Flatpak lleva el motor de la tarjeta.
-        tarjeta=None
-        if self.info.get("carpetas_fp"):
-            detalle=etiqueta(self.estado_grafica(),"menor",True)
-            grupo=QButtonGroup(d)
-            botones=[]
-            def elegir(v):
-                # El análisis empieza con lo elegido. El repaso de las dudosas se cambia en marcha.
-                if v==self.preferencias.get("calculo","auto"):
-                    return
-                self.recordar(calculo=v)
-                if self.grafica[0]=="procesador":
-                    self.grafica=("",0)
-                self.rotular_calculo()
-                detalle.setText(self.estado_grafica())
-                if self.detras and not self.tarea_en_pausa:
-                    self.repasar()
-            for v,rotulo in (("auto",tr("Tarjeta gráfica")),("cpu",tr("Procesador"))):
-                b=boton(rotulo,lambda v=v:elegir(v),"ficha","calculo-"+v)
-                b.setCheckable(True)
-                b.setChecked((v=="auto")==self.usar_grafica())
-                b.setEnabled(bool(self.info.get("grafica")))
-                grupo.addButton(b)
-                botones.append(b)
-            tarjeta=renglon(tr("Calcular con"),detalle,fila(*botones,espacio=6))
-        repaso=None
-        if self.hay_segunda():
-            segunda=QCheckBox()
-            segunda.setAccessibleName(tr("Repasar las dudosas"))
-            segunda.setChecked(self.usar_repaso())
-            segunda.toggled.connect(lambda v:self.recordar(repaso=v))
-            repaso=renglon(tr("Repasar las dudosas"),tr("Al terminar, una segunda IA las mira. Solo coloca las que las dos ven igual."),segunda)
-        modelos=boton(tr("Ver"),self.info_modelos)
-        piezas=[etiqueta(tr("Opciones"),"h2"),
-            lista(renglon(tr("Tamaño de la interfaz"),tr("Se adapta sola a cada pantalla. Con Ctrl + y Ctrl − la haces más grande o más pequeña."),automatico),
-                  renglon(tr("Ocultar lo sensible"),tr("Tapa los documentos y otras imágenes delicadas hasta que pulses en ellas."),ocultar)),
-            lista(progreso,tarjeta,repaso,renglon(tr("Modelos y formatos"),tr("Qué lleva la aplicación por dentro."),modelos))]
-        if not self.info.get("carpetas_fp"):
-            piezas+=self.integracion(d)
-        piezas.append(etiqueta(tr("Todo se queda en tu equipo. La aplicación no tiene acceso a Internet, nunca borra ni cambia una foto y solo mueve archivos si tú lo confirmas."),"menor",True))
-        piezas.append(fila(1,boton(tr("Cerrar"),d.accept,"primario")))
-        d.setLayout(caja(piezas,margen=24,espacio=16))
-        # Los textos de varias líneas necesitan su alto antes de abrir.
-        d.resize(600,max(d.sizeHint().height(),d.layout().heightForWidth(600)))
-        d.exec_()
+        opciones_ui(self)
 
     def poner_motor(self,motor):
         """Quién calcula, al pie de la ventana y en las opciones."""
@@ -1274,10 +1225,37 @@ class Ventana(Marco,QMainWindow):
                 "preparando":tr("Preparándose. Mientras tanto trabaja el procesador.")
                 }.get(estado,tr("En uso · {0}",estado))
 
+    def olvidar(self):
+        """Borrar el progreso de todas las carpetas. Nunca llega a las fotos."""
+        r=self.peticion("olvidar",contar=True)
+        if r is None:
+            return
+        n=r["carpetas"]+r["fuera"]
+        if not n:
+            mensaje(self,tr("Borrar lo guardado"),tr("No hay nada guardado."))
+            return
+        if not confirmar(self,tr("¿Borrar lo guardado?"),
+                (tr("Se borra lo que la aplicación sabe de 1 carpeta de fotos.") if n==1 else
+                 tr("Se borra lo que la aplicación sabe de {0} carpetas de fotos.",formato(n)))+" "+
+                tr("También los temas y los nombres que hayas corregido.")+"\n\n"+
+                tr("Tus fotos y tus copias no se tocan. La próxima vez se analizan desde cero."),tr("Borrar")):
+            return
+        if self.origen and not self.nuevo():
+            return
+        r=self.peticion("olvidar",contar=False)
+        if r is not None:
+            mensaje(self,tr("Borrar lo guardado"),tr("Borrado. Ya puedes empezar de cero.") if not r["fuera"] else
+                    tr("Algo no se ha podido borrar. Cierra la aplicación, vuelve a abrirla e inténtalo otra vez."))
+
+    def buscar_nuevas(self):
+        """Volver a recorrer la carpeta. Solo se leen las fotos nuevas o cambiadas."""
+        # Las caras pueden haberse buscado después de elegir las opciones.
+        self.alcance.guardadas["caras"]=self.alcance.guardadas["caras"] or bool(self.galeria.res.get("caras"))
+        self.alcance.seguir("reanudar")
+
     def abrir_progreso(self):
         """The desktop shows the fixed folder. This process only sends the request."""
-        if self.peticion("mostrar",ventana=int(self.winId())) is None:
-            return
+        self.peticion("mostrar",ventana=int(self.winId()))
 
     def integracion(self,d):
         """Solo en la edición portable: acceso del menú y modelos de otra carpeta."""
@@ -1291,12 +1269,13 @@ class Ventana(Marco,QMainWindow):
                     mensaje(d,tr("Menú de aplicaciones"),tr("Acceso retirado.") if quitar else tr("Acceso creado para tu usuario."))
         instalar=boton(tr("Añadir al menú"),lambda:menu(False))
         quitar=boton(tr("Quitar acceso"),lambda:menu(True))
-        importar=boton(tr("Usar modelos de otra carpeta"),self.importar_modelos)
+        importar=boton(tr("Elegir…"),self.importar_modelos)
         for b in (instalar,quitar,importar):
             b.setEnabled(not self.menu_activo)
-        return [importar,etiqueta(tr("Acceso opcional del menú"),"h3"),
-            etiqueta(tr("Usa estas opciones antes de elegir una colección. Desinstalar el acceso no borra el catálogo ni las copias."),"menor",True),
-            fila(instalar,quitar)]
+        return [grupo(tr("Edición portable"),
+            renglon(tr("Modelos de otra carpeta"),tr("Se comprueban antes de usarlos."),importar),
+            renglon(tr("Acceso en el menú"),tr("Usa estas opciones antes de elegir una colección. Desinstalar el acceso no borra el catálogo ni las copias."),
+                fila(instalar,quitar,espacio=6)))]
     def guia(self):
         if self.buscar or self.stack.currentIndex()==4:
             mensaje(self,tr("Buscar con IA"),tr("1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra. Editar las exclusiones descarta los resultados. No se guarda el historial."))
@@ -1304,8 +1283,8 @@ class Ventana(Marco,QMainWindow):
         mensaje(self,tr("Guía rápida"),
             tr("1. Elige la carpeta donde están tus fotos y vídeos. Al analizarla solo se lee.\n\n"
             "2. Si hay carpetas que no quieres tocar, márcalas. La aplicación no las abrirá. Después pulsa Empezar.\n\n"
-            "3. Al terminar, cada foto está en la carpeta de su tema. Si una no encaja, elígela y pulsa «Mover a…». Ctrl+Z deshace.\n\n"
-            "4. En Por revisar están las dudosas, las que no tienen tema y las que no se pudieron abrir.\n\n"
+            "3. Al terminar, cada foto está en la carpeta de su tema. Si una no encaja, elígela y pulsa «Cambiar de carpeta». Ctrl+Z deshace.\n\n"
+            "4. En Personas están las fotos de cada persona. En Por revisar, lo poco que la IA no tiene claro.\n\n"
             "5. Pulsa Ordenar para mover cada foto a su carpeta ahí mismo o para crear copias ordenadas en otro sitio. Las repetidas van aparte, a «Repetidas apartadas». Nunca se borra nada y puedes deshacerlo.\n\n"
             "6. Puedes cerrar en cualquier momento. Al elegir la misma carpeta, sigue por donde iba."))
     def detener(self):

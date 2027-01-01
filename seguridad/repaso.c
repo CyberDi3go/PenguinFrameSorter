@@ -32,7 +32,7 @@
 struct parte { const char *texto; const unsigned char *rgb; uint64_t largo; uint32_t w,h,control,reserva; };
 void *charla_abrir(const char *motores,const char *red,const char *ojos,int hilos,int contexto,const char *tarjeta);
 int charla_base(void *q,const struct parte *p,size_t n);
-int charla_turno(void *q,const struct parte *p,size_t n,const char *gramatica,int maximo,char *salida,size_t cabe);
+int charla_turno(void *q,const struct parte *p,size_t n,const char *gramatica,int maximo,char *salida,size_t cabe,double *seguro);
 
 typedef struct { char tarjeta[64]; uint64_t memoria; double segundos; } Hola;
 
@@ -61,7 +61,7 @@ static char *texto(uint32_t *n,uint32_t *control) {
 static int mirar(void *ia,const uint8_t *rgb,uint32_t w,uint32_t h,const char *forma,char *salida) {
     static const char antes[]="<|im_start|>user\n",luego[]="<|im_end|>\n<|im_start|>assistant\n";
     struct parte p[3]={{antes,NULL,sizeof(antes)-1,0,0,1,0},{NULL,rgb,(uint64_t)w*h*3,w,h,0,0},{luego,NULL,sizeof(luego)-1,0,0,1,0}};
-    return charla_turno(ia,p,3,forma,40,salida,RESPUESTA);
+    return charla_turno(ia,p,3,forma,40,salida,RESPUESTA,NULL);
 }
 
 int main(int argc,char **argv) {

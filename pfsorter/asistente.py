@@ -272,6 +272,8 @@ _CONCEPTOS={
  255:("componente|componente de ordenador|componente de pc|componente informatico|pieza de ordenador|pieza de pc|hardware|component|computer component|computer part|pc part",
     "placa base|placa madre|motherboard|tarjeta grafica|grafica|gpu|graphic card|video card|procesador|cpu|processor|memoria ram|ram|disco duro|hard drive|ssd|fuente de alimentacion|power supply|ventilador|circuito|placa electronica|circuit board|chip"),
  254:("cable|conector|cable y conector|cableado|connector|wire|wiring","enchufe|regleta|plug|cable de red|cable usb|usb cable|ethernet|hdmi|latiguillo"),
+ 256:("impresion 3d|impresion y diseno 3d|diseno 3d|impreso en 3d|impresa en 3d|cosa impresa en 3d|3d print|3d printing|3d printed|3d printing and design|3d design",
+    "impresora 3d|3d printer|pieza impresa|pieza impresa en 3d|modelo 3d|3d model|filamento|filament|render 3d|3d render"),
  251:("periferico|periferico y audio|peripheral","teclado|keyboard|raton|mouse|auricular|casco|headphone|headset|altavoz|speaker|microfono|microphone|webcam"),
  253:("aparato|aparato electronico|dispositivo electronico|electronica|gadget|device|electronic device|electronic",
     "movil|telefono|telefono movil|phone|smartphone|tablet|impresora|printer|television|televisor|tele|tv|camara|camera|reloj|watch|radio|router|microonda|microwave|nevera|lavadora"),
@@ -305,6 +307,8 @@ _CONCEPTOS={
  272:("recibo|ticket|tique|factura|receipt|invoice|bill",""),
  10:("comida|bebida|comida y bebida|food|drink|plato|meal","pizza|hamburguesa|burger|tarta|cake|cafe|coffee|cerveza|beer|vino|wine|fruta|fruit|pan|bread|paella|sushi|ensalada|salad|helado|ice cream|carne|pasta"),
  282:("herramienta|tool","martillo|hammer|destornillador|screwdriver|taladro|drill|alicate|plier|llave inglesa|wrench|sierra electrica"),
+ 284:("mineral y fosil|fosil y mineral|mineral and fossil|fossil and mineral",
+    "mineral|fosil|roca|piedra|meteorito|cristal de cuarzo|cuarzo|geoda|amatista|trilobite|ammonite|amonite|esqueleto de dinosaurio|fossil|rock|stone|meteorite|quartz|geode|amethyst|dinosaur skeleton"),
  283:("caja|paquete|caja y paquete|caja de carton|box|package|parcel|cardboard box",""),
  211:("grupo|fiesta|grupo de gente|grupo y fiesta|group of people|party|crowd|multitud","boda|wedding|concierto|concert|cumpleano|birthday"),
  1:("cara|retrato|cara y retrato|selfie|portrait|face","bebe|baby|nino|autorretrato|nina|child|hombre|man|mujer|woman|anciano"),
@@ -312,7 +316,7 @@ _CONCEPTOS={
 # Palabras que abarcan varios temas. Las de un grupo entero salen de sus carpetas.
 _VARIOS={"ave":(13,14),"pajaro":(13,14),"bird":(13,14),"animal":(12,221,13,14,229),"mascota":(12,221),"pet":(12,221),
  "persona":(1,211),"gente":(1,211),"people":(1,211),"person":(1,211),"documento":(7,272,273),"document":(7,272,273),
- "vehiculo":(261,262,263,264),"vehicle":(261,262,263,264),"tecnologia":(5,251,255,254,253),"technology":(5,251,255,254,253),
+ "vehiculo":(261,262,263,264),"vehicle":(261,262,263,264),"tecnologia":(5,251,255,254,256,253),"technology":(5,251,255,254,256,253),
  "gaming":(6,252)}
 _indice=None
 
@@ -322,13 +326,6 @@ def concepto(frase):
     With «entero» every accepted item of those topics is an answer. Otherwise
     the thing itself must also be seen in the picture."""
     global _indice
-    partes=[p for p in re.split(r"\s*,\s*(?:(?:y|e|o|u|and|or)\s+)?|\s+(?:y|e|o|u|and|or|&)\s+",frase.strip(" .")) if p]
-    if 1<len(partes)<=6:
-        # «Perros y gatos» son las de unos y las de otros. Cada foto está en un solo tema.
-        cada=[concepto(p) for p in partes]
-        if all(ks and entero for ks,entero in cada):
-            return tuple(sorted({k for ks,_ in cada for k in ks})),True
-        return (),False
     if _indice is None:
         clave=lambda s:" ".join(_raiz(p) for p in simple(s).split() if p not in _ARTICULOS)
         _indice={clave(w):(k,True) for w,k in _VARIOS.items()}
@@ -338,7 +335,17 @@ def concepto(frase):
     t=[_raiz(p) for p in simple(frase).split() if p not in _ARTICULOS]
     while t and t[0] in _FOTOS_DE:
         t.pop(0)
-    return _indice.get(" ".join(t),((),False))
+    entera=_indice.get(" ".join(t))
+    if entera:
+        return entera
+    partes=[p for p in re.split(r"\s*,\s*(?:(?:y|e|o|u|and|or)\s+)?|\s+(?:y|e|o|u|and|or|&)\s+",frase.strip(" .")) if p]
+    if 1<len(partes)<=6:
+        # «Perros y gatos» son las de unos y las de otros. Cada foto está en un solo tema.
+        cada=[concepto(p) for p in partes]
+        if all(ks and entero for ks,entero in cada):
+            return tuple(sorted({k for ks,_ in cada for k in ks})),True
+        return (),False
+    return (),False
 
 _MALA=re.compile(r"""\s*(?:\b(?:con|de|y|que\s+tengan?|with|of|in|having)\s+)*\b(?:muy\s+|very\s+)?(?:
    (?:baja|mala|poca|menos|menor|peor|p[eé]sima|low|bad|poor|worst)\s+(?:calidad|definici[oó]n|nitidez|quality|definition)|
@@ -881,6 +888,22 @@ def cuantas(frase):
     """Cuántas dice la persona que ha elegido: «estas tres» es 3. Cero si no lo dice."""
     x=_ESAS_TANTAS.search(simple(frase))
     return 0 if not x else int(x[1]) if x[1].isdigit() and len(x[1])<7 else _NUMEROS.get(x[1],0)
+
+_sabidas=None
+def conocidas():
+    """Las palabras que el asistente entiende. A ellas se acercan las mal escritas."""
+    global _sabidas
+    if _sabidas is None:
+        import frases
+        textos=[*frases._PALABRAS,*frases._PALABRAS.values(),*frases._EQUIVALENCIAS,*frases._EQUIVALENCIAS.values(),*frases._FOTOS,*frases._VIDEOS,
+                *_CORTESIA,*_TIEMPO,*_ANTES,*_FOTO,*_VIDEO,*_RELLENO,*_PEDIR,*_CORTA,*_SALIR,*_GENTE,*_VARIOS,*(x for t in TEMAS.values() for x in t[1:3]),
+                *(x for c in CARPETAS for x in c[1:3]),*(w.replace("|"," ") for listas in _CONCEPTOS.values() for w in listas),
+                "repetida repetidas duplicada duplicadas parecida parecidas similares iguales borrosa borrosas oscura oscuras ordena ordenalas ordenar deshaz "
+                "deshacer muestramelas ensenamelas muevelas documento documentos carpetas personas quienes duplicates similar blurry dark organize sort undo folders people"]
+        s={p for t in textos for p in simple(t).split() if len(p)>3 and p.isalpha()}-{"qiero","kiero"}
+        # También su plural, para no tomar «telescopios» por una falta.
+        _sabidas=frozenset(s|{p+("s" if p[-1] in "aeiou" else "es") for p in s-_CORTESIA-_CORTA-_RELLENO if p[-1]!="s"}|{"fotos","carpetas","videos","imagenes"})
+    return _sabidas
 
 def sin_atender(frase,r):
     """Palabras con sentido que la orden no recoge. Se avisan en vez de callarlas."""

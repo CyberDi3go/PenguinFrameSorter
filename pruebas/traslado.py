@@ -125,6 +125,54 @@ try:
     s,pid=hijo(barrera)
     assert recibir(s)=={"mal":False}
     terminar(s,pid)
+    # Borrar lo guardado: solo los archivos de catálogos cerrados. Lo ajeno y lo que está en uso se quedan.
+    def borrador(s,contar):
+        try:
+            recinto.matriz(())
+            sub,pid=hijo(recinto.olvidar,contar)
+            r=recibir(sub)
+            terminar(sub,pid)
+            enviar(s,r)
+        except BaseException as e:
+            enviar(s,{"error":codigo(e)})
+    def olvidar(contar):
+        s,pid=hijo(borrador,contar)
+        r=recibir(s)
+        terminar(s,pid)
+        return r
+    d=T/"olvidar";c=d/"progreso/Catalogos"
+    (d/"progreso").mkdir(parents=True,mode=0o700)
+    recinto.DATOS,recinto.PROPIO,recinto._ANTERIOR=str(d/"progreso"),str(c),None
+    a=os.open(d/"progreso",os.O_PATH)
+    recinto._DATOS=(B.montaje(a),())
+    os.close(a)
+    nada=dict(carpetas=0,bytes=0,fuera=0)
+    assert olvidar(True)==nada
+    (d/"progreso/ajustes.json").write_bytes(b"{}")
+    (d/"fuera").mkdir()
+    (d/"fuera/memoria.sqlite").write_bytes(b"ajeno")
+    sitios={k:c/(k*24)/LIBRO for k in "abcd"}
+    for k,p in sitios.items():
+        p.mkdir(parents=True,mode=0o700)
+        (p/DB).write_bytes(k.encode()*4096)
+    (sitios["a"]/DIARIO).write_bytes(b"x")
+    (sitios["b"]/"carta.txt").write_bytes(b"de la persona")
+    (sitios["d"]/DB).unlink()
+    (sitios["d"]/DB).symlink_to(d/"fuera/memoria.sqlite")
+    (c/("e"*24)).symlink_to(d/"fuera")
+    (c/"Otra cosa").mkdir()
+    (c/"Otra cosa/memoria.sqlite").write_bytes(b"otra")
+    en_uso=os.open(sitios["c"],os.O_RDONLY)
+    import fcntl
+    fcntl.flock(en_uso,fcntl.LOCK_EX)
+    def todo():
+        return {str(p.relative_to(d)) for p in d.rglob("*") if not p.is_dir()}
+    antes=todo()
+    assert olvidar(True)==dict(carpetas=1,bytes=4097,fuera=4) and todo()==antes
+    assert olvidar(False)==dict(carpetas=1,bytes=4097,fuera=4)
+    assert antes-todo()=={str((sitios["a"]/n).relative_to(d)) for n in (DB,DIARIO)} and not todo()-antes
+    os.close(en_uso)
+    assert olvidar(False)==dict(carpetas=1,bytes=4096,fuera=3) and olvidar(True)==dict(nada,fuera=3)
     print("Catálogo anterior entero, restos recogidos, diario incluido y nada ajeno tocado. TRASLADO_OK")
 finally:
     shutil.rmtree(T,ignore_errors=True)

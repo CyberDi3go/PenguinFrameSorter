@@ -62,6 +62,14 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Tarjeta o procesador.** Se elige en Opciones. Abajo a la izquierda ya no pone «Sin conexión», solo **GPU** o **CPU**, y al pulsarlo se cambia.
 - **Dudosas en su carpeta.** Salen delante, con borde amarillo, y se confirman o se mueven ahí mismo.
 - **Memoria.** Se midió una caché mayor del catálogo y pedir los archivos por adelantado. Ninguna aceleró nada, porque Linux ya usa la RAM libre para eso. No se han incluido.
+- **Bajar con la rueda.** Las fotos salen todas seguidas y el desplazamiento es continuo. Lo elegido se mantiene al bajar. Las páginas siguen como opción.
+- **Más sitio para las fotos.** La barra lateral se encoge a iconos con `F9`. Los botones están arriba y nada tapa las fotos por abajo. La barra de desplazamiento va pegada al borde.
+- **Cambiar de carpeta.** Una ventana con las carpetas más probables delante y un solo clic. Al escribir un nombre nuevo, se crea.
+- **Por revisar.** Muestra carpeta por carpeta lo que la IA no tiene claro. Con un botón se dan por buenas todas las de una carpeta.
+- **Personas.** Sección nueva con una cara por persona. Las caras se describen desde la foto a 1280 puntos y se juntan por parecido medio. En un conjunto público de 12.365 caras, el 99,7 % de las parejas juntadas eran de la misma persona y se encontró el 97,3 %. Antes se encontraba el 35,8 %. Con el botón derecho sobre una cara, o sobre varias fotos, se elige quién es entre los nombres ya puestos. Un nombre con una letra equivocada se corrige solo, y si puede ser otra persona se pregunta.
+- **Abrir lo ya analizado.** Una carpeta terminada se abre al momento. **Buscar fotos nuevas** analiza solo las que faltan y **Borrar…** en Opciones empieza de cero.
+- **Opciones.** Ordenadas en apariencia, inteligencia artificial y tus datos. **Abrir carpeta** funciona y la lista de modelos y formatos se ha rehecho.
+- **Asistente.** Ya no contesta que no sabe qué hacer con una palabra mal escrita. La conversación se puede borrar entera. La flecha de atrás vuelve al inicio y no a la búsqueda anterior. Las faltas corrientes se corrigen antes de buscar. Con 400 palabras estropeadas al azar arregló el 94 % y cambió mal una.
 
 ### Expectativas que han cambiado
 
@@ -74,6 +82,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Contenido del paquete.** `despliegue` espera también los dos motores de la tarjeta gráfica y el asistente.
 - **Memoria.** `busqueda_ram` usa los tamaños del modelo nuevo.
 - **Asistente.** `encargos` exige las dos fotos y el vídeo del loro, porque una búsqueda en español encuentra ya lo mismo que en inglés.
+- **Secciones.** `interfaz` espera también Personas. Un grupo de caras sin nombre ya no recibe uno inventado, y `agrupaciones` lo comprueba así.
 - **Repaso.** `interfaz` y `repaso` usan la biblioteca mientras la segunda IA trabaja, y comprueban que una corrección a mano se conserva. Antes esperaban a que terminara.
 
 ### Qué no se ha probado
@@ -147,6 +156,14 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Card or processor.** Chosen in Preferences. The bottom left corner no longer says "Offline", only **GPU** or **CPU**, and pressing it lets you change it.
 - **Unsure ones in their folder.** They come first, with a yellow border, and are confirmed or moved right there.
 - **Memory.** A larger catalog cache and requesting files ahead were measured. Neither sped anything up, because Linux already uses free RAM for that. They were left out.
+- **Scrolling.** Photos are all in a row and scrolling is continuous. The selection stays while scrolling. Pages remain as an option.
+- **More room for photos.** The sidebar shrinks to icons with `F9`. Buttons are at the top and nothing covers the photos at the bottom. The scroll bar sits next to the edge.
+- **Change folder.** One window with the most likely folders first and a single click. Typing a new name creates it.
+- **To review.** Shows folder by folder what the AI is unsure about. One button accepts everything in a folder.
+- **People.** A new section with one face per person. Faces are described from the photo at 1280 points and joined by average similarity. In a public set of 12,365 faces, 99.7% of the joined pairs were the same person and 97.3% of them were found. Before, 35.8% were found. Right-clicking a face, or several photos, lets you choose who it is among the names already given. A name with one wrong letter is corrected, and if it could be someone else you are asked.
+- **Opening what was already analyzed.** A finished folder opens right away. **Look for new photos** analyzes only the missing ones and **Delete…** in Preferences starts from scratch.
+- **Preferences.** Grouped into appearance, artificial intelligence and your data. **Open folder** works and the list of models and formats was redone.
+- **Assistant.** It no longer answers that it does not know what to do with a misspelled word. The whole conversation can be deleted. The back arrow returns to the start and not to the previous search. Ordinary typos are corrected before searching. With 400 words spoiled at random it fixed 94% and got one wrong.
 
 ### Expectations that changed
 
@@ -159,6 +176,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Package contents.** `despliegue` also expects both graphics card engines and the assistant.
 - **Memory.** `busqueda_ram` uses the sizes of the new model.
 - **Assistant.** `encargos` requires both parrot photos and the video, because a search in Spanish now finds the same as in English.
+- **Sections.** `interfaz` also expects People. A group of faces without a name no longer gets a made-up one, and `agrupaciones` checks that.
 - **Check.** `interfaz` and `repaso` use the library while the second AI works, and verify that a manual correction is kept. They used to wait for it to finish.
 
 ### What was not tested

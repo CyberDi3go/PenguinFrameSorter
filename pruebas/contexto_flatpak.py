@@ -33,7 +33,23 @@ sockets=x11;
 filesystems=~/PenguinFrameSorter/Originales:ro;~/PenguinFrameSorter/Catalogos;~/PenguinFrameSorter/Copias;
 """
 
+def abrir_carpeta():
+    """La carpeta del progreso se enseña con un descriptor que el escritorio acepta: de lectura y abierto de verdad."""
+    import fcntl,tempfile
+    previos=recinto._DATOS,recinto.PROPIO
+    with tempfile.TemporaryDirectory() as d:
+        b=os.open(d,os.O_RDONLY)
+        recinto._DATOS,recinto.PROPIO=(recinto.B.montaje(b) if hasattr(recinto,"B") else __import__("base").B.montaje(b),None),d+"/Catalogos"
+        os.close(b)
+        fd=recinto.carpeta_progreso()
+        modo=fcntl.fcntl(fd,fcntl.F_GETFL)
+        assert not modo&os.O_PATH and modo&os.O_ACCMODE==os.O_RDONLY and not modo&os.O_NOFOLLOW
+        assert os.path.samestat(os.fstat(fd),os.stat(d+"/Catalogos"))
+        os.close(fd)
+    recinto._DATOS,recinto.PROPIO=previos
+
 def probar():
+    abrir_carpeta()
     assert recinto.FLATPAK and not recinto.ACTIVAS and recinto._VIRTUAL is None
     revisar=recinto.comprobar_contexto
     grupos=NORMAL.split("filesystems=")[0]

@@ -34,17 +34,22 @@ Flathub solo se usa para descargar la plataforma compartida de Freedesktop. Si t
 
 En ningún caso se borra, se sobrescribe ni se modifica una foto. Las copias exactas de más van a **Repetidas apartadas**.
 
-### Las tres secciones
+### Las cuatro secciones
 
 | Sección | Qué hay |
 |---|---|
 | **Carpetas** | Tus fotos por temas. Animales, Personas, Paisajes, Espacio, Ciudad, Vehículos, Tecnología, Videojuegos, Pantalla, Documentos, Comida y Objetos |
+| **Personas** | Una cara por persona. Ábrela para ver todas sus fotos y ponerle nombre |
 | **Repetidas** | Solo copias exactas, comprobadas por SHA-256 y byte a byte. Al ordenar, una va a su tema y las demás a **Repetidas apartadas** |
-| **Por revisar** | Las dudosas, las que no tienen tema y los archivos que no se pudieron abrir |
+| **Por revisar** | Lo poco que la IA no tiene claro, carpeta por carpeta, y los archivos que no se pudieron abrir |
 
-**Corregir.** Elige una o varias fotos y pulsa **Mover a…**. También puedes crear carpetas tuyas. `Ctrl+Z` deshace el último cambio. Los archivos no se mueven hasta que pulsas **Ordenar**.
+**Corregir.** Elige una o varias fotos y pulsa **Cambiar de carpeta**. Las carpetas más probables salen primero, y al escribir un nombre nuevo se crea. `Ctrl+Z` deshace el último cambio. Los archivos no se mueven hasta que pulsas **Ordenar**.
 
-**Dudosas.** En cada carpeta, las que podrían ir ahí salen delante, con borde amarillo y «¿Es de aquí?». Elígelas y pulsa **Sí, lo son**, **No es de aquí** o **Mover a…**.
+**Dudosas.** En cada carpeta, las que podrían ir ahí salen delante, con borde amarillo. Pulsa **Están bien todas**, o elige las que no lo estén y cámbialas de carpeta.
+
+**Personas.** Abre una cara y pulsa **¿Quién es?** para ponerle nombre. Si alguien sale en dos grupos, escribe el mismo nombre en los dos y se juntan. También puedes pulsar una cara o varias fotos con el botón derecho y elegir quién es entre los nombres que ya has puesto. Si te equivocas en alguna letra de un nombre que ya existe, se corrige solo. Si puede ser otra persona, te pregunta. Si una foto no es suya, elígela y pulsa **No es esta persona**. Solo cuentan las caras que se ven bien.
+
+**Ver más fotos.** Baja con la rueda. `F9` encoge la barra lateral. `Ctrl+A` las elige todas, y lo elegido se mantiene al bajar.
 
 **Buscar.** Escribe en la barra lo que aparece en la foto, en español o inglés. Por ejemplo, `perro en la playa`.
 
@@ -63,13 +68,17 @@ Pulsa **Asistente** o `Ctrl+K` para mostrarlo u ocultarlo. Escríbele como habla
 | Con una foto de ejemplo | «busca a esta persona», «búscame este ordenador exactamente». Con el clip puedes darle una foto que no esté en la biblioteca |
 | Ordenar y deshacer | «ordena mis fotos», «deshaz lo último» |
 
-Antes de cambiar algo te enseña las fotos y espera a que confirmes. No puede borrar. Si te entiende mal, cancela y dilo de otra forma.
+Antes de cambiar algo te enseña las fotos y espera a que confirmes. No puede borrar fotos. Si te entiende mal, cancela y dilo de otra forma. **Borrar conversación** lo vacía y no queda nada de lo hablado.
 
 **Parecidas.** Son fotos casi iguales, no copias exactas. Nunca se apartan solas.
 
 ### Dejarlo a medias
 
-El progreso se guarda cada 32 archivos en `~/.penguinFrameSorter`. Puedes cerrar en cualquier momento. Al elegir la misma carpeta, sigue por donde iba. En **Opciones → Progreso guardado** puedes abrir esa carpeta. Si la borras, pierdes la clasificación, no tus fotos.
+El progreso se guarda cada 32 archivos en `~/.penguinFrameSorter`. Puedes cerrar en cualquier momento. Al elegir la misma carpeta, sigue por donde iba.
+
+Si ya estaba terminada, se abre directamente, sin volver a analizar las fotos. Cuando añadas más, pulsa **Buscar fotos nuevas** en el menú y solo se analizan esas.
+
+En **Opciones → Tus datos** puedes abrir la carpeta del progreso o pulsar **Borrar…** para empezar de cero. Se pierde la clasificación, no tus fotos.
 
 ### Aspecto
 
@@ -80,7 +89,8 @@ En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas O
 - **Procesos.** Cuántas fotos se analizan a la vez, hasta 16. Baja el número si quieres usar el equipo mientras tanto.
 - **Contraseña.** Cifra rutas, nombres y resultados del progreso guardado. No se puede recuperar. No cifra las copias.
 - **No guardar nada en el disco.** Para una prueba. Al cerrar se pierde todo y no se pueden crear copias.
-- **Agrupar rostros.** Junta caras parecidas. Solo tú pones nombres. Si no lo activas, el asistente te lo ofrece la primera vez que busques a una persona, sin repetir el análisis.
+- **Agrupar por personas.** Junta las fotos de cada persona en **Personas**. Solo tú pones nombres. Si no lo activas, puedes pedirlo después desde esa sección, sin repetir el análisis.
+- **Recorrer las fotos** (Opciones). Con la rueda, todas seguidas, o por páginas con botones.
 - **Ocultar lo sensible** (Opciones). Tapa documentos e imágenes delicadas hasta que pulses en ellas.
 - **Repasar las dudosas** (Opciones). Al terminar, una segunda IA mira las fotos dudosas y coloca solo las que las dos ven igual. Trabaja mientras usas la aplicación. Si creas copias u ordenas, se para y puedes seguirla desde **Por revisar**.
 - **Calcular con** (Opciones). Elige **Tarjeta gráfica** o **Procesador**. Viene la tarjeta. Sirve con AMD, con Intel y con NVIDIA si usa el controlador libre, y se comprueba en cada análisis. Un análisis en marcha termina con lo que empezó. Abajo a la izquierda pone **GPU** o **CPU**. Mientras trabaja, es quien calcula de verdad. Púlsalo para cambiarlo.
@@ -141,17 +151,22 @@ Flathub is only used to fetch the shared Freedesktop platform. Version 1.0 updat
 
 No photo is ever deleted, overwritten or modified. Extra exact copies go to **Duplicates set aside**.
 
-### The three sections
+### The four sections
 
 | Section | What it holds |
 |---|---|
 | **Folders** | Your photos by topic |
+| **People** | One face per person. Open it to see all their photos and give it a name |
 | **Duplicates** | Exact copies only, checked by SHA-256 and byte by byte. When organizing, one goes to its topic and the rest to **Duplicates set aside** |
-| **To review** | Unsure photos, those with no topic and files that could not be opened |
+| **To review** | The few photos the AI is unsure about, folder by folder, and files that could not be opened |
 
-**Correct.** Select one or more photos and press **Move to…**. You can also create your own folders. `Ctrl+Z` undoes the last change. Files do not move until you press **Organize**.
+**Correct.** Select one or more photos and press **Change folder**. The most likely folders come first, and typing a new name creates it. `Ctrl+Z` undoes the last change. Files do not move until you press **Organize**.
 
-**Unsure ones.** In each folder, those that could belong there come first, with a yellow border and "Right folder?". Select them and press **Yes, they are**, **Does not belong here** or **Move to…**.
+**Unsure ones.** In each folder, those that could belong there come first, with a yellow border. Press **They are all right**, or select the ones that are not and change their folder.
+
+**People.** Open a face and press **Who is this?** to name it. If someone appears in two groups, type the same name in both and they are joined. You can also right-click a face, or several photos, and choose who it is among the names you have already given. A small typo in an existing name is corrected for you. If it could be someone else, you are asked. If a photo is not theirs, select it and press **Not this person**. Only clearly visible faces count.
+
+**See more photos.** Scroll down. `F9` shrinks the sidebar. `Ctrl+A` selects them all, and the selection stays while you scroll.
 
 **Search.** Type what appears in the photo, in Spanish or English, such as `dog on the beach`.
 
@@ -170,13 +185,17 @@ Press **Assistant** or `Ctrl+K` to show or hide it. Write to it as you would tal
 | With an example photo | "find this person", "find this exact computer". The clip button takes a photo that is not in the library |
 | Organize and undo | "organize my photos", "undo that" |
 
-Before changing anything it shows you the photos and waits for you to confirm. It cannot delete. If it misunderstands you, cancel and say it another way.
+Before changing anything it shows you the photos and waits for you to confirm. It cannot delete photos. If it misunderstands you, cancel and say it another way. **Delete conversation** empties it and nothing you said is kept.
 
 **Similar** photos are almost the same but not exact copies. They are never set aside automatically.
 
 ### Stop and resume
 
-Progress is saved every 32 files in `~/.penguinFrameSorter`. Close at any time, choose the same folder again and it continues where it was. **Preferences → Saved progress** opens that folder. Deleting it loses the classification, not your photos.
+Progress is saved every 32 files in `~/.penguinFrameSorter`. Close at any time, choose the same folder again and it continues where it was.
+
+If it had finished, it opens right away, without analyzing the photos again. When you add more, press **Look for new photos** in the menu and only those are analyzed.
+
+In **Preferences → Your data** you can open the progress folder or press **Delete…** to start from scratch. You lose the classification, not your photos.
 
 ### Appearance
 
@@ -187,7 +206,8 @@ The main menu (`F10`) offers light, dark and OLED black themes, language and siz
 - **Workers.** How many photos are analyzed at once, up to 16. Lower it to use the computer meanwhile.
 - **Password.** Encrypts paths, names and results in the saved progress. It cannot be recovered. Copies are not encrypted.
 - **Save nothing to disk.** For a quick try. Everything is lost on closing and no copies can be created.
-- **Group faces.** Gathers similar faces. Only you provide names. If it is off, the assistant offers it the first time you look for a person, without repeating the analysis.
+- **Group by people.** Gathers each person's photos in **People**. Only you provide names. If it is off, you can ask for it later from that section, without repeating the analysis.
+- **Browsing photos** (Preferences). By scrolling, all in a row, or by pages with buttons.
 - **Hide sensitive content** (Preferences). Covers documents and delicate images until you click them.
 - **Check the unsure ones** (Preferences). At the end, a second AI looks at the unsure photos and files only those both see the same way. It works while you use the app. If you create copies or organize, it stops and you can continue it from **To review**.
 - **Compute with** (Preferences). Choose **Graphics card** or **Processor**. The card is the default. For AMD, Intel, and NVIDIA with the free driver, and checked on every analysis. A running analysis ends with what it started. The bottom left corner shows **GPU** or **CPU**. While it works, that is what really does the computing. Press it to change it.

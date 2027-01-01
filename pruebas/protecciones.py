@@ -273,6 +273,7 @@ def ejemplares(t):
             self.sql=db.execute
             self.avance=collections.Counter()
             self.malos=malos
+            self.cotejadas={}
         def escalar(self,q,p=(),defecto=0):
             r=self.sql(q,p).fetchone()
             return r[0] if r and r[0] is not None else defecto

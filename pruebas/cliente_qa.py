@@ -878,7 +878,7 @@ class Cliente:
             assert deshacer()>=n and not self.p("consulta",filtro={"buscar":"Ensayo"})["total"]
             accion("nombrar",nombre="Grupo de ensayo")
             assert self.p("consulta",filtro={"buscar":"Ensayo"})["total"]==n
-            antes={g["p"] for g in grupos}
+            antes={c[0] for c in self.p("resumen")["personas"]}
             actual=accion("separar",grupos=gids)
             q=next(c[0] for c in actual if c[0] not in antes)
             assert len(fichas(p))==n-1 and len(fichas(q))==1
@@ -1383,6 +1383,41 @@ class Cliente:
             contar(["clase",k,len(verdaderas),vp,fp,fn,dudas])
         assert self.p("consulta",filtro={"reserva":1})["total"]==total
         contar("ESCENAS_MEDIDAS")
+
+    def guardado(self):
+        a=self.abrir()
+        caso=self.op.partition("_")[2]
+        assert a["listo"] is a["reanudar"] is (caso!="primera")
+        self.iniciar(modo={"primera":"todo","nuevas":"reanudar"}.get(caso,"guardado"))
+        x=self.esperar()
+        total=self.p("consulta",filtro={})["total"]
+        leidos=x["progreso"]["bytes"]
+        assert x["listo"]
+        if caso=="primera":
+            assert leidos and total==2 and self.p("consulta",filtro={"vista":"Repetidas"})["total"]==1
+            # Repasar lo mismo otra vez tampoco relee las fotos ni las repetidas.
+            self.iniciar(modo="reanudar")
+            x=self.esperar()
+            contar(["SEGUNDA_PASADA",x["listo"],x["progreso"]["bytes"],self.p("consulta",filtro={"vista":"Repetidas"})["total"]])
+            assert x["listo"] and not x["progreso"]["bytes"] and self.p("consulta",filtro={"vista":"Repetidas"})["total"]==1
+            contar("GUARDADO_ANALIZADO")
+        elif caso=="abrir":
+            assert not leidos and x["operacion"]=="apertura" and not x["progreso"]["rutas"] and total==2
+            filas=self.p("consulta",filtro={})["filas"]
+            assert all("_bin" in self.p("vista",u=r["u"],lado=192,revelar=True) for r in filas)
+            # Cancelar la apertura no pierde lo analizado.
+            self.iniciar(modo="guardado")
+            self.p("cancelar")
+            assert self.p("estado")["listo"]
+            contar("GUARDADO_ABIERTO")
+        elif caso=="nuevas":
+            assert x["operacion"]=="analisis" and total==4
+            tamanos=sum(r["tam"] for r in self.p("consulta",filtro={},revelar=True)["filas"] if r["ruta"].endswith(("nueva.jpg","copia.jpg")))
+            assert leidos==tamanos,(leidos,tamanos)
+            contar("GUARDADO_NUEVAS")
+        else:
+            assert x["operacion"]=="analisis" and leidos and total==4
+            contar("GUARDADO_DISTINTO")
 
     def temas(self):
         a=self.abrir()
@@ -2171,6 +2206,8 @@ class Cliente:
             self.encargos()
         elif self.op.startswith("orden_"):
             self.orden()
+        elif self.op.startswith("guardado_"):
+            self.guardado()
         elif self.op in ("temas_elegir","temas_volver"):
             self.temas()
         elif self.op=="vigencia":

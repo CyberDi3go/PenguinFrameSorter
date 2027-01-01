@@ -7,7 +7,7 @@ import ctypes as C
 from PyQt5.QtCore import (Qt,QSize,QSizeF,QPoint,QPointF,QRectF,QRect,QTimer,QEvent,QObject,
     QThread,pyqtSignal,pyqtSlot,QEventLoop,QItemSelectionModel)
 from PyQt5.QtGui import (QColor,QFont,QPalette,QIcon,QPainter,QPen,QBrush,QPainterPath,QLinearGradient,
-    QPixmap,QImage,QPolygonF,QKeySequence,QFontMetrics,QRegion)
+    QPixmap,QImage,QPolygonF,QKeySequence,QFontMetrics,QRegion,QTransform,QContextMenuEvent)
 from PyQt5.QtWidgets import (QApplication,QWidget,QLabel,QLineEdit,QPushButton,QToolButton,
     QVBoxLayout,QHBoxLayout,QGridLayout,QFormLayout,QFrame,QMainWindow,QScrollArea,
     QDialog as _Dialogo,QMessageBox,QAbstractItemView,QSlider,QSplitter,QStackedWidget,
@@ -15,7 +15,7 @@ from PyQt5.QtWidgets import (QApplication,QWidget,QLabel,QLineEdit,QPushButton,Q
     QStyleOptionButton,QStyleOptionSpinBox,QStyleOptionViewItem,QTreeWidget,QTreeWidgetItem,
     QTableWidget,QTableWidgetItem,QGraphicsDropShadowEffect,QHeaderView,QListWidget,QListWidgetItem,
     QListView,QStyledItemDelegate,QStyle,QSizePolicy,QButtonGroup,QProgressBar,
-    QShortcut,QAbstractButton,QPlainTextEdit,QLayout,QDialogButtonBox)
+    QShortcut,QMenu,QAbstractButton,QPlainTextEdit,QLayout,QDialogButtonBox,QCompleter)
 from base import ERRORES,Fallo,codigo,mostrar,detalle_prueba,pedir
 from rutas import partes
 from idioma import tr,nombre_categoria,en_ingles,elegir_idioma,decimal
@@ -52,6 +52,11 @@ QFrame#rail[lleno="true"] { border-radius:0; }
 QFrame#panel, QFrame#borde { background:@tarjeta; border:1px solid @borde; border-radius:12px; }
 QDialog QFrame#panel, QDialog QFrame#borde { background:@tarjeta_dialogo; }
 QFrame#menu, QFrame#flotante { background:@emergente; border:1px solid @borde; border-radius:15px; }
+QMenu { background:@emergente; border:1px solid @borde; border-radius:12px; padding:6px; }
+QMenu::item { padding:9px 18px; border-radius:8px; }
+QMenu::item:selected { background:@encima; }
+QMenu::item:disabled { color:@tenue; }
+QMenu::separator { height:1px; background:@borde; margin:5px 8px; }
 QFrame#charla { background:@lateral; border-left:1px solid @borde; border-bottom-right-radius:13px; }
 QFrame#charla[lleno="true"] { border-radius:0; }
 QLabel#respuesta, QLabel#pensando { background:@tarjeta; border-radius:14px; border-bottom-left-radius:5px; padding:9px 13px; }
@@ -62,6 +67,7 @@ QPlainTextEdit#peticion:focus { border-color:@foco; }
 QFrame#fichaFoto { background:@tarjeta; border-radius:12px; }
 QFrame#sugerencia { background:@banda_info; border-radius:12px; }
 QFrame#linea { background:@borde; min-height:1px; max-height:1px; }
+QDialog QFrame#linea { background:@control; }
 QPushButton { background:@control; border:2px solid transparent; border-radius:9px;
      padding:5px 15px; min-height:20px; font-weight:bold; }
 QPushButton:hover { background:@control_encima; }
@@ -90,6 +96,15 @@ QPushButton#nav:pressed, QPushButton#fila:pressed { background:@pulsado; }
 QPushButton#enlace { background:transparent; min-height:50px; padding:0; border-radius:12px; }
 QPushButton#enlace:hover { background:@encima; }
 QPushButton#enlace:pressed { background:@pulsado; }
+QPushButton#paso { background:transparent; border-radius:11px; padding:0; }
+QPushButton#paso:hover { background:@encima; }
+QPushButton#paso:pressed { background:@pulsado; }
+QFrame#tramos { background:@control; border-radius:10px; }
+QPushButton#tramo { background:transparent; border:2px solid transparent; border-radius:7px; padding:2px 12px; min-height:20px; font-weight:normal; }
+QPushButton#tramo:hover { background:@encima; }
+QPushButton#tramo:checked { background:@tramo; }
+QPushButton#tramo:focus { border-color:@foco; }
+QLabel#version { background:@control; color:@acento; border-radius:12px; padding:3px 14px; font-weight:bold; }
 QPushButton#ficha { border-radius:15px; min-height:22px; padding:2px 14px; font-weight:normal; }
 QPushButton#ficha:checked { background:@acento_fondo; color:@sobre_color; }
 QPushButton#alerta { background:@peligro_fondo; color:@sobre_color; }

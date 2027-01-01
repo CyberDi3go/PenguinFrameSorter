@@ -351,7 +351,7 @@ class Alcance(QWidget):
         self.procesos.setRange(1,MAX_PROCESOS)
         self.procesos.setMinimumWidth(58)
         self.ocr=QCheckBox("OCR · ES + EN")
-        self.caras=QCheckBox(tr("Agrupar rostros"))
+        self.caras=QCheckBox(tr("Agrupar por personas"))
         self.caras.setToolTip(tr("Compara las caras para juntar las fotos de cada persona. Todo se queda en este equipo."))
         self.detalle=etiqueta("","menor",True)
         self.arrancar=boton(tr("Empezar"),self.confirmar,"pildora","iniciar")
@@ -379,6 +379,7 @@ class Alcance(QWidget):
         self.detalle.setText(texto)
     def cargar(self,r):
         self.base=self.owner.origen
+        self.guardadas=r["opciones"]
         buscar=self.owner.buscar
         hecho=r["reanudar"] and not buscar
         self.titulo.setText(tr("Tu progreso está guardado. Pulsa Continuar para seguir. Si la IA ha mejorado desde la última vez, volverá a mirar todas las fotos.") if hecho else
@@ -413,7 +414,7 @@ class Alcance(QWidget):
         self.ocr.setEnabled(bool(self.owner.info["ocr"]))
         self.ocr.setChecked(bool(o["ocr"] and self.owner.info["ocr"]))
         self.caras.setEnabled(all(self.owner.info["modelos"][k] for k in ("sface.onnx","yunet.onnx")))
-        self.caras.setChecked(o["caras"] and self.caras.isEnabled())
+        self.caras.setChecked((o["caras"] or not r["reanudar"]) and self.caras.isEnabled())
         if self.pendientes:
             mensaje(self,tr("Revisa las exclusiones"),tr(ERRORES["REVISAR_RAICES"]))
         elif self.cambio:
@@ -546,6 +547,14 @@ class Alcance(QWidget):
             return interesa
         if self.arbol.topLevelItemCount():
             rec(self.arbol.topLevelItem(0))
+    def seguir(self,modo):
+        """Con lo que ya se eligió la primera vez."""
+        if self.pendientes:
+            self.owner.fallo("REVISAR_RAICES")
+            return
+        self.owner.ejecutar("iniciar",modo=modo,opciones=dict(self.guardadas),ramas=sorted(self.raices),
+                            ambito=self.ambito,confirmado=True,revisado=self.cambio,
+                            grafica=self.owner.usar_grafica(),repaso=self.owner.usar_repaso())
     def confirmar(self):
         if self.pendientes:
             self.owner.fallo("REVISAR_RAICES")
@@ -553,6 +562,8 @@ class Alcance(QWidget):
         modo=("todo","muestra","reanudar")[self.modo.currentIndex()]
         o=dict(modelo="preciso",perfil=self.perfil.currentData(),procesos=self.procesos.value(),
                caras=self.caras.isChecked(),ocr=self.ocr.isChecked())
+        if not self.owner.buscar:
+            self.guardadas=o
         if modo!="reanudar":
             self.owner.recordar(modelo=o["modelo"])
         if self.owner.buscar:

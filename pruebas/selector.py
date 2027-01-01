@@ -358,6 +358,8 @@ def navegar(idioma):
     owner.encabezar=lambda *a:cabeceras.append(a)
     owner.burbuja=lambda s:None
     owner.hay_segunda=lambda:False
+    owner.detras=False
+    owner.preferencias={}
     olvidos=[]
     owner.charla=SimpleNamespace(olvidar=lambda:olvidos.append(1),seleccion=lambda:None)
     owner.stack=SimpleNamespace(setCurrentIndex=lambda i:None)
@@ -390,19 +392,19 @@ def navegar(idioma):
     loros=next(b for b in botones if b.text().startswith(g.nombres[13]))
     loros.click()
     assert g.k==13 and g.estado=="aceptadas" and g.total==15 and g.filtro()==llamadas[-1] and llamadas[-1]["dudosas"] is True
-    assert g.boton_banda.text()==("Show only those" if idioma=="en" else "Ver solo esas") and g.mensaje.text()
+    assert g.boton_banda.text()==("Show only the unsure ones" if idioma=="en" else "Ver solo las dudosas") and g.mensaje.text()
     # Una dudosa se confirma ahí mismo. Mezclada con una segura, no.
     g.lista.item(0).setSelected(True)
-    assert g.propuesta()==13 and not g.confirmar.isHidden() and not g.negar.isHidden()
+    assert g.propuesta()==13 and not g.confirmar.isHidden() and not g.mover.isHidden()
     g.resize(900,600)
     g.grab().save("build/dudosas-"+idioma+".png")
     g.lista.item(12).setSelected(True)
-    assert g.propuesta()==0 and g.confirmar.isHidden() and not g.negar.isHidden()
+    assert g.propuesta()==0 and g.confirmar.isHidden() and not g.mover.isHidden()
     g.quitar_seleccion()
     g.boton_banda.click()
     assert g.estado=="candidatas" and g.total==10 and not g.pix
     g.lista.item(0).setSelected(True)
-    assert not g.confirmar.isHidden() and not g.negar.isHidden() and g.marcar.isHidden()
+    assert not g.confirmar.isHidden() and not g.mover.isHidden() and g.boton_banda.text()==tr("El resto está bien")
     g.todos.click()
     assert g.todos.isChecked()
     g.buscar.setText("ejemplo")
@@ -434,6 +436,155 @@ def navegar(idioma):
     assert olvidos and not g.datos and not q.count() and not g.total and not g.todos.isEnabled() and not g.camino
     print(idioma,"· carpetas, temas, dudosas, búsqueda sin aplicar, atrás y cambio de perfil comprobados")
 
+def recorrer(idioma):
+    """Bajar por miles de fotos con la rueda: llegan solas, sin repetirse, y lo elegido sigue elegido."""
+    elegir_idioma(idioma)
+    owner=QWidget()
+    owner.resize(900,600)
+    owner.bts={}
+    owner.ocultar=False
+    owner.preferencias={}
+    owner.encabezar=lambda *a:None
+    owner.hay_segunda=lambda:False
+    owner.detras=False
+    owner.fallo=lambda c:None
+    owner.charla=SimpleNamespace(olvidar=lambda:None,seleccion=lambda:None)
+    total=[2500]
+    vistas,consultas=[],[]
+    def contestar(op,q):
+        if op=="vista":
+            vistas.append(q["u"])
+            return {"_bin":bytes(3*12*8),"w":12,"h":8}
+        f=q["filtro"]
+        consultas.append((f["pos"],f["limite"]))
+        assert op=="consulta" and 0<f["limite"]<=480
+        return dict(total=total[0],filas=[dict(privado=False,gid=f"g{i}",u=f"u{i}",estado="OK",tipo="foto",n=1,marca=0,ruta=f"{i}.jpg",
+                    etiquetas=[[13,.9,1,1]]) for i in range(f["pos"],min(total[0],f["pos"]+f["limite"]))])
+    owner.peticion=lambda op,**q:contestar(op,q)
+    owner.bus=SimpleNamespace(pedir=lambda op,fn,**q:QTimer.singleShot(0,lambda:fn(contestar(op,q))))
+    g=Galeria(owner)
+    g.resize(900,600)
+    g.show()
+    g.actualizar_resumen(*resumen_falso())
+    g.ir_a(g.sitio())
+    QTest.qWait(80)
+    barra=g.lista.verticalScrollBar()
+    assert g.total==2500 and len(g.filas)<700 and not g.siguiente.isVisible() and not g.counter.isVisible()
+    assert vistas and "u0" in g.pix
+    g.lista.item(1).setSelected(True)
+    g.lista.item(3).setSelected(True)
+    def rueda(giro):
+        v=g.lista.viewport()
+        QApplication.sendEvent(v,QWheelEvent(QPointF(200,200),QPointF(v.mapToGlobal(QPoint(200,200))),QPoint(),QPoint(0,giro),
+                                             Qt.NoButton,Qt.NoModifier,Qt.NoScrollPhase,False))
+    rueda(-120)
+    QTest.qWait(30)
+    medio=barra.value()
+    QTest.qWait(700)
+    assert 0<medio<barra.value()==g.lista.PASO
+    rueda(120)
+    QTest.qWait(700)
+    assert barra.value()==0
+    for _ in range(40):
+        barra.setValue(barra.maximum())
+        QTest.qWait(15)
+        if len(g.filas)==2500:
+            break
+    assert [d["u"] for d in g.filas]==[f"u{i}" for i in range(2500)] and g.lista.count()==2500
+    assert g.indices()==[1,3] and not g.todos.isChecked()
+    QTest.qWait(50)
+    barra.setValue(barra.maximum())
+    QTest.qWait(250)
+    # Las miniaturas lejanas se sueltan. Las que se ven están puestas.
+    a,b=g.a_la_vista()
+    assert b==2499 and all(f"u{i}" in g.pix for i in range(a,b+1)) and len(g.pix)<=max(240,4*(b-a+1)) and "u0" not in g.pix
+    # «Elegir todo» vale para las que aún no han llegado. Elegir una a mano lo quita.
+    g.elegir_todas()
+    assert len(g.indices())==2500
+    g.quitar_seleccion()
+    # Una lista que cambia por detrás se relee sin perder lo elegido.
+    g.ir_a(g.sitio())
+    QTest.qWait(50)
+    g.lista.item(5).setSelected(True)
+    g.elegir_todas()
+    assert g.todos.isChecked() and g.accion is not None
+    g.lista.item(6).setSelected(True)
+    assert not g.todos.isChecked()
+    g.lista.item(6).setSelected(False)
+    total[0]=2400
+    n=len(g.filas)
+    g.traer(True)
+    assert g.total==2400 and len(g.filas)>=n and [g.filas[i]["u"] for i in g.indices()]==["u5"]
+    # Varias peticiones seguidas al asistente o al buscador se sustituyen. Atrás vuelve a donde se estaba.
+    g.camino=[]
+    g.colocar(("inicio",))
+    g.ir_a(g.sitio())
+    for frase in ("gatos","perros","playa"):
+        g.ir_a_resultado(g.sitio(frase=frase))
+    assert len(g.camino)==2 and g.lugar[-1]=="playa"
+    g.atras()
+    assert g.lugar==g.sitio() and g.camino==[("inicio",)]
+    g.ir_a_resultado(g.sitio(frase="gatos"))
+    assert len(g.camino)==2
+    g.atras()
+    # Nada debajo de las fotos: la lista llega al final. Al elegir, los botones salen arriba.
+    QTest.qWait(50)
+    g.lista.item(0).setSelected(True)
+    fondo=lambda w:w.mapTo(g,w.rect().bottomRight())
+    assert g.barra.isVisible() and not g.herramientas.isVisible() and fondo(g.barra).y()<g.lista.mapTo(g,QPoint()).y()
+    assert fondo(g.lista).y()>=g.height()-g.layout().contentsMargins().bottom()-2
+    assert fondo(g.lista.verticalScrollBar()).x()>=g.width()-g.layout().contentsMargins().right()-4
+    g.quitar_seleccion()
+    assert not g.barra.isVisible() and g.herramientas.isVisible()
+    # Con botones de página, como antes.
+    owner.preferencias["paginas"]=True
+    g.primera()
+    assert len(g.filas)==96 and g.siguiente.isVisible() and g.counter.isVisible()
+    barra.setValue(barra.maximum())
+    QTest.qWait(60)
+    assert len(g.filas)==96
+    g.siguiente.click()
+    assert g.pos==96 and g.filas[0]["u"]=="u96"
+    g.descartar_perfil()
+    assert not g.pix and not g.listas
+    g.close()
+    print(idioma,"· 2.500 fotos con la rueda en",len(consultas),"consultas, selección conservada y páginas opcionales")
+
+def destino(idioma):
+    """La ventana de cambiar de carpeta propone, busca, crea y elige con un clic."""
+    elegir_idioma(idioma)
+    owner=QWidget()
+    owner.resize(900,700)
+    owner.bts={}
+    owner.ocultar=False
+    owner.preferencias={}
+    owner.encabezar=lambda *a:None
+    owner.hay_segunda=lambda:False
+    owner.detras=False
+    owner.charla=SimpleNamespace(olvidar=lambda:None,seleccion=lambda:None)
+    creadas=[]
+    owner.peticion=lambda op,**q:creadas.append((op,q["nombre"])) or dict(k=900)
+    g=Galeria(owner)
+    g.actualizar_resumen(*resumen_falso())
+    elegida=dict(u="a",gid="a",etiquetas=[[13,.5,1,0],[12,.2,1,0]])
+    d=MoverA(g,[elegida],quitar=True)
+    assert [f["destino"] for f in d.filas]==[13,12,1,NINGUNA] and d.nueva.isHidden()
+    d.filtro.setText(g.nombres[1][:5].upper())
+    assert [f["destino"] for f in d.visibles]==[1]
+    d.carpetas.abrir(d.carpetas.item(0))
+    assert d.k==1 and d.result()==1 and g.recientes==[1]
+    d=MoverA(g,[dict(elegida,etiquetas=[])],quitar=False)
+    assert [f["destino"] for f in d.filas]==[1,13,12]
+    d.filtro.setText("Recetas")
+    assert not d.visibles and not d.nueva.isHidden()
+    d.filtro.returnPressed.emit()
+    assert creadas==[("categoria","Recetas")] and d.k==900 and g.recientes==[900,1]
+    d=MoverA(g,[],7)
+    d.filtro.returnPressed.emit()
+    assert d.k==0 and d.result()==0
+    d.reject()
+    print(idioma,"· cambiar de carpeta: propuestas, búsqueda, carpeta nueva y un clic")
+
 def avisos(idioma):
     """Cada botón hace lo suyo. Entendido nunca deshace y Deshacer sí lo pide."""
     elegir_idioma(idioma)
@@ -454,15 +605,86 @@ def avisos(idioma):
     assert pulsar(0,dict(r,volver=True))==0 and pulsar(0,dict(r,hechos=0,errores={"CAMBIO":2}))==0
     print(idioma,"· los botones del aviso final hacen lo que dicen")
 
+def opciones(idioma):
+    """Opciones: cada control avisa una vez, los modelos se abren dentro y Atrás vuelve. Nada se corta."""
+    from ajustes import acerca,opciones_ui,Interruptor,Paso
+    from conceptos import ARCHIVOS_MODELOS
+    elegir_idioma(idioma)
+    hechos=[]
+    class Dueno(QWidget):
+        pass
+    v=Dueno()
+    v.resize(1000,760)
+    v.info=dict(carpetas_fp=["a","b"],grafica=True,progreso="/casa/.penguinFrameSorter/Catalogos",ventanas=True,swap=False,
+                modelos={k:k!="sface.onnx" for k in ARCHIVOS_MODELOS})
+    v.preferencias,v.ocultar,v.disponible,v.trabajando,v.detras,v.tarea_en_pausa,v.grafica={},False,False,False,False,False,("",0)
+    v.recordar=lambda **k:(hechos.append(k),v.preferencias.update(k))
+    v.estado_grafica=lambda:"Estado"
+    v.rotular_calculo=v.repasar=lambda:None
+    v.usar_grafica=lambda:v.preferencias.get("calculo","auto")=="auto"
+    v.hay_segunda=v.usar_repaso=lambda:True
+    v.ampliar=lambda n:hechos.append(n)
+    v.abrir_progreso=lambda:hechos.append("carpeta")
+    v.olvidar=lambda:hechos.append("olvidar")
+    v.show()
+    def entera(d):
+        QTest.qWait(30)
+        for q in d.pila.currentWidget().findChildren(QLabel):
+            if q.text() and q.isVisible():
+                zona=q.contentsRect()
+                r=q.fontMetrics().boundingRect(QRect(0,0,zona.width(),1600),Qt.TextWordWrap if q.wordWrap() else 0,q.text())
+                assert r.height()<=zona.height()+1 and r.width()<=zona.width()+1,(q.text(),r,zona)
+        for q in d.pila.currentWidget().findChildren(QPushButton):
+            if q.text() and q.isVisible():
+                assert q.fontMetrics().horizontalAdvance(q.text())<q.width(),q.text()
+    def con(d):
+        d=QApplication.activeModalWidget()
+        entera(d)
+        por={b.property("qa"):b for b in d.findChildren(QPushButton) if b.property("qa")}
+        por["paginas"].click()
+        por["paginas"].click()
+        por["calculo-cpu"].click()
+        ocultar,repaso=d.findChildren(Interruptor)
+        ocultar.click()
+        repaso.click()
+        next(b for b in d.findChildren(QPushButton) if b.text()==tr("Abrir carpeta")).click()
+        assert hechos==[dict(paginas=True),dict(calculo="cpu"),dict(ocultar=True),dict(repaso=False),"carpeta"] and v.ocultar
+        assert d.atras.isHidden()
+        d.findChild(Paso).click()
+        entera(d)
+        assert d.atras.isVisible() and d.titulo.text()==tr("Modelos y formatos")
+        dichos=[q.text() for q in d.pila.currentWidget().findChildren(QLabel)]
+        assert dichos.count(tr("Comprobado"))==4 and dichos.count(tr("Inactivo"))==1
+        QTest.keyClick(d,Qt.Key_Escape)
+        assert d.isVisible() and d.atras.isHidden() and d.titulo.text()==tr("Opciones")
+        por["olvidar"].click()
+        assert not d.isVisible() and "olvidar" not in hechos
+    QTimer.singleShot(50,lambda:con(None))
+    opciones_ui(v)
+    QTest.qWait(20)
+    assert hechos.pop()=="olvidar"
+    def sobre():
+        d=QApplication.activeModalWidget()
+        entera(d)
+        d.findChild(Paso).click()
+        entera(d)
+        d.reject()
+    QTimer.singleShot(50,sobre)
+    acerca(v,"2.0")
+    v.close()
+
 with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
     os.environ.update(HOME=d,XDG_RUNTIME_DIR=d,XDG_CACHE_HOME=d,QT_QPA_PLATFORM="offscreen",
                       QT_ACCESSIBILITY="0",QT_LINUX_ACCESSIBILITY_ALWAYS_ON="0")
     from PyQt5.QtTest import QTest
-    from estilo import QApplication,QPushButton,QTimer,QWidget,Qt,Fallo,elegir_idioma
+    from estilo import QApplication,QLabel,QPushButton,QTimer,QWidget,Qt,Fallo,elegir_idioma
     from interfaz import Ventana
     from seleccion import Selector,Portada,rutas_escritas
     from dialogos import Copias
-    from galeria import Galeria
+    from PyQt5.QtCore import QPoint,QPointF,QRect
+    from PyQt5.QtGui import QWheelEvent
+    from galeria import Galeria,MoverA,NINGUNA
+    from idioma import tr
     from explorar import EntradaIA
     app=QApplication([])
     pegar()
@@ -470,6 +692,9 @@ with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
         comprobar(idioma)
         perfiles(idioma)
         navegar(idioma)
+        recorrer(idioma)
+        destino(idioma)
+        opciones(idioma)
         arbol(idioma)
         avisos(idioma)
     print("SELECTOR_OK")

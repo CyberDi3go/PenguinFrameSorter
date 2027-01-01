@@ -99,13 +99,23 @@ class Inventario:
          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,1) ON CONFLICT(u) DO UPDATE SET
          activo=1,raiz=excluded.raiz,firma=excluded.firma,fisico=excluded.fisico,tam=excluded.tam,tipo=excluded.tipo,
          problema=excluded.problema,formato=excluded.formato,gid=NULL,conjunto='',relacion='',vinculo='',toma='',
-         sha=CASE WHEN rutas.firma=excluded.firma THEN rutas.sha END,
-         extra=CASE WHEN rutas.firma=excluded.firma THEN rutas.extra END""",
+         sha=CASE WHEN """+self.igual_firma+""" THEN rutas.sha END,
+         extra=CASE WHEN """+self.igual_firma+""" THEN rutas.extra END""",
          (u,self.cod(p),self.id(d),self.id(d+"/"+nombre),self.id(d+"/"+base),
           self.id("nombre:"+nombre.casefold()),ficha,str(h[0])+":"+str(h[1]) if h else "",
           # Una extensión arbitraria puede contener bytes no UTF-8 o datos
           # privados. Solo los sufijos fijos de auxiliares pasan a SQLite.
           h[2] if h else 0,tipo,x if x in AUX else "",problema))
+
+    @property
+    def igual_firma(self):
+        """El portal renumera los archivos si el disco cambia de número al reiniciar.
+
+        With the same path, size, mode, links and both times in nanoseconds it is
+        the same file. The kernel sets the change time and no program can choose it."""
+        if recinto.FLATPAK and self.origen[1][2]=="portal":
+            return "json_remove(rutas.firma,'$[0]','$[0]')=json_remove(excluded.firma,'$[0]','$[0]')"
+        return "rutas.firma=excluded.firma"
 
     def listar(self):
         self.fase("Inventario")
@@ -189,11 +199,15 @@ class Inventario:
             if r["sha"] and r["u"] not in self.releer:
                 sha=self.leer(r["sha"])
             else:
+                self.cotejadas.pop(r["u"],None)
                 sha=yield from self.bloques_hash(fd,h)
             g=self.id(("aux:"+r["u"]) if aux else str(h[2])+"/"+sha)
             if not aux:
                 while rep:=self.sql("""SELECT a.* FROM grupos g JOIN rutas a ON a.u=g.primero
                           WHERE g.gid=? AND a.tam=? AND a.activo=1""",(g,h[2])).fetchone():
+                    # Ya se compararon byte a byte y ninguna de las dos ha cambiado desde entonces.
+                    if self.cotejadas.get(r["u"])==self.cotejadas.get(rep["u"])==g:
+                        break
                     try:
                         iguales=yield from self.iguales(fd,h,rep)
                     except Ilegible:
@@ -387,6 +401,10 @@ class Inventario:
                 if k=="clip" or self.opciones[k]:
                     comprobar(self.motor.get(k) is True,"MODELO")
 
+    def version_actual(self):
+        return VERSION+"/"+self.id(serializar([self.opciones["modelo"],self.opciones["perfil"],self.opciones["ocr"],
+            self.motor["clip"],self.motor["ocr"]]))
+
     def por_turnos(self):
         """Fotos y vídeos repartidos por igual, y solo fotos en el último tramo.
 
@@ -409,8 +427,7 @@ class Inventario:
         # La detección se invalida si cambian los modelos utilizables, la
         # privacidad o el muestreo. El número de procesos no altera el modelo.
         # Las caras se miran aparte y no cambian nada de esto.
-        self.version=VERSION+"/"+self.id(serializar([self.opciones["modelo"],self.opciones["perfil"],self.opciones["ocr"],
-            self.motor["clip"],self.motor["ocr"]]))
+        self.version=self.version_actual()
         self.guardar("version",self.version)
         self.diversidad={}
         # Los ejemplos se aplican tras resolver la privacidad de todas las
@@ -603,9 +620,42 @@ class Inventario:
                 UPDATE grupos SET similar=(SELECT CASE WHEN n<2 THEN '' ELSE nuevo END
                 FROM afectados WHERE s=grupos.similar) WHERE similar IN (SELECT s FROM afectados)""")
         self.sql("DELETE FROM indice WHERE gid IN (SELECT gid FROM proteger)")
-        self.sql("DELETE FROM facial WHERE id IN (SELECT id FROM rostros WHERE gid IN (SELECT gid FROM proteger))")
         self.sql("DELETE FROM rostros WHERE gid IN (SELECT gid FROM grupos WHERE privado=1)")
         self.referencias={}
+
+    def retomar(self,q):
+        """Abrir lo que ya está analizado, sin volver a mirar las fotos.
+
+        Si la IA, las carpetas o el disco no son los de entonces, se analiza como siempre."""
+        yield from self.preparar_motor()
+        igual=(self.cargar("listo",False) and self.cargar("perfil")==q["perfil_id"] and
+               self.version_actual()==self.version and self.siguen_ahi())
+        if not igual:
+            self.operacion="analisis"
+            self.rumbo.operacion="analisis"
+            yield from self.ejecutar_analisis(dict(q,modo="reanudar"))
+            return
+        self.guardar("opciones",self.opciones)
+        self.preparar_referencias()
+        self.confirmar()
+        # Si la segunda IA se quedó a medias, sigue por donde iba.
+        if q.get("repaso") is True and not self.cargar("muestra",False) and not self.memoria:
+            yield from self.repasar()
+
+    def siguen_ahi(self):
+        """Unas cuantas fotos repartidas. Basta con que alguna siga como estaba."""
+        pasos=self.escalar("SELECT max(rowid) FROM grupos")
+        for i in range(16):
+            r=self.sql("""SELECT r.* FROM grupos g JOIN rutas r ON r.u=g.primero
+                          WHERE g.rowid>=? AND r.activo=1 ORDER BY g.rowid LIMIT 1""",(1+pasos*i//16,)).fetchone()
+            try:
+                if r:
+                    os.close(self.ruta_fd(r))
+                    return True
+            except (OSError,Fallo) as e:
+                if codigo(e) in ("PROTECCION","CERRADO","EXCLUIDA"):
+                    raise
+        return not pasos
 
     def ejecutar_analisis(self,q):
         self.guardar("opciones",self.opciones)
@@ -617,6 +667,9 @@ class Inventario:
         if recinto.FLATPAK:
             yield from self.preparar_motor()
         yield from self.listar()
+        # Un grupo se escribe después de comparar sus bytes y se borra si el archivo cambia.
+        self.cotejadas=dict(self.sql("""SELECT u,gid FROM rutas WHERE sha IS NOT NULL
+            AND gid IN (SELECT gid FROM rutas WHERE gid IS NOT NULL GROUP BY gid HAVING count(*)>1)""").fetchall())
         self.releer=frozenset(self.cargar("releer",[]))
         yield from self.identificar()
         yield from self.identificar(True)
@@ -627,6 +680,7 @@ class Inventario:
         self.preparar_referencias()
         if self.opciones["caras"] and self.motor.get("caras"):
             yield from self.mirar_caras()
+            yield from self.juntar_caras()
         yield from self.indizar()
         if recinto.FLATPAK:
             yield from self.revisar_vigencia()

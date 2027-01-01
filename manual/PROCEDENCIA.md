@@ -10,11 +10,12 @@ El código propio es **GPL-3.0-or-later** y se ofrece sin garantía. Cada compon
 |---|---|---|
 | Ejecución | CPython 3.13.5, glibc y libgcc enlazadas en el lanzador, OpenSSL (solo sumas) | Debian 13 |
 | Interfaz | Qt 5.15.15, PyQt5 5.15.11, letra Inter 4.1 | Debian 13 |
-| Iconos | 25 iconos de [Papirus](../terceros/papirus), versión 20250501 | Papirus Development Team, GPL-3.0 |
+| Iconos | 27 iconos de [Papirus](../terceros/papirus), versión 20250501 | Papirus Development Team, GPL-3.0 |
 | Catálogo | SQLite 3.46.1, libsodium 1.0.18 | Debian 13 |
 | IA | NumPy 2.2.4, ONNX Runtime 1.21.0 | Debian 13 |
 | Asistente | llama.cpp 1.1.0, solo su motor para el procesador, licencia MIT. Compilado desde el código de Debian sin red | Fuentes de Debian 13 backports |
 | Tarjeta gráfica | ggml 1.1.1 con Vulkan, licencia MIT. El controlador Mesa es el de la plataforma de Flatpak | Debian 13 backports |
+| Corrector del asistente | Lista de palabras parecidas a las que conoce, calculada con `hunspell-es` 26.8 y `wamerican` 2020.12. Los diccionarios no se incluyen | [Avisos](../licencias/Palabras.txt) |
 | Fotos | Pillow 11.1.0, libheif, libde265, dav1d, LibRaw, libjxl | Debian 13 |
 | Vídeo | FFmpeg 8.1.4, compilado sin red ni protocolos | ffmpeg.org, firma comprobada |
 | Texto y códigos | Tesseract 5.5.0 y ZBar 0.23.93, recompilados | Fuentes de Debian 13 |

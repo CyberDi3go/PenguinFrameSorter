@@ -8,7 +8,7 @@
 
 Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proyecto de **CyberDi3go**, GPL-3.0-or-later, código generado íntegramente con IA. La versión actual es la **2.0**, un único Flatpak para Linux x86_64 con los modelos dentro.
 
-- **Qué hace.** Lee una carpeta, clasifica en 38 temas dentro de 12 carpetas y separa las copias exactas. Después ordena esa misma carpeta o crea copias ordenadas y verificadas en otra. Un asistente entiende peticiones escritas para buscar, mover y corregir.
+- **Qué hace.** Lee una carpeta, clasifica en 40 temas dentro de 12 carpetas y separa las copias exactas. Después ordena esa misma carpeta o crea copias ordenadas y verificadas en otra. Un asistente entiende peticiones escritas para buscar, mover y corregir.
 - **Qué no hace nunca.** Conectarse, borrar, sobrescribir o modificar un original, moverlo sin que la persona lo confirme, abrir una carpeta excluida.
 - **Dónde está todo.** [AGENTS.md](AGENTS.md) tiene las reglas, el mapa de módulos y cómo probar. [RECONSTRUIR.md](manual/RECONSTRUIR.md) explica cómo compilar desde un clon limpio.
 
@@ -23,7 +23,7 @@ Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proye
 
 ### Decisiones de diseño de la 2.0
 
-- **Tres secciones.** Carpetas, Repetidas y Por revisar. Las opciones raras están plegadas en **Opciones avanzadas** o en el menú. No añadas secciones sin una razón fuerte.
+- **Cuatro secciones.** Carpetas, Personas, Repetidas y Por revisar. Las opciones raras están plegadas en **Opciones avanzadas** o en el menú. No añadas secciones sin una razón fuerte.
 - **Sin carpeta privada aparte.** Los documentos y lo delicado van a su tema. Al crear copias se pregunta una vez si se incluyen. Hay una opción para taparlos en pantalla.
 - **Repetidas son solo copias exactas.** Las parecidas van en otra lista y nunca se apartan solas. Las copias de más se guardan en **Repetidas apartadas**, no se pierden.
 - **El progreso vive en `~/.penguinFrameSorter`.** Es la única carpeta con permiso fijo en el Flatpak.
@@ -31,6 +31,8 @@ Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proye
 - **Segunda mirada.** Al terminar, la red del asistente mira cada foto dudosa sin saber qué creía la primera. Solo se coloca si las dos coinciden. Si no, sigue dudosa. Mejor una duda que un error. Va por detrás mientras se usa la biblioteca, y una tarea nueva la detiene.
 - **Ordenar la misma carpeta es una elección.** Hace falta elegirlo, decir que hay otra copia y confirmar el resumen. Cada archivo se renombra con `RENAME_NOREPLACE`, se anota antes en un diario y se puede devolver a su sitio.
 - **El asistente propone y el código decide.** La red contesta con una forma fija. `asistente.py` quita todo lo que no esté en la frase y arregla sus descuidos con reglas escritas, que se comprueban en `pruebas/ordenes.py`. Los cambios se enseñan antes de aplicarse.
+- **Abrir sin repetir.** Una carpeta terminada se abre desde lo guardado. Se recorre para ver qué cambió, pero solo se leen las fotos nuevas o distintas, y solo si se pide.
+- **Personas.** `caras.py` junta caras por parecido medio y nunca dos de la misma foto. Los nombres y las correcciones de la persona mandan y sobreviven a otro análisis.
 - **Un tema por foto.** La red da una lista de números y una capa lineal propia elige el tema. Los umbrales separan seguro, dudoso y sin tema. Detalles y cifras en [MODELOS.md](manual/MODELOS.md).
 - **Aspecto de GNOME.** Colores de Adwaita, iconos de Papirus, letra Inter, listas con tarjetas y botones grandes. Se dibuja con Qt dentro del paquete, sin servicios del escritorio.
 
@@ -71,7 +73,7 @@ Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de proce
 
 Penguin Frame Sorter organizes photos and videos by topic on the user's own computer. A **CyberDi3go** project, GPL-3.0-or-later, with code generated entirely by AI. The current version is **2.0**, a single Flatpak for Linux x86_64 with its models inside.
 
-- **What it does.** Reads one folder, sorts it into 38 topics in 12 folders and separates exact duplicates. It then organizes that same folder or creates organized, verified copies elsewhere. An assistant understands written requests to search, move and correct.
+- **What it does.** Reads one folder, sorts it into 40 topics in 12 folders and separates exact duplicates. It then organizes that same folder or creates organized, verified copies elsewhere. An assistant understands written requests to search, move and correct.
 - **What it never does.** Go online, delete, overwrite or modify an original, move one without the person's confirmation, open an excluded folder.
 - **Where things are.** [AGENTS.md](AGENTS.md) holds the rules, module map and tests. [RECONSTRUIR.md](manual/RECONSTRUIR.md#english) covers building from a clean clone.
 
@@ -86,7 +88,7 @@ Penguin Frame Sorter organizes photos and videos by topic on the user's own comp
 
 ### Design decisions in 2.0
 
-- **Three sections.** Folders, Duplicates and To review. Rare options are folded under **Advanced options** or in the menu. Do not add sections without a strong reason.
+- **Four sections.** Folders, People, Duplicates and To review. Rare options are folded under **Advanced options** or in the menu. Do not add sections without a strong reason.
 - **No separate private folder.** Documents and delicate items go to their topic. Creating copies asks once whether to include them. A preference covers them on screen.
 - **Duplicates are exact copies only.** Similar photos have their own list and are never set aside automatically. Extra copies are kept in **Duplicates set aside**.
 - **Progress lives in `~/.penguinFrameSorter`.** It is the only folder with a permanent Flatpak grant.
@@ -94,6 +96,8 @@ Penguin Frame Sorter organizes photos and videos by topic on the user's own comp
 - **Second look.** When done, the assistant's network looks at each unsure photo without knowing what the first one thought. It is filed only if both agree. Otherwise it stays unsure. A doubt is better than a mistake. It runs in the background while the library is in use, and a new job stops it.
 - **Organizing the same folder is a choice.** It has to be chosen, the person states there is another copy and confirms the summary. Each file is renamed with `RENAME_NOREPLACE`, logged first in a journal and can be put back.
 - **The assistant proposes and the code decides.** The network answers in a fixed shape. `asistente.py` removes anything that is not in the phrase and repairs its slips with written rules, checked in `pruebas/ordenes.py`. Changes are shown before they are applied.
+- **Opening without repeating.** A finished folder opens from what is saved. It is walked to see what changed, but only new or different photos are read, and only when asked.
+- **People.** `caras.py` joins faces by average similarity and never two from the same photo. The person's names and corrections rule and survive another analysis.
 - **One topic per photo.** The network returns numbers and our own linear layer picks the topic. Thresholds separate sure, unsure and no topic. See [MODELOS.md](manual/MODELOS.md#english).
 - **GNOME look.** Adwaita colors, Papirus icons, Inter font, card lists and large buttons. Drawn with Qt inside the package, with no desktop services.
 

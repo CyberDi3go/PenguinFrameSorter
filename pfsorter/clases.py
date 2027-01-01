@@ -85,6 +85,7 @@ GRUPOS=(
  (235,("a galaxy photographed through a telescope", "a nebula", "a star cluster")),
  (235,("a photo of the full moon", "the surface of the moon", "a lunar eclipse")),
  (235,("the planet Saturn", "the planet Jupiter through a telescope", "the sun with sunspots")),
+ (235,("a black photo with a single tiny white dot", "a small bright star on a black background", "a blurry planet seen as a small dot on black")),
  # Cohetes / Rockets
  (236,("a rocket launch", "a rocket lifting off", "a rocket on the launch pad")),
  (236,("a space shuttle", "a spacecraft", "a satellite in space")),
@@ -130,6 +131,10 @@ GRUPOS=(
  (251,("headphones", "a gaming headset", "wireless earbuds")),
  (251,("a loudspeaker", "a pair of speakers", "an audio interface", "an audio mixer")),
  (251,("a webcam",)),
+ # Impresión y diseño 3D / 3D printing and design
+ (256,("a 3D printer", "a 3D printer printing a plastic object", "a spool of 3D printer filament")),
+ (256,("a 3D printed object", "a plastic 3D print with visible layer lines", "3D printed parts")),
+ (256,("a 3D model in CAD software", "a 3D model in slicer software", "an untextured 3D render of a part")),
  # Componentes / Components
  (255,("a graphics card", "a GPU with fans")),
  (255,("a hard disk drive", "a solid state drive", "an open hard drive")),
@@ -231,6 +236,12 @@ GRUPOS=(
  (281,("a piece of furniture", "a chair")),
  (281,("a bottle", "a medicine box")),
  (281,("a candle in the dark", "a flame")),
+ # Minerales y fósiles / Minerals and fossils
+ (284,("a mineral specimen", "a cluster of crystals", "a geode")),
+ (284,("a rock sample", "a stone held in a hand", "a collection of rocks")),
+ (284,("a meteorite", "a polished slice of a meteorite", "a piece of an iron meteorite")),
+ (284,("a fossil", "a trilobite fossil", "an ammonite fossil")),
+ (284,("a dinosaur skeleton in a museum", "a fossil skull")),
  # Documentos sensibles / Sensitive documents
  (11,("an identity card", "a passport page", "a driving licence")),
  (11,("a credit card", "a bank card")),

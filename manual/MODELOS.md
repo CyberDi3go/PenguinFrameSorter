@@ -35,7 +35,7 @@ Examen con **2.198 imágenes públicas** apartadas antes de ajustar nada. Las mi
 | 2.0, las mismas fotos estropeadas | 94,4 % | 1,9 % | 3,7 % |
 
 - Las **fotos estropeadas** son 1.792 del examen giradas, recortadas, borrosas, oscuras, muy comprimidas, con filtros o de poca resolución.
-- La 1.0 tenía 14 temas y la 2.0 tiene 38 en 12 carpetas. Contando solo los temas que ya existían, la 1.0 acertaba el 42,4 %.
+- La 1.0 tenía 14 temas y la 2.0 tiene 40 en 12 carpetas. Contando solo los temas que ya existían, la 1.0 acertaba el 42,4 %.
 - **Segunda mirada.** En 155 fotos públicas dudosas colocó 40, una de cada cuatro. En 22 coincide con la etiqueta de la colección. Las otras 18 se miraron una a una, y 17 están bien y una es discutible.
 - **Asistente.** Seis listas de peticiones, en español y en inglés, con faltas y frases ambiguas. En la quinta, de 60 que nunca había visto, entendió 58 a la primera. En la sexta, de 38 hechas con otras fotos ya en pantalla, entendió 33. Después de corregir las reglas salen 344 de las 349 tal como se esperaba y las otras 5 con una lectura parecida, aunque esa cifra es optimista porque las reglas se ajustaron con ellas.
 
@@ -153,7 +153,7 @@ Exam with **2,198 public images** set aside before any fitting. The same images 
 | 2.0, the same photos degraded | 94.4% | 1.9% | 3.7% |
 
 - The **degraded photos** are 1,792 from the exam, rotated, cropped, blurred, darkened, heavily compressed, filtered or in low resolution.
-- Version 1.0 had 14 topics and 2.0 has 38 in 12 folders. Counting only the topics that already existed, 1.0 scored 42.4%.
+- Version 1.0 had 14 topics and 2.0 has 40 in 12 folders. Counting only the topics that already existed, 1.0 scored 42.4%.
 - **Second look.** Out of 155 doubtful public photos it filed 40, one in four. In 22 it matches the collection's label. The other 18 were checked one by one, and 17 are right and one is debatable.
 - **Assistant.** Six lists of requests, in Spanish and English, with typos and ambiguous phrases. In the fifth one, with 60 it had never seen, it understood 58 at the first attempt. In the sixth, 38 requests made while other photos were on screen, it understood 33. After fixing the rules 344 of the 349 come out as expected and the other 5 with a similar reading, although that figure is optimistic because the rules were tuned with them.
 

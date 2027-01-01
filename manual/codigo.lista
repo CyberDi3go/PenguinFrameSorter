@@ -20,6 +20,7 @@ assets/claro.es.webp
 assets/precision.en.svg
 assets/precision.es.svg
 licencias/ONNX.txt
+licencias/Palabras.txt
 licencias/Papirus.txt
 licencias/Qwen3VL.txt
 licencias/SFace.txt
@@ -39,10 +40,12 @@ manual/USO.md
 manual/codigo.lista
 manual/evidencias.lista
 modelos/manifest.json
+pfsorter/ajustes.py
 pfsorter/almacen.py
 pfsorter/asistente.py
 pfsorter/base.py
 pfsorter/busqueda.py
+pfsorter/caras.py
 pfsorter/carpetas.py
 pfsorter/clases.py
 pfsorter/clasificador.py
@@ -58,6 +61,7 @@ pfsorter/estadisticas.py
 pfsorter/estilo.py
 pfsorter/explorar.py
 pfsorter/exportar.py
+pfsorter/faltas.py
 pfsorter/formatos.py
 pfsorter/frases.py
 pfsorter/galeria.py
@@ -71,6 +75,7 @@ pfsorter/inventario.py
 pfsorter/medios.py
 pfsorter/motor.py
 pfsorter/mover.py
+pfsorter/nombres.py
 pfsorter/ordenar.py
 pfsorter/paleta.py
 pfsorter/papirus.py
@@ -78,6 +83,7 @@ pfsorter/planes.py
 pfsorter/portal.py
 pfsorter/privacidad.py
 pfsorter/puntero.py
+pfsorter/reales.py
 pfsorter/recinto.py
 pfsorter/revision.py
 pfsorter/rumbo.py
@@ -138,6 +144,7 @@ pruebas/flatpak_nativo.py
 pruebas/git_local.py
 pruebas/grafica.py
 pruebas/grande.py
+pruebas/guardado.py
 pruebas/gui.py
 pruebas/huella_gestor.py
 pruebas/idiomas.py
@@ -279,9 +286,11 @@ terceros/papirus/filtro.svg
 terceros/papirus/foto-color.svg
 terceros/papirus/foto.svg
 terceros/papirus/hecho.svg
+terceros/papirus/lateral.svg
 terceros/papirus/mas.svg
 terceros/papirus/menos.svg
 terceros/papirus/menu.svg
+terceros/papirus/personas.svg
 terceros/papirus/sigue.svg
 terceros/papirus/video-color.svg
 terceros/papirus/video.svg
