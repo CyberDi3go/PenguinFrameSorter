@@ -381,8 +381,10 @@ class Alcance(QWidget):
     def cargar(self,r):
         self.base=self.owner.origen
         buscar=self.owner.buscar
-        self.titulo.setText(tr("Se incluye toda la carpeta. Si hay algo que no quieres tocar, márcalo y la aplicación no lo abrirá."))
-        self.arrancar.setText(tr("Buscar") if buscar else tr("Empezar"))
+        hecho=r["reanudar"] and not buscar
+        self.titulo.setText(tr("Tu progreso está guardado. Pulsa Continuar y sigue donde lo dejaste. Solo se analiza lo nuevo.") if hecho else
+                            tr("Se incluye toda la carpeta. Si hay algo que no quieres tocar, márcalo y la aplicación no lo abrirá."))
+        self.arrancar.setText(tr("Buscar") if buscar else tr("Continuar") if hecho else tr("Empezar"))
         self.frase.setVisible(buscar)
         self.frase.setText(self.owner.entrada.frase.text() if buscar else "")
         self.owner.entrada.frase.setText("")

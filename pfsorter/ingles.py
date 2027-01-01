@@ -184,6 +184,7 @@ INGLES = {
     "Ordena tus fotos por temas": "Organize your photos by topic",
     "Para una prueba rápida. Al cerrar se pierde todo y no se pueden crear copias.": "For a quick trial. Everything is lost on closing and copies cannot be created.",
     "Se crearán vectores faciales locales de elementos públicos. Los grupos son sugerencias.": "Local face vectors will be created for non-sensitive items. Groups are suggestions.",
+    "Tu progreso está guardado. Pulsa Continuar y sigue donde lo dejaste. Solo se analiza lo nuevo.": "Your progress is saved. Press Continue to pick up where you left off. Only new files are analyzed.",
     "Se incluye toda la carpeta. Si hay algo que no quieres tocar, márcalo y la aplicación no lo abrirá.": "The whole folder is included. If there is something you do not want touched, check it and the app will not open it.",
     "Sin leer el texto de las fotos, todo se tratará como sensible.": "Without reading text in photos, everything will be treated as sensitive.",
     "  ·  dudosa": "  ·  unsure",

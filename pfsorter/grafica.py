@@ -220,10 +220,12 @@ class Reparto:
             return
         usados,self.motores=self.motores[:2],self.motores[2:]
         try:
-            self.canal,self.pid=hijo(repartir,usados,red,MODELOS[red.dim!=1024],temas,conservar=usados)
+            self.canal,self.pid=hijo(repartir,usados,red,MODELOS[0],temas,conservar=usados)
             self.estado={"grafica":"preparando"}
-        except OSError as e:
+        except Exception as e:
+            # Nada de la tarjeta puede parar el análisis. Sigue el procesador.
             detalle_prueba(e)
+            self.estado={"grafica":"procesador","codigo":0}
         for s in usados:
             s.close()
 

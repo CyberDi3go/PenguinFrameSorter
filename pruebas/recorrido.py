@@ -167,13 +167,16 @@ def ordenar(p):
     p.esperar("Carpetas fuera 2")
     p.pulsar("Empezar")
     p.esperar("Por revisar",timeout=300)
-    p.esperar("Crear copias",timeout=300)
+    p.esperar("Ordenar",timeout=300)
     print("Análisis terminado desde la interfaz, con dos carpetas excluidas.",flush=True)
     p.portapapeles()
 
 
 def copiar(p,destino):
-    p.pulsar("Crear copias")
+    p.pulsar("Ordenar")
+    # Con la carpeta concedida en solo lectura, lo único posible es crear copias.
+    p.ventana("Ordenar en carpetas")
+    p.pulsar("Siguiente")
     p.ventana("Crear copias")
     p.pulsar("Siguiente")
     p.ventana("Revisar las copias",timeout=90)
@@ -193,7 +196,12 @@ def reabrir(p):
     """Otra sesión. Tiene que ofrecer lo que ya estaba hecho."""
     p.pulsar("Tengo otra copia")
     p.pulsar("Continuar")
-    p.esperar("Crear copias","Por revisar",timeout=90)
+    # Recuerda lo que se dejó fuera y que ya hay progreso. Solo queda continuar.
+    p.esperar("Tu progreso")
+    p.esperar("Carpetas fuera 2")
+    # El texto también dice Continuar. El botón es el que está abajo a la derecha.
+    p.clic(p.w-96,p.h-40)
+    p.esperar("Por revisar",timeout=90)
     p.grabar("reabierta")
     print("La segunda sesión encuentra el progreso guardado.",flush=True)
 
@@ -203,7 +211,9 @@ def comprobar(origen,copias,progreso):
     assert len(salidas)==7 and sum("Repetidas apartadas" in p.parts for p in salidas)==3
     assert not any("No se pudo analizar" in p.parts or "Sin analizar" in p.parts for p in salidas)
     assert len(list(copias.rglob("*.jsonl")))==1
-    assert list(progreso.rglob("memoria.sqlite")) and not progreso.stat().st_mode&0o077
+    # Flatpak crea la carpeta de fuera. Todo lo que guarda la aplicación es privado.
+    assert list(progreso.rglob("memoria.sqlite")) and not progreso.stat().st_mode&0o022
+    assert all(not p.stat().st_mode&0o077 for p in progreso.rglob("*"))
     def huellas(archivos):
         return sorted((p.name,datos(p)[-1],datos(p)[3]) for p in archivos)
     incluidos=[p for p in origen.rglob("*") if p.is_file() and p.suffix!=".txt" and "Lote" not in p.parts]

@@ -167,22 +167,35 @@ def comprobar_red(ruta,display):
     i,=[j for j,s in enumerate(todo) if 'execve("/app/bin/PenguinFrameSorter",' in s]
     tramo=todo[i:]
     assert any('execve("nucleo/bin/pfsorter-core",' in s for s in tramo)
+    # El intermediario del bus es un programa oficial de Flatpak, de fuera de la
+    # aplicación. Atiende una conexión en cuanto la ventana pregunta por el selector.
+    intermediarios={s.split()[0] for s in todo if 'execve("/usr/bin/xdg-dbus-proxy"' in s and s.endswith("= 0")}
+    assert len(intermediarios)<=2
+    ajenas=[s for s in tramo if s.split()[0] in intermediarios]
+    assert sum("accept4(" in s for s in ajenas)<=1 and not any("bind(" in s or "listen(" in s for s in ajenas)
+    assert all("AF_UNIX" in s for s in ajenas if "socket(" in s)
+    assert all('sun_path="/run/build/' in s or 'sun_path=@"/run/build/' in s for s in ajenas if "connect(" in s),ajenas
+    tramo=[s for s in tramo if s.split()[0] not in intermediarios]
     print("Observación externa desde la ejecución del lanzador hasta el fin de todos los procesos.")
     for operacion in ("AF_INET","AF_INET6","AF_NETLINK","AF_PACKET","bind(","listen(","accept(","accept4("):
         n=sum(operacion in s for s in tramo)
         print(operacion,n)
         assert not n
-    conexiones=portal=0
+    conexiones=portal=fuera=0
+    bus=os.environ["DBUS_SESSION_BUS_ADDRESS"].split("=",1)[1].split(",")[0]
     for s in tramo:
         if "socket(" in s:
             assert "AF_UNIX" in s
         if "connect(" in s and 'sun_path="/run/flatpak/bus"' in s:
             # Folder window of the desktop, through the filtered session bus.
             portal+=1
+        elif "connect(" in s and "AF_UNIX" in s and '"'+bus+'"' in s:
+            # El otro extremo del intermediario. Esa ruta no existe dentro de la aplicación.
+            fuera+=1
         elif "connect(" in s:
             assert "AF_UNIX" in s and ('/tmp/.X11-unix/X99"' in s or '/tmp/.X11-unix/X'+display[1:]+'"' in s)
             conexiones+=1
-    assert conexiones>0 and portal<=1
+    assert conexiones>0 and fuera<=portal<=1
     print("Conexiones solo al socket UNIX de la pantalla local",conexiones,"y al selector de carpetas del escritorio",portal)
     print("RED_FLATPAK_OK")
 

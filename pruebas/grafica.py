@@ -24,14 +24,17 @@ from base import Fallo,_exacto
 from clasificador import dibujo_prueba
 from types import SimpleNamespace
 from vision import np,norma
+from conceptos import REDES
 
 G.PLAZOS[:]=[5,1.5,3]
-PESOS=np.random.default_rng(1).normal(size=(3*28*28,1024)).astype("f")
+# El mismo tamaño que la red que se entrega.
+DIM,=(q["dim"] for q in REDES.values())
+PESOS=np.random.default_rng(1).normal(size=(3*28*28,DIM)).astype("f")
 
 
 class Red:
     """Una red pequeña y exacta que cuenta lo que se calcula en el procesador."""
-    dim=1024
+    dim=DIM
     red={"lado":224,"mb":64}
     def __init__(self):
         self.propias=0
@@ -68,7 +71,7 @@ def motor(modo="bien",desde=0,lote=8):
             os._exit(0)
         if modo=="mudo":
             time.sleep(60)
-        b.sendall(G.CABECERA.pack(G.CLAVE,0,lote,1024)+G.SALUDO.pack(b"TARJETA DE PRUEBA\x1b[31m",1,0.))
+        b.sendall(G.CABECERA.pack(G.CLAVE,0,lote,DIM)+G.SALUDO.pack(b"TARJETA DE PRUEBA\x1b[31m",1,0.))
         hechas=0
         while True:
             clave,serie,n,cero=G.CABECERA.unpack(_exacto(b,16))
