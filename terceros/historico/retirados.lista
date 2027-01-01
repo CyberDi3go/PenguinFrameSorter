@@ -269,6 +269,7 @@ terceros/nucleo-debian.tsv
 terceros/pantalla.tsv
 terceros/pantallas-debian.tsv
 terceros/pantallas.tsv
+terceros/papirus/escudo.svg
 terceros/publicacion-1.0.1.sha256
 terceros/publicacion-1.0.sha256
 terceros/publicacion-flatpak.sha256
