@@ -33,8 +33,10 @@ def aplicacion(d):
     nuevo(escritorio,f"""[Desktop Entry]
 Type=Application
 Name=Penguin Frame Sorter
-Comment=Review photos and videos locally and export verified copies
-Comment[es]=Revisa fotos y vídeos en local y exporta copias verificadas
+Comment=Sort your photos and videos into folders by topic, offline
+Comment[es]=Ordena tus fotos y vídeos en carpetas por temas, sin conexión
+Keywords=photos;videos;sort;organize;duplicates;
+Keywords[es]=fotos;vídeos;ordenar;organizar;repetidas;
 Exec=PenguinFrameSorter
 Icon={ID}
 Terminal=false

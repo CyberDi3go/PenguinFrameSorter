@@ -51,10 +51,11 @@ export DBUS_SYSTEM_BUS_ADDRESS
 flatpak --version
 """
 PERMISOS=r"""
-flatpak build-finish --unshare=network --unshare=ipc --socket=x11 /destino
+flatpak build-finish --unshare=network --unshare=ipc --socket=x11 \
+    --filesystem=~/.penguinFrameSorter:create /destino
 """
 APLICACION=r"""
-flatpak build-export --timestamp=2026-12-31T17:00:00Z \
+flatpak build-export --timestamp=2027-01-01T12:00:00Z \
     /destino/repositorio /carga/app 1.0
 flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo /destino/repositorio \
     /destino/PenguinFrameSorter-2.0-x86_64.flatpak local.pfsorter.PenguinFrameSorter 1.0
