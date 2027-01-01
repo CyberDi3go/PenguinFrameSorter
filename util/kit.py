@@ -7,7 +7,7 @@ from procedencia import sha,base,datos
 # SVG estáticos revisados. No admitir automáticamente imágenes de terceros.
 # Reviewed static SVG only. Recheck markup and paths before updating a digest.
 GRAFICOS={
-    "assets/PenguinFrameSorter.svg":"3371fdf985566f3ae807e524deb9726d2a597547bfd3a801092d4a5ca20be89c",
+    "assets/PenguinFrameSorter.svg":"6588f7f70f6f430b6da83671cfae6955b57ed86c88b359c25b78ae0c60b499d3",
     "assets/workflow.en.svg":"1c9ae10be36b3449a4f34f1368470e41401a673d2d0a8f2cc6bd6a8488ebc364",
     "assets/workflow.es.svg":"87bb57aaf20a46339076ef48a9b56887accc54765e0e1e726feffaf05a3645e3",
 }

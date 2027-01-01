@@ -102,6 +102,6 @@ The source history and distributable kits exclude test photos and videos. `terce
 
 The SPDX 2.3 inventory lists portable components and model references. `terceros/publicacion.sha256` pins three portable comparison points. `manual/codigo.lista` and `manual/evidencias.lista` separate reviewed material from local test data. Review the Git history and licensing terms before distribution.
 
-**Penguin Frame Sorter** is the working name. The framed penguin uses nine geometric paths based on a sketch created for this project. The application draws `pfsorter/emblema.py` in memory. The static menu SVG uses no scripts, embedded images or external resources. The project offers the original icon on the same terms as the code. No third-party logo is included.
+**Penguin Frame Sorter** is the working name. The icon, a penguin holding a photo, was drawn from scratch for this project with geometric paths and simple gradients. The application draws `pfsorter/emblema.py` in memory. The static menu SVG uses no scripts, embedded images or external resources. The project offers the original icon on the same terms as the code. No third-party logo is included.
 
 Preliminary searches of public software indexes did not find an exact match before the repository was created. Trademark, design, territorial and similar-name checks remain open. Arch Linux, OpenAI, OpenCV, Microsoft, Debian, Ubuntu and other suppliers do not endorse this project. A legal review remains necessary before a release.

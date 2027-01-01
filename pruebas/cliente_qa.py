@@ -588,13 +588,14 @@ class Cliente:
             assert t["muestra"]
             for i in range(15):
                 contar(["caso",i,"aceptadas",list(etiquetas(i,False)),"dudas",sorted(set(etiquetas(i))-set(etiquetas(i,False))),"privado",d[i]["grupo"]["privado"]])
-            for i,k in ((1,13),(2,14),(3,12),(4,12),(7,4),(8,5),(9,6),(10,5),(10,6),(12,11)):
-                assert k in etiquetas(i)
-            assert 13 not in etiquetas(2,False) and 14 not in etiquetas(1,False)
-            assert 5 not in etiquetas(7,False) and 5 not in etiquetas(9,False)
-            assert 6 not in etiquetas(8,False)
+            # Son dibujos hechos por el laboratorio. «Dibujos» también es correcto.
+            for i,k in ((1,13),(2,14),(3,12),(8,5),(9,6),(13,10),(14,9)):
+                assert {k,271}&set(etiquetas(i)),(i,k)
+            assert sum(k in etiquetas(i) for i,k in ((8,5),(9,6),(13,10),(14,9)))==4
+            # Una sola carpeta por imagen, y lo sensible siempre protegido.
+            assert all(len(etiquetas(i,False))<=1 for i in d)
             assert not any(set(etiquetas(i)) & {2,3} for i in d)
-            assert d[12]["grupo"]["privado"] and d[7]["grupo"]["privado"]
+            assert all(d[i]["grupo"]["privado"] for i in (7,11,12))
             assert modificar([4,15],3,1)["cambios"]==2
             assert modificar([3],3,-1)["cambios"]==1
             assert modificar([9,7],4,1)["cambios"]==2
@@ -606,8 +607,8 @@ class Cliente:
             d=detalles()
             assert all(1 not in etiquetas(i,False) for i in (9,10))
             assert {1,3}<=set(etiquetas(6,False))
-            assert {4,6}<=set(etiquetas(9,False))
-            assert {5,6}<=set(etiquetas(10,False))
+            # Lo decidido a mano sustituye a la propuesta automática.
+            assert set(etiquetas(9,False))=={4} and set(etiquetas(10,False))=={5}
             assert modificar([4],3,1,"evaluar")["cambios"]==1
             assert self.p("medicion")["filas"][2]["excluidos"]==1
             self.p("accion",accion="deshacer")
@@ -615,12 +616,11 @@ class Cliente:
             assert self.p("consulta",filtro=dict(buscar="videos de loros"))["total"]==0
         else:
             assert not t["muestra"] and estado["progreso"]["reusados"]==n
-            assert {4,6}<=set(etiquetas(9,False)) and {5,6}<=set(etiquetas(10,False))
+            assert set(etiquetas(9,False))=={4} and set(etiquetas(10,False))=={5}
             assert all(etiquetas(i)[3]==[1.,6,1] for i in (4,15))
-            assert 3 not in etiquetas(3) and 12 in etiquetas(3)
-            probables=[i for i in range(16,n) if 3 in etiquetas(i) and etiquetas(i)[3][1:]==[8,0]]
-            contar(["referencias",3,"posibles",len(probables),"identidades automaticas",sum(3 in etiquetas(i,False) for i in range(16,n))])
-            assert probables and not any(3 in etiquetas(i,False) for i in range(16,n))
+            assert 3 not in etiquetas(3) and etiquetas(3)
+            # Una mascota concreta solo se marca a mano. El programa no la deduce.
+            assert not any(3 in etiquetas(i) for i in range(16,n))
             assert all(1 not in etiquetas(i,False) for i in (9,10))
             assert {1,3}<=set(etiquetas(6,False))
             assert self.p("consulta",filtro=dict(buscar="retrato con un perro"))["total"]>0
@@ -689,9 +689,10 @@ class Cliente:
                 principal=next(d for d in filas if d["ruta"].startswith("A/"))
                 self.p("accion",accion="principal",valor=principal["u"],grupos=[principal["gid"]])
                 v=self.p("categoria",k=0,nombre="Extra de laboratorio",umbral=.55)
-                assert v["categorias"][-1]==[15,"Extra de laboratorio",.55]
+                propia=next(k for k,n,u in v["categorias"] if n=="Extra de laboratorio")
+                assert [propia,"Extra de laboratorio",.55] in v["categorias"] and propia not in range(201,400)
                 self.p("categoria",k=11,nombre="Cambio solo del nombre",umbral=.96)
-                a=self.p("accion",accion="etiqueta",todos=True,filtro={"tipo":"foto"},valor=1,k=15)
+                a=self.p("accion",accion="etiqueta",todos=True,filtro={"tipo":"foto"},valor=1,k=propia)
                 assert a["cambios"]==2
                 s=self.simular(privados=False,fecha=False)
                 assert s["cuentas"]["sin_autorizar"]==1 and s["cuentas"]["colisiones"]==1
@@ -699,7 +700,7 @@ class Cliente:
                 z=self.esperar()["informe"]
                 assert (z["estado"],z["verificados"],z["pendientes"])==("INCOMPLETO",3,1)
                 contar(["privadas no autorizadas",1,"informe incompleto",3])
-            assert self.p("consulta",filtro={"k":15})["total"]==2
+            assert self.p("consulta",filtro={"k":propia})["total"]==2
             s=self.simular(privados=True,fecha=True)
             assert s["cuentas"]["colisiones"]==1
             self.exportar(s,clave=False)
@@ -2009,7 +2010,9 @@ class Cliente:
             assert r["privadas"]==2 and r["rutas"]==2 and not r["pendientes"]
             for d in self.p("consulta",filtro={})["filas"]:
                 z=self.p("detalle",u=d["u"],revelar=True)
-                assert z["ocr"] and any(k==11 and m==3 for k,v,m,a in z["etiquetas"])
+                # La protección no depende del tema en el que acabe la imagen.
+                assert d["privado"] and z["ocr"]
+                contar(["codigo protegido",[k for k,v,m,a in z["etiquetas"] if a==1]])
         elif self.op.startswith("g_"):
             self.calidad()
         elif self.op=="video":

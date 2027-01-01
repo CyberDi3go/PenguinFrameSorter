@@ -81,14 +81,26 @@ def para(x, y, s, width, max_lines, size=11.4, leading=15, color=INK):
 def logo():
     c.saveState()
     c.translate(LEFT, H-22)
-    c.scale(24/128, -24/128)
+    c.scale(24/512, -24/512)
     for color, contorno in trazos():
         q=c.beginPath()
+        ys=[]
         for op, *xy in contorno:
             {"M":q.moveTo, "L":q.lineTo, "C":q.curveTo}[op](*xy)
+            ys+=xy[-1:]
         q.close()
-        c.setFillColor(HexColor(color))
-        c.drawPath(q, stroke=0, fill=1)
+        tonos=(color,) if isinstance(color,str) else color
+        opacos=[HexColor(t[:7]) for t in tonos]
+        alfas=[int(t[7:] or "FF",16)/255 for t in tonos]
+        c.saveState()
+        c.setFillAlpha(sum(alfas)/len(alfas))
+        if len(tonos)==2 and alfas==[1,1]:
+            c.clipPath(q, stroke=0, fill=0)
+            c.linearGradient(0, min(ys), 0, max(ys), opacos)
+        else:
+            c.setFillColor(opacos[0])
+            c.drawPath(q, stroke=0, fill=1)
+        c.restoreState()
     c.restoreState()
 
 

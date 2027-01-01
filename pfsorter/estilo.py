@@ -5,7 +5,7 @@ import math
 import ctypes as C
 from PyQt5.QtCore import (Qt,QSize,QPoint,QPointF,QRectF,QRect,QTimer,QEvent,QObject,
     QThread,pyqtSignal,pyqtSlot,QEventLoop,QItemSelectionModel)
-from PyQt5.QtGui import (QColor,QFont,QPalette,QIcon,QPainter,QPen,QBrush,QPainterPath,
+from PyQt5.QtGui import (QColor,QFont,QPalette,QIcon,QPainter,QPen,QBrush,QPainterPath,QLinearGradient,
     QPixmap,QImage,QPolygonF,QKeySequence,QFontMetrics)
 from PyQt5.QtWidgets import (QApplication,QWidget,QLabel,QLineEdit,QPushButton,QToolButton,
     QVBoxLayout,QHBoxLayout,QGridLayout,QFormLayout,QFrame,QMainWindow,QScrollArea,
@@ -381,6 +381,19 @@ def encajar(pix,tam,w):
     z.setDevicePixelRatio(d)
     return z
 
+def _pintura(color,zona):
+    """Color liso o degradado vertical, con transparencia opcional al final."""
+    def tono(s):
+        c=QColor(s[:7])
+        c.setAlpha(int(s[7:] or "FF",16))
+        return c
+    if isinstance(color,str):
+        return QBrush(tono(color))
+    g=QLinearGradient(0,zona.top(),0,zona.bottom())
+    g.setColorAt(0,tono(color[0]))
+    g.setColorAt(1,tono(color[1]))
+    return QBrush(g)
+
 def icono_pfsorter(t=64,detalle=1):
     """Render the built-in paths directly. No image decoder or filesystem access."""
     lienzo=QPixmap(round(t*detalle),round(t*detalle))
@@ -388,7 +401,7 @@ def icono_pfsorter(t=64,detalle=1):
     lienzo.fill(Qt.transparent)
     p=QPainter(lienzo)
     p.setRenderHint(QPainter.Antialiasing)
-    p.scale(t/128,t/128)
+    p.scale(t/512,t/512)
     p.setPen(Qt.NoPen)
     for color,contorno in TRAZOS:
         trazo=QPainterPath()
@@ -400,7 +413,7 @@ def icono_pfsorter(t=64,detalle=1):
             else:
                 trazo.cubicTo(*puntos)
         trazo.closeSubpath()
-        p.fillPath(trazo,QColor(color))
+        p.fillPath(trazo,_pintura(color,trazo.boundingRect()))
     p.end()
     return lienzo
 
