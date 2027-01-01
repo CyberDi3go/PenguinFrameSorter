@@ -183,7 +183,7 @@ INGLES = {
     "Opciones avanzadas": "Advanced options",
     "Ordena tus fotos por temas": "Organize your photos by topic",
     "Para una prueba rápida. Al cerrar se pierde todo y no se pueden crear copias.": "For a quick trial. Everything is lost on closing and copies cannot be created.",
-    "Se crearán vectores faciales locales de elementos públicos. Los grupos son sugerencias.": "Local face vectors will be created for non-sensitive items. Groups are suggestions.",
+    "Compara las caras para juntar las fotos de cada persona. Todo se queda en este equipo.": "Compares faces to group the photos of each person. Everything stays on this computer.",
     "Tu progreso está guardado. Pulsa Continuar y sigue donde lo dejaste. Solo se analiza lo nuevo.": "Your progress is saved. Press Continue to pick up where you left off. Only new files are analyzed.",
     "Se incluye toda la carpeta. Si hay algo que no quieres tocar, márcalo y la aplicación no lo abrirá.": "The whole folder is included. If there is something you do not want touched, check it and the app will not open it.",
     "Sin leer el texto de las fotos, todo se tratará como sensible.": "Without reading text in photos, everything will be treated as sensitive.",
@@ -344,8 +344,8 @@ INGLES = {
     "Diversidad de la muestra": "Selecting a diverse sample",
     "Comprobando motores locales": "Checking local engines",
     "Muestra visual": "Visual sample",
-    "Privacidad y clasificación": "Privacy and classification",
-    "Componentes y privacidad": "Components and privacy",
+    "Clasificando por temas": "Sorting by topic",
+    "Relacionando archivos que van juntos": "Linking files that belong together",
     "Simulación de copias": "Preparing the export preview",
     "Comprobando el inventario de origen": "Checking the source inventory",
     "Comprobación final de las rutas": "Final path check",
@@ -433,8 +433,8 @@ INGLES = {
     "\nMedios  ": "\nMedia files  ",
     "\nContenidos  ": "\nDistinct items  ",
     "\nAdicionales  ": "\nExtra copies  ",
-    "\nSeguimos comprobando la privacidad. El recuento puede variar.":
-        "\nPrivacy checks are still running. Counts may change.",
+    "\nEl análisis sigue en marcha. El recuento puede variar.":
+        "\nThe analysis is still running. Counts may change.",
     "Se está verificando el entorno.": "Checking the environment.",
     "Procesando": "Processing",
     "En pausa  ·  ": "Paused  ·  ",
@@ -479,8 +479,8 @@ INGLES = {
     "Selecciona toda la colección y termina el análisis para simular una exportación completa.":
         "Select the full collection and finish analysis before planning a complete export.",
     "Sin grupos de personas": "No people groups",
-    "Activa «Agrupar rostros» en Selección. Se omiten contenidos privados, documentos y caras que no se detecten con suficiente evidencia.":
-        "Enable “Group faces” in Selection. Private content, documents and uncertain face detections are excluded.",
+    "Activa «Agrupar rostros» en Selección. No se miran las caras de los documentos ni las que no se vean con claridad.":
+        "Enable “Group faces” in Selection. Faces in documents and faces that are not clear are skipped.",
     "Informes del catálogo": "Catalog reports",
     "Informe privado": "Private report",
     "Se mostrarán nombres, rutas y detalles de verificación. Comprueba que tu pantalla es privada.":
@@ -545,7 +545,7 @@ INGLES = {
     "Usar filtro": "Use filter",
     "Se cuentan las rutas públicas de toda la selección. Los demás filtros se aplican al volver a la galería.":
         "Counts include all non-private paths in the selection. Other filters apply when you return to the gallery.",
-    "Sin datos públicos": "No non-private data",
+    "Sin resultados": "No results",
     "Filtros": "Filters",
     "Tipo": "Type",
     "Fotos": "Photos",
@@ -699,8 +699,8 @@ INGLES = {
     "Separar selección": "Split selection",
     "Falso positivo": "False positive",
     "Grupos de rostros": "Face groups",
-    "Vista temporal de fotos sin protección privada. Los grupos son sugerencias. Solo tú puedes confirmar la identidad y el parentesco.":
-        "Temporary view of non-private photos. Groups are suggestions. Only you can confirm identities or relationships.",
+    "Los grupos son sugerencias. Solo tú puedes confirmar la identidad y el parentesco.":
+        "Groups are suggestions. Only you can confirm identities or relationships.",
     "Ver fotos del grupo": "View group photos",
     "Nombrar": "Name",
     "Unir al destino": "Merge into target",

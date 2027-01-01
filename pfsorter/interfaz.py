@@ -51,7 +51,7 @@ class Trabajo(QWidget):
         if r:
             mensaje(self,tr("Recuento parcial"),tr("Rutas inventariadas  ")+formato(r["totales"])+tr("\nMedios  ")+formato(r["rutas"])+
                     tr("\nContenidos  ")+formato(r["principales"])+tr("\nAdicionales  ")+formato(r["adicionales"])+
-                    tr("\nSeguimos comprobando la privacidad. El recuento puede variar."))
+                    tr("\nEl análisis sigue en marcha. El recuento puede variar."))
     def reiniciar(self):
         self.pausado=self.repaso=False
         self.cancelar.setText(tr("Cancelar"))
@@ -830,7 +830,7 @@ class Ventana(Marco,QMainWindow):
             self.resultados()
     def personas_ui(self):
         if not self.galeria.res.get("personas"):
-            mensaje(self,tr("Sin grupos de personas"),tr("Activa «Agrupar rostros» en Selección. Se omiten contenidos privados, documentos y caras que no se detecten con suficiente evidencia."))
+            mensaje(self,tr("Sin grupos de personas"),tr("Activa «Agrupar rostros» en Selección. No se miran las caras de los documentos ni las que no se vean con claridad."))
             return
         if Personas(self).exec_():
             self.resultados()

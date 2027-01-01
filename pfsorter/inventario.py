@@ -413,7 +413,7 @@ class Inventario:
         else:
             cursor=self.sql("""SELECT r.*,g.rowid AS fila FROM grupos g JOIN rutas r ON r.u=g.primero
               ORDER BY g.rowid""")
-        self.fase("Muestra visual" if muestra else "Privacidad y clasificación",muestra or cant)
+        self.fase("Muestra visual" if muestra else "Clasificando por temas",muestra or cant)
         inicio_visual=self.reloj()
         agotado=False
         try:
@@ -520,7 +520,7 @@ class Inventario:
         self.guardar("rendimiento",t)
 
     def asociaciones(self):
-        self.fase("Componentes y privacidad",self.escalar("SELECT count(*) FROM rutas WHERE activo=1 AND tipo='foto'"))
+        self.fase("Relacionando archivos que van juntos",self.escalar("SELECT count(*) FROM rutas WHERE activo=1 AND tipo='foto'"))
         # No se asocia una foto a un vídeo por parecido del nombre.
         for r in self.sql("""SELECT * FROM rutas WHERE activo=1 AND tipo='foto' AND gid IS NOT NULL"""):
             candidatos=[]

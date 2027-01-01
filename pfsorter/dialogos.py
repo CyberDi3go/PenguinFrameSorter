@@ -477,7 +477,7 @@ class Personas(QDialog):
         self.separar.setEnabled(self.n>0)
         self.error.setEnabled(self.n>0)
         self.setLayout(caja([fila(etiqueta(tr("Grupos de rostros"),"h2"),1,self.pagina,self.ant,self.sig),
-            etiqueta(tr("Vista temporal de fotos sin protección privada. Los grupos son sugerencias. Solo tú puedes confirmar la identidad y el parentesco."),"menor",True),
+            etiqueta(tr("Los grupos son sugerencias. Solo tú puedes confirmar la identidad y el parentesco."),"menor",True),
             (self.lista,1),fila((self.ficha,1),boton(tr("Ver fotos del grupo"),self.buscar,"primario")),linea(),
             fila((self.nombre,1),boton(tr("Nombrar"),lambda:self.editar("nombrar")),1,
                  self.otra,boton(tr("Unir al destino"),lambda:self.editar("unir"))),

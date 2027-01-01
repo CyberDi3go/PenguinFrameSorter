@@ -354,6 +354,7 @@ class Alcance(QWidget):
         self.procesos.setMinimumWidth(58)
         self.ocr=QCheckBox("OCR · ES + EN")
         self.caras=QCheckBox(tr("Agrupar rostros"))
+        self.caras.setToolTip(tr("Compara las caras para juntar las fotos de cada persona. Todo se queda en este equipo."))
         self.detalle=etiqueta("","menor",True)
         self.arrancar=boton(tr("Empezar"),self.confirmar,"pildora","iniciar")
         self.titulo=etiqueta("","texto",True)
@@ -576,8 +577,6 @@ class Alcance(QWidget):
             avisos.append(tr("He revisado los cambios del perfil y confirmo las exclusiones actuales."))
         if not self.ocr.isChecked():
             avisos.append(tr("Sin leer el texto de las fotos, todo se tratará como sensible."))
-        if self.caras.isChecked():
-            avisos.append(tr("Se crearán vectores faciales locales de elementos públicos. Los grupos son sugerencias."))
         if not avisos or confirmar(self,tr("Antes de empezar"),"\n\n".join(avisos),tr("Empezar")):
             self.owner.ejecutar("iniciar",modo=modo,opciones=o,ramas=sorted(self.raices),
                                   ambito=self.ambito,confirmado=True,revisado=self.cambio,

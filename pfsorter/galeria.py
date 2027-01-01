@@ -210,7 +210,7 @@ class Valores(QDialog):
             self.lista.setCurrentRow(0)
         self.anterior.setEnabled(self.pos>0)
         self.siguiente.setEnabled(r["mas"])
-        self.cuenta.setText(f"{self.pos+1}–{self.pos+len(self.filas)}" if self.filas else tr("Sin datos públicos"))
+        self.cuenta.setText(f"{self.pos+1}–{self.pos+len(self.filas)}" if self.filas else tr("Sin resultados"))
     def usar(self):
         i=self.lista.currentRow()
         if i>=0:

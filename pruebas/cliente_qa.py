@@ -341,7 +341,7 @@ class Cliente:
                 x=self.p("estado")
                 assert time.monotonic()-t<110 and x["trabajando"]
                 av=x["progreso"]
-                if av["fase"]=="Privacidad y clasificación" and av["hechos"]>=1:
+                if av["fase"]=="Clasificando por temas" and av["hechos"]>=1:
                     break
                 time.sleep(.018)
             # Comprobar también la biblioteca parcial antes de interrumpir.
@@ -907,9 +907,9 @@ class Cliente:
             t=time.monotonic()
             while True:
                 b=self.p("estado")["progreso"]
-                if b["fase"]=="Privacidad y clasificación" and b["hechos"]>=70:
+                if b["fase"]=="Clasificando por temas" and b["hechos"]>=70:
                     self.detenerse()
-                assert b["hechos"]<120 or b["fase"]!="Privacidad y clasificación"
+                assert b["hechos"]<120 or b["fase"]!="Clasificando por temas"
                 assert time.monotonic()-t<300
                 time.sleep(.01)
         self.esperar(tope=300)
@@ -2189,7 +2189,7 @@ class Cliente:
         elif self.op=="detencion":
             self.abrir()
             self.iniciar(opciones=dict(PERFIL,perfil="Equilibrado",procesos=2))
-            self.esperar(fase="Privacidad y clasificación")
+            self.esperar(fase="Clasificando por temas")
             time.sleep(.65)
             contar("SOLICITUD_DE_PARADA")
             z=self.p("cancelar")
