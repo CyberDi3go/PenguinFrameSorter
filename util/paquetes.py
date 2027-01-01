@@ -125,7 +125,7 @@ def sellar():
         carpeta(d)
     exigir({p.name for p in (CARGA/"app").iterdir()}=={"files"})
     exigir({p.name for p in (CARGA/"app/files").iterdir()}=={"bin"})
-    python("util/auditar.py","--flatpak",CARGA/"app/files/bin")
+    python("util/auditar.py",CARGA/"app/files/bin")
     python("util/flatpak.py","app",CARGA/"app")
     aislado(PERMISOS,CARGA/"app")
     print("CARGA_FLATPAK_OK",flush=True)
@@ -154,7 +154,7 @@ def cotejar():
         exigir(not t.st_mode&0o111 and ruta in esperado and archivo(p)==esperado.pop(ruta))
     exigir(not esperado)
     carpeta(CARGA/"app/files/bin")
-    python("util/auditar.py","--flatpak",CARGA/"app/files/bin")
+    python("util/auditar.py",CARGA/"app/files/bin")
     print("COTEJO_FLATPAK_OK",flush=True)
 
 

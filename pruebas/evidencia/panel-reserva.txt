@@ -1,9 +1,0 @@
-G · reserva · controles, recortes y monitores de prueba 24
-superficies OK
-captura 6 protegidas 6 como captura 6 como equipo 0
-monitor 6 protegidas 6 como captura 2 como equipo 3
-otra 6 protegidas 6 como captura 0 como equipo 0
-recorte 6 protegidas 6 como captura 5 como equipo 0
-captura VP 11 FP 2 FN 1 precisión 84.62 exhaustividad 91.67 pendientes 6 de 24 25.0 %
-monitor VP 3 FP 0 FN 3 precisión 100.0 exhaustividad 50.0 pendientes 4 de 24 16.67 %
-SUPERFICIES_OK · 24/24 rutas y bytes de origen intactos. Sin medios personales.

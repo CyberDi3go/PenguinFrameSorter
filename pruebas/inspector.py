@@ -27,7 +27,9 @@ def sonda(rol,descriptor=None):
     api=ctypes.CDLL(None,use_errno=True)
     for nr in (463,466,469,500):
         assert api.syscall(nr,-1,0,0,0,0,0)==-1 and ctypes.get_errno()==errno.ENOSYS
-    assert api.ioctl(-1,0x40086602,0)==-1 and ctypes.get_errno()==errno.EPERM
+    # Una orden de sistema de archivos y otra de la familia gráfica DRM.
+    for orden in (0x40086602,0xc0406400):
+        assert api.ioctl(-1,orden,0)==-1 and ctypes.get_errno()==errno.EPERM
     def denegado(fn,codigos=(errno.EPERM,)):
         try:
             fn()

@@ -1,7 +1,0 @@
-Fechas, fracciones, bisiesto y zona horaria · 8 controles superados
-Contrato de vídeo · ocho rechazos sin cambios, metadatos y vista de 64 píxeles comprobados
-smpte2084 · grises de la vista SDR [0, 29, 104, 191, 252, 255] · patrón original sin cambios
-Giro visual de 90 grados confirmado con el orden de los extremos de la carta
-Contrato de vídeo · ocho rechazos sin cambios, metadatos y vista de 64 píxeles comprobados
-arib-std-b67 · grises de la vista SDR [0, 50, 113, 160, 212, 252] · patrón original sin cambios
-Giro visual de 90 grados confirmado con el orden de los extremos de la carta

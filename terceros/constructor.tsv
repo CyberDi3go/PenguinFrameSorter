@@ -20,7 +20,6 @@ libjxl0.11	0.11.2-0.1~deb13u3
 libonnxruntime1.21	1.21.0+dfsg-1
 librsvg2-common	2.60.0+dfsg-1+deb13u1
 libssl-dev	3.5.7-1~deb13u3
-libvulkan1	1.4.309.0-1
 linux-libc-dev	6.12.117-1
 make	4.4.1-2
 pkgconf	1.8.1-4

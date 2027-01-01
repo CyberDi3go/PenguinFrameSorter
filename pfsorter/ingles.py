@@ -263,7 +263,7 @@ INGLES = {
     "Ordenando por parecido": "Ranking by similarity",
     "Pausa": "Pause",
     "Podrás excluir varias carpetas y todas sus subcarpetas en el siguiente paso.": "In the next step you can exclude multiple folders and all their subfolders.",
-    "Preparando CLIP y el lector de solo lectura…": "Preparing CLIP and the read-only scanner…",
+    "Preparando la búsqueda…": "Preparing search…",
     "Página anterior": "Previous page",
     "Página siguiente": "Next page",
     "Revisa las {0} exclusiones de esta sesión antes de buscar.": "Review the {0} exclusions from this session before searching.",
@@ -488,13 +488,14 @@ INGLES = {
     "Cerrar": "Close",
     "Verificado": "Verified",
     "Inactivo": "Disabled",
-    "Motores y formatos": "Engines and formats",
-    "\n\nLa CPU verifica CLIP al analizar. Si está disponible, activa «Probar GPU AMD» para comparar una inferencia con la CPU. El cálculo vuelve a CPU si Vulkan falla.":
-        "\n\nThe CPU checks CLIP before analysis. If available, enable “Test AMD GPU” to compare inference against the CPU. If Vulkan fails, processing returns to the CPU.",
-    "\n\nSe desactiva el OCR porque hay intercambio a disco o no se pudo comprobar su estado.":
-        "\n\nOCR is disabled because disk swap is active or its status could not be verified.",
-    "\n\nPillow, libheif y libjxl para imágenes, LibRaw para RAW y FFmpeg para vídeo. Se muestrean secuencias compatibles. El resultado depende del códec y el archivo.\n\nPara recuperar modelos abre Opciones antes de elegir una colección. Puedes usar una carpeta «modelos» completa de otra copia verificada de esta versión. Los pesos se validan por SHA-256 sin descargas.":
-        "\n\nPillow, libheif and libjxl read images, LibRaw reads RAW files, and FFmpeg reads videos. Supported sequences are sampled. Results depend on the codec and file.\n\nTo restore models, open Settings before selecting a collection. Choose a complete “modelos” folder from another verified copy of this version. Weights are checked by SHA-256 offline.",
+    "Temas, modelo rápido": "Topics, fast model",
+    "Temas, máxima precisión": "Topics, maximum accuracy",
+    "Búsqueda con palabras": "Search by words",
+    "Lectura de texto": "Text reading",
+    "\n\nLa lectura de texto está apagada porque el equipo puede pasar memoria al disco.":
+        "\n\nText reading is off because this computer may move memory to disk.",
+    "\n\nTodo se ejecuta en el procesador, sin conexión. Cada modelo se comprueba antes de usarlo.\n\nAbre las fotos habituales, HEIC, AVIF, JPEG XL, RAW de cámara y los vídeos más comunes. Lo que no se pueda abrir aparece en Por revisar.":
+        "\n\nEverything runs on the processor, offline. Each model is verified before use.\n\nOpens common photos, HEIC, AVIF, JPEG XL, camera RAW and the most common videos. Anything that cannot be opened appears under To review.",
     "Elegir carpeta local de modelos": "Choose a local model folder",
     "Modelos verificados": "Models verified",
     "Se usarán en esta sesión sin copiarlos. Conserva la carpeta conectada y separada de tus archivos.":

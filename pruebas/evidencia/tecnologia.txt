@@ -1,2 +1,0 @@
-TECNOLOGIA_OK · 13 escenarios, 5 controles de privacidad y 256 vectores.
-8 controles de aparatos, 21 consultas y 768 cotejos de privacidad entre matrices.

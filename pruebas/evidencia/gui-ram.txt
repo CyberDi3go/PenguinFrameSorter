@@ -1,7 +1,0 @@
-prueba-ram
-exclusiones-ram
-HERENCIA_OK · cancelación, cambio de idioma y exclusiones heredadas
-GUI_OK
-estado 0
-RAM · Sin cambios en la carpeta de prueba, sin catálogo ni copias.
-GUI_INTEGRIDAD_OK

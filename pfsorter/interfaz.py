@@ -816,12 +816,14 @@ class Ventana(QMainWindow):
         if not a:
             return
         m=a["modelos"]
-        lineas=["  •  "+k+"    "+(tr("Verificado") if v else tr("Inactivo")) for k,v in m.items()]
-        mensaje(self,tr("Motores y formatos"),"\n".join(lineas)+
-            tr("\n\nLa CPU verifica CLIP al analizar. Si está disponible, activa «Probar GPU AMD» para comparar una inferencia con la CPU. El cálculo vuelve a CPU si Vulkan falla.")+
-            (tr("\n\nSe desactiva el OCR porque hay intercambio a disco o no se pudo comprobar su estado.") if a["swap"] else "")+
-            tr("\n\nPillow, libheif y libjxl para imágenes, LibRaw para RAW y FFmpeg para vídeo. Se muestrean secuencias compatibles. El resultado depende del códec y el archivo."
-            "\n\nPara recuperar modelos abre Opciones antes de elegir una colección. Puedes usar una carpeta «modelos» completa de otra copia verificada de esta versión. Los pesos se validan por SHA-256 sin descargas."))
+        partes=((tr("Temas, modelo rápido"),("rapido.onnx",)),(tr("Temas, máxima precisión"),("preciso.onnx",)),
+                (tr("Búsqueda con palabras"),("rapido-texto.onnx","rapido-fichas.f16")),
+                (tr("Lectura de texto"),("spa.traineddata","eng.traineddata")),(tr("Personas"),("yunet.onnx","sface.onnx")))
+        lineas=["  •  "+n+"    "+(tr("Verificado") if all(m.get(k) for k in ks) else tr("Inactivo")) for n,ks in partes]
+        mensaje(self,tr("Modelos y formatos"),"\n".join(lineas)+
+            (tr("\n\nLa lectura de texto está apagada porque el equipo puede pasar memoria al disco.") if a["swap"] else "")+
+            tr("\n\nTodo se ejecuta en el procesador, sin conexión. Cada modelo se comprueba antes de usarlo."
+               "\n\nAbre las fotos habituales, HEIC, AVIF, JPEG XL, RAW de cámara y los vídeos más comunes. Lo que no se pueda abrir aparece en Por revisar."))
 
     def creditos(self):
         d=QDialog(self)
@@ -978,8 +980,8 @@ def mostrar_interfaz(sock,fallo,ajustes={}):
         elegir_idioma("en")
         en=tr(es)
         mensaje(None,"Acceso bloqueado  ·  Access blocked",
-                es+" No se ha abierto la colección. Consulta EMPEZAR.md.\n\n"+
-                en+" Your collection was not opened. See START.md.",
+                es+" No se ha abierto la colección.\n\n"+
+                en+" Your collection was not opened.",
                 ("Cerrar  ·  Close",))
         return
     w=Ventana(sock,ajustes)

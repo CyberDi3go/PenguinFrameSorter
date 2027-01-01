@@ -1,5 +1,0 @@
-Diferencias visuales en bits entre las parejas de control [11, 9, 20]
-rafagas OK
-Tres contenidos distintos. Dos sugerencias en un solo grupo a ambos lados de medianoche.
-La tercera escena a 10 s quedó fuera. Se aplicó y deshizo una decisión de lote.
-Tras proteger una toma, cero grupos de un solo elemento. Exclusión sin eventos. Origen intacto.

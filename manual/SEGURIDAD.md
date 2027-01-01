@@ -1,122 +1,144 @@
-# Protecciones y límites de Penguin Frame Sorter 1.0-dev
+# Seguridad y privacidad / Security and privacy
 
-**Ámbito de la entrega**  
-Es software nuevo y de prueba, sin aval de Arch Linux, auditoría independiente, firma de publicación reconocida ni garantía de ausencia de vulnerabilidades. Si necesitas un ejecutable con reputación previa y sello oficial, no lo ejecutes. Solo se han usado archivos desechables de laboratorio. No se ha explorado ninguna biblioteca personal.
+[Español](#español) · [English](#english) · [Comunicar un problema / Report a problem](../SECURITY.md)
 
-[English safety notes](SAFETY.md) · [Revisión de dependencias y avisos abiertos](AVISOS.md)
+## Español
 
-## Comprobar antes de abrir
+**En resumen.** La aplicación no tiene acceso a Internet, abre tus fotos en solo lectura y solo ve la carpeta que eliges. Si falta una protección, no se abre.
 
-Compara el SHA-256 del archivo comprimido con la suma entregada por un canal de confianza. Si difiere, no abras el programa. Una copia íntegra de un archivo desconocido sigue requiriendo confiar en su autor y en cómo se ha distribuido. Esta entrega incluye el código y los archivos necesarios para revisarla.
+No hay una auditoría independiente ni garantía de ausencia de fallos. Ten siempre una copia de seguridad.
 
-Las siguientes comprobaciones por terminal son **opcionales**. Desde la carpeta donde están el paquete y `SHA256SUMS`, la primera línea verifica las descargas presentes. La segunda se ejecuta tras extraer el portátil. La tercera comprueba específicamente los archivos del núcleo.
+### Qué permisos pide
+
+| Permiso de Flatpak | Para qué |
+|---|---|
+| `x11` | Mostrar la ventana |
+| `~/.penguinFrameSorter`, se crea si no existe | Guardar el progreso |
+| Carpeta que eliges en la ventana del escritorio | Leer tus fotos o escribir las copias |
+
+No pide red, tarjeta gráfica, cámara, micrófono ni acceso a tu carpeta personal. El escritorio recuerda las carpetas elegidas. `flatpak document-list` las muestra y `flatpak document-unexport` las retira.
+
+### Cómo se aísla
+
+Cada tarea corre en un proceso distinto, con lo mínimo que necesita.
+
+| Proceso | Puede leer | Puede escribir |
+|---|---|---|
+| Ventana | Su propio código y la pantalla | Nada |
+| Selector de carpetas | Solo habla con el escritorio | Nada |
+| Lector | La carpeta elegida, sin las exclusiones | Nada |
+| Lectores de imagen y vídeo | Un solo archivo ya abierto | Nada |
+| IA y lectura de texto | Píxeles y modelos | Nada |
+| Catálogo | Resultados | `~/.penguinFrameSorter` |
+| Copias | El original ya abierto | Archivos nuevos en la carpeta de destino |
+
+- **Flatpak** separa la aplicación del sistema y le quita la red.
+- **Landlock** limita las carpetas de cada proceso desde el núcleo.
+- **seccomp** bloquea las llamadas de red, de dispositivos, de modificación de archivos y de control de otros procesos que no hacen falta.
+- **Integridad.** El lanzador comprueba cada archivo del programa y cada modelo antes de usarlo.
+
+### Tus originales
+
+- Se abren en solo lectura y sin cambiar la fecha de acceso. La aplicación no tiene ninguna función para borrarlos, moverlos ni cambiarlos.
+- No sigue enlaces simbólicos, carpetas de red ni discos montados dentro de la carpeta elegida.
+- Las carpetas excluidas no se abren ni se cuentan.
+- Si algo cambia la carpeta durante el trabajo, se detiene.
+
+### Las copias
+
+Se crean con un nombre provisional, se vuelven a leer, se comparan byte a byte y por SHA-256 con el original y solo entonces reciben su nombre. Nunca se sobrescribe un archivo. **Quedan sin cifrar** y conservan los metadatos, incluida la ubicación si la foto la lleva.
+
+### Qué se guarda
+
+El progreso está en `~/.penguinFrameSorter`, con permisos solo para tu usuario. Contiene rutas, fechas, temas y los números con los que la IA describe cada foto. No guarda fotos, miniaturas, texto leído ni búsquedas. Las preferencias de aspecto van en un archivo aparte.
+
+Con **contraseña** se cifran las rutas, los nombres, las huellas y los resultados (Argon2id y SecretBox de libsodium). Los recuentos, tamaños y números de tema quedan visibles. Si la pierdes no se puede recuperar.
+
+**Documentos y contenido delicado.** Se colocan en su tema como el resto. La IA los señala para que decidas si entran en las copias, y puedes taparlos en pantalla con **Ocultar lo sensible**. Esa señal puede fallar.
+
+### Hasta dónde llega
+
+- Otros programas de tu sesión X11 podrían ver la ventana. Es una limitación de X11.
+- No protege frente a un administrador, un núcleo comprometido o un disco averiado.
+- La tarjeta gráfica no se usa. Darle acceso debilitaría el aislamiento. El motivo completo está en [CONTINUAR.md](../CONTINUAR.md#por-qué-no-usa-la-gráfica).
+
+### Comprobar el paquete
+
+Compara la suma del archivo con la publicada en `terceros/flatpak-2.0.sha256`.
 
 ```sh
-sha256sum --check --ignore-missing SHA256SUMS
-(cd "PenguinFrameSorter 1.0-dev" && sha256sum --check --quiet SHA256SUMS)
-(cd "PenguinFrameSorter 1.0-dev/nucleo" && sha256sum --check --quiet ../componentes.sha256)
+sha256sum PenguinFrameSorter-2.0-x86_64.flatpak
 ```
 
-Comprueba que se verificó el nombre deseado. Un archivo de sumas obtenido de la misma fuente puede alterarse junto con la descarga. El código de `util/auditar.py` permite un segundo cotejo contra el inventario del kit sin arrancar el programa. Para comparar con los índices firmados de Debian usa `COMPILAR.md` en un sistema de construcción de confianza.
+Una suma detecta cambios, no identifica al autor. También puedes [construirlo tú](RECONSTRUIR.md) y comparar.
 
-Al iniciarse, el lanzador comprueba el SHA-256 incorporado de `componentes.sha256`, el número de archivos del núcleo, cada suma, tipo de entrada, enlaces y permisos. Rechaza cambios en el código y archivos adicionales del núcleo. Usa `openat2` y `O_PATH` para comprobar tipos y rechazar enlaces o cruces de montaje antes de abrir el contenido. También contrasta el tipo y la identidad al abrir cada peso. Los modelos se comprueban por separado, con sumas integradas. Los datos se leen del mismo descriptor que se verifica. Si falta un peso o su suma difiere, la función correspondiente queda inactiva. En **Opciones**, antes de elegir una colección, puedes señalar una carpeta completa de modelos de otra copia verificada de **esta misma versión**. Se validan y se usan desde allí solo durante la sesión. No los sustituyas sobre la marcha.
-
-## Alcance del paquete
-
-La tabla siguiente describe el **portable**. Usa únicamente el lanzador de la carpeta íntegra. La **[edición Flatpak](FLATPAK.md)** añade el aislamiento del paquete, el entorno Freedesktop y reglas Landlock por función. Se limita a CPU. Al instalar no tiene permisos de acceso a carpetas personales. La carpeta que eliges en la ventana del escritorio se protege con Landlock y filtros de llamadas, sin montaje de solo lectura. [Diferencias](FLATPAK.md#elegir-la-carpeta-en-la-aplicación). Si autorizas a mano, concede como máximo un origen en solo lectura, una ubicación independiente de escritura para el catálogo y otra independiente para las copias. No mezcles las tres funciones ni conserves material ajeno al ensayo en las carpetas autorizadas.
-
-En Flatpak, cada ruta autorizada es exacta. Para limitar el ensayo a una subcarpeta, concede esa subcarpeta únicamente. El selector solo atiende solicitudes de directorios bajo el origen confirmado. El lector se restringe de nuevo con Landlock. Las exclusiones dentro del origen las aplica la aplicación. Mantén fuera de lo concedido todo dato que requiera aislamiento a nivel de núcleo. Ambas ediciones necesitan leer su propio código, recursos del sistema y la información necesaria para validar el entorno. Esta protección no limita lo que puedan hacer otros programas del escritorio.
-
-## Qué puede hacer cada proceso
-
-| Proceso | Lecturas previstas | Escrituras previstas |
-|---|---|---|
-| Lanzador estático | Su ubicación, núcleo, inventario, dispositivo nulo y entorno mínimo | Ninguna en la colección. Cierra descriptores y desvía las salidas al dispositivo nulo |
-| Supervisor y selector | Tabla y puntos de montaje, recursos del equipo, identidad y nombres de las carpetas necesarias para navegar | Filtrado de escritura. Entrega descriptores a los procesos privados |
-| Interfaz Qt | Núcleo, fuentes incluidas, pantalla X11 local, datos solicitados al catálogo por canales anónimos | Solo estado de la interfaz en memoria y comunicación local |
-| Lector | Vista de solo lectura del origen con exclusiones por componente e identidad | Ninguna. Además del montaje de solo lectura se filtran llamadas de modificación |
-| Asignador | Raíz vacía y descriptores de las ubicaciones autorizadas de escritura | Delega a procesos separados para el catálogo, las copias o el acceso del menú |
-| Catálogo | Directorio privado, descriptores de lectura de medios autorizados y resultados | SQLite y su diario en `Catalogo PenguinFrameSorter`, decisiones e información necesaria para reanudar |
-| Catálogo opcional en memoria | Raíz vacía y archivos de origen en solo lectura por descriptor | Filtro de solo lectura y SQLite en RAM. Sin carpeta propia ni canal de exportación |
-| Validación de visión | Patrón de color sintético, modelo ya verificado y un canal anónimo. No recibe ningún medio del usuario | Resultado de la comprobación numérica. El proceso de control tiene límites propios de memoria y tiempo |
-| Motor de medios y decodificador | Código y pesos verificados. El hijo de decodificación recibe un solo archivo autorizado cada vez | Píxeles y metadatos por un canal en memoria |
-| Clasificador y OCR | Imagen o fotogramas ya decodificados y modelos locales | Solo identificadores, puntuaciones y datos visuales permitidos hacia el catálogo. Ninguna transcripción |
-| Cómputo Vulkan opcional | Pesos, núcleo, una vista mínima de sysfs, un nodo de render AMD y entradas RGB de 224 × 224 | Memoria de cálculo, dispositivo y canales anónimos. La preparación emplea dos sistemas de archivos de memoria privados que se sellan antes de la inferencia |
-| Exportador | Archivo de origen de solo lectura por descriptor y destino elegido | Crea exclusivamente archivos y subcarpetas nuevos bajo el destino. Publicación atómica sin reemplazo |
-| Acceso al menú | Directorio local de aplicaciones del usuario | Solo por confirmación, crea con exclusión o retira el acceso de PenguinFrameSorter si coinciden nombre, propietario, tipo y contenido |
-
-El selector necesita ver el espacio de nombres del equipo para navegar. Es parte de la base de confianza y no ejecuta códecs. Al abrir o editar el selector no se enumera ninguna carpeta. **Abrir**, Intro o la navegación explícita solicitan un nivel. Las ramas del árbol de exclusiones también se despliegan a petición. No hay integración con el selector de archivos del escritorio, servicios de búsqueda o gestores de miniaturas. La aplicación no abre el navegador, ejecuta comandos formados con nombres ni sigue referencias externas de los medios.
-
-## Bloqueo de red y aislamiento
-
-Solo hay que abrir `PenguinFrameSorter`. El programa utiliza un lanzador estático y un segundo ejecutable interno, ambos de código independiente de posición (PIE). El segundo comprueba la activación del filtro y de `no_new_privs`, restablece los límites de volcados y repite el filtro antes de cargar la biblioteca Python. Rechaza argumentos externos y solo admite el punto de entrada fijo. No se distribuye una consola de Python. La aleatorización efectiva de las direcciones depende de la configuración del núcleo. Estos controles no sustituyen la comprobación de la procedencia.
-
-1. El primer código del lanzador nativo impone `no_new_privs`, límite de volcados cero y un filtro `seccomp` exclusivo de x86_64. Se deniegan las familias de sockets distintas de UNIX, así como enlazar direcciones, escuchar, aceptar conexiones y varias interfaces alternativas del núcleo. Se deniegan también las llamadas del ABI posteriores a `mseal`, que para esta compilación quedan fuera del conjunto comprobado. El filtro de `ioctl` permite operaciones de consulta, manejo de descriptores y la familia DRM usada por el proceso de cómputo. Se cierran los descriptores heredados. No se ejecutan scripts de inicio del usuario.
-2. Antes de recibir la colección se crean espacios de nombres de usuario, red, montaje e IPC sin privilegios de administrador del anfitrión. Las modificaciones de montaje no se propagan. La red del equipo y su cortafuegos permanecen intactos. Se comprueba el estado de protección. Si falta una barrera indispensable, el acceso queda bloqueado.
-3. Antes de abrir Qt se limita la resolución de usuarios, grupos, máquinas, servicios y grupos de red de glibc a la opción local `files`. Evita las consultas automáticas al socket de `nscd` en Debian y Ubuntu. El ajuste es interno al proceso y no altera `/etc/nsswitch.conf`. La única conexión con nombre que requiere la sesión gráfica normal es el socket UNIX del servidor X11 local. Solo se admite una pantalla local con forma `:n` o `:n.m`. Después de inicializar Qt se bloquean también la creación de sockets con nombre y `connect`. Los motores no heredan la conexión gráfica. Utilizan pares UNIX anónimos de flujo con mensajes de tamaño acotado y paso explícito de descriptores. Las rutas de D-Bus están deshabilitadas.
-4. Los recintos de lectura, modelos, códecs, GPU, catálogo y exportación limitan raíces, permisos y llamadas al sistema según la función. Se descartan capacidades en los trabajadores que procesan datos. Los códecs reciben límites de memoria virtual, tiempo, dimensiones y tamaño de trama. No se leen listas de reproducción externas. FFmpeg se ha compilado sin red ni protocolos de entrada y recibe un lector por descriptor.
-
-La comprobación numérica inicial de CLIP se ejecuta en un hijo con límite de 30 segundos de CPU y una alarma de 62 segundos de pared. No es un plazo para leer el archivo de pesos ni para procesar toda la colección. Si ese control vence se desactiva la clasificación visual y los elementos pendientes de evaluar permanecen protegidos. Una interrupción del acceso a disco puede tardar en resolverse dentro del propio kernel.
-
-En el modo de muestra se compara la diversidad de hasta 192 candidatos mediante la primera imagen reducida, en un proceso aislado por archivo. Para esta comparación no se usa el OCR ni se devuelven los píxeles al catálogo. La selección usa el año, una huella temporal del dispositivo de la cámara y cinco valores de composición y color. Esos datos de selección permanecen en memoria. Solo se guardan los recuentos agregados y el tiempo. Los resultados del análisis posterior siguen la misma política de privacidad que en el modo completo.
-
-No existe modo de funcionamiento sin protección. Si un fallo nativo impide iniciar el entorno gráfico de confianza, el lanzador puede terminar sin mostrar una ventana. No intentes abrir Python, los módulos internos o una versión de laboratorio para evitar ese bloqueo.
-
-## Origen, exclusiones y destino
-
-Al recuperar un catálogo, cualquier exclusión desaparecida o con otra identidad bloquea la navegación por carpetas, el inicio y el paso directo al buscador. Se comprueba cada raíz sin recorrer su contenido. Una confirmación genérica no desbloquea el perfil. Para retirar las entradas señaladas hay que seleccionarlas y aprobar una operación separada. Si la carpeta se movió, vuelve a marcar su ubicación actual antes de analizar. Al abrir un buscador independiente o empezar una sesión nueva sin catálogo, comprueba la lista desde cero.
-
-- Se inspecciona la tabla del núcleo antes de atravesar los componentes de una ruta. La aplicación rechaza enlaces simbólicos, `..`, montajes anidados en el árbol elegido, alias detectables, montajes de red y tipos que no reconoce como locales, como FUSE, autofs y overlay. Se comprueban el identificador de montaje, dispositivo, inodo, ascendencia e identidad del directorio. Se comparan las ubicaciones de código, modelos, pantalla y menú con las elegidas para el trabajo. No se admiten ubicaciones elegidas debajo de rutas reservadas del sistema.
-- El origen se vuelve a montar por enlace no recursivo en un espacio de montajes privado con solo lectura, `nosuid`, `nodev` y `noexec`. Se verifica el indicador de solo lectura y la identidad. El montaje original del equipo queda tal como estaba. La navegación pide `O_NOATIME` y, si falta el permiso necesario, requiere un montaje de solo lectura o sin actualización de acceso. Nunca se intenta corregir `atime` escribiendo en el origen.
-- Solo se abren las carpetas necesarias para navegar. El perfil comprueba la identidad de la raíz excluida mediante sus atributos. El recorrido comprueba el nombre de la entrada antes de abrirla y conserva las identidades vetadas para reconocer una exclusión renombrada. No se enumeran sus descendientes. En caso de ambigüedad, revisa el perfil. Excluir una ruta no impide que exista otro enlace físico permitido al mismo inodo. No se entra en las ramas prohibidas para averiguarlo.
-- El catálogo y el destino requieren permisos locales de tipo POSIX. Se aceptan ext2/3/4, XFS, Btrfs, F2FS y tmpfs para las escrituras. No guardes una colección duradera en tmpfs. Los formatos como exFAT, vfat o ntfs3 se admiten como candidatos de lectura, sujetos a las barreras. No hay prueba aquí en dispositivos físicos con esos formatos.
-- La revalidación cubre los descriptores entregados, la ruta, el disco y los atributos de los archivos. Evita mover carpetas, cambiar montajes o editar archivos durante el trabajo. Una vista de solo lectura no congela el contenido frente a otro proceso del anfitrión. Los cambios detectables detienen la operación o se reflejan como incidencia. No hay garantía contra un administrador, procesos hostiles con el mismo usuario, sustituciones simultáneas imposibles de distinguir, errores del kernel o averías físicas.
-
-El selector admite varias rutas literales sin enumerar el contenido de cada exclusión. Las valida como un solo lote dentro del origen. Entre la selección y el inicio, el supervisor conserva la identidad del origen y las raíces marcadas. La transición de una colección abierta a la búsqueda usa un resumen de estas identidades. Si se detecta una sustitución posterior a la elección, se rechaza el inicio incluso si se había aceptado un cambio anterior. El lector comprueba los componentes de cada ruta y rechaza los identificadores de los directorios vetados aunque se renombren durante el recorrido. Cuando se despliega una rama dentro del origen, se verifica la identidad de la raíz en la misma cadena de descriptores usada para abrir el directorio. Una identidad vetada solo se admite como último componente de su propia comprobación estructural (`O_PATH`), nunca como paso hacia un descendiente. Una nueva consulta sobre el índice, una simulación y el inicio o la reanudación de copias vuelven a verificar las raíces excluidas. Un conflicto detiene la sesión activa de lectura y deja sin validez la página o el plan anterior.
-
-Evita cualquier modificación concurrente. La comparación de identidades no equivale a una instantánea del disco.
-
-## Qué se conserva y qué se protege
-
-**La prueba Solo en memoria** no requiere carpeta de catálogo. Un filtro de solo lectura antecede a la creación de la base con `:memory:`. Se verifica que el diario y los temporales de SQLite estén en memoria y la base carezca de archivo. El selector rechaza conceder un destino o crear copias y el propio motor también deniega esas solicitudes. La sesión admite hasta 5.000 entradas de inventario y 32.768 páginas de 4.096 bytes en la base. El límite de 128 MiB es del catálogo principal. Hay que sumar las estructuras de trabajo, el diario de memoria, los modelos, la pantalla y los decodificadores. El modo requiere que se pueda descartar el intercambio de memoria a disco, incluso si decides apagar el OCR. No hay recuperación del progreso al salir ni después de un fallo. El fin del proceso libera la memoria, sin suponer un borrado físico certificado ni controlar la hibernación.
-
-**El catálogo persistente** está en la carpeta elegida, dentro de `Catalogo PenguinFrameSorter/memoria.sqlite`. El directorio privado se crea con modo 0700 y el archivo con 0600. Se comprueban dueño, tipo de entrada, enlaces y permisos. Se usa SQLite con transacciones, bloqueo de escritor, sincronización completa, temporales en memoria, borrado seguro de páginas y diario de reversión. Al abrir SQLite se activan los controles defensivos y se deshabilitan vistas, disparadores, carga de extensiones, bases adjuntas y confianza en el esquema. La estructura se contrasta con una creada en memoria a partir del código verificado. Un archivo vacío preexistente o un diario huérfano provocan un rechazo. Si la creación inicial se interrumpió y no se puede validar la base, conserva los archivos y elige una carpeta vacía distinta. Un cierre inesperado puede dejar `memoria.sqlite-journal` para recuperación. El catálogo conserva las relaciones históricas y decisiones necesarias para reanudar. Las exclusiones nuevas se filtran del perfil activo, sin borrar copias anteriores.
-
-**La contraseña** se elige al crear el catálogo. Usa Argon2id de libsodium, con sal aleatoria, tres pasadas y 64 MiB, más SecretBox con nonce aleatorio por registro. Se intenta bloquear la clave en RAM y se limpia al liberar el objeto. Los campos protegidos incluyen rutas, perfil, nombres de categorías y personas, resultados con metadatos completos, vectores, huellas SHA-256 y correspondencia de copias. Las claves de búsqueda de rutas y dispositivos son identificadores derivados.
-
-**Quedan campos visibles aun con contraseña.** Entre ellos están la estructura SQLite, cantidades y tamaños, algunos tiempos y atributos de archivo, identificadores y relaciones, marcas, números de categorías, puntuaciones, dimensiones, coordenadas de caras públicas, índices de parecido y fechas de la vista pública. Una copia de la base permite inferencias. No existe cifrado integral de la base, de los originales ni de las copias. La opción de privacidad no vuelve a pedir la contraseña por cada elemento una vez abierto el catálogo. No hay recuperación de contraseña. Elige un volumen privado cifrado por el sistema si necesitas protección adicional en reposo.
-
-**Reconocimiento de texto.** Solo se buscan indicios locales. Tesseract trabaja con dos archivos de idioma verificados en memoria. Comprueba español e inglés por separado y conserva la señal de protección si aparece en cualquiera de los dos. Si falta uno de los pesos o falla el proceso, el medio queda protegido para revisión. ZBar devuelve al programa si se detectó un código. No se utilizan enlaces, instrucciones ni búsquedas sobre el texto reconocido. No se guardan transcripciones ni vectores de OCR. El clasificador recibe píxeles. Los vectores de similitud proceden de imágenes públicas. Los motores no guardan miniaturas legibles ni recortes. Se desactivan los volcados y se limitan las acciones de portapapeles y arrastre. En los campos se usan métodos locales para seleccionar texto sin publicarlo automáticamente en la selección primaria de X11. El informe de rutas detallado es de lectura, sin selección de texto.
-
-**Aislamiento de información dudosa.** El OCR apagado, un error de privacidad, los vídeos muestreados, las animaciones parcialmente evaluadas y los indicios sensibles llevan a revisión privada. La protección se propaga entre copias y componentes relacionados. El OCR se desactiva de forma preventiva si al arrancar se detecta intercambio a disco o no se puede comprobar su estado. Solo se admite la ausencia de intercambio o dispositivos `/dev/zramN` sin escritura diferida cuyo `backing_dev` indique `none`. Si el kernel no deja comprobarlo, no se activa la función. Si el OCR está disponible o se usa el catálogo en memoria, se repite la comprobación al iniciar el trabajo y en las validaciones periódicas del selector. Ante un cambio se bloquea la sesión. No es una defensa frente a un administrador que reconfigure el sistema entre dos comprobaciones. Los errores pueden incluir falsos negativos, incluso en fotos aparentemente normales. Ningún modelo garantiza ocultar todos los documentos. Usa siempre una sesión privada.
-
-**Las copias** se escriben solo tras la simulación y la confirmación. Se conserva el contenido completo. También se conserva cualquier contenido peligroso que ya trajera un archivo. Estas comprobaciones no desinfectan archivos. PenguinFrameSorter no incluye un antivirus. No se conceden permisos de ejecución ni se propagan capacidades o atributos de confianza del escritorio. Las copias privadas permanecen sin cifrar en una rama separada. No las abras con programas que suban datos o ejecuten referencias externas.
-
-## Búsqueda visual directa
-
-**Buscar con IA** abre una sesión separada sin base de datos en disco. La ruta debe validarse como origen y usa el mismo lector de solo lectura y las mismas exclusiones del análisis. La sesión solicita al servidor de modelos un canal privado para el codificador de texto. El hijo de texto recibe la consulta sin acceso a los medios. Los decodificadores reciben descriptores de solo lectura sin la consulta. El motor visual no llama a OCR ni a identificación facial para esta operación. Las representaciones temporales proceden directamente de los píxeles y el índice solo reside en RAM. La búsqueda se bloquea si no se puede descartar el intercambio a disco. La hibernación sigue siendo externa.
-
-Todos los resultados directos están protegidos. La ventana recibe índices opacos y el tipo de archivo. Revelar una muestra necesita una petición explícita y un permiso correspondiente a la página actual. El recorrido vuelve a comprobar identidad y exclusiones antes de entregar píxeles. Al cambiar una exclusión, terminar la búsqueda o cambiar el origen se descartan el índice y las autorizaciones anteriores. No se registra el historial. No se ofrece exportación en este modo. Consulta [BUSCAR.md](BUSCAR.md) para conocer los límites y la diferencia entre coincidencias cercanas y débiles.
-
-## Si no arranca
-
-El lanzador se niega a funcionar con privilegios elevados. Coloca la carpeta entera en un disco local privado, con el lanzador ejecutable y directorios de montaje internos intactos, en un sistema ext4, XFS, Btrfs, F2FS o tmpfs que permita ejecutar. La ruta debe carecer de signos `:`, `;` y `$`, saltos de línea y retornos de carro. Si no se puede mostrar un aviso gráfico, estos son los posibles códigos de salida iniciales.
-
-| Código | Motivo |
+| Código de salida | Motivo |
 |---|---|
-| 100 | Privilegios elevados o falta de una protección inicial |
-| 101 | No fue posible cerrar descriptores o preparar la salida nula |
-| 102–103 | Ruta, permisos, propietario o sistema de archivos del programa no admitido |
-| 104–105 | Fallo al limpiar el entorno o al cotejar el núcleo |
-| 106 | No se pudo iniciar el segundo ejecutable interno |
-| 107 | La interfaz terminó de forma inesperada. Se cerraron los procesos auxiliares sin volcar datos del error |
-| 108 | El ejecutable interno rechazó la entrada, la ruta o el estado de las protecciones. Abre únicamente el lanzador principal |
-| 109 | No se pudo cargar la biblioteca de Python comprobada o su punto de entrada |
+| 100 | Privilegios de administrador o falta una protección inicial |
+| 101 a 103 | Carpeta, permisos o sistema de archivos del programa no admitidos |
+| 104 a 105 | El programa no coincide con su inventario |
+| 106 a 109 | No pudo arrancar un componente interno |
 
-También puede impedir el arranque una sesión Wayland sin Xwayland, una pantalla remota, una autoridad X11 no accesible, una glibc incompatible o una política que prohíba los espacios de nombres. Usa una instalación mantenida y una sesión local de confianza. Si una protección no funciona, detente. Nunca actives la aplicación con sudo, desactives la seguridad global ni ejecutes componentes internos como solución.
+## English
 
-## Límites externos
+**In short.** The app has no Internet access, opens your photos read-only and only sees the folder you choose. If a protection is missing, it refuses to open.
 
-La protección termina donde empieza el control del anfitrión. X11 comparte confianza entre clientes y el servidor puede observar las imágenes. Xwayland, el compositor, gestores de archivos, copias de seguridad, indexadores, registros de auditoría, hibernación, intercambio, cachés del sistema, controladores y firmware tienen políticas propias. La aplicación no cambia esos servicios. Una unidad de bloques que el núcleo presenta como local puede estar respaldada por infraestructura remota. Usa solo discos locales conocidos, fuera de toda sincronización. No montes el programa ni los datos sobre transportes remotos, aunque el sistema les asigne nombres locales.
+There is no independent audit and no guarantee that it is free of bugs. Always keep a backup.
 
-Al cerrar normalmente, los procesos y sus montajes privados terminan. Los historiales de terminal, descargas, el archivo comprimido y su extracción pertenecen al entorno que hayas utilizado. La opción voluntaria del menú queda en `~/.local/share/applications/org.pfsorter.Organizador.desktop` hasta retirarla explícitamente. Ninguna comprobación de laboratorio sustituye una revisión independiente del código, los artefactos, el sistema y los medios que se vayan a utilizar.
+### Requested permissions
+
+| Flatpak permission | Purpose |
+|---|---|
+| `x11` | Show the window |
+| `~/.penguinFrameSorter`, created if missing | Save progress |
+| Folder chosen in the desktop window | Read your photos or write the copies |
+
+It asks for no network, graphics card, camera, microphone or home folder access. Your desktop remembers chosen folders. `flatpak document-list` shows them and `flatpak document-unexport` revokes them.
+
+### Isolation
+
+Each task runs in its own process with the least access it needs.
+
+| Process | Can read | Can write |
+|---|---|---|
+| Window | Its own code and the display | Nothing |
+| Folder picker | Only talks to the desktop | Nothing |
+| Reader | The chosen folder, minus exclusions | Nothing |
+| Image and video decoders | One file, already open | Nothing |
+| AI and text reading | Pixels and models | Nothing |
+| Catalog | Results | `~/.penguinFrameSorter` |
+| Copies | The original, already open | New files in the destination |
+
+- **Flatpak** separates the app from the system and removes the network.
+- **Landlock** restricts the folders of each process from the kernel.
+- **seccomp** blocks network, device, file modification and process control calls that are not needed.
+- **Integrity.** The launcher checks every program file and model before use.
+
+### Your originals
+
+- Opened read-only, without changing access times. The app has no function to delete, move or modify them.
+- It does not follow symbolic links, network folders or disks mounted inside the chosen folder.
+- Excluded folders are neither opened nor counted.
+- If something changes the folder during the work, it stops.
+
+### Copies
+
+Each copy is created under a temporary name, read back, compared byte by byte and by SHA-256 with its original, and only then renamed. Files are never overwritten. **Copies are not encrypted** and keep their metadata, including location when present.
+
+### What is stored
+
+Progress lives in `~/.penguinFrameSorter`, readable only by your user. It holds paths, dates, topics and the numbers the AI uses to describe each photo. It stores no photos, thumbnails, recognized text or searches. Appearance preferences use a separate file.
+
+A **password** encrypts paths, names, fingerprints and results (libsodium Argon2id and SecretBox). Counts, sizes and topic numbers stay visible. A lost password cannot be recovered.
+
+**Documents and delicate content** are filed in their topic like everything else. The AI flags them so you decide whether to include them in the copies, and **Hide sensitive content** covers them on screen. That flag can be wrong.
+
+### Boundaries
+
+- Other programs in your X11 session could see the window. This is a limitation of X11.
+- It does not protect against an administrator, a compromised kernel or a failing disk.
+- The graphics card is not used, since granting access would weaken the isolation. See [CONTINUAR.md](../CONTINUAR.md#why-it-does-not-use-the-graphics-card).
+
+### Verify the package
+
+Compare the checksum with the one in `terceros/flatpak-2.0.sha256`. A checksum detects changes but does not identify an author. You can also [build it yourself](RECONSTRUIR.md#english).

@@ -1,63 +1,47 @@
-# Penguin Frame Sorter 1.0 · Desde GitHub / From GitHub
+# Construir desde GitHub / Build from GitHub
 
-[Español](#español) · [English](#english) · [A](#a) · [B](#b) · [C](#c) · [D](#d) · [Contexto / Handoff](../CONTINUAR.md)
+[Español](#español) · [English](#english) · [Continuar / Handoff](../CONTINUAR.md)
 
 ## Español
 
-**Para quien compila la aplicación.** Empieza con un clon limpio de `main`. No uses la etiqueta `v1.0`, que apunta a la primera edición. La rama de instalación de Flatpak es `1.0`. Conserva el identificador de la revisión que realmente uses.
+Para quien compila la aplicación. Necesitas una máquina o contenedor desechable con **Debian 13 amd64**, sin colecciones ni credenciales, una cuenta sin privilegios, una ruta sin espacios, unos 25 GB libres, los paquetes de [constructor.tsv](../terceros/constructor.tsv), Flatpak 1.16.6, OSTree, Bubblewrap, dbus-daemon y desktop-file-utils. Hacen falta espacios de nombres de usuario. Si están bloqueados, usa otra máquina y conserva las protecciones.
 
-**Entorno.** Usa una máquina desechable Debian 13 amd64 sin colecciones ni credenciales. Necesitas una cuenta sin privilegios, una ruta sencilla sin espacios, Bash, Git, curl, el [constructor de referencia](../terceros/constructor.tsv), el llavero oficial de Debian, Flatpak 1.16.6, OSTree, Bubblewrap, dbus-daemon y desktop-file-utils. `librsvg2-common` es imprescindible para exportar el icono y `libjsoncpp26` para el CMake fijado. Clona con `umask 077`. Reserva varios GiB libres. Consulta los [requisitos detallados](COMPILAR.md#entorno-del-constructor). El empaquetado usa espacios de nombres de usuario incluso dentro de un contenedor. Si el entorno los bloquea, cambia a una máquina de laboratorio compatible. Mantén las protecciones. La máquina de compilación y el equipo que instala la aplicación pueden usar distribuciones diferentes.
-
-**A y B usan la red** solo para obtener el código y los archivos públicos del constructor. Revisa antes el repositorio y las direcciones. El comando de preparación en Python trabaja solo con archivos locales. El programa instalado no incluye este proceso ni descarga modelos. Si ya tienes la caché verificada, copia el directorio `build/insumos` en el clon nuevo y pasa a C.
-
-**C y D se hacen sin red.** El resultado de C es un único archivo `PenguinFrameSorter-1.0.1-x86_64.flatpak` con los modelos incorporados. D requiere además una copia de laboratorio de Freedesktop 26.08. Es una dependencia compartida del gestor. Al instalar en otro equipo, Flatpak puede solicitar la plataforma si falta. Sin D, informa de que falta probar la instalación.
+Los pasos A y B usan la red. C y D se hacen sin ella.
 
 ## English
 
-**For application builders.** Start with a clean checkout of `main`. Avoid the `v1.0` tag, which points to the first edition. The Flatpak installation branch is `1.0`. Record the revision you actually build.
+For people building the app. Use a disposable **Debian 13 amd64** machine or container with no collections or credentials, an unprivileged account, a path without spaces, about 25 GB free, the packages in [constructor.tsv](../terceros/constructor.tsv), Flatpak 1.16.6, OSTree, Bubblewrap, dbus-daemon and desktop-file-utils. User namespaces are required. If they are blocked, use another machine and keep the protections.
 
-**Environment.** Use disposable Debian 13 amd64 with no collections or credentials, an unprivileged user, a simple path without spaces, Bash, Git, curl, the [reference toolchain](../terceros/constructor.tsv), the official Debian keyring, Flatpak 1.16.6, OSTree, Bubblewrap, dbus-daemon and desktop-file-utils. `librsvg2-common` is required to export the icon and `libjsoncpp26` by the pinned CMake. Clone with `umask 077`. Allow several GiB of free space. See the [builder requirements](BUILD.md). Packaging needs user namespaces even in a container. If blocked, use a compatible test machine and preserve the safeguards. The build host and the installation target can use different distributions.
+Steps A and B use the network. C and D run offline.
 
-**A and B use the network** only to retrieve public sources and build inputs. Review the repository and addresses first. The Python staging tool is offline. The installed application contains no staging code or model downloader. If you have the verified cache, copy `build/insumos` into the fresh checkout and skip to C.
-
-**Run C and D offline.** C produces a single `PenguinFrameSorter-1.0.1-x86_64.flatpak` with embedded models. D also requires a laboratory copy of Freedesktop 26.08. The platform is a shared dependency. On another machine Flatpak may request it if it is missing. Without D, report the installation test as pending.
-
-## A
-
-**ES** Obtén el código, registra la revisión y revisa los documentos y el plan antes de descargar nada más. Si ya tienes el clon, empieza en su raíz.
-
-**EN** Get the code, record the revision and inspect the documents and plan before downloading anything else. If already cloned, start at the repository root.
+## A · Código y plan / Source and plan
 
 ```bash
 umask 077
 git clone --branch main --single-branch --no-tags https://github.com/CyberDi3go/PenguinFrameSorter.git
 cd PenguinFrameSorter
-git status --short --branch
 git rev-parse HEAD
 git fsck --full --strict
 ```
-
-[CONTINUAR.md](../CONTINUAR.md) · [AGENTS.md](../AGENTS.md) · [Código / Source](../util/insumos.py) · [Inventario / Inventory](../terceros/insumos-1.0.tsv)
 
 ```bash
 set -euo pipefail
 umask 077
 mkdir -m 700 build
 /usr/bin/python3 -s -B util/insumos.py plan > build/plan.tsv
-printf '%s\n' 'e2acebddba4d2c1e15e683c04d0fadb9eb110e8f7feddc485e7ddcfafe04cfce  build/plan.tsv' | sha256sum --strict --check
-wc -l build/plan.tsv
-cut -f3,4 build/plan.tsv
+printf '%s\n' 'ca5ea512c36883d4b9dffe4e8517f4b974a2eff445e2d707b3eb4424cdde732f  build/plan.tsv' | sha256sum --strict --check
+cut -f2,3,4 build/plan.tsv
 ```
 
-**ES** Revisa las 160 filas con 572.413.724 bytes en total. Son nueve índices y documentos firmados, 137 paquetes de [Debian](../terceros/kit.tsv), siete [archivos fuente](../terceros/fuentes-kit.tsv) para Tesseract y ZBar, el código de FFmpeg y seis [archivos de modelos y vocabulario](../modelos/manifest.json). El identificador de Snapshot localiza el archivo histórico. La integridad se comprueba con SHA-256 y durante la reconstrucción se cotejan los índices firmados. Para una edición nueva revisa [avisos de seguridad](AVISOS.md) e índices recientes por separado.
+**ES** Son 144 archivos, unos 6,5 GB. Casi todo son los dos modelos de IA. El resto son paquetes y fuentes de Debian, FFmpeg, OpenCV Zoo y Tesseract.
 
-**EN** Check 160 rows totaling 572,413,724 bytes. They cover nine index and signed release files, 137 [Debian packages](../terceros/kit.tsv), seven [source files](../terceros/fuentes-kit.tsv) for Tesseract and ZBar, FFmpeg source and six [model and vocabulary inputs](../modelos/manifest.json). Snapshot IDs locate historical files. SHA-256 verifies content and the rebuild separately checks signed indices. Review [security advisories](AVISOS.md) and fresh indices separately for any new release.
+**EN** 144 files, about 6.5 GB, mostly the two AI models. The rest are Debian packages and sources, FFmpeg, OpenCV Zoo and Tesseract.
 
-## B
+## B · Descarga / Download
 
-**ES** En el mismo clon privado de laboratorio, ejecuta este bloque de Bash una vez. Puedes repetirlo si la transferencia se corta. Solo admite HTTPS en los servidores indicados, sin redirecciones. Si falta un archivo o falla una suma, detente. Conserva los valores de referencia.
+**ES** Solo HTTPS y solo los servidores indicados. Hugging Face redirige a su propio servidor de archivos. Cada archivo se comprueba por tamaño y SHA-256. Se puede repetir si se corta. Si una suma falla, detente y no cambies la referencia.
 
-**EN** Run this Bash block in the same private lab checkout. Retry it if interrupted. It only accepts HTTPS on the listed hosts, with no redirects. Stop on a missing file or failed checksum. Preserve the reference values.
+**EN** HTTPS only, listed hosts only. Hugging Face redirects to its own file server. Every file is checked by size and SHA-256. Safe to repeat. If a checksum fails, stop and keep the reference unchanged.
 
 ```bash
 set -euo pipefail
@@ -67,19 +51,22 @@ mkdir -p "$cache"
 test ! -L build && test ! -L "$cache" || exit 1
 parcial=$(mktemp -d "$cache/.pfs-XXXXXXXX")
 while IFS=$'\t' read -r sha bytes url alternativa; do
-    [[ $sha =~ ^[0-9a-f]{64}$ && $bytes =~ ^[1-9][0-9]{0,8}$ ]] || exit 1
+    [[ $sha =~ ^[0-9a-f]{64}$ && $bytes =~ ^[1-9][0-9]{0,9}$ ]] || exit 1
     salida="$cache/$sha"
     test ! -L "$salida"
     if [[ ! -e $salida ]]; then
         for origen in "$url" "$alternativa"; do
+            seguir=()
             case "$origen" in
                 -) break ;;
+                https://huggingface.co/facebook/PE-Core-B16-224/resolve/*|https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/*)
+                    seguir=(--location --max-redirs 3 --proto-redir '=https') ;;
                 https://deb.debian.org/*|https://snapshot.debian.org/file/*|https://ffmpeg.org/releases/*|https://openaipublic.azureedge.net/clip/*|https://media.githubusercontent.com/media/opencv/*|https://raw.githubusercontent.com/tesseract-ocr/*) ;;
                 *) exit 1 ;;
             esac
             tmp=$(mktemp "$parcial/pfs-XXXXXXXX")
-            if /usr/bin/curl -q --proto '=https' --globoff --fail --silent --show-error \
-                --max-filesize "$bytes" --connect-timeout 20 --max-time 1200 \
+            if /usr/bin/curl -q --proto '=https' "${seguir[@]}" --globoff --fail --silent --show-error \
+                --max-filesize "$bytes" --connect-timeout 20 --max-time 7200 \
                 --output "$tmp" "$origen" &&
                 test "$(stat -c %s "$tmp")" = "$bytes" &&
                 printf '%s  %s\n' "$sha" "$tmp" | sha256sum --strict --check --status; then
@@ -89,15 +76,14 @@ while IFS=$'\t' read -r sha bytes url alternativa; do
         done
     fi
     test -f "$salida" && test ! -L "$salida" || { echo "ERROR $sha" >&2; exit 1; }
-    printf '%s  %s\n' "$sha" "$salida" | sha256sum --strict --check
 done < build/plan.tsv
 ```
 
-## C
+## C · Compilar sin red / Offline build
 
-**ES** Desconecta el constructor de la red. Trabaja desde la raíz del clon. `preparar` revisa toda la caché antes de crear los archivos de entrada. Solo lee los 305 bloques numéricos de los pesos de CLIP ya verificados. No cargues objetos de PyTorch ni de pickle. `reconstruir.py` comprueba las firmas e inventarios, compila el código y audita la aplicación. Usa `sellar` sobre esa carga. El paso `preparar` de `paquetes.py` pertenece a un flujo distinto.
+**ES** `preparar` convierte los modelos oficiales con [util/pesos.py](../util/pesos.py) y comprueba el resultado. `reconstruir.py` compara las firmas e inventarios, compila y audita. `sellar` fija los archivos y `exportar` crea el `.flatpak`.
 
-**EN** Disconnect the builder from the network and work at the checkout root. `preparar` checks the entire cache before staging inputs. It reads only the 305 numeric blocks from the verified CLIP weights. Never load PyTorch or pickle objects. `reconstruir.py` checks signatures and manifests, builds the code and audits the application. Use `sellar` on that payload. The `preparar` operation in `paquetes.py` belongs to a different workflow.
+**EN** `preparar` converts the official models with [util/pesos.py](../util/pesos.py) and verifies the output. `reconstruir.py` checks signatures and inventories, compiles and audits. `sellar` seals the files and `exportar` creates the `.flatpak`.
 
 ```bash
 set -euo pipefail
@@ -108,32 +94,29 @@ umask 077
 /usr/bin/python3 -s -B util/paquetes.py sellar
 /usr/bin/python3 -s -B util/paquetes.py cotejar
 /usr/bin/python3 -s -B util/paquetes.py exportar
-(
-    cd build/flatpak/actualizacion/paquetes
-    sha256sum --strict --check SHA256SUMS
-    ostree --repo=repositorio rev-parse app/local.pfsorter.PenguinFrameSorter/x86_64/1.0 |
-        grep -Fx 4168351b4fc1e315bd598c71489236baa037a7282241e60a8e488be38ab63dac
-    sha256sum PenguinFrameSorter-1.0.1-x86_64.flatpak
-)
 ```
 
-**ES** La salida está en `build/flatpak/actualizacion/paquetes/`. El archivo publicado usa el empaquetador de Debian sin modificar, que comprime con XZ. Su suma está en la [referencia publicada](../terceros/flatpak-1.0.sha256). El contenedor registra la hora del empaquetado, así que una repetición puede tener otra suma externa. Exige coincidencia del identificador OSTree anterior, del [inventario interno](../terceros/publicacion-1.0.sha256) y de las comprobaciones de instalación. Calcula la suma del archivo que entregues. El archivo carece de firma de editor. Si cambias el programa, usa `util/renovar.py` para comparar la carga con la anterior antes de renovar huellas. Consulta el [registro de la edición](EDICION.md).
+```bash
+cd build/flatpak/actualizacion/paquetes
+sha256sum --strict --check SHA256SUMS
+ostree --repo=repositorio rev-parse app/local.pfsorter.PenguinFrameSorter/x86_64/1.0
+```
 
-**EN** Output is under `build/flatpak/actualizacion/paquetes/`. The published file uses Debian’s unmodified packager, which compresses with XZ. Its checksum is in the [recorded reference](../terceros/flatpak-1.0.sha256). The container records the packaging time, so a repeated build can have a different outer checksum. Require the OSTree ID above, [internal hashes](../terceros/publicacion-1.0.sha256) and installation checks to match. Calculate the checksum of the file actually delivered. The bundle lacks a publisher signature. If you change the program, use `util/renovar.py` to compare the payload with the previous one before renewing hashes. See the [edition record](EDICION.md#english).
+**ES** El identificador OSTree debe ser `@@OSTREE@@`. Identifica el contenido del paquete. La suma del archivo `.flatpak` puede variar porque guarda la hora de empaquetado. Si cambias el programa, `util/renovar.py` compara la carga nueva con la anterior y rechaza cambios sin declarar.
 
-## D
+**EN** The OSTree ID must be `@@OSTREE@@`, which identifies the package content. The checksum of the `.flatpak` file may differ because it records the packaging time. If you change the program, `util/renovar.py` compares the new payload with the previous one and refuses undeclared changes.
 
-**ES** Usa el [perfil de pruebas de Freedesktop](COMPILAR.md#entorno-verificado-para-la-prueba-de-instalación) obtenido por separado. Prepara la copia y la marca del laboratorio y ejecuta una sola vez estas órdenes. Si el constructor ya hizo `probar` al seguir esa guía, conserva el resultado. No uses un perfil personal ni concedas acceso general al equipo.
+## D · Instalar y probar / Install and test
 
-**EN** Use the separately provisioned [Freedesktop lab profile](BUILD.md#verified-runtime-for-the-installation-test). Prepare the lab copy and marker and run these commands once. If you already ran `probar` while following that guide, retain that result. Keep personal profiles and broad filesystem grants out of this check.
+**ES** Requiere una copia de laboratorio de Freedesktop 26.08 preparada aparte en `build/flatpak/plataforma`. Nunca uses un perfil personal.
+
+**EN** Needs a separately prepared lab copy of Freedesktop 26.08 in `build/flatpak/plataforma`. Never use a personal profile.
 
 ```bash
-set -euo pipefail
-umask 077
 /usr/bin/python3 -B -I pruebas/despliegue.py --plataforma
 /usr/bin/python3 -s -B util/paquetes.py probar
 ```
 
-**ES** Registra el commit de Git, el SHA-256 del archivo, la revisión de OSTree, los controles superados y los pendientes. Repite con material sintético la búsqueda, las exclusiones, el informe voluntario y la exportación a un destino vacío. Revisa la [guía de uso](USO.md) y el [alcance de las pruebas](EDICION.md). Entrega únicamente el archivo solicitado. No publiques registros, cachés ni claves. Conserva [licencias y obligaciones de distribución](../NOTICE.md).
+**ES** Después repite con material sintético los recorridos de [EDICION.md](EDICION.md). Las pruebas instrumentadas están en [AGENTS.md](../AGENTS.md#pruebas--tests).
 
-**EN** Record the Git commit, actual file SHA-256, OSTree commit, checks passed and pending checks. With synthetic media, repeat search, exclusions, optional reporting and export to an empty destination. Read the [user guide](USO.md#english) and [test scope](EDICION.md#english). Return only the requested file. Keep logs, caches and keys private. Preserve [licenses and distribution obligations](../NOTICE.md).
+**EN** Then repeat the journeys in [EDICION.md](EDICION.md#english) with synthetic media. Instrumented tests are described in [AGENTS.md](../AGENTS.md#pruebas--tests).

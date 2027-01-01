@@ -1,4 +1,0 @@
-Rostros sintéticos · coincidencia directa, cadena rechazada, empate ambiguo y dos caras en la misma foto.
-Decisión manual respetada, descarte respetado y referencia privada omitida.
-Similares · huellas iguales con temas distantes separadas, cercanía doble admitida, deriva rechazada.
-AGRUPACIONES_OK

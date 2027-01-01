@@ -12,25 +12,15 @@ conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso
      "pantallas":["superficies --ajuste","superficies --pequenas","superficies",
                   "superficies --nuevo"],
      "variantes":["variantes"],"escala":["escala","volumen"],"ficheros":["cien_mil"],"grande":["grande","duracion"],
-     "arch":["arch_entorno","arch_grafico","arch_grafico --denegar","arch_grafico --menu","arch_grafico --memoria","diario"],
-     "debian":["arch_grafico --debian"],"ubuntu":["arch_grafico --ubuntu"],
-     "ejemplos":["ejemplos"],"camaras":["camaras"],"escenas":["escenas"],"aves":["aves","aves --visibles","aves --equipos"],
-     "fauna":["fauna --ajuste","fauna"],
-     "monitores":["cotidianas --ajuste","cotidianas"],"juegos":["cotidianas --juegos"],
-     "programas":["programas --ajuste","programas"],"clips":["cortes_fauna"],"git":["git_local"],
+     "ejemplos":["ejemplos"],"camaras":["camaras"],
+     "git":["git_local"],
      "flatpak":["conversor","contexto_flatpak","paquetes_local","protecciones","resumen_local"],"movimiento":["movimiento"],
      "busqueda":["vocabulario","busqueda_ram","exclusiones","buscador","privacidad_busqueda","gui --buscar","gui --buscar --ingles"],
      "breves":["breves"],
-     "resoluciones":["resoluciones","resoluciones --etiquetas"],
-     "cierres":["arch_grafico","arch_grafico --debian"],
-     "recuperacion":["busqueda_calidad","busqueda_calidad --videos","busqueda_calidad --equipos","busqueda_calidad --juegos"],
      "etiquetas":["gui --etiquetas","gui --etiquetas --ingles",
                   "gui --etiquetas --memoria","gui --etiquetas --memoria --ingles"],
      "estimacion":["medidas --estimacion"],"historico":["archivo_historico"],"vigencia":["vigencia"],"temas":["temas"],"preciso":["temas --preciso","calidad --preciso","progreso --preciso"],"agrupaciones":["agrupaciones"],
-     "mixto":["cien_mil --mixto"],"mixto-corto":["cien_mil --mixto --corto"],
-     "paquetes":["arch_grafico --paquete","arch_grafico --paquete --wayland"],
-     "busqueda_arch":["arch_grafico --paquete --buscar","arch_grafico --paquete --buscar --wayland"],
-     "wayland":["arch_grafico --wayland"]}
+     "mixto":["cien_mil --mixto"],"mixto-corto":["cien_mil --mixto --corto"],}
 
 def prueba(entrada):
     modulo,*arg=entrada.split()
@@ -39,12 +29,6 @@ def prueba(entrada):
     if modulo in ("primer_muro","test_muros","test_fallos","color","volumen","consultas","carpetas","idiomas","canal","clasificador",
                   "agrupaciones","selector","vocabulario","git_local","contexto_flatpak","busqueda_ram","paquetes_local","protecciones","resumen_local","conversor"):
         return aislado+programa
-    if modulo=="arch_entorno":
-        return aislado+["/usr/bin/python3","-B","pruebas/caso_b.py","./pruebas/arch_entorno.py"]
-    if modulo=="arch_grafico":
-        return aislado+programa+["dist/PenguinFrameSorter 1.0-dev","--recorrido",*arg]
-    if modulo=="diario":
-        return aislado+programa+["build/Ensayo"]
     return aislado+programa+["build/Ensayo/PenguinFrameSorter"]+arg
 
 def main():

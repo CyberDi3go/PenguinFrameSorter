@@ -399,7 +399,7 @@ class ResultadosIA(QWidget):
         self.ampliar.setEnabled(False)
         self.buscar.setEnabled(False)
         self.pausa.setEnabled(False)
-        self.vacio.setText(tr("Preparando CLIP y el lector de solo lectura…"))
+        self.vacio.setText(tr("Preparando la búsqueda…"))
 
     def escribir(self):
         self.pendiente=True

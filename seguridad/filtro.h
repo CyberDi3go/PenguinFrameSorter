@@ -68,8 +68,8 @@ static int inicial(void) {
         BLOQUEA(setns), BLOQUEA(swapon), BLOQUEA(swapoff),
         BLOQUEA(quotactl), BLOQUEA(quotactl_fd),
         /* Ninguna orden de modificación de ficheros, volúmenes o terminal.
-         * Se necesitan consultas inocuas, control del descriptor y la familia
-         * DRM del trabajador gráfico. Solo ese recinto recibe un nodo render. */
+         * Solo consultas inocuas y control del descriptor. Ninguna orden de
+         * dispositivos, tampoco las de la tarjeta gráfica. */
         SI(__NR_ioctl,1,0), RET(SECCOMP_RET_ALLOW), CARGA(ARG(1)),
         SI(TCGETS,0,1), RET(SECCOMP_RET_ALLOW),
         SI(TIOCGWINSZ,0,1), RET(SECCOMP_RET_ALLOW),
@@ -77,9 +77,7 @@ static int inicial(void) {
         SI(FIONREAD,0,1), RET(SECCOMP_RET_ALLOW),
         SI(FIOCLEX,0,1), RET(SECCOMP_RET_ALLOW),
         SI(FIONCLEX,0,1), RET(SECCOMP_RET_ALLOW),
-        BPF_STMT(BPF_ALU|BPF_AND|BPF_K,0xff00),
-        SI('d'<<8,1,0), FALLO,
-        RET(SECCOMP_RET_ALLOW)
+        FALLO
     };
     return sin_volcados() || ACTIVAR(f);
 }

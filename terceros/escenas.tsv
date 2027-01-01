@@ -1,5 +1,0 @@
-Paquete fuente	Versión	Rama	Archivo	Bytes	SHA-256	URL oficial
-pytorch-vision	0.21.0-3	trixie	pytorch-vision_0.21.0-3.debian.tar.xz	4596	a68199d927cdeee5fb385906b1a777a821bd618b8fd001755e509027195d601e	https://deb.debian.org/debian/pool/main/p/pytorch-vision/pytorch-vision_0.21.0-3.debian.tar.xz
-pytorch-vision	0.21.0-3	trixie	pytorch-vision_0.21.0.orig.tar.gz	13149842	0a4a967bbb7f9810f792cd0289a07fb98c8fb5d1303fae8b63e3a6b05d720058	https://deb.debian.org/debian/pool/main/p/pytorch-vision/pytorch-vision_0.21.0.orig.tar.gz
-skimage	0.25.2-2	trixie	skimage_0.25.2-2.debian.tar.xz	31348	f9f1b533b1705e733c19073e3cb9bb64e2e9e339723a75ec1a4565f25a90b4d9	https://deb.debian.org/debian/pool/main/s/skimage/skimage_0.25.2-2.debian.tar.xz
-skimage	0.25.2-2	trixie	skimage_0.25.2.orig.tar.gz	22687453	ca7cf6861179dc60f56fdd4e7f1df88ce44984472529f66d3ff472b7e75e67a1	https://deb.debian.org/debian/pool/main/s/skimage/skimage_0.25.2.orig.tar.gz

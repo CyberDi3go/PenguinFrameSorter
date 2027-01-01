@@ -83,19 +83,6 @@ int enlazar_ro(int fd, const char *p, int especial) {
     return 0;
 }
 
-/* Exclusivo de la preparación de la GPU. Los dos árboles nacen vacíos en el
- * espacio privado de montaje y se descartan con su último proceso. */
-int temporal_gpu(const char *destino,int sellar) {
-    unsigned long f=MS_NOSUID|MS_NOEXEC|MS_NODEV;
-    if(sellar) {
-        struct statvfs v;
-        if(mount(NULL,destino,NULL,MS_REMOUNT|MS_RDONLY|f,"size=256k,nr_inodes=96") ||
-           statvfs(destino,&v) || !(v.f_flag&ST_RDONLY)) return -1;
-        return 0;
-    }
-    return mount("tmpfs",destino,"tmpfs",f,"size=256k,nr_inodes=96,mode=0700");
-}
-
 int solo_lectura(void) {
 #define RIESGO (O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND|(__O_TMPFILE & ~O_DIRECTORY))
 #define APERTURA(n,i) SI(__NR_##n,0,3), CARGA(ARG(i)), \

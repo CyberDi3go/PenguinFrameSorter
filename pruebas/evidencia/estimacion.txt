@@ -1,8 +1,0 @@
-96 fotos JPG y 96 MOV independientes. Un elemento excluido. Perfil Equilibrado con dos procesos.
-estimar_muestra OK
-estimar_resto OK
-Por fase. Fotos, vídeos, fotogramas, reusados, s lectura, s visual, s total, s acumulados foto y vídeo.
-muestra 48 48 336 0 2.025 1545.85 1645.948 483.791 2582.677
-resto 48 48 336 96 1.636 1169.194 1189.718 381.992 1933.955
-Pronóstico s foto, vídeo, suma y duración visual observada 243.89 1301.96 1545.85 1169.194
-ESTIMACION_OK · 192 contenidos, dos aperturas, árbol íntegro, exclusión sin sucesos y destino vacío.

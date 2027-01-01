@@ -1,3 +1,0 @@
-Simulación invalidada ante un auxiliar nuevo y ante una modificación de igual tamaño y mtime.
-Dos rechazos sin crear salidas. Tras reanalizar, 2/2 medios y 1/1 auxiliar idénticos.
-Carpeta excluida sin sucesos. Archivo de destino preexistente intacto. VIGENCIA_OK

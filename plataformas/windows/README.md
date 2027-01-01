@@ -24,7 +24,7 @@ A string check cannot establish physical backing or rule out reparse points. Win
 
 ## Compilación cruzada / Cross-build
 
-Usa un constructor Debian 13 desechable y el material firmado descrito en [COMPILAR.md](../../manual/COMPILAR.md). Los seis paquetes de pruebas adicionales están fijados en [windows.tsv](../../terceros/windows.tsv). Aporta los archivos de los repositorios oficiales de Debian como `build/windows/<sha256>.deb`. Usa una extracción nueva. Los comandos no instalan nada ni consultan la red. El segundo compila dos veces, coteja los resultados y descarta los PE temporales.
+Usa un constructor Debian 13 desechable y el material firmado descrito en [RECONSTRUIR.md](../../manual/RECONSTRUIR.md). Los seis paquetes de pruebas adicionales están fijados en [windows.tsv](../../terceros/windows.tsv). Aporta los archivos de los repositorios oficiales de Debian como `build/windows/<sha256>.deb`. Usa una extracción nueva. Los comandos no instalan nada ni consultan la red. El segundo compila dos veces, coteja los resultados y descarta los PE temporales.
 
 In a disposable Debian 13 builder, provide the signed indexes described in the build guide and the six official archives listed in `terceros/windows.tsv` under `build/windows/<sha256>.deb`. Start from a clean directory. The following tools neither install software nor download anything. The second runs the Linux fixture, builds the PE twice, checks its headers and imports, and discards the temporary Windows files.
 

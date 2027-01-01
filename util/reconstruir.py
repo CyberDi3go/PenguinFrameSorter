@@ -49,7 +49,7 @@ def principal():
     if any(c in str(base) for c in " :$#;'\t\n\"&\x60|"):
         raise SystemExit("El directorio de compilación necesita una ruta sencilla. El portable admite espacios.")
     if not (datos/"debs").is_dir():
-        raise SystemExit("Faltan los archivos de construcción. Consulta COMPILAR.md")
+        raise SystemExit("Faltan los archivos de construcción. Consulta manual/RECONSTRUIR.md")
     if (datos/"extraido").exists():
         raise SystemExit("Se necesita una extracción nueva de los fuentes")
     os.umask(0o077)
@@ -66,7 +66,7 @@ def principal():
     variante=["--laboratorio"] if a.laboratorio else ["--flatpak"]
     python("portable.py",*variante,a.destino.resolve())
     if not a.laboratorio:
-        python("auditar.py",*variante,a.destino.resolve())
+        python("auditar.py",a.destino.resolve())
 
 entorno=dict(PATH="/usr/bin:/bin",HOME="/inexistente",LC_ALL="C",LANG="C",TZ="UTC",
           SOURCE_DATE_EPOCH="1796060900",OMP_NUM_THREADS="1",OPENBLAS_NUM_THREADS="1",PYTHONHASHSEED="0")

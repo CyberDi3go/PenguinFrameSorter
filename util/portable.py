@@ -120,7 +120,7 @@ for p in (BASE/"licencias").glob("*.txt"):
     copiar(p,out/"licencias"/p.name)
 copiar(BASE/"COPYING",out/"licencias/PenguinFrameSorter.txt")
 copiar(BASE/"build/ffmpeg-8.1.4/COPYING.LGPLv2.1",out/"licencias/FFmpeg.txt")
-for nombre,contenido in manuales(BASE,flatpak=a.flatpak):
+for nombre,contenido in manuales(BASE):
     escribir(out/nombre,contenido)
 entrada=core/"bin/pfsorter-core"
 sp.run(["gcc","-O2","-std=gnu17","-fPIE","-pie","-fstack-protector-strong",

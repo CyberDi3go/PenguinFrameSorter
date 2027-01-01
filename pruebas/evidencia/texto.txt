@@ -1,9 +1,0 @@
-K · 4 centinelas legibles en el control en memoria.
-K exito frases reconocidas 4 hallazgos persistentes 0 archivos inspeccionados 12 escrituras SQLite observadas 434 marcadores neutros True
-K erroneo frases reconocidas 4 hallazgos persistentes 0 archivos inspeccionados 12 escrituras SQLite observadas 430 marcadores neutros True
-K fallo frases reconocidas 4 hallazgos persistentes 0 archivos inspeccionados 6 escrituras SQLite observadas 265 marcadores neutros True
-K cancelar frases reconocidas 2 hallazgos persistentes 0 archivos inspeccionados 6 escrituras SQLite observadas 255 marcadores neutros True
-K matar frases reconocidas 1 hallazgos persistentes 0 archivos inspeccionados 6 escrituras SQLite observadas 245 marcadores neutros True
-K reinicio frases reconocidas 3 hallazgos persistentes 0 archivos inspeccionados 12 escrituras SQLite observadas 417 marcadores neutros True
-K apagado frases reconocidas 0 hallazgos persistentes 0 archivos inspeccionados 6 escrituras SQLite observadas 265 marcadores neutros True
-K · 0 coincidencias. El ensayo del diario se ejecuta por separado con diario.py.

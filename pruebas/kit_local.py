@@ -35,8 +35,8 @@ def run():
             otro.write_text("Material fuera de la lista\n")
             (base/"pruebas/evidencia/personal.txt").write_text("Sin autorización\n")
             (base/"modelos/ejemplo.onnx").write_bytes(b"synthetic")
-            (base/"terceros/control.sig").write_bytes(bytes(range(128)))
-            validos=["manual/codigo.lista","manual/evidencias.lista","terceros/control.sig","util/ffmpeg.sh"]
+            validos=["manual/codigo.lista","manual/evidencias.lista","terceros/control.tsv","util/ffmpeg.sh"]
+            (base/"terceros/control.tsv").write_text("Control\n")
             codigo.write_text("\n".join(validos)+"\n")
             assert set(p.relative_to(base).as_posix() for p in kit.archivos())==set(validos)|{
                 "pruebas/evidencia/ensayo.txt"}
@@ -44,19 +44,19 @@ def run():
             with redirect_stdout(StringIO()):
                 kit.crear(salida,False,True)
             ficheros=[p for p in salida.rglob("*") if p.is_file()]
-            assert len(ficheros)==5 and all(not p.stat().st_mode&0o111 for p in ficheros)
+            assert len(ficheros)==6 and all(not p.stat().st_mode&0o111 for p in ficheros)
             sumas=(salida/"SHA256SUMS").read_text().splitlines()
-            assert len(sumas)==4
+            assert len(sumas)==5
             for fila in sumas:
                 h,n=fila.split("  ",1)
-                assert n in (set(validos)-{"terceros/control.sig"})|{"pruebas/evidencia/ensayo.txt"}
+                assert n in set(validos)|{"pruebas/evidencia/ensayo.txt"}
                 assert hashlib.sha256((salida/n).read_bytes()).hexdigest()==h
             f=(base/"util/resumen.py")
             f.symlink_to(otro)
             os.link(otro,base/"util/segunda.py")
             casos=["../personal.txt","/tmp/privado.txt","manual/../personal.txt","build/temporal.txt",
                    ".env","pruebas/evidencia/personal.txt","modelos/ejemplo.onnx","manual/foto.heic",
-                   *kit.GRAFICOS,"assets/extra.svg",
+                   *kit.GRAFICOS,*kit.BINARIOS,"assets/extra.svg","assets/extra.webp","terceros/control.sig",
                    "util/resumen.py","util/segunda.py","util/inexistente.py","manual",
                    "util/ffmpeg.sh\nutil/ffmpeg.sh","util/ffmpeg.sh\nmanual/codigo.lista",""]
             for intento in casos:
@@ -86,7 +86,7 @@ def run():
                 else:
                     raise AssertionError("La revisión debe limitarse a texto")
             assert otro.read_text()=="Material fuera de la lista\n"
-    print("KIT_LOCAL_OK ·",len(casos)+7,"rechazos. Cuatro textos autorizados y sus sumas, ninguno ejecutable.")
+    print("KIT_LOCAL_OK ·",len(casos)+7,"rechazos. Cinco textos autorizados y sus sumas, ninguno ejecutable.")
 
 
 if __name__=="__main__":

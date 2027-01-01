@@ -7,7 +7,7 @@ from urllib.parse import quote
 BASE=Path(__file__).resolve().parents[1]
 TERCEROS=BASE/"terceros"
 PORTABLE=TERCEROS/"portable"
-REFERENCIA=TERCEROS/"inventario.spdx.json"
+REFERENCIA=TERCEROS/"flatpak-2.0.spdx.json"
 ENTRADAS,RELACIONES=129,131
 
 def filas(p):
@@ -27,7 +27,7 @@ def paquete(id_,nombre,version,fichero,h,origen,licencia="NOASSERTION",nota=""):
         p["comment"]=nota
     return p
 
-def generar(flatpak=False):
+def generar():
     ps=[]
     rel=[]
     def relacion(a,clase,b,detalle=None):
@@ -39,10 +39,10 @@ def generar(flatpak=False):
         ps.append(p)
         if tipo:
             relacion("SPDXRef-PenguinFrameSorter",tipo,p["SPDXID"],detalle)
-    pines="publicacion-2.0.sha256" if flatpak else "publicacion.sha256"
+    pines="publicacion-2.0.sha256"
     sello={n:h for h,n in (s.split("  ",1) for s in
            (TERCEROS/pines).read_text().splitlines())}
-    agregar(paquete("PenguinFrameSorter","PenguinFrameSorter","2.0" if flatpak else "1.0-dev","PenguinFrameSorter",sello["PenguinFrameSorter"],"NONE","GPL-3.0-or-later",
+    agregar(paquete("PenguinFrameSorter","PenguinFrameSorter","2.0","PenguinFrameSorter",sello["PenguinFrameSorter"],"NONE","GPL-3.0-or-later",
            "Suma del lanzador estático. SHA-256 del inventario de su núcleo "+sello["componentes.sha256"]+
            ". La licencia indicada corresponde al código propio. Véanse los avisos de cada componente."),None)
     relacion("SPDXRef-DOCUMENT","DESCRIBES","SPDXRef-PenguinFrameSorter")
@@ -112,27 +112,21 @@ def generar(flatpak=False):
             raise ValueError("Enlace interno incorrecto")
     namespace=uuid.uuid5(uuid.NAMESPACE_OID,hashlib.sha256(json.dumps([ps,rel],sort_keys=True).encode()).hexdigest())
     d={"spdxVersion":"SPDX-2.3","SPDXID":"SPDXRef-DOCUMENT","dataLicense":"CC0-1.0",
-       "name":"PenguinFrameSorter-1.0-dev-arch-x86_64","documentNamespace":namespace.urn,
-       "creationInfo":{"created":"2026-12-30T09:00:00Z","creators":["Tool: PenguinFrameSorter-inventario-1.0-dev"]},
-       "comment":"Inventario de procedencia a nivel de paquete. Los archivos .deb son referencias, no instaladores de la aplicación. Los listados de archivos, fuentes y avisos se suministran por separado.",
+       "name":"PenguinFrameSorter-2.0-flatpak-x86_64","documentNamespace":namespace.urn,
+       "creationInfo":{"created":"2027-01-01T12:00:00Z","creators":["Tool: PenguinFrameSorter-inventario-2.0"]},
+       "comment":"Inventario de procedencia a nivel de paquete. Los archivos .deb son referencias, no instaladores de la aplicación. Los listados de archivos, fuentes y avisos se suministran por separado. Plataforma externa requerida y no incluida: org.freedesktop.Platform/x86_64/26.08.",
        "packages":ps,"relationships":rel}
-    if flatpak:
-        d.update(name="PenguinFrameSorter-2.0-flatpak-x86_64",
-                 creationInfo={"created":"2027-01-01T12:00:00Z","creators":["Tool: PenguinFrameSorter-inventario-2.0"]})
-        d["comment"]+=" Plataforma externa requerida y no incluida: org.freedesktop.Platform/x86_64/26.08."
     return (json.dumps(d,ensure_ascii=False,indent=2,sort_keys=True)+"\n").encode("utf-8")
 
 def main():
     a=argparse.ArgumentParser()
     a.add_argument("--generar",action="store_true",help="Emite el JSON en la salida estándar sin escribir archivos.")
-    a.add_argument("--flatpak",action="store_true",help="Flatpak 2.0. Sin esta opción se coteja la referencia portable histórica.")
     op=a.parse_args()
-    b=generar(op.flatpak)
-    referencia=TERCEROS/"flatpak-2.0.spdx.json" if op.flatpak else REFERENCIA
+    b=generar()
     if op.generar:
         sys.stdout.buffer.write(b)
     else:
-        if b!=referencia.read_bytes():
+        if b!=REFERENCIA.read_bytes():
             raise SystemExit("El inventario difiere de los datos de referencia.")
         print("Inventario de procedencia reproducido.",ENTRADAS,"entradas con SHA-256 y",RELACIONES,"relaciones, incluido el documento.")
         print("Cotejo local de contenido y enlaces. Sin consultas de red ni evaluación de vulnerabilidades.")

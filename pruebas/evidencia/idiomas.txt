@@ -1,3 +1,0 @@
-762 traducciones sin claves duplicadas. Plantillas y argumentos equivalentes.
-614 textos literales y 132 mensajes dinámicos comprobados.
-0 claves ausentes en las listas comprobadas. La revisión de estilo y contexto es independiente.

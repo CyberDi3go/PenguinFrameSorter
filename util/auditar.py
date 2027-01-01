@@ -48,7 +48,7 @@ def elf(p):
     for ruta in re.findall(r"\((?:RPATH|RUNPATH)\)[^\n]*?\[(.*?)\]",r):
         exige(ruta in ("$ORIGIN","$ORIGIN/../lib"),"Ruta de carga inesperada "+ruta)
     return r
-def verificar(p,flatpak=False):
+def verificar(p):
     exige(p.is_dir() and not p.is_symlink() and p.stat().st_mode&0o22==0,"Carpeta inválida")
     p=p.resolve(strict=True)
     core=p/"nucleo"
@@ -61,7 +61,7 @@ def verificar(p,flatpak=False):
     for f in referencias:
         exige(not f.is_symlink() and f.is_file() and f.stat().st_nlink==1,f.name)
     observado="".join(sha(f)+"  "+f.name+"\n" for f in referencias)
-    registro="publicacion-2.0.sha256" if flatpak else "publicacion.sha256"
+    registro="publicacion-2.0.sha256"
     exige((base/"terceros"/registro).read_text()==observado,
           "El lanzador o el inventario no corresponden a esta publicación")
     vacios=indice(p/"SHA256SUMS",p,p/"SHA256SUMS")
@@ -80,21 +80,16 @@ def verificar(p,flatpak=False):
     print("Inventario general fijado en el kit · 6 directorios vacíos, 2 permisos de ejecución del propietario")
     def modulos(d):
         return {f.name:sha(f) for f in d.glob("*.py")}
-    guias=dict(manuales(base,flatpak=flatpak))
+    guias=dict(manuales(base))
     exige(set(guias)=={f.name for f in p.glob("*.md")},"Lista de guías inesperada")
     for nombre,texto in guias.items():
         exige((p/nombre).read_bytes()==texto.encode("utf-8"),"Guía distinta "+nombre)
     print("Guías locales cotejadas con el kit",len(guias))
     fuentes=modulos(base/"pfsorter")
-    if flatpak:
-        fuentes["recinto.py"]=sha(base/"plataformas/flatpak/recinto.py")
-        exige(b"/.flatpak-info" in a.read_bytes() and
-              b"pf_restringir" in (lib/"barrera.so").read_bytes(),
-              "Se esperaba el aislamiento adicional de Flatpak")
-    else:
-        exige(b"/.flatpak-info" not in a.read_bytes() and
-              b"pf_restringir" not in (lib/"barrera.so").read_bytes(),
-              "Se esperaba la variante de escritorio")
+    fuentes["recinto.py"]=sha(base/"plataformas/flatpak/recinto.py")
+    exige(b"/.flatpak-info" in a.read_bytes() and
+          b"pf_restringir" in (lib/"barrera.so").read_bytes(),
+          "Se esperaba el aislamiento adicional de Flatpak")
     exige(modulos(core/"app")==fuentes,"El código Python difiere del kit")
     print("Sello y lanzador coinciden con el kit. Módulos Python idénticos",len(fuentes))
     exige(a.is_file() and os.access(a,os.X_OK),"Permiso de arranque")
@@ -147,6 +142,5 @@ def verificar(p,flatpak=False):
 if __name__=="__main__":
     opciones=argparse.ArgumentParser()
     opciones.add_argument("directorio",type=Path)
-    opciones.add_argument("--flatpak",action="store_true",help="Revisa files/bin antes de exportar con Flatpak.")
     argumentos=opciones.parse_args()
-    verificar(argumentos.directorio,argumentos.flatpak)
+    verificar(argumentos.directorio)

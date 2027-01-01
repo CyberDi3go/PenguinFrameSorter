@@ -8,8 +8,6 @@ from procedencia import sha,base,datos
 # Reviewed static SVG only. Recheck markup and paths before updating a digest.
 GRAFICOS={
     "assets/PenguinFrameSorter.svg":"6588f7f70f6f430b6da83671cfae6955b57ed86c88b359c25b78ae0c60b499d3",
-    "assets/workflow.en.svg":"1c9ae10be36b3449a4f34f1368470e41401a673d2d0a8f2cc6bd6a8488ebc364",
-    "assets/workflow.es.svg":"87bb57aaf20a46339076ef48a9b56887accc54765e0e1e726feffaf05a3645e3",
 }
 for _linea in (base/"terceros/papirus.sha256").read_text(encoding="ascii").splitlines():
     _huella,_ruta=_linea.split("  ")
@@ -24,6 +22,17 @@ TEMAS={
     "pfsorter/temas-rapido.f16":("c4ad456975c22e85315d92d6d9d08da8c4601563bb9fcb09ef0e03bb9b6da714",),
 }
 
+# Capturas de los README, hechas con los dibujos de pruebas/arte.py.
+CAPTURAS={
+    "assets/animales.en.webp":("8105ea5794f8e400d4aebac72adec215aa004dc9c6814cd8db0fc2732da12a85",),
+    "assets/animales.es.webp":("b403c85dca983f46b49f5ae9d1ac488fc568dabc8106c2800dbf5cdd0c0fa9a1",),
+    "assets/carpetas.en.webp":("6f8095e2a05ad350b623d6cfeae8d436f2fc45106f6a43060edda3bb84c209bd",),
+    "assets/carpetas.es.webp":("2b6ede3742f14281aa10b1a5bb05a2f35436d5300b8bd8011d63222ff48cca13",),
+    "assets/claro.en.webp":("97571ad3c761da36fdedf628768e343f05cdad293827114dfffd909bab80a32c",),
+    "assets/claro.es.webp":("be22ba8e279044675eacbcb181b934ebbce43390a151998a6c84c0a4e5d6bcc4",),
+}
+BINARIOS={**TEMAS,**CAPTURAS}
+
 def copiar(p,d,h=None):
     if p.is_symlink() or not p.is_file():
         raise ValueError(p)
@@ -32,7 +41,7 @@ def copiar(p,d,h=None):
         shutil.copyfileobj(f,salida,1<<20)
     if sha(d)!=(h or sha(p)):
         raise ValueError("No verificado "+p.name)
-    d.chmod(0o700 if p.name in ("ffmpeg.sh","arch_entorno.py") else 0o600)
+    d.chmod(0o700 if p.name=="ffmpeg.sh" else 0o600)
 def entradas(nombre):
     for s in (base/"terceros"/nombre).read_text().splitlines()[1:]:
         yield s.split("\t")
@@ -61,9 +70,9 @@ def permitidas():
                 s="pruebas/evidencia/"+s
             elif s not in (".gitignore",".gitattributes","AGENTS.md","CONTINUAR.md","COPYING","Makefile",
                             "NOTICE.md","README.md","README.en.md","SECURITY.md",*GRAFICOS,
-                            "modelos/manifest.json",*TEMAS) and not re.fullmatch(
+                            "modelos/manifest.json",*BINARIOS) and not re.fullmatch(
                     r"(?:pfsorter|seguridad|util|licencias|manual|pruebas|plataformas/(?:windows|flatpak)|terceros(?:/(?:portable|laboratorio|historico))?)/"
-                    r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*\.(?:py|sh|c|h|map|comp|txt|conf|md|tsv|lista|sha256|json|sig|asc)",s):
+                    r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*\.(?:py|sh|c|h|map|comp|txt|conf|md|tsv|lista|sha256|json|asc)",s):
                 raise ValueError("Ruta de código inesperada")
             yield s
 
@@ -74,13 +83,13 @@ def archivos():
             raise ValueError("Solo se admiten archivos ordinarios independientes del proyecto "+s)
         if s.endswith(".svg") and sha(p)!=GRAFICOS.get(s):
             raise ValueError("Hay que revisar de nuevo el gráfico antes de incluirlo")
-        if s in TEMAS and sha(p)!=TEMAS[s][0]:
-            raise ValueError("Hay que revisar de nuevo la capa de temas antes de incluirla")
+        if s in BINARIOS and sha(p)!=BINARIOS[s][0]:
+            raise ValueError("Hay que revisar de nuevo la capa de temas o la captura antes de incluirla")
         yield p
 
 def codigo(d,revision=False):
     for p in archivos():
-        if revision and p.suffix==".sig":
+        if revision and p.suffix in (".f16",".webp"):
             continue
         copiar(p,d/p.relative_to(base))
     (d/"pruebas/campo").mkdir(exist_ok=True)

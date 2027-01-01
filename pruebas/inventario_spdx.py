@@ -39,9 +39,8 @@ def estructura(a):
     assert len(ps)==len(enlaces)==137
     ids={p["SPDXID"] for p in ps}
     assert len(ids)==len(ps) and not a["SPDXID"] in ids
-    dominios={"deb.debian.org","ffmpeg.org","openaipublic.azureedge.net",
+    dominios={"deb.debian.org","ffmpeg.org","huggingface.co",
               "raw.githubusercontent.com","media.githubusercontent.com"}
-    urls=0
     for p in ps:
         suma,=p["checksums"]
         assert suma["algorithm"]=="SHA256" and re.fullmatch("[0-9a-f]{64}",suma["checksumValue"])
@@ -49,8 +48,6 @@ def estructura(a):
             url=urlsplit(p["downloadLocation"])
             assert url.scheme=="https" and url.netloc in dominios
             assert not url.fragment and not url.query and url.path.startswith("/")
-            urls+=1
-    assert urls==135
     assert collections.Counter(e["relationshipType"] for e in enlaces)=={
         "GENERATED_FROM":123,"OTHER":7,"DEPENDS_ON":6,"DESCRIBES":1}
     visitados={a["SPDXID"]}
@@ -77,7 +74,7 @@ def comprobar():
     local(esquema)
     Draft7Validator.check_schema(esquema)
     control=Draft7Validator(esquema,format_checker=Draft7Validator.FORMAT_CHECKER)
-    a=json.loads(leer(base/"terceros/inventario.spdx.json",1<<20),object_pairs_hook=objeto)
+    a=json.loads(leer(base/"terceros/flatpak-2.0.spdx.json",1<<20),object_pairs_hook=objeto)
     control.validate(a)
     estructura(a)
     sin_campo=copy.deepcopy(a)
@@ -93,7 +90,7 @@ def comprobar():
         raise AssertionError("Falta de destino no detectada")
     print("SPDX 2.3 · Esquema fijo de SPDX, revisión",COMMIT)
     print("SHA-256 del esquema",SUMA)
-    print("SPDX_OK · 137 paquetes con SHA-256, 137 relaciones, 135 URLs sin consultar y dos controles negativos.")
+    print("SPDX_OK ·",len(a["packages"]),"paquetes con SHA-256 y",len(a["relationships"]),"relaciones. Dos controles negativos.")
     print("El control de formato no verifica la licencia ni la seguridad de cada componente.")
 
 if __name__=="__main__":

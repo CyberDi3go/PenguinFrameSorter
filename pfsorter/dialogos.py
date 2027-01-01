@@ -11,8 +11,7 @@ class Rendimiento(QDialog):
         t=res["rendimiento"]
         e=res.get("copia_anterior",{})
         tasa=t["bytes"]/max(.01,t["lectura"])
-        texto=(tr("Muestra · ") if t["muestra"] else tr("Selección completa · "))+tr(t["perfil"])+"  ·  "+(
-               tr("GPU AMD") if t["motor"]=="VULKAN" else "CPU")+tr("  ·  Procesos simultáneos ≤ {0}",t['procesos'])
+        texto=(tr("Muestra · ") if t["muestra"] else tr("Selección completa · "))+tr(t["perfil"])+tr("  ·  Procesos simultáneos ≤ {0}",t['procesos'])
         def renglon(a,b):
             return fila(etiqueta(a),1,etiqueta(b,"h3"))
         aux=[]

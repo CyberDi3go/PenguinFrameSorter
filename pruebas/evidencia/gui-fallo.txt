@@ -1,2 +1,0 @@
-estado 107
-Cierre anómalo de la interfaz detectado sin catálogo, exportación ni cambios en el origen.

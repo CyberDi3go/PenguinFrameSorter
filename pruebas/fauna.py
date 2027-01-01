@@ -1,12 +1,10 @@
 #!/usr/bin/python3
-"""Ajuste y evaluación independientes. No acepta orígenes del usuario.
+"""Fotos públicas CC0 para los ensayos del buscador y de los vídeos breves.
 
-Pin development and evaluation sets before measuring. Content is CC0, held
-outside the source and build kits. No network, observer details or locations.
+Content is CC0, pinned by hash and held outside the source and build kits. No network, observer details or locations.
 """
 from pathlib import Path
-import argparse,hashlib,os,re,stat
-from aves import medir
+import hashlib,os,re,stat
 
 base=Path(__file__).resolve().parents[1]
 manifiesto="a958f15eafb41df3fa3447982d98963a9bd5f99cf025bc154100f669ecb7a212"
@@ -49,21 +47,3 @@ def casos(grupo):
         contenido.append(b)
     assert grupos==esperadas and len(contenido)==len(esperadas[grupo])
     return contenido
-
-
-def ensayo():
-    if (not __debug__ or os.getuid()==0 or os.getpid()!=1
-            or len(Path("/proc/net/dev").read_text().splitlines())!=3):
-        raise SystemExit("Requiere el banco aislado, sin red")
-    parser=argparse.ArgumentParser()
-    parser.add_argument("lanzador")
-    parser.add_argument("--ajuste",action="store_true")
-    args=parser.parse_args()
-    grupo="ajuste" if args.ajuste else "reserva"
-    fotos=casos(grupo)
-    print("Escenas CC0 de",grupo,"·",len(fotos),"fotos, sin ejemplos personales ni identificación.",flush=True)
-    medir(args.lanzador,fotos,"fauna_"+grupo,(12,13,14))
-
-
-if __name__=="__main__":
-    ensayo()

@@ -1,4 +1,0 @@
-Ocho cierres Qt en pantalla aislada sin medios. Dos por escenario.
-Cierre ordinario, petición pendiente, salida del bucle y error final detectado.
-Un único fin por sesión. Sin devolución tardía de la petición pendiente.
-CIERRE_QT_OK

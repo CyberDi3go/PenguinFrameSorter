@@ -1,2 +1,0 @@
-Inventario de procedencia reproducido. 137 entradas con SHA-256 y 137 relaciones, incluido el documento.
-Cotejo local de contenido y enlaces. Sin consultas de red ni evaluación de vulnerabilidades.

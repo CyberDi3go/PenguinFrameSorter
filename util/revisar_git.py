@@ -11,10 +11,10 @@ import hashlib
 import os
 import re
 import subprocess
-from kit import base, permitidas, GRAFICOS, TEMAS
+from kit import base, permitidas, GRAFICOS, BINARIOS
 
-# Only the eight detached Arch package signatures may be binary. Changing this
-# anchor requires first authenticating the new signatures and their signers.
+# Eight detached Arch package signatures exist only in earlier commits. Their
+# exact bytes are listed in terceros/historico and anchored here.
 SELLO="4b33fd6f554c6c0c0bf1cec5029f061d756ca0de562acfab3ef08b3001669804"
 EJECUTABLES={"pruebas/arch_entorno.py","util/ffmpeg.sh","util/portable.py"}
 ENTORNO=dict(PATH="/usr/bin:/bin",LC_ALL="C",HOME="/inexistente",GIT_CONFIG_NOSYSTEM="1",
@@ -44,25 +44,23 @@ def revisar_texto(b):
 def firmas():
     huellas={}
     sello=hashlib.sha256()
-    for k in sorted(permitidas()):
-        if k.endswith(".sig"):
-            p=base/k
-            if p.resolve()!=p or not p.is_file() or p.stat().st_size>8192:
-                raise ValueError("Firma inesperada")
-            huellas[k]=hashlib.sha256(p.read_bytes()).digest()
-            sello.update(k.encode("ascii")+b"\0"+huellas[k])
+    for fila in (base/"terceros/historico/firmas-arch.sha256").read_text("ascii").splitlines():
+        h,k=fila.split("  ")
+        huellas[k]=bytes.fromhex(h)
+        sello.update(k.encode("ascii")+b"\0"+huellas[k])
     if len(huellas)!=8 or sello.hexdigest()!=SELLO:
-        raise ValueError("Revisar las firmas de los paquetes")
+        raise ValueError("Revisar las firmas históricas de los paquetes")
     return huellas
 
 
-# Names used before the definitive 1.0. They may only appear in earlier
-# commits, never at the tip. Their contents get the same text review.
 # Dibujos sustituidos que siguen en el historial. Solo se admiten esos bytes.
 ANTERIORES={"assets/PenguinFrameSorter.svg":("3371fdf985566f3ae807e524deb9726d2a597547bfd3a801092d4a5ca20be89c",
-                                            "67eba0c7c77d62628a371c53043ebfeeb0178f2773b4d5e18c4cc0149a2bd36f")}
-RETIRADOS=frozenset("terceros/"+n for n in ("flatpak-1.0.1.sha256","flatpak-1.0.1.spdx.json",
-                                         "insumos-1.0.1.tsv","publicacion-1.0.1.sha256"))
+                                            "67eba0c7c77d62628a371c53043ebfeeb0178f2773b4d5e18c4cc0149a2bd36f"),
+            "assets/workflow.en.svg":("1c9ae10be36b3449a4f34f1368470e41401a673d2d0a8f2cc6bd6a8488ebc364",),
+            "assets/workflow.es.svg":("87bb57aaf20a46339076ef48a9b56887accc54765e0e1e726feffaf05a3645e3",)}
+# Archivos que existieron y ya no están en la versión actual. Solo se admiten en
+# commits anteriores y su contenido pasa la misma revisión.
+RETIRADOS=frozenset((base/"terceros/historico/retirados.lista").read_text("ascii").splitlines())
 
 
 def revisar(repo,estricto=False):
@@ -108,9 +106,9 @@ def revisar(repo,estricto=False):
                 if k in sellos:
                     if hashlib.sha256(datos).digest()!=sellos[k]:
                         raise ValueError("Firma histórica no reconocida")
-                elif k in TEMAS:
-                    if hashlib.sha256(datos).hexdigest() not in TEMAS[k]:
-                        raise ValueError("Capa de temas no reconocida")
+                elif k in BINARIOS:
+                    if hashlib.sha256(datos).hexdigest() not in BINARIOS[k]:
+                        raise ValueError("Capa de temas o captura no reconocida")
                 else:
                     revisar_texto(datos)
                     if k.endswith(".svg") and hashlib.sha256(datos).hexdigest() not in (GRAFICOS.get(k),*ANTERIORES.get(k,())):

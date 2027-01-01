@@ -460,7 +460,7 @@ class Galeria(QWidget):
         QTimer.singleShot(0,self.redimensionar)
     def redimensionar(self,*_):
         # Qt reserva el ancho de la barra de desplazamiento al repartir las columnas.
-        w=max(100,self.lista.maximumViewportSize().width()-self.lista.style().pixelMetric(QStyle.PM_ScrollBarExtent)-2)
+        w=max(100,self.lista.maximumViewportSize().width()-self.lista.style().pixelMetric(QStyle.PM_ScrollBarExtent,None,self.lista.verticalScrollBar())-2)
         lado=int(w/max(1,w//self.tam.value()))
         self.lista.setGridSize(QSize(lado,int(lado*.76)+(40 if self.vista_actual in CON_NOMBRE else 0)))
         QTimer.singleShot(60,self.siguiente_mini)

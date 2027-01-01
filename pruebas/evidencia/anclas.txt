@@ -1,3 +1,0 @@
-ANCLAS_OK · 256 vectores de 512 valores, dos preparaciones coincidentes byte a byte.
-Se verificó que 238 vectores siguen idénticos y solo cambian 18 descripciones de aves.
-SHA-256 d79a86890ea70bfa802f56c854990d60a5143cd1585fcc7277def24521b00600

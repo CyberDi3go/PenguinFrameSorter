@@ -1,2 +1,0 @@
-COTEJO_FLATPAK_OK
-PAQUETES_LOCAL_OK · 18 rechazos, entorno privado y cero instalaciones reales.
