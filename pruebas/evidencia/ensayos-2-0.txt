@@ -1,0 +1,100 @@
+Penguin Frame Sorter 2.0 · Ensayos del 1 de enero de 2027
+Última línea de cada ensayo, sin retocar. Solo imágenes sintéticas o públicas.
+«final» se ejecutó con el código del paquete publicado. «previo», ese mismo día con un código anterior
+que después cambió en otras partes. / «final» ran on the published code, «previo» earlier the same day.
+
+NO PASA / FAILS
+calidad · AssertionError. El caso 13, un dibujo de comida, se clasifica como Dibujos y no muestra Comida entre
+los temas posibles. La prueba no se ha cambiado. / Case 13, a drawing of food, is filed under Drawings.
+
+PASAN / PASS · 90
+agrupaciones [previo] AGRUPACIONES_OK
+aislamiento [final] Intercambio simulado. 12 comprobaciones, bloqueo al cambiar antes de la primera foto y OCR desactivado con zram respaldada por disco.
+animaciones [previo] 23 instantes de vista cotejados con colores conocidos o diversidad del patrón AV1. Origen intacto.
+archivo_historico [previo] ARCHIVO_HISTORICO_OK
+breves [previo] BREVES_OK · Exclusión sin actividad, originales intactos, sin catálogo ni copias.
+buscador [final] BUSQUEDA_IA_OK · Datos de origen intactos. Sin catálogo en disco ni copias.
+busqueda_ram [final] BUSQUEDA_MIXTA_OK · 160000 fichas, 7 muestras por vídeo y presupuesto de 768 MiB.
+camaras [previo] Incluye pequeñas muestras de metadatos. No acredita revelado de RAW completos ni compatibilidad general.
+canal [final] CANAL_OK · entrada válida, descriptor no heredable y carga parcial en un par UNIX anónimo.
+carpetas [previo] CARPETAS_OK
+caso_b [previo] INDEPENDIENTE_OK
+catalogo [final] CATORCE_RECHAZOS_OK
+cien_mil [previo] ESCALA_FICHEROS_OK
+cien_mil --mixto --corto [previo] ESCALA_FICHEROS_OK
+clasificador [previo] MATRIZ_OK · preciso · 7 tablas inválidas y 2 vectores rechazados, 600 repartos coherentes
+codigos [previo] Detecciones 2 · Elementos protegidos 2 · Coincidencias en catálogo y salida 0
+color [previo] Giro visual de 90 grados confirmado con el orden de los extremos de la carta
+consultas [final] Cifrado, cambio de posición, umbral, protección sobrevenida e invalidación de perfil comprobados.
+contexto_flatpak [final] Red, IPC, buses, dispositivos, rutas, persistencia, entorno y secciones no reconocidas.
+contraste [previo] Sin mensajes, salida 0
+conversor [previo] CONVERSOR_OK · 4 archivos hostiles, 3 cabeceras dañadas y un archivo no oficial rechazados.
+cortes [previo] PLAN_OK ES · Sin heredar autorizaciones ni reanudar en otro idioma.
+demora [previo] Una imagen intacta y protegida, una pendiente, cero copias. Cierre limpio.
+detencion [previo] Tras excluir y reanudar, cero lecturas en la rama, cero medios visibles, origen intacto y ninguna copia.
+duracion [previo] Tres colores sintéticos repetidos. Prueba de duración y acceso temporal, sin medir exactitud semántica.
+ejemplos [previo] Ensayo de formatos sin evaluación semántica, sin afirmar compatibilidad con una cámara concreta.
+encargos [final] ENCARGOS_OK
+ensayo [previo] A/C · 7 cotejos íntegros, 0 sucesos en raíces y descendientes vigilados, 3 exportaciones de medios
+escala [previo] ESCALA_INTEGRIDAD_OK
+estatico [final] Comprobación de regresión limitada. No certifica el programa ni las bibliotecas.
+exclusiones [final] EXCLUSIONES_OK · Rutas por lotes, nombres próximos, altas parciales denegadas y diez cambios de identidad.
+git_local [previo] Firmas binarias autorizadas 8 · repositorio sintético sin remotos.
+grafica [final] GRAFICA_OK
+grande [previo] La longitud de los fotogramas es breve. Vídeo de varias horas · No ejecutada.
+gui [previo] GUI_INTEGRIDAD_OK
+gui --buscar [final] GUI_INTEGRIDAD_OK
+gui --buscar --ingles [final] GUI_INTEGRIDAD_OK
+gui --etiquetas [final] GUI_INTEGRIDAD_OK
+gui --etiquetas --ingles [previo] GUI_INTEGRIDAD_OK
+gui --etiquetas --memoria [previo] GUI_INTEGRIDAD_OK
+gui --etiquetas --memoria --ingles [previo] GUI_INTEGRIDAD_OK
+gui --fallo [final] Cierre anómalo de la interfaz detectado sin catálogo, exportación ni cambios en el origen.
+gui --ingles [final] GUI_INTEGRIDAD_OK
+gui --interrumpir [final] Cierre anómalo de la interfaz detectado sin catálogo, exportación ni cambios en el origen.
+gui --memoria [final] GUI_INTEGRIDAD_OK
+gui --memoria --ingles [final] GUI_INTEGRIDAD_OK
+gui --muestra [previo] GUI_INTEGRIDAD_OK
+gui --muestra --ingles [final] GUI_INTEGRIDAD_OK
+gui --sonda [final] GUI_INTEGRIDAD_OK
+gui --sonda --ingles [final] GUI_INTEGRIDAD_OK
+idiomas [final] 0 claves ausentes en las listas comprobadas. La revisión de estilo y contexto es independiente.
+kit_local [previo] KIT_LOCAL_OK · 58 rechazos. Cinco textos autorizados y sus sumas, ninguno ejecutable.
+matriz [previo] Incidencias conservadas. Originales sin cambios. No se abrió el documento de prueba.
+medidas [previo] El JSON dudoso no se abrió. Se copió el auxiliar de nombre completo. No se modificó la exportación anterior.
+medidas --estimacion [previo] ESTIMACION_OK · 192 contenidos, dos aperturas, árbol íntegro, exclusión sin sucesos y destino vacío.
+memoria [final] Más de 5.000 entradas · detenido durante el inventario antes de abrir medios. Cero entradas nuevas en el árbol.
+metadatos [previo] Solo se recortan permisos no seguros. Creación y ctime verificados como diferencias.
+movimiento [previo] 6/6 nombres, tamaños, bytes, SHA-256, atime y mtime ns. Orígenes intactos.
+mudanza [final] MUDANZA_OK
+multipagina [previo] MULTIPAGINA_OK · 2/2 copias privadas, bytes, SHA-256 y nombres. Exclusión sin actividad.
+ordenar [final] ORDENAR_OK
+ordenes [final] ORDENES_OK · 60 peticiones
+paquetes_local [previo] PAQUETES_LOCAL_OK · 18 rechazos, entorno privado y cero instalaciones reales.
+perfiles [previo] Conservados nombres en bytes, incluidos salto de línea, comillas y UTF-8 no válido. Sin modos ejecutables ni marca de confianza heredada.
+precarga [previo] Tres cierres con código 105 antes del intérprete.
+primer_muro [previo] OK
+privacidad_busqueda [final] BUSQUEDA_PRIVADA_OK · Cierre y cancelación. Sin cambios en los árboles vigilados.
+privados [final] Control funcional con textos grandes y dibujos. Precisión en documentos reales · No ejecutada.
+privados --ingles [previo] Control funcional con textos grandes y dibujos. Precisión en documentos reales · No ejecutada.
+progreso [final] PROGRESO_OK
+protecciones [final] PROTECCIONES_OK
+rafagas [previo] Tras proteger una toma, cero grupos de un solo elemento. Exclusión sin eventos. Origen intacto.
+repaso [final] REPASO_OK
+reserva [previo] ['sin datos de identidad', 283]
+resumen_local [previo] RESUMEN_LOCAL_OK
+rostros [final] Redes YuNet y SFace ejecutadas sobre dibujos. Sin recortes persistentes. Identidad de una persona real · No ejecutada.
+selector [final] SELECTOR_OK
+superficies [previo] SUPERFICIES_OK · 24/24 rutas y bytes de origen intactos. Sin medios personales.
+superficies --ajuste [previo] SUPERFICIES_OK · 24/24 rutas y bytes de origen intactos. Sin medios personales.
+superficies --nuevo [previo] SUPERFICIES_OK · 24/24 rutas y bytes de origen intactos. Sin medios personales.
+superficies --pequenas [previo] SUPERFICIES_OK · 24/24 rutas y bytes de origen intactos. Sin medios personales.
+tamanos [final] TAMANOS_OK · botones, atajos, listas, diálogos, idioma y muestras con la densidad real.
+temas [final] TEMAS_OK
+test_fallos [previo] OK
+test_muros [previo] OK
+texto [previo] K · 0 coincidencias. El ensayo del diario se ejecuta por separado con diario.py.
+variantes [previo] VARIANTES_OK · 64/64 fuentes intactas. Las variantes no son 64 escenas independientes.
+vigencia [previo] Carpeta excluida sin sucesos. Archivo de destino preexistente intacto. VIGENCIA_OK
+vocabulario [previo] Se comprueba el texto que recibe el modelo, sin medir la calidad de sus predicciones.
+volumen [previo] 31.154 s VOLUMEN_OK · máx RSS KiB 147704

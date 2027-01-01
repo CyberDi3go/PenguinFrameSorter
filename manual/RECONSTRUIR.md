@@ -102,9 +102,9 @@ sha256sum --strict --check SHA256SUMS
 ostree --repo=repositorio rev-parse app/local.pfsorter.PenguinFrameSorter/x86_64/1.0
 ```
 
-**ES** El identificador OSTree debe ser `@@OSTREE@@`. Identifica el contenido del paquete. La suma del archivo `.flatpak` puede variar porque guarda la hora de empaquetado. Si cambias el programa, `util/renovar.py` compara la carga nueva con la anterior y rechaza cambios sin declarar.
+**ES** El identificador OSTree debe ser `9435eb52caf6e39a892ab0762e6ff946badfb65a7a251cd27e5f7a676e14bf0b`. Identifica el contenido del paquete. La suma del archivo `.flatpak` puede variar porque guarda la hora de empaquetado. Si cambias el programa, `util/renovar.py` compara la carga nueva con la anterior y rechaza cambios sin declarar.
 
-**EN** The OSTree ID must be `@@OSTREE@@`, which identifies the package content. The checksum of the `.flatpak` file may differ because it records the packaging time. If you change the program, `util/renovar.py` compares the new payload with the previous one and refuses undeclared changes.
+**EN** The OSTree ID must be `9435eb52caf6e39a892ab0762e6ff946badfb65a7a251cd27e5f7a676e14bf0b`, which identifies the package content. The checksum of the `.flatpak` file may differ because it records the packaging time. If you change the program, `util/renovar.py` compares the new payload with the previous one and refuses undeclared changes.
 
 ## D · Instalar y probar / Install and test
 

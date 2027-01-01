@@ -6,7 +6,7 @@
 
 ### Qué es esta edición
 
-- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0` para que se actualice encima de las anteriores. Revisión OSTree `@@OSTREE@@`.
+- Aplicación `local.pfsorter.PenguinFrameSorter`, rama `1.0` para que se actualice encima de las anteriores. Revisión OSTree `9435eb52caf6e39a892ab0762e6ff946badfb65a7a251cd27e5f7a676e14bf0b`.
 - [Suma del archivo](../terceros/flatpak-2.0.sha256) · [Inventario SPDX](../terceros/flatpak-2.0.spdx.json) · [Huellas internas](../terceros/publicacion-2.0.sha256) · [Cómo reconstruirla](RECONSTRUIR.md).
 - Usa el procesador y, si hay una AMD compatible, la tarjeta gráfica. Permisos permanentes: `x11`, `dri` y `~/.penguinFrameSorter`.
 
@@ -58,7 +58,7 @@ La IA se equivoca a veces. No borres un original por lo que diga la aplicación 
 
 ### What this edition is
 
-- Application `local.pfsorter.PenguinFrameSorter`, branch `1.0` so it updates earlier versions in place. OSTree revision `@@OSTREE@@`.
+- Application `local.pfsorter.PenguinFrameSorter`, branch `1.0` so it updates earlier versions in place. OSTree revision `9435eb52caf6e39a892ab0762e6ff946badfb65a7a251cd27e5f7a676e14bf0b`.
 - [File checksum](../terceros/flatpak-2.0.sha256) · [SPDX inventory](../terceros/flatpak-2.0.spdx.json) · [Internal checksums](../terceros/publicacion-2.0.sha256) · [How to rebuild it](RECONSTRUIR.md#english).
 - It uses the processor and, with a compatible AMD card, the graphics card. Permanent permissions: `x11`, `dri` and `~/.penguinFrameSorter`.
 
