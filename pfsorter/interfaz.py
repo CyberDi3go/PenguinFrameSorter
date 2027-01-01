@@ -138,7 +138,8 @@ class Muestra(QAbstractButton):
             p.drawEllipse(punto)
             pintar(p,"hecho",punto.adjusted(3.5,3.5,-3.5,-3.5),QColor("#ffffff"))
 
-class Ventana(QMainWindow):
+class Ventana(Marco,QMainWindow):
+    CABECERA=57
     def __init__(self,sock,ajustes={}):
         super().__init__()
         self.setWindowTitle("Penguin Frame Sorter")
@@ -161,6 +162,7 @@ class Ventana(QMainWindow):
         self.timer.setInterval(460)
         self.timer.timeout.connect(self.consultar)
         self.pidiendo=False
+        self.enmarcar(Qt.Window)
         self.setMinimumSize(*MINIMO)
         self.resize(1340,855)
         self.construir()
@@ -221,7 +223,9 @@ class Ventana(QMainWindow):
         banda=QFrame()
         banda.setObjectName("banda")
         banda.setFixedHeight(56)
-        banda.setLayout(fila(self.volver,(titulos,3),(self.galeria.buscar,2),self.expo,self.bmenu,espacio=8))
+        banda.setLayout(fila(self.volver,(titulos,3),(self.galeria.buscar,2),self.expo,self.bmenu,
+            BotonVentana("minimizar",tr("Minimizar"),self.showMinimized),BotonVentana("maximizar",tr("Maximizar"),self.maximizar),
+            BotonVentana("cerrar",tr("Cerrar"),self.close),espacio=8))
         banda.layout().setContentsMargins(16,0,12,0)
         for w in (self.portada,self.alcance,self.galeria,self.proceso,self.entrada,self.visual):
             v=QWidget()
@@ -239,6 +243,7 @@ class Ventana(QMainWindow):
         w=QWidget()
         w.setObjectName("fondo")
         w.setLayout(fila(self.lateral,(derecha,1),espacio=0))
+        w.layout().setContentsMargins(1,1,1,1)
         self.setCentralWidget(w)
         self.menu_flotante.setParent(w)
         self.menu_flotante.hide()
@@ -313,6 +318,18 @@ class Ventana(QMainWindow):
                 obj is not self.menu_flotante and not self.menu_flotante.isAncestorOf(obj):
             self.cerrar_menu()
         return super().eventFilter(obj,ev)
+    def maximizar(self):
+        self.showNormal() if self.isMaximized() else self.showMaximized()
+    def mouseDoubleClickEvent(self,ev):
+        if ev.button()==Qt.LeftButton and self.mapFromGlobal(ev.globalPos()).y()<self.CABECERA:
+            self.maximizar()
+    def changeEvent(self,ev):
+        super().changeEvent(ev)
+        if ev.type()==QEvent.WindowStateChange and self.centralWidget():
+            for w in (self.centralWidget(),self.lateral):
+                w.setProperty("lleno",self.lleno())
+                w.style().unpolish(w)
+                w.style().polish(w)
     def resizeEvent(self,ev):
         super().resizeEvent(ev)
         if hasattr(self,"menu_flotante") and self.menu_flotante.isVisible():

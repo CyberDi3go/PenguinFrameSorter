@@ -490,6 +490,8 @@ INGLES = {
     "Rendimiento": "Performance",
     "Incidencias y omisiones": "Issues and skipped items",
     "Cerrar": "Close",
+    "Minimizar": "Minimize",
+    "Maximizar": "Maximize",
     "Verificado": "Verified",
     "Inactivo": "Disabled",
     "Temas, modelo rápido": "Topics, fast model",

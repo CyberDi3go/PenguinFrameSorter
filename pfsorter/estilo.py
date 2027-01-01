@@ -6,10 +6,10 @@ import ctypes as C
 from PyQt5.QtCore import (Qt,QSize,QPoint,QPointF,QRectF,QRect,QTimer,QEvent,QObject,
     QThread,pyqtSignal,pyqtSlot,QEventLoop,QItemSelectionModel)
 from PyQt5.QtGui import (QColor,QFont,QPalette,QIcon,QPainter,QPen,QBrush,QPainterPath,QLinearGradient,
-    QPixmap,QImage,QPolygonF,QKeySequence,QFontMetrics)
+    QPixmap,QImage,QPolygonF,QKeySequence,QFontMetrics,QRegion)
 from PyQt5.QtWidgets import (QApplication,QWidget,QLabel,QLineEdit,QPushButton,QToolButton,
     QVBoxLayout,QHBoxLayout,QGridLayout,QFormLayout,QFrame,QMainWindow,QScrollArea,
-    QDialog,QMessageBox,QAbstractItemView,QSlider,QSplitter,QStackedWidget,
+    QDialog as _Dialogo,QMessageBox,QAbstractItemView,QSlider,QSplitter,QStackedWidget,
     QComboBox as _Combo,QCheckBox as _Casilla,QSpinBox as _Entero,QDoubleSpinBox as _Decimal,
     QStyleOptionButton,QStyleOptionSpinBox,QStyleOptionViewItem,QTreeWidget,QTreeWidgetItem,
     QTableWidget,QTableWidgetItem,QGraphicsDropShadowEffect,QHeaderView,QListWidget,QListWidgetItem,
@@ -30,8 +30,9 @@ REVOCAR_VISTA=frozenset(("CAMBIO","EXCLUSION_CAMBIADA","CERRADO","PROTECCION",
 PAL="""
 * { font-family:"Inter","DejaVu Sans"; font-size:14px; color:@texto; outline:0; }
 QWidget { background:transparent; }
-QMainWindow, QWidget#fondo { background:@ventana; }
-QDialog { background:@dialogo; }
+QMainWindow, QDialog { background:transparent; }
+QWidget#fondo { background:@ventana; border:1px solid @borde; border-radius:14px; }
+QWidget#fondo[lleno="true"] { border-color:@ventana; border-radius:0; }
 QFrame, QLabel { border:0; }
 QLabel#h1 { font-size:27px; font-weight:800; }
 QLabel#h2 { font-size:19px; font-weight:bold; }
@@ -44,8 +45,8 @@ QLabel#ambar { color:@aviso; font-size:12px; }
 QLabel#ceja { color:@tenue; font-size:12px; font-weight:bold; }
 QLabel#numero { font-size:19px; font-weight:bold; }
 QLabel#cuidado { background:@banda_aviso; border-radius:9px; padding:9px 13px; font-size:12px; }
-QFrame#rail { background:@lateral; border-right:1px solid @borde; }
-QFrame#banda { background:@ventana; }
+QFrame#rail { background:@lateral; border-right:1px solid @borde; border-top-left-radius:13px; border-bottom-left-radius:13px; }
+QFrame#rail[lleno="true"] { border-radius:0; }
 QFrame#panel, QFrame#borde { background:@tarjeta; border:1px solid @borde; border-radius:12px; }
 QDialog QFrame#panel, QDialog QFrame#borde { background:@tarjeta_dialogo; }
 QFrame#menu, QFrame#flotante { background:@emergente; border:1px solid @borde; border-radius:15px; }
@@ -187,6 +188,130 @@ class QCheckBox(_Casilla):
             p.setPen(QPen(tinta("sobre_color" if self.isEnabled() else "inactivo"),2.2,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
             p.drawPolyline(QPolygonF([QPointF(x-4,y),QPointF(x-1,y+3),QPointF(x+5,y-4)]))
             p.end()
+
+class Asa(QWidget):
+    """Borde invisible para cambiar el tamaño de una ventana sin marco."""
+    def __init__(self,ventana,lados):
+        super().__init__(ventana)
+        self.lados=lados
+        derecha,abajo=bool(lados&Qt.RightEdge),bool(lados&Qt.BottomEdge)
+        izquierda,arriba=bool(lados&Qt.LeftEdge),bool(lados&Qt.TopEdge)
+        self.h,self.v=(1 if derecha else -1 if izquierda else 0),(1 if abajo else -1 if arriba else 0)
+        self.setCursor(Qt.SizeHorCursor if not self.v else Qt.SizeVerCursor if not self.h else
+                       Qt.SizeFDiagCursor if self.h==self.v else Qt.SizeBDiagCursor)
+    def colocar(self,w,h,n=5,esquina=12):
+        ancho,alto=(esquina if self.v else n) if self.h else w-2*esquina,(esquina if self.h else n) if self.v else h-2*esquina
+        self.setGeometry(0 if self.h<0 else w-ancho if self.h else esquina,0 if self.v<0 else h-alto if self.v else esquina,ancho,alto)
+        if self.h and self.v:
+            # Solo el filo de la esquina, para no tapar los botones.
+            dentro=QRect(0 if self.h>0 else n,0 if self.v>0 else n,ancho-n,alto-n)
+            self.setMask(QRegion(0,0,ancho,alto)-QRegion(dentro))
+    def mousePressEvent(self,ev):
+        if ev.button()==Qt.LeftButton:
+            self.window().windowHandle().startSystemResize(self.lados)
+
+class Marco:
+    """Una sola cabecera, como en las aplicaciones de GNOME.
+
+    The window has no title bar of its own manager. The desktop still moves,
+    resizes and tiles it, through the standard requests in Qt.
+    """
+    CABECERA=10000
+    def enmarcar(self,tipo):
+        self.setWindowFlags(tipo|Qt.FramelessWindowHint)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.agarre=None
+        self.asas=[Asa(self,Qt.Edges(k)) for k in (Qt.TopEdge,Qt.BottomEdge,Qt.LeftEdge,Qt.RightEdge,Qt.TopEdge|Qt.LeftEdge,
+                   Qt.TopEdge|Qt.RightEdge,Qt.BottomEdge|Qt.LeftEdge,Qt.BottomEdge|Qt.RightEdge)]
+    def lleno(self):
+        return bool(self.windowState()&(Qt.WindowMaximized|Qt.WindowFullScreen))
+    def resizeEvent(self,ev):
+        super().resizeEvent(ev)
+        libre=not self.lleno() and self.minimumSize()!=self.maximumSize()
+        for a in self.asas:
+            a.setVisible(libre)
+            a.colocar(self.width(),self.height())
+            a.raise_()
+    def mousePressEvent(self,ev):
+        self.agarre=ev.globalPos() if ev.button()==Qt.LeftButton and self.mapFromGlobal(ev.globalPos()).y()<self.CABECERA else None
+    def mouseMoveEvent(self,ev):
+        if self.agarre is not None and ev.buttons()&Qt.LeftButton and \
+                (ev.globalPos()-self.agarre).manhattanLength()>=QApplication.startDragDistance():
+            self.agarre=None
+            self.windowHandle().startSystemMove()
+    def mouseReleaseEvent(self,ev):
+        self.agarre=None
+
+class Velo(QWidget):
+    """Oscurece la ventana que espera detrás de un diálogo."""
+    def paintEvent(self,ev):
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(0,0,0,96))
+        r=0 if self.window().windowState()&(Qt.WindowMaximized|Qt.WindowFullScreen) else 14
+        p.drawRoundedRect(self.rect(),r,r)
+        p.end()
+
+class QDialog(Marco,_Dialogo):
+    def __init__(self,*a):
+        super().__init__(*a)
+        self.velo=None
+        self.enmarcar(Qt.Dialog)
+    def paintEvent(self,ev):
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(QPen(tinta("borde"),1))
+        p.setBrush(tinta("dialogo"))
+        r=0 if self.lleno() else 15
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(.5,.5,-.5,-.5),r,r)
+        p.end()
+    def showEvent(self,ev):
+        super().showEvent(ev)
+        detras=self.parentWidget().window() if self.parentWidget() else None
+        if detras is not None and self.velo is None and detras.isVisible():
+            self.velo=Velo(detras)
+            self.velo.setGeometry(detras.rect())
+            self.velo.show()
+            self.velo.raise_()
+    def hideEvent(self,ev):
+        if self.velo is not None:
+            self.velo.hide()
+            self.velo.deleteLater()
+            self.velo=None
+        super().hideEvent(ev)
+
+class BotonVentana(QAbstractButton):
+    """Minimizar, maximizar y cerrar, redondos y discretos."""
+    def __init__(self,que,ayuda,funcion):
+        super().__init__()
+        self.que=que
+        self.setFixedSize(24,24)
+        self.setToolTip(ayuda)
+        self.setAccessibleName(ayuda)
+        self.setFocusPolicy(Qt.NoFocus)
+        self.clicked.connect(lambda:funcion())
+    def enterEvent(self,ev):
+        self.update()
+    leaveEvent=enterEvent
+    def paintEvent(self,ev):
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        p.setBrush(tinta("control_pulsado" if self.isDown() else "control_encima" if self.underMouse() else "control"))
+        p.drawEllipse(self.rect())
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(tinta("texto"),1.8,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
+        if self.que=="cerrar":
+            p.drawLine(QPointF(8.5,8.5),QPointF(15.5,15.5))
+            p.drawLine(QPointF(15.5,8.5),QPointF(8.5,15.5))
+        elif self.que=="minimizar":
+            p.drawLine(QPointF(8.5,15.5),QPointF(15.5,15.5))
+        elif self.window().isMaximized():
+            p.drawRect(QRectF(9.5,9.5,5,5))
+        else:
+            p.drawRect(QRectF(8.5,8.5,7,7))
+        p.end()
 
 def _dibujar_pasadores(w):
     opt=QStyleOptionSpinBox()
@@ -348,20 +473,28 @@ def deslizador(a,b,v):
     return q
 
 def mensaje(padre,titulo,texto,botones=None,seguro=False):
+    """Aviso corto, centrado y con los botones a todo lo ancho."""
     if botones is None:
         botones=(tr("Entendido"),)
     d=QDialog(padre)
     d.setWindowTitle("Penguin Frame Sorter")
-    d.setMinimumWidth(435)
-    d.setMaximumWidth(560)
     b=[]
     for i,s in enumerate(botones):
         b.append(boton(s,lambda i=i:d.done(i+1),"primario" if i==len(botones)-1 else ""))
+        b[-1].setMinimumHeight(38)
+    corto=len(texto)<=320
     t=etiqueta(texto,"texto",True)
     t.setTextInteractionFlags(Qt.NoTextInteraction)
-    acciones=fila(1,*b)
-    d.setLayout(caja([etiqueta(titulo,"h2",True),t,acciones],margen=24,espacio=16))
-    d.layout().setStretch(1,1)
+    h=etiqueta(titulo,"h2",True)
+    h.setAlignment(Qt.AlignCenter)
+    if corto:
+        t.setAlignment(Qt.AlignHCenter|Qt.AlignTop)
+    acciones=fila(*((k,1) for k in b),espacio=12)
+    d.setLayout(caja([h,(t,1),acciones],margen=24,espacio=14))
+    ancho=420 if corto else 520
+    for w in d.findChildren(QWidget):
+        w.ensurePolished()
+    d.setFixedSize(ancho,d.layout().totalHeightForWidth(ancho))
     if seguro:
         b[0].setFocus()
     return d.exec_()==len(botones)
