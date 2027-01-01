@@ -59,5 +59,5 @@ SIN_TARJETA=("","preparando","procesador")
 
 RAZONES = {1:"Coincidencia visual",2:"Detector de caras",3:"Indicios de texto o documento",
            5:"Ejemplos locales",6:"Corrección manual",
-           7:"Protección preventiva",8:"Coincidencia probable con referencias"}
+           7:"Tratada como sensible por precaución",8:"Coincidencia probable con referencias"}
 VERSION="pfsorter-r22-siglip2.so400m-temas.3-yunet.202303-sface.202112-ocr.spa.6f2e04d0.eng.7d4322bd"

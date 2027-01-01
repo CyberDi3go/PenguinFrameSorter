@@ -188,7 +188,7 @@ class Valores(QDialog):
         self.elegir=boton(tr("Usar filtro"),self.usar,"primario")
         self.cuenta=etiqueta("","menor")
         self.setLayout(caja([etiqueta(nombre,"h2"),
-            etiqueta(tr("Se cuentan las rutas públicas de toda la selección. Los demás filtros se aplican al volver a la galería."),"texto",True),
+            etiqueta(tr("Se cuentan todas las fotos menos el contenido sensible. Los demás filtros se aplican al volver."),"texto",True),
             (self.lista,1),fila(self.anterior,self.cuenta,self.siguiente,1,boton(tr("Cancelar"),self.reject),self.elegir)],
             margen=20,espacio=14))
         self.pos=0
@@ -599,7 +599,7 @@ class Galeria(QWidget):
         elif self.filtros:
             texto,rotulo,accion=tr("Lista filtrada."),tr("Quitar filtros"),self.quitar_filtros
         elif self.vista_actual=="Repetidas" and self.total:
-            texto=tr("Copias exactas de otra foto, comprobadas byte a byte. Ocupan {0}. Al crear las copias, una de cada va a su carpeta y estas a «Repetidas apartadas».",bytes_humanos(self.datos["repetidas_bytes"]))
+            texto=tr("Copias exactas de otra foto, comprobadas byte a byte. Ocupan {0}. Al ordenar, una de cada va a la carpeta de su tema y estas a «Repetidas apartadas».",bytes_humanos(self.datos["repetidas_bytes"]))
         elif self.vista_actual=="Similares y ráfagas":
             texto=tr("Las que llevan el mismo código se parecen. No son copias exactas y nunca se apartan solas.")
         elif self.estado=="candidatas":

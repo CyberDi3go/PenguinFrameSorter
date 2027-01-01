@@ -171,7 +171,7 @@ class Copias(QDialog):
         sensibles=None
         if r["privadas"]:
             sensibles=renglon(tr("Incluir los documentos, vídeos y otro contenido sensible"),
-                tr("Son {0}. Irán en su tema, sin cifrar.",formato(r["privadas"])),self.priv)
+                tr("Son {0}. Irán a la carpeta de su tema, como las demás.",formato(r["privadas"])),self.priv)
         self.setLayout(caja([fila(etiqueta(tr("Crear copias ordenadas"),"h2"),1,etiqueta(tr("Paso 1 de 2"),"menor")),
             etiqueta(tr("Se crea una carpeta nueva con tus fotos por temas. Los originales no se mueven, no se cambian y no se borran."),"texto",True),
             lista(renglon(tr("Guardar en"),self.destino,boton(tr("Elegir…"),self.elegir,nombre="copias"),"carpeta"),
@@ -229,7 +229,7 @@ class Simulacion(QDialog):
         self.continuar.toggled.connect(self.cambiar_ruta)
         self.ruta=etiqueta("","menor",True)
         self.privado=etiqueta("","ambar",True)
-        self.permiso=QCheckBox(tr("Entiendo que el contenido sensible quedará sin cifrar"))
+        self.permiso=QCheckBox(tr("Copiar también los documentos y el contenido sensible"))
         self.permiso.setVisible(bool(d["privados"]))
         self.permiso.toggled.connect(self.refrescar)
         self.lista=QListWidget()
@@ -328,7 +328,7 @@ class Informe(QDialog):
         self.op=op
         self.pos=0
         self.nombres=owner.galeria.nombres
-        self.setWindowTitle(tr("Informe privado"))
+        self.setWindowTitle(tr("Informe con nombres"))
         self.resize(1060,620)
         self.tabla=QTableWidget()
         self.tabla.setAlternatingRowColors(True)
@@ -350,7 +350,7 @@ class Informe(QDialog):
         if r is None:
             return
         self.h.setText((tr("Resultado de la última exportación. CAMBIO indica una ruta distinta en el último inventario. ")
-                        if self.op=="informe" else tr("Datos privados bajo demanda. "))+
+                        if self.op=="informe" else tr("Archivos que no se pudieron leer o que se dejaron fuera. "))+
                        tr("Haz doble clic en una fila para leer los campos completos."))
         self.paginas.setText(formato(self.pos+1 if r["total"] else 0)+" – "+formato(self.pos+len(r["filas"]))+tr(" de ")+formato(r["total"]))
         self.anterior.setEnabled(self.pos>0)

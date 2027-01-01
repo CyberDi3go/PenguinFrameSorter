@@ -373,7 +373,7 @@ def busqueda(w):
         if v is None:
             QTimer.singleShot(90,vista)
             return
-        assert v.windowTitle()==tr("Vista privada") and not v.imagen.pixmap().isNull()
+        assert v.windowTitle()==tr("Vista previa") and not v.imagen.pixmap().isNull()
         assert v.privada.isActive() and v.privada.interval()==120000 and v.ruta.toPlainText()
         assert v.total>1 and v.mejor==v.actual and not v.coincidencia.isEnabled()
         if not abiertas:

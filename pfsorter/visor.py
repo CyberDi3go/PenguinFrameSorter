@@ -53,8 +53,8 @@ class Comparar(QDialog):
         zoom=deslizador(0,225,0)
         revision=g.revision
         identificadores=[g.filas[i]["u"] for i in indices]
-        if g.owner.ocultar and any(g.filas[i]["privado"] for i in indices) and not confirmar(g,tr("Comparación privada"),
-              tr("La selección incluye elementos protegidos. Abre ambos solo en un lugar privado."),tr("Mostrar ambos")):
+        if g.owner.ocultar and any(g.filas[i]["privado"] for i in indices) and not confirmar(g,tr("Hay una foto oculta"),
+              tr("Una de las dos tiene contenido sensible. Comprueba que nadie más ve la pantalla."),tr("Mostrar ambos")):
             QTimer.singleShot(0,self.reject)
             return
         # A failed detail request can clear the entire gallery. Do not start

@@ -36,7 +36,7 @@ class Trabajo(QWidget):
         self.incidencia=etiqueta("","texto",True)
         self.incidencia.setAlignment(Qt.AlignCenter)
         self.volver=boton(tr("Volver"),self.regresar,"primario")
-        self.parciales=boton(tr("Ver recuentos"),self.recuentos,"liga")
+        self.parciales=boton(tr("Ver cifras"),self.recuentos,"liga")
         self.detalles=panel(fila(*[columna(v,etiqueta(t,"menor"),espacio=2) for t,v in zip([tr("Archivos"),tr("Leído"),tr("Incidencias")],self.contadores)],espacio=20),linea(),self.metrica,
             fila(self.parciales,1),margen=16,espacio=10)
         self.detalles.hide()
@@ -49,9 +49,9 @@ class Trabajo(QWidget):
     def recuentos(self):
         r=self.owner.peticion("resumen")
         if r:
-            mensaje(self,tr("Recuento parcial"),tr("Rutas inventariadas  ")+formato(r["totales"])+tr("\nMedios  ")+formato(r["rutas"])+
-                    tr("\nContenidos  ")+formato(r["principales"])+tr("\nAdicionales  ")+formato(r["adicionales"])+
-                    tr("\nEl análisis sigue en marcha. El recuento puede variar."))
+            mensaje(self,tr("Cifras hasta ahora"),tr("Archivos encontrados  ")+formato(r["totales"])+tr("\nFotos y vídeos comprobados  ")+formato(r["rutas"])+
+                    tr("\nDistintos  ")+formato(r["principales"])+tr("\nCopias repetidas  ")+formato(r["adicionales"])+
+                    tr("\nEl análisis sigue en marcha y estas cifras irán cambiando."))
     def reiniciar(self):
         self.pausado=self.repaso=False
         self.cancelar.setText(tr("Cancelar"))
@@ -62,7 +62,7 @@ class Trabajo(QWidget):
         self.fase.clear()
         self.progreso.setRange(0,0)
         self.titulo.setText(tr("Preparando"))
-        self.texto.setText(tr("Se está verificando el entorno."))
+        self.texto.setText(tr("Comprobando que todo está en orden."))
         self.incidencia.setText(self.consejo())
     def consejo(self):
         return (tr("Esta sesión está solo en memoria. No cierres la aplicación hasta terminar.") if self.owner.memoria else
@@ -71,7 +71,7 @@ class Trabajo(QWidget):
         p=a["progreso"]
         self.pausado=a["pausa"]
         self.pausa.setText(tr("Reanudar") if self.pausado else tr("Pausar"))
-        self.titulo.setText(tr({"analisis":"Ordenando tus fotos","simulacion":"Preparando las copias",
+        self.titulo.setText(tr({"analisis":"Analizando tus fotos","simulacion":"Preparando las copias",
                              "exportacion":"Creando las copias","repaso":"Repasando las dudosas","agrupar":"Buscando a las personas","prever_orden":"Preparando las carpetas",
                              "aplicar_orden":"Moviendo tus fotos a sus carpetas","deshacer_orden":"Devolviendo tus fotos a su sitio"}.get(a["operacion"],"Procesando")))
         if a["operacion"]=="repaso" and not self.repaso:
@@ -830,7 +830,7 @@ class Ventana(Marco,QMainWindow):
             self.resultados()
     def personas_ui(self):
         if not self.galeria.res.get("personas"):
-            mensaje(self,tr("Sin grupos de personas"),tr("Activa «Agrupar rostros» en Selección. No se miran las caras de los documentos ni las que no se vean con claridad."))
+            mensaje(self,tr("Sin grupos de personas"),tr("Activa «Agrupar rostros» en las opciones avanzadas al empezar. No se miran las caras de los documentos ni las que no se vean con claridad."))
             return
         if Personas(self).exec_():
             self.resultados()
@@ -859,7 +859,7 @@ class Ventana(Marco,QMainWindow):
         crear.setEnabled(permiso)
         cerrar=boton(tr("Cerrar"),d.reject)
         aviso=(tr("Se guardará solo este texto en la carpeta del catálogo. El archivo permanecerá al cerrar la aplicación.")
-               if permiso else tr("Solo vista previa. Para guardar, abre el Flatpak con una carpeta privada Catalogos autorizada. Puedes mantener el perfil en memoria."))
+               if permiso else tr("Solo vista previa. En esta sesión no se guarda nada en el disco."))
         d.setLayout(caja([etiqueta(tr("Resumen local"),"h2"),
             etiqueta(tr("Sin nombres, rutas, temas ni texto reconocido. Los intervalos revelan cifras aproximadas. El programa no envía el informe."),"texto",True),
             (area,1),etiqueta(aviso,"menor",True),fila(1,cerrar,crear)],margen=19,espacio=12))
@@ -875,12 +875,12 @@ class Ventana(Marco,QMainWindow):
         d.setWindowTitle(tr("Informes del catálogo"))
         d.setMinimumWidth(490)
         def abrir(op):
-            if confirmar(self,tr("Informe privado"),tr("Se mostrarán nombres, rutas y detalles de verificación. Comprueba que tu pantalla es privada."),tr("Ver informe")):
+            if confirmar(self,tr("Informe con nombres"),tr("Se mostrarán los nombres y las carpetas de tus archivos. Comprueba que nadie más ve la pantalla."),tr("Ver informe")):
                 Informe(self,op).exec_()
         detalle_destino=boton(tr("Destino y verificación de cada ruta"),lambda:abrir("informe"))
         detalle_destino.setVisible(not self.memoria)
         d.setLayout(caja([etiqueta(tr("Recuento del perfil"),"h2"),
-             etiqueta(tr("{0} entradas inventariadas · {1} medios\n{2} contenidos · {3} copias adicionales\n{4} conjuntos · {5} etiquetas aceptadas\n{6} rutas con enlaces físicos\n{7} análisis fallidos o pendientes\n\nSuma de las rutas {8}\nPor inodo compartido {9}",r['totales'], r['rutas'], r['principales'], r['adicionales'], r['conjuntos'], r['etiquetas'], r['enlaces'], r['pendientes'], bytes_humanos(r['bytes']), bytes_humanos(r['ocupacion'])),"texto",True),
+             etiqueta(tr("{0} archivos encontrados · {1} fotos y vídeos\n{2} distintos · {3} copias repetidas\n{4} conjuntos · {5} etiquetas aceptadas\n{6} rutas con enlaces físicos\n{7} análisis fallidos o pendientes\n\nSuma de las rutas {8}\nPor inodo compartido {9}",r['totales'], r['rutas'], r['principales'], r['adicionales'], r['conjuntos'], r['etiquetas'], r['enlaces'], r['pendientes'], bytes_humanos(r['bytes']), bytes_humanos(r['ocupacion'])),"texto",True),
               boton(tr("Rendimiento"),lambda:Rendimiento(self,r).exec_() if r.get("rendimiento") else None),
               boton(tr("Resumen local (.txt)"),self.resumen_local,"primario","resumenLocal"),
               boton(tr("Incidencias y omisiones"),lambda:abrir("incidencias")),
@@ -898,7 +898,7 @@ class Ventana(Marco,QMainWindow):
         lineas=["  •  "+n+"    "+(tr("Verificado") if all(m.get(k) for k in ks) else tr("Inactivo")) for n,ks in partes]
         mensaje(self,tr("Modelos y formatos"),"\n".join(lineas)+
             (tr("\n\nLa lectura de texto está apagada porque el equipo puede pasar memoria al disco.") if a["swap"] else "")+
-            tr("\n\nTodo se ejecuta en el procesador, sin conexión. Cada modelo se comprueba antes de usarlo."
+            tr("\n\nTodo se ejecuta en tu equipo, sin conexión. Cada modelo se comprueba antes de usarlo."
                "\n\nAbre las fotos habituales, HEIC, AVIF, JPEG XL, RAW de cámara y los vídeos más comunes. Lo que no se pueda abrir aparece en Por revisar."))
 
     def creditos(self):
@@ -976,7 +976,7 @@ class Ventana(Marco,QMainWindow):
             lista(progreso,tarjeta,repaso,renglon(tr("Modelos y formatos"),tr("Qué lleva la aplicación por dentro."),modelos))]
         if not self.info.get("carpetas_fp"):
             piezas+=self.integracion(d)
-        piezas.append(etiqueta(tr("Todo se queda en tu equipo. La aplicación no tiene acceso a Internet, abre tus fotos en solo lectura y nunca borra ninguna."),"menor",True))
+        piezas.append(etiqueta(tr("Todo se queda en tu equipo. La aplicación no tiene acceso a Internet, nunca borra ni cambia una foto y solo mueve archivos si tú lo confirmas."),"menor",True))
         piezas.append(fila(1,boton(tr("Cerrar"),d.accept,"primario")))
         d.setLayout(caja(piezas,margen=24,espacio=16))
         # Los textos de varias líneas necesitan su alto antes de abrir.
@@ -1009,7 +1009,7 @@ class Ventana(Marco,QMainWindow):
         if estado=="procesador":
             return (tr("No hay una tarjeta AMD compatible. Se usa el procesador.") if numero==26 else
                     tr("No ha pasado la comprobación ({0}). Se usa el procesador.",numero))
-        return {"":tr("Acelera la IA en tarjetas AMD. Se comprueba al empezar a ordenar."),
+        return {"":tr("Acelera la IA en tarjetas AMD. Se comprueba al empezar el análisis."),
                 "preparando":tr("Preparándose. Mientras tanto trabaja el procesador.")
                 }.get(estado,tr("En uso · {0}",estado))
 
@@ -1038,7 +1038,7 @@ class Ventana(Marco,QMainWindow):
             fila(instalar,quitar)]
     def guia(self):
         if self.buscar or self.stack.currentIndex()==4:
-            mensaje(self,tr("Buscar con IA"),tr("1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra privada. Editar las exclusiones descarta los resultados. No se guarda el historial."))
+            mensaje(self,tr("Buscar con IA"),tr("1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra. Editar las exclusiones descarta los resultados. No se guarda el historial."))
             return
         mensaje(self,tr("Guía rápida"),
             tr("1. Elige la carpeta donde están tus fotos y vídeos. Al analizarla solo se lee.\n\n"

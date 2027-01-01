@@ -32,7 +32,7 @@ INGLES = {
     "Crear copias ordenadas": "Create organized copies",
     "Dentro de cada tema, según la fecha de la foto.": "Inside each topic, by the date of the photo.",
     "Dónde guardar las copias": "Where to save the copies",
-    "Entiendo que el contenido sensible quedará sin cifrar": "I understand that sensitive content will not be encrypted",
+    "Copiar también los documentos y el contenido sensible": "Copy documents and sensitive content too",
     "Gestionar carpetas": "Manage folders",
     "Guardar en": "Save to",
     "Hay nombres demasiado largos para ese disco. Elige otra carpeta.": "Some names are too long for that disk. Choose another folder.",
@@ -52,7 +52,7 @@ INGLES = {
     "Seguir copiando": "Continue copying",
     "Seguridad mínima de la IA": "Minimum AI confidence",
     "Separar por año y mes": "Split by year and month",
-    "Son {0}. Irán en su tema, sin cifrar.": "There are {0}. They will go in their topic, unencrypted.",
+    "Son {0}. Irán a la carpeta de su tema, como las demás.": "There are {0}. They will go to their topic folder, like the rest.",
     "Usar subcarpetas": "Use subfolders",
     "Ver todo": "View all",
     "{0} archivos no se copiarán porque no se pudieron leer o no son fotos ni vídeos. Están en Informes.": "{0} files will not be copied because they could not be read or are not photos or videos. They are listed in Reports.",
@@ -79,7 +79,7 @@ INGLES = {
     "Carpeta principal": "Main folder",
     "Conservada": "Kept",
     "Contenido oculto": "Hidden content",
-    "Copias exactas de otra foto, comprobadas byte a byte. Ocupan {0}. Al crear las copias, una de cada va a su carpeta y estas a «Repetidas apartadas».": "Exact copies of another photo, compared byte by byte. They take up {0}. When copies are created, one of each goes to its folder and these go to “Duplicates set aside”.",
+    "Copias exactas de otra foto, comprobadas byte a byte. Ocupan {0}. Al ordenar, una de cada va a la carpeta de su tema y estas a «Repetidas apartadas».": "Exact copies of another photo, compared byte by byte. They take up {0}. When organizing, one of each goes to its topic folder and these go to “Duplicates set aside”.",
     "Crear la carpeta «{0}»": "Create the folder “{0}”",
     "Deshacer el último cambio (Ctrl+Z)": "Undo the last change (Ctrl+Z)",
     "Elegir todo": "Select all",
@@ -137,7 +137,7 @@ INGLES = {
     "Ocultar detalles": "Hide details",
     "Ocultar lo sensible": "Hide sensitive content",
     "Opciones": "Preferences",
-    "Ordenando tus fotos": "Organizing your photos",
+    "Analizando tus fotos": "Analyzing your photos",
     "Para cambiar el idioma, vuelve antes a la pantalla de inicio.": "To change the language, go back to the start screen first.",
     "Personas…": "People…",
     "Preparando": "Preparing",
@@ -146,7 +146,7 @@ INGLES = {
     "Usar la tarjeta gráfica": "Use the graphics card",
     "No disponible. Se usa el procesador.": "Not available. The processor is used.",
     "Desactivada. Todo se calcula en el procesador.": "Off. Everything runs on the processor.",
-    "Acelera la IA en tarjetas AMD. Se comprueba al empezar a ordenar.": "Speeds up the AI on AMD cards. It is checked when sorting starts.",
+    "Acelera la IA en tarjetas AMD. Se comprueba al empezar el análisis.": "Speeds up the AI on AMD cards. It is checked when the analysis starts.",
     "Preparándose. Mientras tanto trabaja el procesador.": "Getting ready. The processor does the work meanwhile.",
     "No hay una tarjeta AMD compatible. Se usa el procesador.": "No compatible AMD card. The processor is used.",
     "No ha pasado la comprobación ({0}). Se usa el procesador.": "It did not pass the check ({0}). The processor is used.",
@@ -173,7 +173,7 @@ INGLES = {
     "Elige la carpeta donde están tus fotos y vídeos.": "Choose the folder that holds your photos and videos.",
     "Empezar": "Start",
     "He revisado los cambios del perfil y confirmo las exclusiones actuales.": "I have reviewed the profile changes and confirm the current exclusions.",
-    "La aplicación solo ve esa carpeta y solo puede leerla.": "The app only sees that folder and can only read it.",
+    "La aplicación solo ve esa carpeta. Al analizar solo lee, y no mueve nada sin que lo confirmes.": "The app only sees that folder. The analysis only reads, and nothing is moved without your confirmation.",
     "La muestra inventaría las rutas. Compara en memoria hasta 192 candidatos por fecha, dispositivo y aspecto. Analiza hasta 96 contenidos distintos.": "The sample lists the paths. It compares up to 192 candidates in memory by date, device and appearance. It analyzes up to 96 different items.",
     "Marca la casilla «{0}» para continuar.": "Check “{0}” to continue.",
     "Marca las que quieras dejar fuera": "Check the ones you want to leave out",
@@ -184,9 +184,9 @@ INGLES = {
     "Ordena tus fotos por temas": "Organize your photos by topic",
     "Para una prueba rápida. Al cerrar se pierde todo y no se pueden crear copias.": "For a quick trial. Everything is lost on closing and copies cannot be created.",
     "Compara las caras para juntar las fotos de cada persona. Todo se queda en este equipo.": "Compares faces to group the photos of each person. Everything stays on this computer.",
-    "Tu progreso está guardado. Pulsa Continuar y sigue donde lo dejaste. Solo se analiza lo nuevo.": "Your progress is saved. Press Continue to pick up where you left off. Only new files are analyzed.",
+    "Tu progreso está guardado. Pulsa Continuar para seguir. Si la IA ha mejorado desde la última vez, volverá a mirar todas las fotos.": "Your progress is saved. Press Continue to carry on. If the AI has improved since last time, it will look at every photo again.",
     "Se incluye toda la carpeta. Si hay algo que no quieres tocar, márcalo y la aplicación no lo abrirá.": "The whole folder is included. If there is something you do not want touched, check it and the app will not open it.",
-    "Sin leer el texto de las fotos, todo se tratará como sensible.": "Without reading text in photos, everything will be treated as sensitive.",
+    "Sin leer el texto de las fotos, la aplicación no sabe cuáles son documentos y trata todas como contenido delicado.": "Without reading the text in photos, the app cannot tell which ones are documents and treats all of them as sensitive.",
     "  ·  dudosa": "  ·  unsure",
     "1 copia idéntica más": "1 more identical copy",
     "{0} copias idénticas más": "{0} more identical copies",
@@ -206,7 +206,7 @@ INGLES = {
     "Resumen local": "Local summary",
     "Resumen guardado": "Summary saved",
     "Guardar .txt": "Save .txt",
-    "Solo vista previa. Para guardar, abre el Flatpak con una carpeta privada Catalogos autorizada. Puedes mantener el perfil en memoria.": "Preview only. To save, start the Flatpak with a private Catalogos folder authorized. You can keep the profile in memory.",
+    "Solo vista previa. En esta sesión no se guarda nada en el disco.": "Preview only. Nothing is saved to disk in this session.",
     "Sin nombres, rutas, temas ni texto reconocido. Los intervalos revelan cifras aproximadas. El programa no envía el informe.": "No names, paths, topics or recognized text. Ranges reveal approximate figures. The app does not send the report.",
     "Resumen local (.txt)": "Local summary (.txt)",
     "Hay exclusiones que han cambiado o ya no existen. Selecciona las marcadas para revisar. Puedes cerrar y restaurar esas carpetas en el disco antes de volver a abrir el catálogo.": "Some excluded folders have changed or disappeared. Select the flagged items for review. You can close the app and restore those folders on disk before reopening the catalog.",
@@ -224,14 +224,14 @@ INGLES = {
     "Añadir a exclusiones": "Add to exclusions",
     "Añadir rutas": "Add paths",
     "Carpetas que se excluirán": "Folders to exclude",
-    "Ejemplo\nCarpeta privada\nArchivo/Proyectos": "Example\nPrivate folder\nArchive/Projects",
+    "Ejemplo\nTrabajo\nArchivo/Proyectos": "Example\nWork\nArchive/Projects",
     "Escribe o pega con Ctrl+V una carpeta por línea. Usa rutas relativas al origen o rutas completas dentro de él. No se admiten patrones.": "Type or paste one folder per line with Ctrl+V. Use relative paths or full paths inside the source. Patterns are not supported.",
     "Excluir carpetas por ruta": "Exclude folders by path",
     "Origen · {0}": "Source · {0}",
     "Revisa la línea {0}. Usa el árbol para nombres con caracteres especiales.": "Check line {0}. Use the tree for names with special characters.",
     "Se comprobarán {0} rutas sin listar su contenido. Revisa las raíces finales antes de iniciar.": "Paths to check without listing their contents · {0}. Review the final roots before starting.",
     "Usa grupos más pequeños. Máximo de 65.536 caracteres y 4.096 carpetas.": "Use smaller batches. Limit of 65,536 characters and 4,096 folders.",
-    "1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra privada. Editar las exclusiones descarta los resultados. No se guarda el historial.": "1. Describe the subject in English or Spanish and choose a local working copy.\n\n2. Review exclusions before starting. Each checked folder and all of its descendants are skipped.\n\n3. Results are ranked by similarity. Change the topic or include weak matches to broaden the search.\n\n4. Select View photo or View video for a private preview. Editing exclusions discards results. No search history is saved.",
+    "1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra. Editar las exclusiones descarta los resultados. No se guarda el historial.": "1. Describe the subject in English or Spanish and choose a local working copy.\n\n2. Review exclusions before starting. Each checked folder and all of its descendants are skipped.\n\n3. Results are ranked by similarity. Change the topic or include weak matches to broaden the search.\n\n4. Select View photo or View video to open a sample. Editing exclusions discards results. No search history is saved.",
     "Resultados de la búsqueda en curso": "Results from the current search",
     "Incluir parecidos débiles": "Include weak matches",
     "Incluye también los archivos con menor parecido, ordenados por similitud.": "Also include less similar files, ordered by similarity.",
@@ -259,7 +259,7 @@ INGLES = {
     "La búsqueda alcanzó su límite de memoria. Elige una carpeta más pequeña o excluye más ramas.": "The search reached its memory limit. Choose a smaller folder or exclude more branches.",
     "Mostrar": "Show",
     "Mostrar página": "Show page",
-    "Mostrar resultados privados": "Show private results",
+    "Mostrar los resultados": "Show the results",
     "No hay resultados para este filtro. Comprueba el tipo de archivo y las exclusiones.": "No results for this filter. Check the file type and the excluded folders.",
     "Ocultar": "Hide",
     "Orden por parecido visual. Puede haber resultados aunque el tema no aparezca. Los vídeos se revisan por muestras.": "Ranked by visual similarity. Results may appear even if the topic is absent. Videos are sampled.",
@@ -273,13 +273,13 @@ INGLES = {
     "Ruta dentro del origen": "Path within the source",
     "Se cerrará la colección actual. Se conservarán el origen y las exclusiones para revisarlos. Las decisiones de una sesión solo en memoria se perderán.": "The current collection will close. You can review its source and exclusions. Decisions from a memory-only session will be lost.",
     "Se detendrá la búsqueda y se descartarán los resultados en memoria.": "Search will stop and discard its in-memory results.",
-    "Se mostrarán hasta doce imágenes de esta página durante dos minutos. Comprueba que solo tú ves la pantalla.": "Up to twelve images from this page will appear for two minutes. Make sure only you can see the screen.",
+    "Se mostrarán hasta doce imágenes de esta página durante dos minutos. Comprueba que nadie más ve la pantalla.": "Up to twelve images from this page will be shown for two minutes. Check that nobody else can see the screen.",
     "Sin vista": "No preview",
     "Solo fotos": "Photos only",
     "Solo vídeos": "Videos only",
     "Tema visual": "Visual topic",
     "Todavía no hay resultados para este filtro.": "No results yet for this filter.",
-    "Vista privada": "Private preview",
+    "Vista previa": "Preview",
     "Abriendo la muestra…": "Opening sample…",
     "Mejor parecido  ·  {0}": "Best match  ·  {0}",
     "Muestra anterior (flecha izquierda)": "Previous sample (left arrow)",
@@ -290,7 +290,7 @@ INGLES = {
     "{0}   ·   {1} fotos   ·   {2} vídeos": "{0}   ·   {1} photos   ·   {2} videos",
     "{0} carpetas excluidas con todos sus descendientes.\n\nSe buscará en fotos y vídeos de la carpeta elegida. Solo lectura, sin OCR ni identificación facial. Los resultados estarán ocultos hasta que decidas verlos.": "{0} excluded folders, including all their subfolders.\n\nSearch covers photos and videos in the selected folder. Read-only access, no OCR or face identification. Results stay hidden until you choose to view them.",
     "{0} rutas vistas   ·   {1} omitidas   ·   {2} incidencias   ·   {3} vistas parciales   ·   {4} en RAM": "{0} paths seen   ·   {1} skipped   ·   {2} issues   ·   {3} partial previews   ·   {4} in RAM",
-    "{0}–{1} de {2}   ·   Privados": "{0}–{1} of {2}   ·   Private",
+    "{0}–{1} de {2}   ·   Ocultos": "{0}–{1} of {2}   ·   Hidden",
     "Códec · {0}": "Codec · {0}",
     "Decodificador · {0}": "Decoder · {0}",
     "Comprueba la ruta y pulsa Abrir para ver las subcarpetas de ese nivel.":
@@ -318,8 +318,8 @@ INGLES = {
         "The catalog folder is missing.",
     "Falta la contraseña, de 8 caracteres o más.":
         "Enter a password of 8 characters or more.",
-    "Lo guarda la aplicación en su carpeta privada, uno por cada origen.":
-        "Kept in the app’s private folder, one for each source.",
+    "La aplicación guarda el progreso de cada carpeta de fotos en su propia carpeta.":
+        "The app keeps the progress of each photo folder in its own folder.",
     "Se prepara al elegir la carpeta de origen":
         "Prepared when you choose the source folder",
     "Elige una carpeta concreta de tu carpeta personal o de un disco. No sirven la carpeta personal completa, las ocultas ni las del sistema.":
@@ -387,8 +387,8 @@ INGLES = {
     "Sin subcarpetas visibles.": "No visible subfolders.",
     "Carpeta con fotos y vídeos": "Folder with photos and videos",
     "Fuera del origen y del destino": "Outside the source and destination",
-    "Contraseña del catálogo · mínimo 8 caracteres": "Catalog password · at least 8 characters",
-    "Cifrar los datos privados con contraseña": "Encrypt private data with a password",
+    "Contraseña · mínimo 8 caracteres": "Password · at least 8 characters",
+    "Proteger el progreso con una contraseña": "Protect the progress with a password",
     "He elegido material desechable de prueba": "I selected disposable test files",
     "Solo en memoria": "Memory only",
     "Elegir…": "Choose…",
@@ -402,8 +402,8 @@ INGLES = {
         "Use a local folder with sync off. The catalog goes in “Catalogo PenguinFrameSorter”.",
     "Al cerrar o cambiar de origen se pierden las decisiones y el perfil.":
         "Changing the source or closing the app discards decisions and the profile.",
-    "La contraseña no se puede recuperar. Las copias quedan sin cifrar.":
-        "Lost passwords cannot be recovered. Exported copies are unencrypted.",
+    "La contraseña no se puede recuperar. Protege el progreso guardado, no tus fotos ni las copias.":
+        "The password cannot be recovered. It protects the saved progress, not your photos or the copies.",
     "Sesión en memoria. Se pierde al cerrar o cambiar de origen.":
         "In-memory session. Closing the app or switching sources discards this session.",
     "Buscar entre las carpetas visibles": "Search visible folders",
@@ -427,15 +427,15 @@ INGLES = {
     "Una carpeta del perfil cambió de identidad o desapareció. Comprueba las raíces antes de continuar.":
         "A folder in this profile changed identity or disappeared. Check the excluded roots before continuing.",
     "Pausar": "Pause",
-    "Ver recuentos": "View counts",
-    "Recuento parcial": "Partial counts",
-    "Rutas inventariadas  ": "Paths inventoried  ",
-    "\nMedios  ": "\nMedia files  ",
-    "\nContenidos  ": "\nDistinct items  ",
-    "\nAdicionales  ": "\nExtra copies  ",
-    "\nEl análisis sigue en marcha. El recuento puede variar.":
-        "\nThe analysis is still running. Counts may change.",
-    "Se está verificando el entorno.": "Checking the environment.",
+    "Ver cifras": "View figures",
+    "Cifras hasta ahora": "Figures so far",
+    "Archivos encontrados  ": "Files found  ",
+    "\nFotos y vídeos comprobados  ": "\nPhotos and videos checked  ",
+    "\nDistintos  ": "\nDifferent  ",
+    "\nCopias repetidas  ": "\nDuplicate copies  ",
+    "\nEl análisis sigue en marcha y estas cifras irán cambiando.":
+        "\nThe analysis is still running and these figures will change.",
+    "Comprobando que todo está en orden.": "Checking that everything is in order.",
     "Procesando": "Processing",
     "En pausa  ·  ": "Paused  ·  ",
     " de ": " of ",
@@ -479,17 +479,17 @@ INGLES = {
     "Selecciona toda la colección y termina el análisis para simular una exportación completa.":
         "Select the full collection and finish analysis before planning a complete export.",
     "Sin grupos de personas": "No people groups",
-    "Activa «Agrupar rostros» en Selección. No se miran las caras de los documentos ni las que no se vean con claridad.":
-        "Enable “Group faces” in Selection. Faces in documents and faces that are not clear are skipped.",
+    "Activa «Agrupar rostros» en las opciones avanzadas al empezar. No se miran las caras de los documentos ni las que no se vean con claridad.":
+        "Enable “Group faces” in the advanced options when starting. Faces in documents and faces that are not clear are skipped.",
     "Informes del catálogo": "Catalog reports",
-    "Informe privado": "Private report",
-    "Se mostrarán nombres, rutas y detalles de verificación. Comprueba que tu pantalla es privada.":
-        "Names, paths and verification details will be visible. Check that your screen is private.",
+    "Informe con nombres": "Report with names",
+    "Se mostrarán los nombres y las carpetas de tus archivos. Comprueba que nadie más ve la pantalla.":
+        "The names and folders of your files will be shown. Check that nobody else can see the screen.",
     "Ver informe": "View report",
     "Destino y verificación de cada ruta": "Destination and verification by path",
     "Recuento del perfil": "Profile counts",
-    "{0} entradas inventariadas · {1} medios\n{2} contenidos · {3} copias adicionales\n{4} conjuntos · {5} etiquetas aceptadas\n{6} rutas con enlaces físicos\n{7} análisis fallidos o pendientes\n\nSuma de las rutas {8}\nPor inodo compartido {9}":
-        "{0} entries inventoried · {1} media files\n{2} distinct items · {3} extra copies\n{4} sets · {5} accepted tags\n{6} paths with hard links\n{7} pending or failed analyses\n\nSize of all paths {8}\nCounting shared inodes once {9}",
+    "{0} archivos encontrados · {1} fotos y vídeos\n{2} distintos · {3} copias repetidas\n{4} conjuntos · {5} etiquetas aceptadas\n{6} rutas con enlaces físicos\n{7} análisis fallidos o pendientes\n\nSuma de las rutas {8}\nPor inodo compartido {9}":
+        "{0} files found · {1} photos and videos\n{2} different · {3} duplicate copies\n{4} sets · {5} accepted tags\n{6} paths with hard links\n{7} pending or failed analyses\n\nSize of all paths {8}\nCounting shared inodes once {9}",
     "Rendimiento": "Performance",
     "Incidencias y omisiones": "Issues and skipped items",
     "Cerrar": "Close",
@@ -501,8 +501,8 @@ INGLES = {
     "Lectura de texto": "Text reading",
     "\n\nLa lectura de texto está apagada porque el equipo puede pasar memoria al disco.":
         "\n\nText reading is off because this computer may move memory to disk.",
-    "\n\nTodo se ejecuta en el procesador, sin conexión. Cada modelo se comprueba antes de usarlo.\n\nAbre las fotos habituales, HEIC, AVIF, JPEG XL, RAW de cámara y los vídeos más comunes. Lo que no se pueda abrir aparece en Por revisar.":
-        "\n\nEverything runs on the processor, offline. Each model is verified before use.\n\nOpens common photos, HEIC, AVIF, JPEG XL, camera RAW and the most common videos. Anything that cannot be opened appears under To review.",
+    "\n\nTodo se ejecuta en tu equipo, sin conexión. Cada modelo se comprueba antes de usarlo.\n\nAbre las fotos habituales, HEIC, AVIF, JPEG XL, RAW de cámara y los vídeos más comunes. Lo que no se pueda abrir aparece en Por revisar.":
+        "\n\nEverything runs on your computer, offline. Each model is verified before use.\n\nOpens common photos, HEIC, AVIF, JPEG XL, camera RAW and the most common videos. Anything that cannot be opened appears under To review.",
     "Elegir carpeta local de modelos": "Choose a local model folder",
     "Modelos verificados": "Models verified",
     "Se usarán en esta sesión sin copiarlos. Conserva la carpeta conectada y separada de tus archivos.":
@@ -543,8 +543,8 @@ INGLES = {
     "Mes de captura": "Capture month",
     "Dispositivos": "Devices",
     "Usar filtro": "Use filter",
-    "Se cuentan las rutas públicas de toda la selección. Los demás filtros se aplican al volver a la galería.":
-        "Counts include all non-private paths in the selection. Other filters apply when you return to the gallery.",
+    "Se cuentan todas las fotos menos el contenido sensible. Los demás filtros se aplican al volver.":
+        "All photos are counted except sensitive content. Other filters apply when you go back.",
     "Sin resultados": "No results",
     "Filtros": "Filters",
     "Tipo": "Type",
@@ -588,9 +588,9 @@ INGLES = {
     "Muestra del tema elegido. Vídeo sin sonido. La detección puede fallar.":
         "Sample for the selected topic. Silent video. Detection can be wrong.",
     "Comparación sin modificar los originales": "Compare without changing originals",
-    "Comparación privada": "Private comparison",
-    "La selección incluye elementos protegidos. Abre ambos solo en un lugar privado.":
-        "Your selection includes protected items. Only open both in a private place.",
+    "Hay una foto oculta": "One photo is hidden",
+    "Una de las dos tiene contenido sensible. Comprueba que nadie más ve la pantalla.":
+        "One of them has sensitive content. Check that nobody else can see the screen.",
     "Mostrar ambos": "Show both",
     "Sin previsualización": "No preview",
     "Ampliación": "Zoom",
@@ -665,7 +665,7 @@ INGLES = {
     "Correspondencia de rutas": "Path mapping",
     "Resultado de la última exportación. CAMBIO indica una ruta distinta en el último inventario. ":
         "Last export. CHANGED marks paths that changed in the latest inventory. ",
-    "Datos privados bajo demanda. ": "Private data on request. ",
+    "Archivos que no se pudieron leer o que se dejaron fuera. ": "Files that could not be read or were left out. ",
     "Haz doble clic en una fila para leer los campos completos.": "Double-click a row to read all fields.",
     "Origen": "Source",
     "Resultado": "Result",
@@ -716,12 +716,12 @@ INGLES = {
         "Some safeguards could not be activated. Access blocked.",
     "Comprueba los permisos de Flatpak y la disponibilidad de Landlock en Linux. El acceso sigue cerrado.":
         "Check Flatpak permissions and Linux Landlock support. Access remains blocked.",
-    "El núcleo ha bloqueado los espacios de nombres o los montajes privados.":
-        "The kernel blocked namespaces or private mounts.",
+    "Tu Linux no permite el aislamiento que necesita la aplicación.":
+        "Your Linux does not allow the isolation the app needs.",
     "Esa ubicación no se ha podido validar como almacenamiento local.":
         "Unable to verify this location as local storage.",
-    "Para crear archivos privados elige un destino local con permisos de Linux, por ejemplo ext4, XFS o Btrfs.":
-        "Choose a local destination with Linux permissions such as ext4, XFS or Btrfs for private files.",
+    "Elige un disco del equipo con permisos de Linux, por ejemplo ext4, XFS o Btrfs.":
+        "Choose a local disk with Linux permissions, such as ext4, XFS or Btrfs.",
     "Elige carpetas independientes. Hay un solapamiento o un alias.":
         "Choose separate folders. These overlap or refer to the same location.",
     "La ruta, el disco o el archivo ha cambiado. Revisa la selección y reanuda.":
@@ -738,8 +738,8 @@ INGLES = {
         "The file cannot be read safely or access is denied.",
     "No se pudo desbloquear el catálogo con esta contraseña.":
         "This password could not unlock the catalog.",
-    "El catálogo no es válido, no es privado o pertenece a otro origen.":
-        "The catalog is invalid, lacks private permissions or belongs to another source.",
+    "El progreso guardado no es válido, tiene permisos abiertos a otros usuarios o es de otra carpeta de fotos.":
+        "The saved progress is not valid, is open to other users or belongs to another photo folder.",
     "El catálogo o la exportación están en uso.": "The catalog or export is in use.",
     "Disco ausente o error de lectura o escritura.": "Drive missing or read/write error.",
     "Espacio disponible insuficiente. Se conservan las copias anteriores.":
@@ -751,8 +751,8 @@ INGLES = {
     "Elige un origen y una carpeta de catálogo independientes.":
         "Choose separate folders for the source and catalog.",
     "Genera y confirma una simulación vigente.": "Create and confirm an up-to-date preview.",
-    "Es necesaria una autorización separada para el contenido privado.":
-        "Private content requires separate permission.",
+    "Hay contenido sensible y falta tu permiso para incluirlo.":
+        "There is sensitive content and your permission to include it is missing.",
     "No se pudo analizar este medio dentro de los límites.":
         "Unable to analyze this media file within the safety limits.",
     "No se pudo verificar o iniciar el modelo local. Operación detenida.":
@@ -775,8 +775,8 @@ INGLES = {
     "Auxiliar sin asociación inequívoca.": "Sidecar with no unambiguous match.",
     "Firma desconocida, pendiente de revisar.": "Unknown signature. Review required.",
     "No se pudo comprobar el contenido visual.": "Could not check the visual content.",
-    "OCR desactivado o no disponible. Revisión privada.":
-        "OCR disabled or unavailable. Private review required.",
+    "No se leyó el texto de esta foto. Se trata como contenido sensible.":
+        "The text in this photo was not read. It is treated as sensitive content.",
     "Ha cambiado la memoria de intercambio. Se ha detenido la sesión. Cierra Penguin Frame Sorter y vuelve a abrirlo para comprobar si se puede usar el OCR.":
         "Swap settings changed. The session stopped. Close Penguin Frame Sorter and reopen it to check whether OCR is safe to use.",
     "Esta sesión usa un catálogo en memoria. Al cerrarla se pierden las decisiones y el perfil. No se pueden crear copias.":
@@ -804,7 +804,7 @@ INGLES = {
     "Indicios de texto o documento": "Signs of text or a document",
     "Ejemplos locales": "Local examples",
     "Corrección manual": "Manual correction",
-    "Protección preventiva": "Precautionary protection",
+    "Tratada como sensible por precaución": "Treated as sensitive to be safe",
     "Coincidencia probable con referencias": "Probable match with references",
     # Asistente
     "Pide lo que quieras de tus fotos": "Ask anything about your photos",
@@ -912,7 +912,7 @@ INGLES = {
     "Ver también {0} menos parecidas": "Show {0} less similar ones too",
     "Ver también 1 menos parecida": "Show 1 less similar one too",
     "Ordena fotos y vídeos por temas en tu equipo, sin conexión y sin borrar nunca nada.": "Organizes photos and videos by topic on your computer, offline and without ever deleting anything.",
-    "Todo se queda en tu equipo. La aplicación no tiene acceso a Internet, abre tus fotos en solo lectura y nunca borra ninguna.": "Everything stays on your computer. The app has no Internet access, opens your photos read-only and never deletes any.",
+    "Todo se queda en tu equipo. La aplicación no tiene acceso a Internet, nunca borra ni cambia una foto y solo mueve archivos si tú lo confirmas.": "Everything stays on your computer. The app has no Internet access, never deletes or changes a photo, and only moves files if you confirm it.",
     "Nunca se borra nada. Todo se queda en este equipo.": "Nothing is ever deleted. Everything stays on this computer.",
     "Abro la ventana para ordenar en carpetas. Antes de mover o copiar nada verás un resumen.": "Opening the window to organize into folders. You will see a summary before anything is moved or copied.",
     "Ordenar": "Organize",

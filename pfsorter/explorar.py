@@ -119,7 +119,7 @@ class ImagenIA(QDialog):
     """Only keep the visible sample. Never start a second request in flight."""
     def __init__(self,owner,dato,indice):
         super().__init__(owner)
-        self.setWindowTitle(tr("Vista privada"))
+        self.setWindowTitle(tr("Vista previa"))
         self.resize(960,710)
         self.grupo=owner
         self.ronda=owner.ronda
@@ -499,7 +499,7 @@ class ResultadosIA(QWidget):
             b.rotular(s)
         if total:
             self.centro.setCurrentIndex(1)
-            self.contador.setText(tr("{0}–{1} de {2}   ·   Privados",formato(self.pos+1),formato(self.pos+len(p["filas"])),formato(total))+
+            self.contador.setText(tr("{0}–{1} de {2}   ·   Ocultos",formato(self.pos+1),formato(self.pos+len(p["filas"])),formato(total))+
                    tr("   ·   {0} cercanos",formato(p["cercanos"])))
             self.revelar.setEnabled(True)
         elif p["disponibles"]:
@@ -520,8 +520,8 @@ class ResultadosIA(QWidget):
             return
         pase=self.pagina.get("pase")
         self.visible=True
-        if not confirmar(self,tr("Mostrar resultados privados"),
-             tr("Se mostrarán hasta doce imágenes de esta página durante dos minutos. Comprueba que solo tú ves la pantalla."),tr("Mostrar")):
+        if not confirmar(self,tr("Mostrar los resultados"),
+             tr("Se mostrarán hasta doce imágenes de esta página durante dos minutos. Comprueba que nadie más ve la pantalla."),tr("Mostrar")):
             self.ocultar()
             return
         if pase!=self.pagina.get("pase") or not self.visible:

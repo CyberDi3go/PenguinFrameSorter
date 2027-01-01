@@ -101,8 +101,8 @@ class Portada(QWidget):
         self.owner=owner
         self.origen=campo(tr("Carpeta con fotos y vídeos"))
         self.trabajo=campo(tr("Fuera del origen y del destino"))
-        self.clave=campo(tr("Contraseña del catálogo · mínimo 8 caracteres"),True)
-        self.asegurar=QCheckBox(tr("Cifrar los datos privados con contraseña"))
+        self.clave=campo(tr("Contraseña · mínimo 8 caracteres"),True)
+        self.asegurar=QCheckBox(tr("Proteger el progreso con una contraseña"))
         self.clave.setVisible(False)
         self.asegurar.toggled.connect(self.clave.setVisible)
         self.avanzar=boton(tr("Continuar"),self.continuar,"pildora","preparar")
@@ -164,10 +164,10 @@ class Portada(QWidget):
         self.trabajo.setPlaceholderText(tr("Sin carpeta de catálogo") if memoria else
             tr("Se prepara al elegir la carpeta de origen") if propio else tr("Fuera del origen y del destino"))
         self.aviso_cat.setText(tr("Hasta 5.000 entradas y 128 MiB de catálogo. Sin archivos ni copias.")
-            if memoria else tr("Lo guarda la aplicación en su carpeta privada, uno por cada origen.") if propio
+            if memoria else tr("La aplicación guarda el progreso de cada carpeta de fotos en su propia carpeta.") if propio
             else tr("Usa una carpeta local sin sincronización. Se guardará en «Catalogo PenguinFrameSorter»."))
         self.aviso_clave.setText(tr("Al cerrar o cambiar de origen se pierden las decisiones y el perfil.")
-            if memoria else tr("La contraseña no se puede recuperar. Las copias quedan sin cifrar."))
+            if memoria else tr("La contraseña no se puede recuperar. Protege el progreso guardado, no tus fotos ni las copias."))
         self.validar()
     def validar(self):
         ubicacion=ruta_valida(self.trabajo.text()) or (self.ram.isChecked() and self.ram.isEnabled())
@@ -207,7 +207,7 @@ class Portada(QWidget):
         self.elegir_cat.setVisible(not a["propio"] and not a["elegible"])
         aviso=("" if not origen else
                tr("Modo en memoria no disponible. Autoriza Catalogos por separado para continuar.") if not catalogo and a["swap"] else
-               tr("La aplicación solo ve esa carpeta y solo puede leerla."))
+               tr("La aplicación solo ve esa carpeta. Al analizar solo lee, y no mueve nada sin que lo confirmes."))
         self.advertencia.setText(aviso)
         if origen and not catalogo and not a["swap"]:
             self.ram.setChecked(True)
@@ -253,7 +253,7 @@ class AgregarRutas(QDialog):
         self.texto.setUndoRedoEnabled(False)
         self.texto.setContextMenuPolicy(Qt.NoContextMenu)
         self.texto.setInputMethodHints(Qt.ImhSensitiveData|Qt.ImhNoPredictiveText)
-        self.texto.setPlaceholderText(tr("Ejemplo\nCarpeta privada\nArchivo/Proyectos"))
+        self.texto.setPlaceholderText(tr("Ejemplo\nTrabajo\nArchivo/Proyectos"))
         self.texto.setAccessibleName(tr("Carpetas que se excluirán"))
         self.texto.setTabChangesFocus(True)
         self.aviso=etiqueta("","menor",True)
@@ -383,7 +383,7 @@ class Alcance(QWidget):
         self.base=self.owner.origen
         buscar=self.owner.buscar
         hecho=r["reanudar"] and not buscar
-        self.titulo.setText(tr("Tu progreso está guardado. Pulsa Continuar y sigue donde lo dejaste. Solo se analiza lo nuevo.") if hecho else
+        self.titulo.setText(tr("Tu progreso está guardado. Pulsa Continuar para seguir. Si la IA ha mejorado desde la última vez, volverá a mirar todas las fotos.") if hecho else
                             tr("Se incluye toda la carpeta. Si hay algo que no quieres tocar, márcalo y la aplicación no lo abrirá."))
         self.arrancar.setText(tr("Buscar") if buscar else tr("Continuar") if hecho else tr("Empezar"))
         self.frase.setVisible(buscar)
@@ -576,7 +576,7 @@ class Alcance(QWidget):
         if self.cambio:
             avisos.append(tr("He revisado los cambios del perfil y confirmo las exclusiones actuales."))
         if not self.ocr.isChecked():
-            avisos.append(tr("Sin leer el texto de las fotos, todo se tratará como sensible."))
+            avisos.append(tr("Sin leer el texto de las fotos, la aplicación no sabe cuáles son documentos y trata todas como contenido delicado."))
         if not avisos or confirmar(self,tr("Antes de empezar"),"\n\n".join(avisos),tr("Empezar")):
             self.owner.ejecutar("iniciar",modo=modo,opciones=o,ramas=sorted(self.raices),
                                   ambito=self.ambito,confirmado=True,revisado=self.cambio,
