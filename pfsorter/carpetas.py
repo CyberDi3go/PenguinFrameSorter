@@ -203,7 +203,7 @@ class PorRevisar(QScrollArea):
             enlace("Todas las rutas",tr("Todas las rutas"),tr("Cada archivo con su ubicación."),"carpeta"))
         self.listo=etiqueta(tr("No queda nada por revisar."),"texto")
         # Solo aparece si quedan dudosas que la segunda IA no ha mirado.
-        self.repasar=boton(tr("Que otra IA mire las dudosas"),owner.repasar,"","duda")
+        self.repasar=boton(tr("Que otra IA mire las dudosas"),lambda:owner.repasar(),"","duda")
         self.repasar.hide()
         self.hay_segunda=owner.hay_segunda
         self.repasando=lambda:owner.detras

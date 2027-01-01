@@ -46,7 +46,7 @@ def presentacion(w):
         assert w.portada.clave.text()==""
     assert w.idioma.text()=="Español" and w.ayuda.text()=="Quick guide"
     assert w.expo.text().strip()=="Organize" and w.portada.avanzar.text()=="Continue"
-    assert w.conexion.text().startswith("Offline")
+    assert w.calculo.text().strip()=="CPU"
     assert w.alcance.perfil.itemText(0)=="Low resource use" and w.alcance.perfil.itemData(0)=="Ahorro"
     assert nombre_categoria(2,"Aves de referencia")=="Reference birds"
     assert nombre_categoria(45,"Aves de referencia")=="Aves de referencia"

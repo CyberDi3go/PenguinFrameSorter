@@ -242,6 +242,7 @@ terceros/historico/flatpak-2.0-inicial.sha256
 terceros/historico/flatpak-2.0-inicial.spdx.json
 terceros/historico/menu-flatpak-1.0.1.sha256
 terceros/historico/menu-flatpak-2.0-inicial.sha256
+terceros/historico/papirus-2.0-corregida.sha256
 terceros/historico/publicacion-1.0-definitiva.sha256
 terceros/historico/publicacion-1.0-inicial.sha256
 terceros/historico/publicacion-1.0-previa.sha256
@@ -269,11 +270,11 @@ terceros/papirus/carpeta-azul.svg
 terceros/papirus/carpeta.svg
 terceros/papirus/cerrar.svg
 terceros/papirus/charla.svg
+terceros/papirus/chip.svg
 terceros/papirus/copias.svg
 terceros/papirus/deshacer.svg
 terceros/papirus/duda.svg
 terceros/papirus/enviar.svg
-terceros/papirus/escudo.svg
 terceros/papirus/filtro.svg
 terceros/papirus/foto-color.svg
 terceros/papirus/foto.svg

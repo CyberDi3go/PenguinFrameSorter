@@ -81,6 +81,7 @@ class Trabajo(QWidget):
         self.cuenta=Cifras("menor")
         self.nota=etiqueta("","menor",True)
         self.metrica=etiqueta("","menor",True)
+        self.metrica.setAlignment(Qt.AlignCenter)
         self.progreso=QProgressBar()
         self.progreso.setTextVisible(False)
         self.pausa=boton(tr("Pausar"),self.pausar)
@@ -90,10 +91,10 @@ class Trabajo(QWidget):
         self.incidencia=etiqueta("","texto",True)
         self.incidencia.setAlignment(Qt.AlignCenter)
         self.volver=boton(tr("Volver"),self.regresar,"primario")
-        self.detalles=panel(fila(*[columna(v,etiqueta(t,"menor"),espacio=2) for t,v in zip([tr("Archivos"),tr("Leído"),tr("Incidencias")],self.contadores)],espacio=20),linea(),self.cuenta,self.metrica,self.nota,margen=16,espacio=10)
+        self.detalles=panel(fila(*[columna(v,etiqueta(t,"menor"),espacio=2) for t,v in zip([tr("Archivos"),tr("Leído"),tr("Incidencias")],self.contadores)],espacio=20),linea(),self.cuenta,self.nota,margen=16,espacio=10)
         self.detalles.hide()
         self.mas=boton(tr("Ver detalles"),self.alternar,"plano")
-        self.setLayout(caja([1,(Dibujo("carpeta-azul",96),0,Qt.AlignCenter),centrado(self.titulo,self.fase,self.progreso,self.texto,
+        self.setLayout(caja([1,(Dibujo("carpeta-azul",96),0,Qt.AlignCenter),centrado(self.titulo,self.fase,self.progreso,self.texto,self.metrica,
             self.incidencia,fila(1,self.cancelar,self.pausa,self.volver,1),fila(1,self.mas,1),self.detalles,ancho=560),2],margen=24,espacio=15))
     def alternar(self):
         self.detalles.setVisible(self.detalles.isHidden())
@@ -246,12 +247,15 @@ class Ventana(Marco,QMainWindow):
             self.bts[clave]=b
             return b
         self.marca=QLabel()
-        self.conexion=etiqueta(tr("Iniciando…"),"menor")
+        # Quién calcula. Al pulsarlo se abre el sitio donde se cambia.
+        self.calculo=simbolo(boton("  CPU",self.opciones,"nav"),"chip")
+        self.calculo.setMinimumHeight(38)
+        self.calculo.setAccessibleName(tr("Quién hace los cálculos. Pulsa para cambiarlo."))
         self.plegada=False
         self.nombre=etiqueta("Penguin\nFrame Sorter","h3")
         self.lateral.setLayout(caja([fila(self.marca,self.nombre,1,espacio=10),
             seccion("Biblioteca",tr("Carpetas"),"carpeta"),seccion("Repetidas",tr("Repetidas"),"copias"),
-            seccion("Revisar",tr("Por revisar"),"duda"),1,fila(Dibujo("escudo",16),(self.conexion,1),espacio=8)],margen=10,espacio=4))
+            seccion("Revisar",tr("Por revisar"),"duda"),1,self.calculo],margen=10,espacio=4))
         self.lateral.layout().setContentsMargins(9,13,9,13)
         self.lateral.layout().insertSpacing(1,10)
         # Cabecera
@@ -501,8 +505,9 @@ class Ventana(Marco,QMainWindow):
             return
         self.plegada=not self.plegada
         self.lateral.setFixedWidth(64 if self.plegada else 224)
-        for w in (self.nombre,self.conexion,*self.cuentas.values()):
+        for w in (self.nombre,*self.cuentas.values()):
             w.setVisible(not self.plegada)
+        self.rotular_calculo()
         for clave in self.cuentas:
             b=self.bts[clave]
             b.setText("" if self.plegada else "  "+b.accessibleName())
@@ -1175,17 +1180,28 @@ class Ventana(Marco,QMainWindow):
         # Solo el paquete Flatpak lleva el motor de la tarjeta.
         tarjeta=None
         if self.info.get("carpetas_fp"):
-            usar=QCheckBox()
-            usar.setAccessibleName(tr("Usar la tarjeta gráfica"))
-            usar.setChecked(self.usar_grafica())
-            usar.setEnabled(bool(self.info.get("grafica")))
             detalle=etiqueta(self.estado_grafica(),"menor",True)
+            grupo=QButtonGroup(d)
+            botones=[]
             def elegir(v):
-                # Vale desde el próximo análisis. El que esté en marcha no cambia.
-                self.recordar(calculo="auto" if v else "cpu")
+                # El análisis empieza con lo elegido. El repaso de las dudosas se cambia en marcha.
+                if v==self.preferencias.get("calculo","auto"):
+                    return
+                self.recordar(calculo=v)
+                if self.grafica[0]=="procesador":
+                    self.grafica=("",0)
+                self.rotular_calculo()
                 detalle.setText(self.estado_grafica())
-            usar.toggled.connect(elegir)
-            tarjeta=renglon(tr("Usar la tarjeta gráfica"),detalle,usar)
+                if self.detras and not self.tarea_en_pausa:
+                    self.repasar()
+            for v,rotulo in (("auto",tr("Tarjeta gráfica")),("cpu",tr("Procesador"))):
+                b=boton(rotulo,lambda v=v:elegir(v),"ficha","calculo-"+v)
+                b.setCheckable(True)
+                b.setChecked((v=="auto")==self.usar_grafica())
+                b.setEnabled(bool(self.info.get("grafica")))
+                grupo.addButton(b)
+                botones.append(b)
+            tarjeta=renglon(tr("Calcular con"),detalle,fila(*botones,espacio=6))
         repaso=None
         if self.hay_segunda():
             segunda=QCheckBox()
@@ -1211,8 +1227,18 @@ class Ventana(Marco,QMainWindow):
         """Quién calcula, al pie de la ventana y en las opciones."""
         self.grafica=(motor.get("grafica",""),motor.get("codigo",0))
         nombre="CPU" if self.grafica[0] in SIN_TARJETA else "GPU"
-        self.conexion.setText(tr("Sin conexión · {0}",nombre))
+        self.rotular_calculo()
         return nombre
+
+    def calculador(self):
+        """Con trabajo en marcha, quien calcula de verdad. En reposo, lo que se va a usar."""
+        estado=self.grafica[0]
+        if self.trabajando or self.detras:
+            return "CPU" if estado in SIN_TARJETA else "GPU"
+        return "GPU" if self.usar_grafica() and estado!="procesador" else "CPU"
+
+    def rotular_calculo(self):
+        self.calculo.setText("" if self.plegada else "  "+self.calculador())
 
     def hay_segunda(self):
         return all(self.info.get("modelos",{}).get(k) for k in CHARLA)
@@ -1228,7 +1254,7 @@ class Ventana(Marco,QMainWindow):
         if not self.info.get("grafica"):
             return tr("No disponible. Se usa el procesador.")
         if not self.usar_grafica():
-            return tr("Desactivada. Todo se calcula en el procesador.")
+            return tr("Todo se calcula en el procesador.")
         estado,numero=self.grafica
         if estado=="procesador":
             return (tr("No hay una tarjeta compatible. Se usa el procesador.") if numero==26 else

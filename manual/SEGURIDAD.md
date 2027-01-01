@@ -86,7 +86,7 @@ Solo se usa con los controladores libres de AMD, Intel y NVIDIA (nouveau), y sol
 - El resto de procesos pierde el acceso a la tarjeta antes de abrir tus fotos.
 - Sus respuestas se comparan con las del procesador. Si no coinciden, deja de usarse. La segunda IA puede variar en alguna foto dudosa, y solo se descarta si difiere en más de una de cada cuatro.
 
-Se apaga en **Opciones → Usar la tarjeta gráfica**. Para retirar también el permiso de Flatpak:
+Se apaga en **Opciones → Calcular con → Procesador**. Para retirar también el permiso de Flatpak:
 
 ```sh
 flatpak override --user --nodevice=dri local.pfsorter.PenguinFrameSorter
@@ -195,7 +195,7 @@ It is only used with the free drivers for AMD, Intel and NVIDIA (nouveau), and o
 - Every other process loses access to the card before your photos are opened.
 - Its answers are compared with the processor's. If they differ it is no longer used. The second AI may vary on an unsure photo, and it is only dropped if more than one in four differ.
 
-Turn it off in **Preferences → Use the graphics card**. To remove the Flatpak permission as well:
+Turn it off in **Preferences → Compute with → Processor**. To remove the Flatpak permission as well:
 
 ```sh
 flatpak override --user --nodevice=dri local.pfsorter.PenguinFrameSorter

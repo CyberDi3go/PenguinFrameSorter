@@ -604,6 +604,10 @@ class Revision:
         estado_tema=f.get("estado_tema","")
         comprobar(type(tema) is int and tema>=0 and estado_tema in ("","aceptadas","candidatas")
                   and (tema or not estado_tema),"SELECCION")
+        # Una carpeta enseña también las que podrían ir en ella, sin mezclar las cuentas.
+        con_dudas=f.get("dudosas",False)
+        comprobar(type(con_dudas) is bool and (not con_dudas or estado_tema=="aceptadas" or f.get("carpeta_tema")),"SELECCION")
+        suyas="aceptada=1"+(" OR aceptada=0 AND NOT EXISTS(SELECT 1 FROM etiquetas x WHERE x.gid=etiquetas.gid AND x.aceptada=1)" if con_dudas else "")
         if f.get("confianza") and not tema:
             c+=[{"Alta":"g.maximo>=.75","Media":"g.maximo>=.48 AND g.maximo<.75",
                  "Baja":"g.maximo<.48","Candidata":"EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND aceptada=0)"}[f["confianza"]]]
@@ -640,7 +644,7 @@ class Revision:
         if tema:
             # Keep all topic criteria on the same row. An unrelated uncertain
             # label must never enter a batch of candidates for this topic.
-            estado={"":"aceptada>=0","aceptadas":"aceptada=1","candidatas":"aceptada=0"}[estado_tema]
+            estado={"":"aceptada>=0","aceptadas":"("+suyas+")","candidatas":"aceptada=0"}[estado_tema]
             evidencia={"Alta":" AND valor>=.75","Media":" AND valor>=.48 AND valor<.75",
                        "Baja":" AND valor<.48","Candidata":" AND aceptada=0","":""}
             nivel=f.get("confianza","")
@@ -651,7 +655,7 @@ class Revision:
         comprobar(carpeta_tema=="" or carpeta_tema in HOJAS and not tema,"SELECCION")
         if carpeta_tema:
             grupo=[k for k,t in TEMAS.items() if t[0]==carpeta_tema]
-            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE aceptada=1 AND k IN ("+",".join("?"*len(grupo))+"))"]
+            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE ("+suyas+") AND k IN ("+",".join("?"*len(grupo))+"))"]
             args+=grupo
         if ks:
             # Cada contenido tiene un tema. Dos palabras amplían la búsqueda.
@@ -689,6 +693,9 @@ class Revision:
             n=self.escalar("SELECT count(*)"+base,args)
         orden={"Repetidas":"r.gid,r.u","Similares y ráfagas":"g.similar,g.gid","Todas las rutas":"r.gid,r.u",
                "No se pudo analizar":"g.rowid"}.get(vista,"g.fecha DESC,g.rowid")
+        if f.get("dudosas"):
+            # Las dudosas van delante. Así se encuentran aunque la carpeta sea enorme.
+            orden="EXISTS(SELECT 1 FROM etiquetas x WHERE x.gid=g.gid AND x.aceptada=1),"+orden
         if f.get("pedidos"):
             orden="(SELECT orden FROM como WHERE como.gid=g.gid)"
         if vista in ("Repetidas","Todas las rutas") and not f.get("carpeta") and not f.get("conjunto"):

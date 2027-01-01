@@ -59,6 +59,9 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Progreso total.** La barra, el porcentaje y el tiempo son del trabajo entero, no de cada paso. Hay menos texto debajo, y ya no salen las cifras técnicas ni la ventana del recuento parcial.
 - **Repaso por detrás.** Al acabar el análisis entras en tus carpetas. La segunda IA sigue con las dudosas y arriba hay un círculo con su avance. Al pulsarlo se ven el porcentaje, el tiempo y los botones de pausar y parar. Crear copias u ordenar la detiene, y se retoma en **Por revisar**.
 - **Segunda IA en la tarjeta.** Usa la tarjeta gráfica si tiene unos 6 GB de memoria propia. La lleva un segundo programa con las mismas barreras. Arrancó y respondió con una AMD simulada. Con las simuladas de Intel y nouveau no llegó a arrancar, y entonces trabaja el procesador.
+- **Tarjeta o procesador.** Se elige en Opciones. Abajo a la izquierda ya no pone «Sin conexión», solo **GPU** o **CPU**, y al pulsarlo se cambia.
+- **Dudosas en su carpeta.** Salen delante, con borde amarillo, y se confirman o se mueven ahí mismo.
+- **Memoria.** Se midió una caché mayor del catálogo y pedir los archivos por adelantado. Ninguna aceleró nada, porque Linux ya usa la RAM libre para eso. No se han incluido.
 
 ### Expectativas que han cambiado
 
@@ -141,6 +144,9 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Overall progress.** The bar, percentage and time are for the whole job, not for each step. There is less text below, and the technical figures and the partial count window are gone.
 - **Check in the background.** When the analysis ends you go into your folders. The second AI goes on with the unsure ones and a circle at the top shows its progress. Press it for the percentage, the time and the pause and stop buttons. Creating copies or organizing stops it, and it can be continued in **To review**.
 - **Second AI on the card.** It uses the graphics card if it has about 6 GB of its own memory. A second program with the same barriers runs it. It started and answered with a simulated AMD. With the simulated Intel and nouveau ones it did not start, and then the processor does the work.
+- **Card or processor.** Chosen in Preferences. The bottom left corner no longer says "Offline", only **GPU** or **CPU**, and pressing it lets you change it.
+- **Unsure ones in their folder.** They come first, with a yellow border, and are confirmed or moved right there.
+- **Memory.** A larger catalog cache and requesting files ahead were measured. Neither sped anything up, because Linux already uses free RAM for that. They were left out.
 
 ### Expectations that changed
 

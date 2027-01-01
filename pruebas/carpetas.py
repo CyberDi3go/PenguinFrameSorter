@@ -122,9 +122,15 @@ def cuadricula(m):
     for c in r["carpetas"]:
         assert all(c[x]==sum(h[x] for h in c["hojas"]) for x in ("n","protegidas","dudas"))
         assert m.consulta(dict(carpeta_tema=c["c"]))["total"]==c["n"]
+        assert m.consulta(dict(carpeta_tema=c["c"],dudosas=True))["total"]==c["n"]+c["dudas"]
         for h in c["hojas"]:
             assert m.consulta(dict(k=h["k"],estado_tema="aceptadas"))["total"]==h["n"]
             assert m.consulta(dict(k=h["k"],estado_tema="candidatas"))["total"]==h["dudas"]
+            # Abierta, la carpeta enseña también las dudosas, y van delante.
+            todo=m.consulta(dict(k=h["k"],estado_tema="aceptadas",dudosas=True,limite=120),True)
+            assert todo["total"]==h["n"]+h["dudas"]
+            orden=[any(ok==1 for *_,ok in f["etiquetas"]) for f in todo["filas"]]
+            assert orden==sorted(orden) and orden.count(False)==min(120,h["dudas"])
     for x in (*r["carpetas"],*hojas.values()):
         assert x["portada"] and (not x["n"] or (x["portada"] in secretos)==(x["n"]==x["protegidas"]))
     assert sum(h["n"] for h in hojas.values())+sum(r["revisar"].values())==r["total"]==600
@@ -159,7 +165,8 @@ def cuadricula(m):
         assert m.escalar("SELECT privado FROM grupos WHERE gid=?",(x,))==1
         m.accion(dict(accion="mover",k=8,valor=1,grupos=[x]))
         assert m.escalar("SELECT privado FROM grupos WHERE gid=?",(x,))==1
-    for q in (dict(carpeta_tema="otra"),dict(carpeta_tema="animales",k=12)):
+    for q in (dict(carpeta_tema="otra"),dict(carpeta_tema="animales",k=12),dict(dudosas=True),dict(k=12,dudosas=True),dict(k=12,estado_tema="candidatas",dudosas=True),
+              dict(k=12,estado_tema="aceptadas",dudosas=1)):
         try:
             m.consulta(q)
         except Fallo as e:
@@ -276,10 +283,11 @@ def segunda_mirada(m):
         g=m.por_uid(q["u"])["gid"]
         assert q["revelar"] is True and q["lado"]==512
         return {"w":1,"h":1,"_bin":bytes([lote.index(g)])}
-    hasta=[3]
-    def red(s):
+    # Cuántas fotos contesta cada proceso que se abre, uno tras otro.
+    vidas=[3,0]
+    def red(s,aguanta):
         try:
-            for _ in range(hasta[0]):
+            for _ in range(aguanta):
                 q=recibir(s)
                 # Solo píxeles. Ni rutas, ni nombres, ni lo que creía la primera red.
                 assert q["clase"]=="elegir" and set(q)<={"clase","w","h","_bin"} and len(q["_bin"])==1
@@ -289,31 +297,37 @@ def segunda_mirada(m):
     hijos=[]
     def abrir(*_):
         a,b=socket.socketpair()
+        aguanta=vidas.pop(0)
         pid=os.fork()
         if not pid:
             a.close()
-            red(b)
+            red(b,aguanta)
         b.close()
         hijos.append(pid)
         return a
     previos=encargos.pedir,encargos.ipc,m.vista
-    encargos.pedir,encargos.ipc,m.vista=(lambda *a:None),abrir,vista
+    encargos.pedir,encargos.ipc,m.vista=(lambda *a,**k:None),abrir,vista
     m.guardar("listo",True)
     try:
-        # La red desaparece a mitad. Lo ya mirado queda y el resto sigue dudoso.
+        # La red desaparece a mitad y tampoco vuelve al abrirla otra vez.
+        # Lo ya mirado queda y el resto sigue dudoso.
         epoca=m.cargar("epoca",0)
         for _ in m.repasar():
             pass
         assert m.por_repasar()==lote[3:] and m.cargar("epoca")==epoca+1 and m.cargar("listo")
         assert [estados(m,g) for g in lote]==[{12:1}]+[{12:0}]*5
-        hasta[0]=9
+        assert not vidas
+        vidas[:]=[9]
         paso=m.repasar()
         while len(m.por_repasar())>2:
             next(paso)
         paso.close()
         assert m.por_repasar()==lote[4:]
+        # Si solo se había cerrado, se abre otra y sigue sin saltarse ninguna.
+        vidas[:]=[1,9]
         for _ in m.repasar():
             pass
+        assert not vidas
         assert not m.por_repasar() and [estados(m,g) for g in lote]==[{12:1},{12:0},{12:0},{12:1},{12:1},{12:0}]
         assert m.escalar("SELECT razon FROM etiquetas WHERE gid=?",(lote[0],))==7
         # Lo que dice la persona manda también sobre las dos redes juntas.

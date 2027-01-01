@@ -367,7 +367,11 @@ def navegar(idioma):
         f=datos["filtro"]
         llamadas.append(f)
         n=15 if f["buscar"] or f.get("pedidos") else {"":20,"candidatas":10,"aceptadas":5}[f["estado_tema"]]
-        return dict(total=n,filas=[dict(privado=False,gid=i,u=i,estado="OK",tipo="video") for i in range(n)])
+        # Con una carpeta abierta, las dudosas llegan delante.
+        dudas=10 if f.get("dudosas") else 0
+        n+=dudas if f["k"] else 0
+        return dict(total=n,filas=[dict(privado=False,gid=i,u=i,estado="OK",tipo="video",n=1,marca=0,ruta=f"{i}.mp4",
+            etiquetas=[[13,.5,1,0]] if i<dudas else [[12 if i%2 and not f["k"] else 13,.9,1,1]]) for i in range(n)])
     owner.peticion=peticion
     g=Galeria(owner)
     resumen,datos=resumen_falso()
@@ -385,8 +389,16 @@ def navegar(idioma):
     assert [b.isChecked() for b in botones]==[True,False,False]
     loros=next(b for b in botones if b.text().startswith(g.nombres[13]))
     loros.click()
-    assert g.k==13 and g.estado=="aceptadas" and g.total==5 and g.filtro()==llamadas[-1]
-    assert g.boton_banda.text()==("Review" if idioma=="en" else "Revisar")
+    assert g.k==13 and g.estado=="aceptadas" and g.total==15 and g.filtro()==llamadas[-1] and llamadas[-1]["dudosas"] is True
+    assert g.boton_banda.text()==("Show only those" if idioma=="en" else "Ver solo esas") and g.mensaje.text()
+    # Una dudosa se confirma ahí mismo. Mezclada con una segura, no.
+    g.lista.item(0).setSelected(True)
+    assert g.propuesta()==13 and not g.confirmar.isHidden() and not g.negar.isHidden()
+    g.resize(900,600)
+    g.grab().save("build/dudosas-"+idioma+".png")
+    g.lista.item(12).setSelected(True)
+    assert g.propuesta()==0 and g.confirmar.isHidden() and not g.negar.isHidden()
+    g.quitar_seleccion()
     g.boton_banda.click()
     assert g.estado=="candidatas" and g.total==10 and not g.pix
     g.lista.item(0).setSelected(True)
