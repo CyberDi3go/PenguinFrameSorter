@@ -158,7 +158,8 @@ static int permiso_grafica(void) {
     char *c=strstr(b,"\n[Context]\n"),*d=c?strstr(c,"\ndevices=dri;\n"):NULL,*otra=c?strstr(c+1,"\n["):NULL;
     return d && (!otra || d<otra);
 }
-static int motores(int *aviso) {
+/* Deja en canal los descriptores que heredará la aplicación, uno por motor. */
+static int motores(int *aviso,int canal[MOTORES]) {
     int puerta[2],n=0;
     const pid_t yo=getpid();
     for(int i=0;i<3;i++) if(fcntl(i,F_GETFD)<0) return 0;
@@ -178,7 +179,8 @@ static int motores(int *aviso) {
             _exit(1);
         }
         close(s[1]);
-        if(p<0 || dup3(s[0],PRIMERO+n,O_CLOEXEC)<0) { close(s[0]); break; }
+        canal[n]=p<0?-1:dup3(s[0],PRIMERO+n,O_CLOEXEC);
+        if(canal[n]<0) { close(s[0]); break; }
         close(s[0]);
     }
     close(puerta[0]);
@@ -190,8 +192,8 @@ static int motores(int *aviso) {
 int main(void) {
     if(getuid()==0 || getuid()!=geteuid() || getgid()!=getegid() || close_range(3,~0U,0)) return 100;
 #ifdef DISTRIBUCION_FLATPAK
-    int aviso=-1;
-    const int graficos=motores(&aviso);
+    int aviso=-1,canal[MOTORES];
+    const int graficos=motores(&aviso,canal);
 #endif
     if(inicial()) return 100;
     umask(0077);
