@@ -7,11 +7,11 @@ from pathlib import Path
 BASE=Path.cwd()
 os.environ["PFSORTER_LIB"]=str(BASE/"build/barrera.so")
 sys.path.insert(0,str(BASE/"pfsorter"))
-from PyQt5.QtCore import Qt,QRect
-from PyQt5.QtWidgets import QApplication,QFrame,QLineEdit,QPushButton,QWidget
+from PyQt5.QtCore import Qt,QPoint,QRect
+from PyQt5.QtWidgets import QApplication,QFrame,QLineEdit,QPushButton,QToolTip,QWidget
 app=QApplication(["escritorio","-platform","offscreen"])
 import puntero
-from estilo import Renglones
+from estilo import Renglones,SinPortapapeles,aplicar_tema,boton,simbolo
 
 # El tamaño que publica el escritorio manda, entre límites. Sin él, la escala.
 for texto,lado in ((b"Xft.dpi:\t192\nXcursor.size:\t48\nXcursor.theme:\tX\n",48),(b"Xcursor.size: 24",24),
@@ -48,6 +48,24 @@ for ancho in range(barra.minimumSizeHint().width(),900,37):
     assert all(b.width()>=b.sizeHint().width() for b in botones if b is not botones[2])
     renglones.add(len({z.y() for z in zonas}))
 assert 1 in renglones and max(renglones)>2
+
+# Los botones de solo icono son redondos y los letreros tienen las esquinas limpias.
+aplicar_tema("oscuro")
+filtro=SinPortapapeles()
+app.installEventFilter(filtro)
+redondo=simbolo(boton("",None,"plano"),"menu","Ayuda")
+redondo.setCheckable(True)
+redondo.setChecked(True)
+redondo.show()
+assert redondo.width()==redondo.height()==30
+im=redondo.grab().toImage()
+assert im.pixelColor(3,3)==im.pixelColor(0,0)!=im.pixelColor(15,3)
+QToolTip.showText(QPoint(9,9),"Ayuda",redondo)
+letrero,=(w for w in app.topLevelWidgets() if w.metaObject().className()=="QTipLabel")
+im=letrero.grab().toImage()
+assert im.pixelColor(0,0).alpha()==0 and im.pixelColor(im.width()//2,2).alpha()==255
+QToolTip.hideText()
+redondo.close()
 
 # La ventana y el acceso del menú se llaman igual, o el escritorio no los une.
 ID="local.pfsorter.PenguinFrameSorter"

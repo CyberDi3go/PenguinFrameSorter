@@ -92,6 +92,9 @@ QPushButton#ficha { border-radius:15px; min-height:22px; padding:2px 14px; font-
 QPushButton#ficha:checked { background:@acento_fondo; color:@sobre_color; }
 QPushButton#alerta { background:@peligro_fondo; color:@sobre_color; }
 QPushButton#alerta:hover { background:@peligro_encima; }
+QPushButton[redondo="true"], QPushButton#plano[redondo="true"] { border-radius:15px; padding:0;
+     min-width:26px; max-width:26px; min-height:26px; max-height:26px; }
+QPushButton[redondo="grande"], QPushButton#plano[redondo="grande"] { border-radius:20px; padding:0; }
 QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QPlainTextEdit {
    background:@control; border:2px solid transparent; border-radius:9px;
    selection-background-color:@acento_fondo; selection-color:@sobre_color; padding:5px 9px; min-height:20px; }
@@ -150,7 +153,7 @@ QSlider { min-height:20px; }
 QSlider::groove:horizontal { height:4px; border-radius:2px; background:@carril; }
 QSlider::sub-page:horizontal { background:@acento_fondo; border-radius:2px; }
 QSlider::handle:horizontal { background:#ffffff; border:1px solid @borde_control; width:16px; margin:-7px 0; border-radius:9px; }
-QToolTip { background:@burbuja; color:@sobre_color; padding:6px 9px; border:0; border-radius:6px; }
+QToolTip { background:@burbuja; color:@sobre_color; padding:3px 6px; border:0; border-radius:10px; }
 """
 
 MINIMO=(984,665)
@@ -301,7 +304,6 @@ class BotonVentana(QAbstractButton):
         super().__init__()
         self.que=que
         self.setFixedSize(24,24)
-        self.setToolTip(ayuda)
         self.setAccessibleName(ayuda)
         self.setFocusPolicy(Qt.NoFocus)
         self.clicked.connect(lambda:funcion())
@@ -388,6 +390,8 @@ def colorear(b):
 def simbolo(b,nombre,ayuda=""):
     """Icono de un botón. The accessible name replaces the missing text."""
     b.setProperty("simbolo",nombre)
+    if not b.text():
+        b.setProperty("redondo","true")
     b.setIconSize(QSize(16,16))
     if ayuda:
         b.setToolTip(ayuda)
@@ -891,6 +895,9 @@ class SinPortapapeles(QObject):
     def eventFilter(self,obj,ev):
         if ev.type() in (QEvent.Polish,QEvent.CursorChange):
             vestir(obj)
+        if ev.type()==QEvent.Polish and obj.metaObject().className()=="QTipLabel":
+            # Sin fondo propio, las esquinas redondas del letrero se ven limpias.
+            obj.setAttribute(Qt.WA_TranslucentBackground)
         if ev.type()==QEvent.Show and isinstance(obj,(QMainWindow,QDialog)) and obj.isWindow():
             ajustar_ventana(obj)
         if ev.type()==QEvent.KeyPress and (ev.matches(QKeySequence.Copy) or
