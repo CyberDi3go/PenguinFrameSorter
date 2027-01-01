@@ -107,13 +107,17 @@ class Revision:
         sensible=puntos.pop(11,None)
         if sensible and 11 not in manual and sensible[0]>=.31:
             etiquetas[11]=(*sensible,int(sensible[0]>=self.umbrales.get(11,.68)))
-        if not any(v==1 and k!=11 for k,v in manual.items()):
+        if not any(v==1 for v in manual.values()):
             libres=[(-v,k,m) for k,(v,m) in puntos.items() if k in self.umbrales and k not in manual
                     and not (k in TEMAS and TEMAS[k][3]=="ref")]
             if libres:
                 valor,k,motivo=min(libres)
                 if -valor>=DUDA:
                     etiquetas[k]=(-valor,motivo,int(-valor>=self.umbrales[k]))
+        # Cada contenido aparece en un solo sitio. «Documentos sensibles» cede
+        # ante un tema aceptado. La protección va aparte, en grupos.privado.
+        if 11 in etiquetas and 11 not in manual and any(x[2]==1 for k,x in etiquetas.items() if k!=11):
+            del etiquetas[11]
         self.sql("DELETE FROM etiquetas WHERE gid=?",(g,))
         for k,(valor,motivo,aceptada) in etiquetas.items():
             self.sql("INSERT INTO etiquetas VALUES(?,?,?,?,?)",(g,k,valor,motivo,aceptada))

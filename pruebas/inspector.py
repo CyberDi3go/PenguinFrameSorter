@@ -14,7 +14,7 @@ def incidencia(e):
 def sonda(rol,descriptor=None):
     """Pruebas negativas. Nunca se llama con datos personales."""
     modo=os.environ["PFSORTER_QA"]
-    if not (modo.startswith("politica__") or modo.startswith("gui_sonda_") or modo.startswith("vulkan_sonda__")
+    if not (modo.startswith("politica__") or modo.startswith("gui_sonda_")
             or (rol=="catalogo-ram" and modo.startswith("ram_sonda__"))
             or (modo.startswith("busqueda__") and rol in
                 ("consulta-visual","catalogo-ram","decodificador","clasificador","ocr"))):

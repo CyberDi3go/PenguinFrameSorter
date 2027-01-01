@@ -364,7 +364,7 @@ class Inventario:
 
     def preparar_motor(self):
         self.fase("Comprobando motores locales")
-        enviar(self.medios,dict(op="cargar",caras=self.opciones["caras"],gpu=self.opciones.get("gpu",False)))
+        enviar(self.medios,dict(op="cargar",caras=self.opciones["caras"],modelo=self.opciones["modelo"]))
         # La primera inferencia usa un patrón sintético. Se puede consultar el
         # progreso mientras se prepara. No dejar una respuesta para otro perfil.
         try:
@@ -387,7 +387,7 @@ class Inventario:
             yield from self.preparar_motor()
         # La detección se invalida si cambian los modelos utilizables, la
         # privacidad o el muestreo. El número de procesos no altera el modelo.
-        self.version=VERSION+"/"+self.id(serializar([self.opciones["perfil"],self.opciones["ocr"],
+        self.version=VERSION+"/"+self.id(serializar([self.opciones["modelo"],self.opciones["perfil"],self.opciones["ocr"],
             self.opciones["caras"],self.motor["clip"],self.motor["ocr"],self.motor["caras"]]))
         self.guardar("version",self.version)
         self.diversidad={}
@@ -467,8 +467,6 @@ class Inventario:
                             resultado={"estado":"ANALISIS","privado":True,"puntos":{}}
                             self.avance["incidencias"]+=1
                         estable(fd,json.loads(r["firma"]))
-                    if resultado.get("acelerado") is False and self.motor.get("acelerador")=="VULKAN":
-                        self.motor.update(acelerador="CPU_RESPALDO",vram=0)
                     self.avance["video" if r["tipo"]=="video" else "ia"]+=self.reloj()-ini
                     self.avance["n_"+r["tipo"]]+=1
                     self.avance["fotogramas"]+=len(resultado.get("momentos",[]))
@@ -499,7 +497,7 @@ class Inventario:
             WHERE g.estado='PENDIENTE' GROUP BY r.tipo"""))
         t={k:a[k] for k in ("lectura","bytes","ia","video","n_foto","n_video","fotogramas","reusados","parciales","rss")}
         t.update(segundos=self.reloj()-self.inicio,visual=self.tiempo_visual,muestra=muestra,
-                 procesos=self.opciones["procesos"],motor=self.motor["acelerador"],
+                 procesos=self.opciones["procesos"],motor="CPU",modelo=self.opciones["modelo"],
                  perfil=self.opciones["perfil"],resto=resto,estimacion={},diversidad=self.diversidad)
         # Se mide la concurrencia efectiva en vez de dividir por hilos teóricos.
         # Es carga visual estimada. Una relectura y verificación se miden aparte.

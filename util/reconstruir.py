@@ -62,8 +62,7 @@ def principal():
     comprueba(datos/"versiones.tsv",base/"terceros/kit.tsv")
     python("fuentes.py","terceros/portable/componentes.tsv",datos/"fuentes.tsv","--elegir","tesseract","zbar","--comprobar")
     comprueba(datos/"fuentes.tsv",base/"terceros/fuentes.tsv")
-    corre("make","all",*(["build/vulkan-qa.so"] if a.laboratorio else []))
-    python("anclas.py")
+    corre("make","all")
     variante=["--laboratorio"] if a.laboratorio else ["--flatpak"]
     python("portable.py",*variante,a.destino.resolve())
     if not a.laboratorio:

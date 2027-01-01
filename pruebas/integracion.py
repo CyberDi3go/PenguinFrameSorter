@@ -45,21 +45,6 @@ def iniciar():
                 raise rutas.Fallo("PERMISO")
             return anterior_na(fd)
         rutas.directorio_na=simular_permiso
-    if os.environ["PFSORTER_QA"].startswith("vulkan"):
-        import gpu
-        gpu.detectar=lambda:[["Ensayo",0,0,0]]
-        if os.environ["PFSORTER_QA"].startswith("vulkan_error"):
-            def error(*args):
-                raise MemoryError()
-            gpu.Vulkan.producto=error
-        if os.environ["PFSORTER_QA"].startswith("vulkan_perdida"):
-            anterior=gpu.Vulkan.inferir
-            def mal(self,img):
-                if getattr(self,"confirmado",0)>=2:
-                    raise MemoryError()
-                self.confirmado=getattr(self,"confirmado",0)+1
-                return anterior(self,img)
-            gpu.Vulkan.inferir=mal
     if os.environ["PFSORTER_QA"].startswith("video__"):
         import medios,privacidad,vision,decodificar
         def trazar(m,nombre):
@@ -70,22 +55,27 @@ def iniciar():
                 contar("fin "+nombre)
                 return r
             setattr(m,nombre,ejecutar)
-        for mod,n in ((privacidad,"codigo_barras"),(medios,"revisar"),(vision.Clip,"imagen"),(decodificar,"video")):
+        for mod,n in ((privacidad,"codigo_barras"),(medios,"revisar"),(vision.Codificador,"imagen"),(decodificar,"video")):
             trazar(mod,n)
     if os.environ["PFSORTER_QA"].startswith("texto_erroneo_"):
         import medios
-        medios.contextual=lambda *a:{8:[.98,1]}
+        # La red se equivoca con seguridad. El texto leído debe proteger igual.
+        import numpy
+        from clasificador import CLAVES,Clasificador
+        p=numpy.zeros(len(CLAVES),dtype="f")
+        p[CLAVES.index(8)]=.98
+        Clasificador.reparto=lambda *a:(p.copy(),0.)
     if os.environ["PFSORTER_QA"]!="medios":
         return False
     import base as a
     import medios
     contar("importaciones")
-    d=os.open("nucleo/app/anclas.f32",os.O_RDONLY)
+    d=os.open("nucleo/app/temas-rapido.f16",os.O_RDONLY)
     a.comprobar(a.B.espacio()==0)
     modelos=os.open("modelos",a.RUTA|os.O_DIRECTORY)
     sock,pid=a.hijo(medios.servidor,modelos,False,conservar=[modelos])
     contar(a.recibir(sock))
-    contar(a.pedir(sock,"cargar",caras=True))
+    contar(a.pedir(sock,"cargar",caras=True,modelo="rapido"))
     contar(a.pedir(sock,"fin"))
     a.terminar(sock,pid)
     os.close(d)
@@ -121,12 +111,12 @@ def gui(s):
             assert time.monotonic()-inicio<1800
             time.sleep(.035)
     estado=req("inicio")
-    assert estado["modelos"]["clip.f16"]
+    assert estado["modelos"]["rapido.onnx"]
     p=req("abrir",origen=d+"/origen",trabajo=d+"/catalogo",clave="Clave de prueba 19")
     contar("Catalogo listo")
     e=req("marcar",ramas=["Lote","Reserva"])
     assert "Lote" not in req("carpetas",ruta=d+"/origen")["rutas"]
-    opciones=dict(ocr=True,caras=True,perfil="Ahorro",procesos=1)
+    opciones=dict(ocr=True,caras=True,perfil="Ahorro",procesos=1,modelo="rapido")
     req("iniciar",ramas=e["ramas"],confirmado=True,revisado=True,modo="todo",opciones=opciones)
     a=esperar()
     if id.startswith("escala"):

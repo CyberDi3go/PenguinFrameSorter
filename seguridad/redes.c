@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * Únicamente para YuNet / SFace comprobados por SHA-256, sin extensiones.
+ * Únicamente para redes comprobadas por SHA-256, sin extensiones: YuNet y
+ * SFace por un lado y los codificadores visuales y de texto por otro.
  */
 #include "onnxruntime_c_api.h"
 #include "limites.h"
@@ -34,8 +35,7 @@ void soltar(Red *r) {
     if(r->env) api->ReleaseEnv(r->env);
     free(r);
 }
-Red *cargar(const void *datos,size_t tam) {
-    if(tam<32 || tam>16*1024*1024 || !pf_tramo(datos,tam,tam,1)) return NULL;
+static Red *abrir(const void *datos,size_t tam) {
     api=OrtGetApiBase()->GetApi(ORT_API_VERSION);
     if(!api) return NULL;
     Red *r=calloc(1,sizeof(Red));
@@ -60,6 +60,17 @@ error:
     if(opts) api->ReleaseSessionOptions(opts);
     soltar(r);
     return NULL;
+}
+Red *cargar(const void *datos,size_t tam) {
+    if(tam<32 || tam>16*1024*1024 || !pf_tramo(datos,tam,tam,1)) return NULL;
+    return abrir(datos,tam);
+}
+/* Los pesos ocupan hasta 1,9 GiB. ONNX no admite más de 2 GiB en un archivo. */
+Red *pf_cargar_codificador(const void *datos,size_t tam) {
+    if(tam<1024 || tam>(size_t)1900*1024*1024 || !pf_tramo(datos,tam,tam,1)) return NULL;
+    Red *r=abrir(datos,tam);
+    if(r && r->n!=1) { soltar(r); r=NULL; }
+    return r;
 }
 const char *nombre(Red *r, int i) { return r && i>=0 && i<(int)r->n ? r->sale[i]:NULL; }
 
@@ -102,5 +113,42 @@ error:
     if(shape) api->ReleaseTensorTypeAndShapeInfo(shape);
     if(in) api->ReleaseValue(in);
     for(size_t i=0;i<r->n;i++) if(out[i]) api->ReleaseValue(out[i]);
+    return res;
+}
+
+/* Un codificador recibe una imagen [1,3,lado,lado] o una frase [1,fichas,ancho]
+ * y devuelve un solo vector [1,salida]. Ninguna otra forma se ejecuta. */
+int pf_codificar(Red *r,void *x,size_t nx,int a,int b,int c,void *y,size_t ny,int salida) {
+    if(!r || !api || r->n!=1 || salida<256 || salida>2048) return -1;
+    const int imagen=a==3 && b==c && b>=196 && b<=640;
+    const int frase=a==0 && b>=1 && b<=77 && c>=256 && c<=2048;
+    if(imagen==frase) return -1;
+    const size_t total=(size_t)(imagen?3:1)*(size_t)b*(size_t)c*sizeof(float);
+    if(!pf_tramo(x,nx,total,_Alignof(float)) ||
+       !pf_tramo(y,ny,(size_t)salida*sizeof(float),_Alignof(float)) ||
+       !pf_separados(x,nx,y,ny)) return -1;
+    const int64_t di[]={1,3,b,c},df[]={1,b,c};
+    OrtValue *in=NULL,*out=NULL;
+    OrtTensorTypeAndShapeInfo *shape=NULL;
+    ONNXTensorElementDataType tipo;
+    size_t n=0;
+    void *v=NULL;
+    int res=-1;
+    OK(CreateTensorWithDataAsOrtValue(r->mem,x,nx,imagen?di:df,imagen?4:3,
+                                      ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,&in));
+    OK(Run(r->red,NULL,(const char*const*)&r->entra,(const OrtValue*const*)&in,1,
+           (const char*const*)r->sale,1,&out));
+    OK(GetTensorTypeAndShape(out,&shape));
+    OK(GetTensorShapeElementCount(shape,&n));
+    OK(GetTensorElementType(shape,&tipo));
+    if(n!=(size_t)salida || tipo!=ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT) goto error;
+    OK(GetTensorMutableData(out,&v));
+    if(!v) goto error;
+    memcpy(y,v,n*sizeof(float));
+    res=0;
+error:
+    if(shape) api->ReleaseTensorTypeAndShapeInfo(shape);
+    if(in) api->ReleaseValue(in);
+    if(out) api->ReleaseValue(out);
     return res;
 }

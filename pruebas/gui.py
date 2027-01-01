@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory(prefix="pfsorter-qa-"+prefijo,dir="/dev/shm") a
         # falle el cotejo posterior de toda la sesión en memoria. mapa()
         # enumera por descriptor con O_NOATIME y también incluye la raíz.
         assert not exportada and set(mapa(base/"copias"))=={"."}
-        assert {b"correccion",b"calidad",b"calidad-compacta"}<=pantallas
+        assert {b"mover",b"carpeta-propia"}<=pantallas
         print("ETIQUETAS_OK", "EN" if ingles else "ES", "· Origen sin cambios y destino vacío.")
     if ram:
         assert mapa(base)==previo
@@ -97,12 +97,11 @@ with tempfile.TemporaryDirectory(prefix="pfsorter-qa-"+prefijo,dir="/dev/shm") a
         assert len(incluidas)==len(salidas)==30
         ramas=[p.relative_to(base/"copias").parts[1:-1] for p in salidas]
         assert all(not any(s.isdecimal() or s in ("Fecha desconocida","Unknown date") for s in r) for r in ramas)
-        privada,principal,repetida=("Private","Organized","Duplicates") if ingles else ("Privadas","Organizadas","Repetidas")
-        normales=[r[1:] if r[0]==privada else r for r in ramas]
-        assert all(len(r)>=2 and r[0] in (principal,repetida) for r in normales)
-        assert sum(r[0]==repetida for r in normales)==2 and any(r[0]==principal for r in normales)
-        assert any(r[0]==privada for r in ramas)
-        print("Carpetas nuevas",principal,repetida,privada)
+        # Un solo permiso: todo va a su tema y las copias exactas, aparte.
+        principal,repetida=("Organized","Duplicates set aside") if ingles else ("Organizadas","Repetidas apartadas")
+        assert all(len(r)>=2 and r[0] in (principal,repetida) for r in ramas)
+        assert sum(r[0]==repetida for r in ramas)==2 and any(r[0]==principal for r in ramas)
+        print("Carpetas nuevas",principal,repetida)
         print("TEMAS_OK · 30 rutas, sin carpetas de fecha, con repetidas aparte.")
         comparar=lambda rutas:sorted((p.name,datos(p)[-1],datos(p)[3]) for p in rutas)
         assert comparar(incluidas)==comparar(salidas)

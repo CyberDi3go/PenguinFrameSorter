@@ -3,7 +3,7 @@ import os,time,re
 from base import pedir,comprobar,Fallo
 from integracion import contar
 
-PERFIL=dict(ocr=True,caras=False,perfil="Ahorro",procesos=1)
+PERFIL=dict(ocr=True,caras=False,perfil="Ahorro",procesos=1,modelo="rapido")
 
 class Cliente:
     def __init__(self,sock):
@@ -275,7 +275,7 @@ class Cliente:
 
     def aislamiento(self):
         if self.op=="demora":
-            assert self.info["modelos"]["clip.f16"]
+            assert self.info["modelos"]["rapido.onnx"]
             self.abrir()
             self.iniciar()
             final=self.esperar(tope=200)
@@ -296,7 +296,7 @@ class Cliente:
             assert r["total"]==self.p("resumen")["pendientes"]
             return
         if self.op=="importar":
-            assert not self.info["modelos"]["clip.f16"]
+            assert not self.info["modelos"]["rapido.onnx"]
             r=self.p("modelos_locales",ruta=self.d+"/verificados")
             assert all(r["modelos"].values())
             self.rechazo("SOLAPA","abrir",origen=self.d+"/verificados",trabajo=self.trabajo)
@@ -1700,7 +1700,7 @@ class Cliente:
         self.rechazo("FRASE","iniciar",frase="",modo="busqueda",ramas=ramas,
                      opciones=perfil,confirmado=True,revisado=True)
         for cambio in ({"ocr":True},{"caras":True},{"procesos":True},{"procesos":1.5},{"procesos":0},{"procesos":17},
-                       {"perfil":[]},{"ruta":self.origen},{"gpu":"no"},{"ocr":0},{"caras":None}):
+                       {"perfil":[]},{"ruta":self.origen},{"modelo":"otro"},{"ocr":0},{"caras":None}):
             self.rechazo("SELECCION","iniciar",modo="busqueda",ramas=ramas,frase="perro",
                          opciones=dict(perfil,**cambio),confirmado=True,revisado=True)
         assert comenzar("perro",ramas)["trabajando"]
@@ -2012,18 +2012,6 @@ class Cliente:
                 assert z["ocr"] and any(k==11 and m==3 for k,v,m,a in z["etiquetas"])
         elif self.op.startswith("g_"):
             self.calidad()
-        elif self.op.startswith("vulkan"):
-            contar(["GPU",self.info.get("acelerador")])
-            assert self.info["acelerador"]=="PENDIENTE"
-            self.abrir()
-            self.iniciar(opciones=dict(PERFIL,gpu=True,procesos=2,perfil="Equilibrado"))
-            a=self.esperar()
-            m=a["motor"]
-            contar(["motor",m])
-            assert m["clip"] and not self.p("resumen")["pendientes"]
-            assert m["acelerador"]==("VULKAN" if self.op in ("vulkan","vulkan_sonda") else "CPU_RESPALDO")
-            if self.op in ("vulkan","vulkan_sonda"):
-                assert m["vram"]>300000000
         elif self.op=="video":
             self.abrir()
             self.iniciar()

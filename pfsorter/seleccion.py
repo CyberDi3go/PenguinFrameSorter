@@ -354,25 +354,32 @@ class Alcance(QWidget):
         self.procesos.setMinimumWidth(58)
         self.ocr=QCheckBox("OCR · ES + EN")
         self.caras=QCheckBox(tr("Agrupar rostros"))
-        self.gpu=QCheckBox(tr("Probar GPU AMD"))
-        self.gpu.setToolTip(tr("Comprueba una inferencia de CLIP con Vulkan. Ante un fallo se usa la CPU."))
+        self.modelo=opciones([tr("IA rápida"),tr("IA de máxima precisión")])
+        self.modelo.setMinimumWidth(210)
+        self.modelo.setToolTip(tr("La de máxima precisión reconoce mejor lo difícil. Usa más memoria y tarda varias veces más."))
+        self.modelo.currentIndexChanged.connect(self.modelo_nuevo)
         self.detalle=etiqueta("","menor",True)
         self.arrancar=boton(tr("Empezar"),self.confirmar,"pildora","iniciar")
         self.titulo=etiqueta("","texto",True)
         self.frase=entrada_tema()
         self.frase.hide()
         self.ajustes=panel(fila(self.modo,self.perfil,1,etiqueta(tr("Procesos"),"menor"),self.procesos),
-                   fila(self.ocr,self.caras,self.gpu,1),self.detalle,margen=14,espacio=8)
+                   fila(self.ocr,self.caras,1),self.detalle,margen=14,espacio=8)
         self.ajustes.hide()
         self.desplegar=simbolo(boton(tr("Opciones avanzadas"),self.alternar,"plano","ajustes"),"abajo")
         self.setLayout(columna(self.titulo,self.frase,
              fila((izquierda,11),(derecha,8),espacio=13),self.ajustes,
-             fila(self.desplegar,1,self.arrancar),espacio=13))
+             fila(self.desplegar,1,self.modelo,self.arrancar),espacio=13))
     def alternar(self):
         self.ajustes.setVisible(self.ajustes.isHidden())
+    def elegido(self):
+        # La búsqueda por frase usa siempre la red rápida, que es la que lee texto.
+        return "rapido" if self.owner.buscar else ("rapido","preciso")[self.modelo.currentIndex()]
+    def modelo_nuevo(self):
+        self.perfil.setCurrentIndex(self.perfil.findData("Máxima precisión" if self.elegido()=="preciso" else "Equilibrado"))
     def perfil_nuevo(self):
         r=PERFILES[self.perfil.currentData()]
-        tope=tope_procesos(self.owner.info.get("cpu",1),self.owner.info.get("disponible",0),self.perfil.currentData())
+        tope=tope_procesos(self.owner.info.get("cpu",1),self.owner.info.get("disponible",0),self.perfil.currentData(),self.elegido())
         self.procesos.setMaximum(tope)
         self.procesos.setValue(tope)
         texto=tr("Hasta {0} px · {1} momentos por vídeo más refinamiento · {2} MiB de espacio virtual por decodificador.",r['lado'],r['muestras'],r['mb'])
@@ -388,7 +395,7 @@ class Alcance(QWidget):
         self.frase.setVisible(buscar)
         self.frase.setText(self.owner.entrada.frase.text() if buscar else "")
         self.owner.entrada.frase.setText("")
-        for campo in (self.modo,self.ocr,self.caras):
+        for campo in (self.modo,self.ocr,self.caras,self.modelo):
             campo.setVisible(not buscar)
         self.etiqueta.setText(ruta_visible(self.base))
         self.raices=set(r["exclusiones"])
@@ -405,7 +412,14 @@ class Alcance(QWidget):
         if not self.pendientes:
             root.setExpanded(True)
         o=r["opciones"]
-        self.perfil.setCurrentIndex(max(0,self.perfil.findData(o["perfil"])))
+        listos=[self.owner.info["modelos"].get(k+".onnx") for k in ("rapido","preciso")]
+        for i,listo in enumerate(listos):
+            self.modelo.model().item(i).setEnabled(bool(listo))
+        querido=o["modelo"] if r["reanudar"] else self.owner.preferencias.get("modelo","rapido")
+        self.modelo.setCurrentIndex(1 if querido=="preciso" and listos[1] else 0)
+        self.modelo_nuevo()
+        if r["reanudar"]:
+            self.perfil.setCurrentIndex(max(0,self.perfil.findData(o["perfil"])))
         self.perfil_nuevo()
         if r["reanudar"]:
             self.procesos.setValue(o["procesos"])
@@ -415,9 +429,6 @@ class Alcance(QWidget):
         self.ocr.setChecked(bool(o["ocr"] and self.owner.info["ocr"]))
         self.caras.setEnabled(all(self.owner.info["modelos"][k] for k in ("sface.onnx","yunet.onnx")))
         self.caras.setChecked(o["caras"] and self.caras.isEnabled())
-        self.gpu.setEnabled(self.owner.info["acelerador"]=="PENDIENTE" and
-                            self.owner.info["modelos"]["clip.f16"] and self.owner.info["disponible"]>=2600<<20)
-        self.gpu.setChecked(False)
         if self.pendientes:
             mensaje(self,tr("Revisa las exclusiones"),tr(ERRORES["REVISAR_RAICES"]))
         elif self.cambio:
@@ -555,36 +566,31 @@ class Alcance(QWidget):
             self.owner.fallo("REVISAR_RAICES")
             return
         modo=("todo","muestra","reanudar")[self.modo.currentIndex()]
-        o=dict(perfil=self.perfil.currentData(),procesos=self.procesos.value(),
-               caras=self.caras.isChecked(),ocr=self.ocr.isChecked(),gpu=self.gpu.isChecked())
+        o=dict(modelo=self.elegido(),perfil=self.perfil.currentData(),procesos=self.procesos.value(),
+               caras=self.caras.isChecked(),ocr=self.ocr.isChecked())
+        if modo!="reanudar":
+            self.owner.recordar(modelo=o["modelo"])
         if self.owner.buscar:
             if not tema_valido(self.frase):
                 self.owner.fallo("FRASE")
                 return
             texto=tr("{0} carpetas excluidas con todos sus descendientes.\n\nSe buscará en fotos y vídeos de la carpeta elegida. Solo lectura, sin OCR ni identificación facial. Los resultados estarán ocultos hasta que decidas verlos.",len(self.raices))
             if self.cambio:
-                texto+=tr("\n\nHe revisado los cambios del perfil y confirmo las exclusiones actuales.")
-            if self.gpu.isChecked():
-                texto+=tr("\n\nSe probará Vulkan con CLIP y una imagen sintética antes de enviar imágenes reducidas al dispositivo local.")
+                texto+="\n\n"+tr("He revisado los cambios del perfil y confirmo las exclusiones actuales.")
             if confirmar(self,tr("Confirmar búsqueda local"),texto,tr("Buscar")):
                 self.owner.ejecutar("iniciar",modo="busqueda",opciones=dict(o,caras=False,ocr=False),
                     frase=self.frase.text(),ramas=sorted(self.raices),ambito=self.ambito,confirmado=True,revisado=self.cambio)
             return
-        texto=(tr("{0} · {1} · {2} raíces excluidas\n\nLos originales se abrirán en solo lectura. ",self.modo.currentText(), tr(o['perfil']), len(self.raices)))
-        if self.owner.memoria:
-            texto+=tr(ERRORES["SOLO_RAM"])
-        else:
-            texto+=tr("El catálogo guardará decisiones y progreso. Las copias se exportan después.")
+        # Empezar empieza. Solo se pregunta cuando algo cambia lo que se espera.
+        avisos=[]
         if modo=="muestra":
-            texto+=tr("\n\nLa muestra inventaría las rutas. Compara en memoria hasta 192 candidatos por fecha, dispositivo y aspecto. Analiza hasta 96 contenidos distintos.")
+            avisos.append(tr("La muestra inventaría las rutas. Compara en memoria hasta 192 candidatos por fecha, dispositivo y aspecto. Analiza hasta 96 contenidos distintos."))
         if self.cambio:
-            texto+=tr("\n\nHe revisado los cambios del perfil y confirmo las exclusiones actuales.")
+            avisos.append(tr("He revisado los cambios del perfil y confirmo las exclusiones actuales."))
         if not self.ocr.isChecked():
-            texto+=tr("\n\nSin OCR, todo se mantiene en revisión privada.")
+            avisos.append(tr("Sin leer el texto de las fotos, todo se tratará como sensible."))
         if self.caras.isChecked():
-            texto+=tr("\n\nSe crearán vectores faciales locales de elementos públicos. Los grupos son sugerencias.")
-        if self.gpu.isChecked():
-            texto+=tr("\n\nSe probará Vulkan con CLIP y una imagen sintética antes de enviar imágenes reducidas al dispositivo local.")
-        if confirmar(self,tr("Confirmar análisis"),texto,tr("Iniciar")):
+            avisos.append(tr("Se crearán vectores faciales locales de elementos públicos. Los grupos son sugerencias."))
+        if not avisos or confirmar(self,tr("Antes de empezar"),"\n\n".join(avisos),tr("Empezar")):
             self.owner.ejecutar("iniciar",modo=modo,opciones=o,ramas=sorted(self.raices),
                                   ambito=self.ambito,confirmado=True,revisado=self.cambio)

@@ -6,6 +6,7 @@ so late previews cannot unmask a different page or a new search.
 from estilo import *
 from base import recinto
 from frases import interpretar
+from conceptos import BUSQUEDA
 
 def entrada_tema():
     q=campo(tr("Ej. playa al atardecer"))
@@ -78,8 +79,8 @@ class EntradaIA(QWidget):
         elif info["swap"]:
             aviso=tr(ERRORES["RAM_NO_SEGURA"])
             valida=False
-        elif not all(info["modelos"].get(k) for k in ("clip.f16","bpe.gz")):
-            aviso=tr("La búsqueda requiere el modelo CLIP y su vocabulario verificados.")
+        elif not all(info["modelos"].get(k) for k in BUSQUEDA):
+            aviso=tr("La búsqueda necesita los modelos verificados que trae la aplicación.")
             valida=False
         elif info.get("carpetas_fp") and (not info["montadas_fp"][0] or
                 self.origen.text()!=info["carpetas_fp"][0]):

@@ -43,6 +43,7 @@ __pycache__/
 *.bundle
 *.bin
 *.f16
+!/pfsorter/temas-*.f16
 *.webp
 *.gif
 *.dng

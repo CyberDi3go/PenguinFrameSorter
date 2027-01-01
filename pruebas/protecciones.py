@@ -19,7 +19,7 @@ os.environ["PFSORTER_NATIVE"]=str(base/"build")
 import recinto
 from almacen import misma_carpeta
 from base import DIR,Fallo,canal,cerrar,enviar,huella,recibir,serializar
-from conceptos import ERRORES_SEGUIDOS,MAX_PROCESOS,PERFILES,tope_procesos
+from conceptos import ARCHIVOS_MODELOS,ERRORES_SEGUIDOS,MAX_PROCESOS,PERFILES,REDES,tope_procesos
 from inventario import Inventario
 from planes import Planes
 from rutas import acceso,recorrer
@@ -37,7 +37,7 @@ def rechazar(accion,esperado):
 class Sonda(Inventario):
     def __init__(self,s):
         self.medios=s
-        self.opciones=dict(ocr=False,caras=False,gpu=False)
+        self.opciones=dict(ocr=False,caras=False,modelo="rapido")
         self.fases=[]
         self.listado=False
 
@@ -59,7 +59,7 @@ class Sonda(Inventario):
 
 
 def modelos():
-    nombres=("clip.f16","bpe.gz","spa.traineddata","eng.traineddata","sface.onnx","yunet.onnx")
+    nombres=ARCHIVOS_MODELOS
     completos=dict.fromkeys(nombres,True)
     recinto.verificar_modelos(completos)
     for k in nombres:
@@ -67,7 +67,7 @@ def modelos():
             rechazar(lambda:recinto.verificar_modelos({**completos,k:valor}),"MODELO")
         rechazar(lambda:recinto.verificar_modelos({x:True for x in nombres if x!=k}),"MODELO")
     rechazar(lambda:recinto.verificar_modelos(dict(completos,otro=True)),"MODELO")
-    print("BLOQUEO_MODELOS_OK · un inventario íntegro permitido y 25 inventarios inválidos rechazados.")
+    print("BLOQUEO_MODELOS_OK · un inventario íntegro permitido y",4*len(nombres)+1,"inventarios inválidos rechazados.")
 
 
 def vision():
@@ -84,7 +84,7 @@ def vision():
                 next(tarea)
                 tarea.close()
             assert s.fases==["Comprobando motores locales"] and s.listado==(k=="correcto")
-            assert recibir(b)==dict(op="cargar",caras=k=="caras",gpu=False)
+            assert recibir(b)==dict(op="cargar",caras=k=="caras",modelo="rapido")
     print("MOTORES_PREVIOS_OK · CLIP, OCR y caras fallan antes de enumerar. Control positivo válido.")
 
 
@@ -183,9 +183,10 @@ def procesos():
     assert tope_procesos(16,0,"Equilibrado")==1 and tope_procesos(16,64*gib,"Ahorro")==1
     for libre in range(0,40*gib,gib//2):
         for perfil,p in PERFILES.items():
-            n=tope_procesos(32,libre,perfil)
-            assert 1<=n<=p["procesos"] and (n==1 or n*p["mb"]+3000<=libre>>20)
-    print("PROCESOS_OK · un hilo libre, 3000 MiB reservados y Ahorro con un proceso.")
+            for modelo,r in REDES.items():
+                n=tope_procesos(32,libre,perfil,modelo)
+                assert 1<=n<=p["procesos"] and (n==1 or n*p["mb"]+3000+r["mb"]<=libre>>20)
+    print("PROCESOS_OK · un hilo libre, 3000 MiB y los pesos de cada red reservados y Ahorro con un proceso.")
 
 
 def reinicio():
@@ -302,7 +303,7 @@ def escasez():
         def __init__(self,db,tope):
             db.row_factory=sqlite3.Row
             self.sql=db.execute
-            self.opciones=dict(perfil="Equilibrado",procesos=8,ocr=False,caras=False)
+            self.opciones=dict(perfil="Equilibrado",procesos=8,ocr=False,caras=False,modelo="rapido")
             self.motor=dict(clip=True,ocr=False,caras=False)
             self.avance=collections.Counter()
             self.tope,self.vivos,self.maximo,self.vistos=tope,0,0,[]

@@ -9,7 +9,6 @@ from rutas import (montajes,anclar,separar,disco,carpetas,limpiar_exclusiones,le
 from conceptos import indice_mb,tope_procesos
 import motor
 import medios
-import gpu
 import exportar
 import estadisticas
 import guardar_txt
@@ -81,7 +80,7 @@ def recursos():
     except (OSError,ValueError,ZeroDivisionError):
         pass
     return dict(cpu=cpu,ram=ram,disponible=disponible,para_indice=para_indice,
-                gpu=[] if recinto.FLATPAK else gpu.detectar(),swap=intercambio())
+                swap=intercambio())
 
 def acceso_menu(sock,fd,quitar,ruta):
     encerrar(fd)
@@ -145,8 +144,8 @@ def inicio_hijo(sock):
     comprobar("error" not in mensaje,mensaje.get("error","PROTECCION"))
     return mensaje
 
-def crear_analista(modelos,swap,tarjetas=()):
-    a,pid=hijo(medios.servidor,modelos,swap,tarjetas,conservar=[modelos])
+def crear_analista(modelos,swap):
+    a,pid=hijo(medios.servidor,modelos,swap,conservar=[modelos])
     try:
         return a,pid,inicio_hijo(a)
     except BaseException:
@@ -413,7 +412,7 @@ class Control:
         motor.validar_opciones(q.get("opciones"),self.buscar)
         # The window proposes this value. The supervisor enforces it.
         o=q["opciones"]
-        o["procesos"]=min(o["procesos"],tope_procesos(self.info["cpu"],self.info["disponible"],o["perfil"]))
+        o["procesos"]=min(o["procesos"],tope_procesos(self.info["cpu"],self.info["disponible"],o["perfil"],o["modelo"]))
         if recinto.FLATPAK:
             # Require the complete, verified bundle before creating a reader.
             recinto.verificar_modelos(self.info["modelos"])
@@ -821,7 +820,7 @@ def ejecutar():
         escritor,p_esc=hijo(asignador)
     modelo=B.modelos_incluidos()
     with cerrar(modelo) as fd:
-        analista,p_ia,estado=crear_analista(fd if fd>=0 else None,datos["swap"],datos["gpu"])
+        analista,p_ia,estado=crear_analista(fd if fd>=0 else None,datos["swap"])
     datos.update(estado)
     if recinto.FLATPAK:
         # Preserve *only* the kernel files needed to re-check already active

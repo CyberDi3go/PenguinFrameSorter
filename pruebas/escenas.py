@@ -111,9 +111,9 @@ def ensayo(lanzador):
         assert len(medidas)==6
         print(resumen)
         personas,=[x for x in filas if re.fullmatch(r"\['personas'(?:, [0-9]{1,2}){3}\]",x)]
-        factores=re.findall(r"^FACTORES ([01]{11})$",s.decode(),re.M)
+        factores=re.findall(r"^FACTORES ([01]{7})$",s.decode(),re.M)
         assert len(factores)==12
-        print("Factores. Sin OCR, sensible o código, legible, extenso, marca privada, documento, pantalla, geometría, movimiento, previsualización, protección inicial.")
+        print("Factores. Sin OCR, sensible o código, legible, documento delicado, papel, pantalla, protección inicial.")
         print("Totales",*(sum(int(x) for x in z) for z in zip(*factores,strict=True)))
         print("Búsqueda, positivos encontrados y positivos presentes en Por revisar")
         print(personas)

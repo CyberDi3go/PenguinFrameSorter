@@ -107,10 +107,10 @@ def medir(lanzador,fotos,caso,clases):
         assert mapa(l.fotos)==antes and not list(l.salida.iterdir())
         medidas=[x for x in filas if re.fullmatch(r"\['clase'(?:, [0-9]{1,2}){6}\]",x)]
         assert len(medidas)==len(clases) and all(any(x.startswith("['clase', "+str(k)+", ") for x in medidas) for k in clases)
-        factores=re.findall(r"^FACTORES ([01]{11})$",texto,re.M)
+        factores=re.findall(r"^FACTORES ([01]{7})$",texto,re.M)
         assert len(factores)==len(fotos)
         print(resumen)
-        print("Factores. Sin OCR, sensible o código, legible, extenso, marca privada, documento, pantalla, geometría, movimiento, previsualización, protección inicial.")
+        print("Factores. Sin OCR, sensible o código, legible, documento delicado, papel, pantalla, protección inicial.")
         print("Totales",*(sum(int(x) for x in z) for z in zip(*factores,strict=True)))
         print("Categoría, positivos de referencia, VP, FP, FN, pendientes")
         print(*medidas,sep="\n")

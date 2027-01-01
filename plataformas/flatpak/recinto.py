@@ -632,8 +632,8 @@ def solo_origen():
 
 def verificar_modelos(disponibles):
     from base import comprobar
-    exigidos={"clip.f16","bpe.gz","spa.traineddata","eng.traineddata","sface.onnx","yunet.onnx"}
-    comprobar(type(disponibles) is dict and disponibles.keys()==exigidos and
+    from conceptos import ARCHIVOS_MODELOS
+    comprobar(type(disponibles) is dict and disponibles.keys()==set(ARCHIVOS_MODELOS) and
               all(v is True for v in disponibles.values()),"MODELO")
 
 

@@ -21,12 +21,12 @@ from rutas import excluida
 PAGINA=12
 FICHAS=128<<20
 MAX_RUTAS=300000
-DIM=512
+DIM=1024
 PASO=DIM*2
 TIPOS=("","foto","video")
 # A review aid on a relative similarity scale. Never a probability or a
 # decision about the original. Broader results are always available.
-CERCA=.125
+CERCA=.08
 
 def puntuar(datos,consulta):
     """Relative cosine score for each sampled frame. Retain the best moment."""
@@ -209,8 +209,6 @@ class Buscador:
             try:
                 res=recibir(s)
                 comprobar(not res.get("error"),res.get("error","ANALISIS"))
-                if res.get("acelerado") is False and self.m.motor.get("acelerador")=="VULKAN":
-                    self.m.motor.update(acelerador="CPU_RESPALDO",vram=0)
                 self.anotar(p,h,tipo,fmt,res)
             except (Fallo,OSError) as e:
                 if codigo(e) in ("PROTECCION","CAMBIO","EXCLUIDA","BUSQUEDA_LLENA","RAM_NO_SEGURA","MODELO"):

@@ -1,14 +1,4 @@
 {
-  "clip.f16": {
-    "proveedor": "OpenAI",
-    "nombre": "CLIP ViT-B/32",
-    "version": "40d36571",
-    "licencia": "MIT",
-    "origen": "https://openaipublic.azureedge.net/clip/models/40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af/ViT-B-32.pt",
-    "sha256_original": "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af",
-    "conversion": "util/pesos.py, 305 bloques numéricos de los pesos de OpenAI. Sin objetos serializados.",
-    "sha256": "0615a2ecc7d967e4e95103f10bb0a7a984c64ab47766153ca5f2786a70301c8e"
-  },
   "bpe.gz": {
     "proveedor": "OpenAI",
     "nombre": "Vocabulario de CLIP",
@@ -17,22 +7,6 @@
     "origen": "https://openaipublic.azureedge.net/clip/bpe_simple_vocab_16e6.txt.gz",
     "git_blob": "7b5088a527f720063f044eb928eee315f63b2fc0",
     "sha256": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a"
-  },
-  "yunet.onnx": {
-    "proveedor": "OpenCV Zoo",
-    "nombre": "YuNet",
-    "version": "2023mar",
-    "licencia": "MIT",
-    "origen": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
-    "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
-  },
-  "sface.onnx": {
-    "proveedor": "OpenCV Zoo",
-    "nombre": "SFace",
-    "version": "2021dec int8",
-    "licencia": "Apache-2.0",
-    "origen": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec_int8.onnx",
-    "sha256": "2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a"
   },
   "eng.traineddata": {
     "proveedor": "Tesseract OCR",
@@ -43,6 +17,54 @@
     "git_blob": "bbef4675053b5b468cdb477053e28b1c698ba08e",
     "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
   },
+  "preciso.onnx": {
+    "proveedor": "Meta",
+    "nombre": "Perception Encoder Core B/16",
+    "version": "PE-Core-B16-224",
+    "licencia": "Apache-2.0",
+    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/main/PE-Core-B16-224.pt",
+    "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
+    "conversion": "util/pesos.py",
+    "sha256": "64b05e5b8e39aac5e365ec0701dbfff8da2c2ea89d76bd0c98353fb74868e5a7"
+  },
+  "rapido-fichas.f16": {
+    "proveedor": "Meta",
+    "nombre": "Perception Encoder Core B/16",
+    "version": "PE-Core-B16-224",
+    "licencia": "Apache-2.0",
+    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/main/PE-Core-B16-224.pt",
+    "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
+    "conversion": "util/pesos.py",
+    "sha256": "a9c785daacb64cbd7db71781f1e6b9a2141e48d976a27902d3b483daee9c84ab"
+  },
+  "rapido-texto.onnx": {
+    "proveedor": "Meta",
+    "nombre": "Perception Encoder Core B/16",
+    "version": "PE-Core-B16-224",
+    "licencia": "Apache-2.0",
+    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/main/PE-Core-B16-224.pt",
+    "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
+    "conversion": "util/pesos.py",
+    "sha256": "7e70197e213b914c02e884fd0a801c0f1c5a871ac2c256df720785697c74bf95"
+  },
+  "rapido.onnx": {
+    "proveedor": "Meta",
+    "nombre": "Perception Encoder Core B/16",
+    "version": "PE-Core-B16-224",
+    "licencia": "Apache-2.0",
+    "origen": "https://huggingface.co/facebook/PE-Core-B16-224/resolve/main/PE-Core-B16-224.pt",
+    "sha256_original": "0a5c220aa083488e0fc9221f766dced8a576b7074662d9b9da923da1e8844fce",
+    "conversion": "util/pesos.py",
+    "sha256": "7802b1ac5d1dfff97872444ab22e919c7471b1fd6ef9c423bec7be75398eb45d"
+  },
+  "sface.onnx": {
+    "proveedor": "OpenCV Zoo",
+    "nombre": "SFace",
+    "version": "2021dec int8",
+    "licencia": "Apache-2.0",
+    "origen": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec_int8.onnx",
+    "sha256": "2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a"
+  },
   "spa.traineddata": {
     "proveedor": "Tesseract OCR",
     "nombre": "tessdata_fast español",
@@ -51,5 +73,13 @@
     "origen": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/spa.traineddata",
     "git_blob": "72e901f13ca52cfe34cf239a368b9ed3c0ddaf26",
     "sha256": "6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464"
+  },
+  "yunet.onnx": {
+    "proveedor": "OpenCV Zoo",
+    "nombre": "YuNet",
+    "version": "2023mar",
+    "licencia": "MIT",
+    "origen": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+    "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
   }
 }

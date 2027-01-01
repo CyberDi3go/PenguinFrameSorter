@@ -48,6 +48,10 @@ def probar():
         (con(destino+":rw",catalogo,origen),(raiz,catalogo,destino)),
         (con("/media/usuario/volumen/Álbum de muestra:ro"),("/media/usuario/volumen/Álbum de muestra","","")),
         (NORMAL,tuple(DIRECTORIO+"/PenguinFrameSorter/"+k for k in ("Originales","Catalogos","Copias"))))
+    # The only fixed grant of the package, alone or next to manual folders.
+    propia="~/.penguinFrameSorter:create"
+    previstos+=((con(propia),("","","")),(con(DIRECTORIO+propia[1:]),("","","")),
+        (con(propia,origen),(raiz,"","")),(con(origen,propia,catalogo,destino),(raiz,catalogo,destino)))
     for caso,esperado in previstos:
         assert revisar(caso)==esperado
         assert revisar(caso+"\n# sin red\nshared=!network;!ipc;\n")==esperado
@@ -79,7 +83,9 @@ def probar():
         (destino,),(catalogo,destino),(origen,destino),(origen,catalogo,catalogo),(origen,catalogo,"~/Otra"),
         (origen,catalogo,destino,"~/Extra:ro"),(origen,raiz+"/Catalogos"),(origen,"~/fotos de prueba/Catalogos"),
         ("~/Fotos/Catalogos/otra:ro","~/Fotos/Catalogos"),(origen,catalogo,catalogo+"/Copias"),
-        ("~/A\u0301lbum:ro","~/Álbum/Catalogos"),(origen,"~/Catalogos:create"),(origen,"~/Catalogos:rw:rw")]]
+        ("~/A\u0301lbum:ro","~/Álbum/Catalogos"),(origen,"~/Catalogos:create"),(origen,"~/Catalogos:rw:rw"),
+        (propia,propia),(propia,DIRECTORIO+propia[1:]),("~/.penguinFrameSorter",),("~/.penguinFrameSorter:ro",),
+        ("~/.penguinFrameSorter/Otra:create",),("~/.penguinframesorter:create",),("/mnt/.penguinFrameSorter:create",)]]
     for s in [NORMAL+x for x in extras]+[NORMAL.replace(x,y) for x,y in cambios]+invalidas:
         assert s!=NORMAL
         try:

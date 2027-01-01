@@ -16,7 +16,7 @@ def agregar(raiz):
 from control import ejecutar''')
     cambiar("base","    inicio=3\n","    inicio=4\n")
     cambiar("base","def detalle_prueba(e):\n","def detalle_prueba(e):\n    __import__('inspector').incidencia(e)\n")
-    cambiar("control","def gui(sock,autoridad,fallo,ajustes=None):",'''def gui(sock,autoridad,fallo):
+    cambiar("control","def gui(sock,autoridad,fallo,ajustes=None):",'''def gui(sock,autoridad,fallo,ajustes=None):
     if os.environ.get("PFSORTER_QA","").startswith("gui_rotura_"):
         # Obligar al supervisor a contestar por un canal que ya no recibe.
         sock.shutdown(socket.SHUT_RD)
@@ -69,16 +69,15 @@ from control import ejecutar''')
                 os._exit(47)''')
     # Solo indicadores binarios para los ensayos de imágenes fijadas.
     # No extraer cadenas, recuentos de caracteres, píxeles, nombres ni vectores.
-    cambiar("medios","    return etiquetas,vector,privado,usar_ocr",'''    if os.environ.get("PFSORTER_QA","").startswith(("escenas__","aves__","equipos__","visibles__","fauna_ajuste__","fauna_reserva__","programas_ajuste__","programas_reserva__","monitores_ajuste__","monitores_reserva__","juegos_reserva__","cotidianas_ajuste__","cotidianas_reserva__")):
-        factores=(not usar_ocr,sensible,legible,extenso,etiquetas.get(11,[0])[0]>=.28,
-                  etiquetas.get(7,[0])[0]>=.42,etiquetas.get(4,[0])[0]>=.55,
-                  etiquetas.get(4,[0,0])[1]==9,meta.get("movimiento"),meta.get("solo_previa"),privado)
+    cambiar("medios","    return p,vector,privado,usar_ocr,sensible or delicado>=.5",'''    if os.environ.get("PFSORTER_QA","").startswith(("escenas__","aves__","equipos__","visibles__","fauna_ajuste__","fauna_reserva__","programas_ajuste__","programas_reserva__","monitores_ajuste__","monitores_reserva__","juegos_reserva__","cotidianas_ajuste__","cotidianas_reserva__")):
+        factores=(not usar_ocr,sensible,legible,delicado>=DELICADO,parte(p,7,272,273)>=PAPEL,
+                  parte(p,4)>=PANTALLA,privado)
         os.write(3,b"FACTORES "+bytes(48+int(bool(z)) for z in factores)+b"\\n")
-    return etiquetas,vector,privado,usar_ocr''')
+    return p,vector,privado,usar_ocr,sensible or delicado>=.5''')
     cambiar("medios","        estado=terminar(flujo,pid)",'''        estado=terminar(flujo,pid)
         if q["tipo"]=="video" and os.environ.get("PFSORTER_QA","").startswith("detencion__"):
             os.write(3,b"LECTOR_FINALIZADO\\n")''')
-    cambiar("medios","    limitar_mb(1664,30)",'''    limitar_mb(1664,30)
+    cambiar("medios","    limitar_mb(1664+modelo.red[\"mb\"]*3,60)",'''    limitar_mb(1664+modelo.red["mb"]*3,60)
     if os.environ.get("PFSORTER_QA","").startswith("demora__"):
         os.write(3,b"CONTROL_INICIADO\\n")
         time.sleep(150)
@@ -95,11 +94,10 @@ from control import ejecutar''')
         ("rutas","    proteger()\n    with cerrar(os.open(\"/\",DIR)) as fd:","navegacion",""),
         ("inventario",'        with cerrar(self.ruta_fd(r)) as fd:\n            if aux:',"catalogo-fd","fd"),
         ("medios","    proteger()","modelos",""),
-        ("medios","    limitar_mb(1664,30)","validacion",""),
-        ("gpu","    control=v.inferir(patron())","gpu",""),
+        ("medios","    limitar_mb(1664+modelo.red[\"mb\"]*3,60)","validacion",""),
         ("medios","    os.close(fd)","clasificador",""),
         ("decodificar",'    comprobar(64<=q["lado"]<=2400 and 0<=q.get("t",0)<=8640000,"LIMITE")',"decodificador","fd"),
-        ("medios","    limitar_mb(2048,45)","consulta-visual",""),
+        ("medios","    limitar_mb(8192,90)","consulta-visual",""),
         ("privacidad",'    gris=im.convert("L")',"ocr",""),
         ("exportar","    comprobar(not B.sin_atributos())","exportador",""),
         ("exportar",'        src=q["_fd"]',"exportador-fd","src"),

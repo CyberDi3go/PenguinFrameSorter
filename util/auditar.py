@@ -42,8 +42,8 @@ def elf(p):
     exige(not re.search(r"\((?:AUDIT|DEPAUDIT|FILTER|AUXILIARY)\)",r),p.name)
     for cargador in re.findall(r"Requesting program interpreter:\s+([^\]]+)\]",r):
         exige(cargador=="/lib64/ld-linux-x86-64.so.2",p.name)
-    if p.name in {"PenguinFrameSorter","pfsorter-core","barrera.so","redes.so","calculo.so","video.so",
-                  "jxl.so","vulkan.so","libzbar.so.0","libtesseract.so.5"}:
+    if p.name in {"PenguinFrameSorter","pfsorter-core","barrera.so","redes.so","video.so",
+                  "jxl.so","libzbar.so.0","libtesseract.so.5"}:
         exige("BIND_NOW" in r or re.search(r"\(FLAGS_1\).*\bNOW\b",r),p.name)
     for ruta in re.findall(r"\((?:RPATH|RUNPATH)\)[^\n]*?\[(.*?)\]",r):
         exige(ruta in ("$ORIGIN","$ORIGIN/../lib"),"Ruta de carga inesperada "+ruta)
@@ -130,7 +130,7 @@ def verificar(p,flatpak=False):
     externas=necesarias-{f.name for f in lib.iterdir() if f.is_file()}
     print("Ejecutables PIE, bibliotecas reubicables y GNU_RELRO. Sin segmentos LOAD de escritura y ejecución simultáneas.")
     exige(externas=={"libc.so.6","libm.so.6","ld-linux-x86-64.so.2"},str(externas))
-    exige(not any((lib/s).exists() for s in ("libvulkan_lvp.so","libQt5Network.so.5","libcurl.so.4","libarchive.so.13")),"Componentes inesperados")
+    exige(not any((lib/s).exists() for s in ("libvulkan.so.1","libdrm.so.2","libQt5Network.so.5","libcurl.so.4","libarchive.so.13")),"Componentes inesperados")
     py=lib/"python3.13"
     pil=py/"site-packages/PIL"
     ausentes=("urllib/request.py","urllib/response.py","ssl.py","socketserver.py",

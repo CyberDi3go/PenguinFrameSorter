@@ -71,7 +71,7 @@ def poblacion():
     escribir(core/"autoridad","")
     escribir(core/"etc/fonts/fonts.conf",
              '<?xml version="1.0"?><fontconfig><dir>/fuentes</dir><cachedir>/inexistente</cachedir>'
-             '<alias><family>sans-serif</family><prefer><family>DejaVu Sans</family></prefer></alias></fontconfig>')
+             '<alias><family>sans-serif</family><prefer><family>Inter</family><family>DejaVu Sans</family></prefer></alias></fontconfig>')
     escribir(core/"bin/qt.conf","[Paths]\nPrefix=..\nPlugins=plugins\n")
     replicar()
 
@@ -80,15 +80,13 @@ core.mkdir(parents=True,exist_ok=True)
 escribir(core/"etc/fonts/aviso.conf",
          '<?xml version="1.0"?><fontconfig><dir prefix="relative">../../fuentes</dir>'
          '<cachedir prefix="relative">../../vacio</cachedir>'
-         '<alias><family>sans-serif</family><prefer><family>DejaVu Sans</family></prefer></alias></fontconfig>')
-for nombre in ("barrera","video","calculo","redes","jxl"):
+         '<alias><family>sans-serif</family><prefer><family>Inter</family><family>DejaVu Sans</family></prefer></alias></fontconfig>')
+for nombre in ("barrera","video","redes","jxl"):
     copiar(BASE/"build"/(nombre+".so"),lib/(nombre+".so"))
-copiar(BASE/"build"/("vulkan-qa.so" if a.laboratorio else "vulkan.so"),lib/"vulkan.so")
-copiar(BASE/"build/matriz.spv",core/"app/matriz.spv")
 if not a.rapido:
     poblacion()
     modelos=json.loads((BASE/"modelos/manifest.json").read_text())
-    for nombre in ("clip.f16","bpe.gz","spa.traineddata","eng.traineddata","yunet.onnx","sface.onnx"):
+    for nombre in sorted(modelos):
         copiar(BASE/"modelos"/nombre,out/"modelos"/nombre)
         if suma(out/"modelos"/nombre)!=modelos[nombre]["sha256"]:
             raise ValueError("Modelo distinto al inventario")
@@ -112,10 +110,11 @@ else:
     for p in (core/"app").glob("*.py"):
         if any(s in p.read_text() for s in ("PFSORTER_QA","import inspector","import integracion","import interfaz_qa")):
             raise ValueError("Instrumentación inesperada en la distribución")
-    for prefijo in ("libcurl","libarchive","libv4l","libQt5Network","libavdevice","libvulkan_lvp"):
+    for prefijo in ("libcurl","libarchive","libv4l","libQt5Network","libavdevice","libvulkan","libLLVM","libdrm"):
         if list(lib.glob(prefijo+"*")):
             raise ValueError("Componente no utilizado en la distribución "+prefijo)
-copiar(BASE/"build/anclas.f32",core/"app/anclas.f32")
+for p in (BASE/"pfsorter").glob("temas-*.f16"):
+    copiar(p,core/"app"/p.name)
 escribir(core/"PenguinFrameSorter.svg",svg())
 for p in (BASE/"licencias").glob("*.txt"):
     copiar(p,out/"licencias"/p.name)

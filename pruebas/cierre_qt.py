@@ -99,8 +99,8 @@ def ensayo(env,i):
     def responder(q):
         pasos.append(q["op"])
         if q["op"]=="inicio":
-            return dict(swap=False,gpu=[],ram=4096<<20,cpu=2,ocr=False,
-                modelos={"clip.f16":True,"bpe.gz":True,"yunet.onnx":False,"sface.onnx":False},inicio="/",menu="")
+            return dict(swap=False,ram=4096<<20,cpu=2,ocr=False,
+                modelos={"rapido.onnx":True,"bpe.gz":True,"yunet.onnx":False,"sface.onnx":False},inicio="/",menu="")
         if q=={"op":"retardar"}:
             # Release the pending operation only once closeEvent begins.
             assert os.read(r,1)==b"B"

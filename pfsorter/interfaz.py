@@ -79,12 +79,10 @@ class Trabajo(QWidget):
         self.contadores[2].setText(formato(p["incidencias"]))
         self.texto.setText(formato(p["hechos"])+(tr(" de ")+formato(p["total"]) if p["total"] else "")+
             (tr("  ·  quedan unos {0} de este paso",tiempo(p["eta"])) if p["eta"] else ""))
-        motor=a["motor"].get("acelerador","CPU")
-        etiqueta_motor={"VULKAN":"Vulkan AMD · "+bytes_humanos(a["motor"].get("vram",0))+tr(" reservados"),
-                        "CPU_RESPALDO":tr("CPU · aceleración no disponible")}.get(motor,"CPU")
+        etiqueta_motor="CPU"
         if a["motor"] and not a["motor"].get("clip"):
             etiqueta_motor=tr("Clasificación visual inactiva")
-        self.owner.conexion.setText(tr("Sin conexión · {0}","GPU" if motor=="VULKAN" else "CPU"))
+        self.owner.conexion.setText(tr("Sin conexión"))
         tasa="  ·  "+bytes_humanos(p["tasa"])+"/s" if p.get("tasa") else ""
         cabecera=tr("Solo en memoria  ") if self.owner.memoria else tr("Catálogo  ")
         self.metrica.setText(cabecera+bytes_humanos(p["tam_catalogo"])+tr("   ·   Libres  ")+bytes_humanos(p["libres"])+

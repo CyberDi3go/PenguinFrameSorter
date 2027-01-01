@@ -1,34 +1,36 @@
-"""CLIP ViT-B/32 de OpenAI y redes de OpenCV. Sin cargador de objetos o extensiones."""
+"""Redes de imagen y de texto en ONNX Runtime y redes de OpenCV. Sin extensiones."""
 import ctypes as C
 import gzip
 import hashlib
-import io
-import math
 import os
 import re
 import stat
-from functools import lru_cache
 
 import numpy as np
 from PIL import Image, ImageOps
+from conceptos import REDES
 from base import recinto,SOLO,NA,RUTA,Fallo,comprobar,estable,huella,cerrar
 
 MODELOS = {
-    "clip.f16":"0615a2ecc7d967e4e95103f10bb0a7a984c64ab47766153ca5f2786a70301c8e",
     "bpe.gz":"924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
-    "yunet.onnx":"8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+    "eng.traineddata":"7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "preciso.onnx":"64b05e5b8e39aac5e365ec0701dbfff8da2c2ea89d76bd0c98353fb74868e5a7",
+    "rapido-fichas.f16":"a9c785daacb64cbd7db71781f1e6b9a2141e48d976a27902d3b483daee9c84ab",
+    "rapido-texto.onnx":"7e70197e213b914c02e884fd0a801c0f1c5a871ac2c256df720785697c74bf95",
+    "rapido.onnx":"7802b1ac5d1dfff97872444ab22e919c7471b1fd6ef9c423bec7be75398eb45d",
     "sface.onnx":"2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a",
     "spa.traineddata":"6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464",
-    "eng.traineddata":"7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    "yunet.onnx":"8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
 }
-def archivo(nombre):
+def archivo(nombre,leer=True):
+    """Modelo verificado, entero en memoria o solo cotejado por bloques."""
     comprobar(nombre in MODELOS,"MODELO")
     ruta=os.environ.get("PFSORTER_MODELOS","/modelos")+"/"+nombre
     try:
         with cerrar(os.open(ruta,RUTA)) as ficha:
             t=os.fstat(ficha)
             comprobar(stat.S_ISREG(t.st_mode) and not t.st_mode&0o022 and
-                      0<t.st_size<=355000000,"MODELO")
+                      0<t.st_size<=1900<<20,"MODELO")
             if recinto.FLATPAK:
                 # The read-only OSTree deployment may hardlink identical objects.
                 comprobar(t.st_nlink>=1 and os.fstatvfs(ficha).f_flag&os.ST_RDONLY,"MODELO")
@@ -37,9 +39,14 @@ def archivo(nombre):
             with cerrar(os.open(ruta,SOLO if recinto.FLATPAK else SOLO|NA)) as fd:
                 estable(fd,huella(t))
                 with os.fdopen(os.dup(fd),"rb") as f:
-                    d=f.read(t.st_size)
+                    if leer:
+                        d=f.read(t.st_size)
+                        suma=hashlib.sha256(d).hexdigest()
+                    else:
+                        d=True
+                        suma=hashlib.file_digest(f,"sha256").hexdigest()
                 estable(fd,huella(t))
-            comprobar(hashlib.sha256(d).hexdigest()==MODELOS[nombre],"MODELO")
+            comprobar(suma==MODELOS[nombre],"MODELO")
             return d
     except OSError:
         raise Fallo("MODELO") from None
@@ -48,8 +55,7 @@ def catalogo_modelos():
     r={}
     for k in MODELOS:
         try:
-            archivo(k)
-            r[k]=True
+            r[k]=archivo(k,False)
         except (Fallo,MemoryError):
             r[k]=False
     return r
@@ -61,40 +67,13 @@ Z=C.c_size_t
 def nativa(nombre):
     return C.CDLL(os.environ.get("PFSORTER_NATIVE","/lib")+"/"+nombre+".so")
 
-calculo=nativa("calculo")
-calculo.pf_producto_v2.argtypes=[P,Z,P,Z,P,Z,I,I,I,I]
-calculo.admite_bloques.argtypes=[]
-
-def cpu(x,w):
-    comprobar(x.ndim==2 and 1<=x.shape[0]<=1024 and 1<=x.shape[1]<=4096 and
-              w.ndim in (2,3) and w.dtype==np.float32 and w.flags.c_contiguous and
-              w.flags.aligned,"MODELO")
-    x=np.require(x,dtype="f",requirements=("C","A"))
-    # En AVX2, 16 columnas contiguas de todos los pesos se preparan una sola vez.
-    if w.ndim==3:
-        n,k,w16=w.shape
-        comprobar(w16==16 and calculo.admite_bloques(),"MODELO")
-        n*=16
-    else:
-        k,n=w.shape
-        comprobar(n%16!=0 or not calculo.admite_bloques(),"MODELO")
-    comprobar(x.shape[1]==k and 1<=n<=4096,"MODELO")
-    y=np.empty((x.shape[0],n),dtype="f")
-    estado=calculo.pf_producto_v2(x.ctypes.data,x.nbytes,w.ctypes.data,w.nbytes,
-                                   y.ctypes.data,y.nbytes,*x.shape,n,int(w.ndim==3))
-    comprobar(estado==0,"MODELO")
-    return y
-
 def norma(v):
     return v / np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1.e-10)
 
-def capa(x,w,b):
-    v=x-x.mean(axis=-1,keepdims=True)
-    return v*(1./np.sqrt((v*v).mean(axis=-1,keepdims=True)+1.e-5))*w+b
-
 class Vocabulario:
     """BPE de OpenAI. Solo recibe los conceptos fijos o consultas efímeras del usuario."""
-    def __init__(self):
+    def __init__(self,largo=32):
+        self.largo=largo
         b=list(range(33,127))+list(range(161,173))+list(range(174,256))
         u=list(b)
         for i in range(256):
@@ -110,7 +89,7 @@ class Vocabulario:
         self.indice={s:i for i,s in enumerate(v)}
         comprobar(len(v)==49406,"MODELO")
 
-    def tokens(self,s,estricto=False):
+    def tokens(self,s):
         r=[49406]
         for palabra in re.findall(r"[^\W\d_]+|\d|[^\s\w]+",s.lower()[:200]):
             a=[self.bytes[c] for c in palabra.encode()]
@@ -131,89 +110,8 @@ class Vocabulario:
                         i+=1
                 a=nueva
             r.extend(self.indice[p] for p in a)
-        comprobar(not estricto or len(r)<=76 and len(s)<=200,"FRASE")
-        return r[:76]+[49407]
-
-class Clip:
-    def __init__(self,visual=True,idioma=False,multiplicar=cpu):
-        self.mult=multiplicar
-        self.visual=visual
-        datos=archivo("clip.f16")
-        pos=0
-        self.w={}
-        def tomar(i,tipo,dim,tras=False,usar=True):
-            nonlocal pos
-            tam=math.prod(dim)
-            if usar:
-                a=np.frombuffer(datos,dtype=tipo,count=tam,offset=pos).reshape(dim)
-                if i==9:
-                    a=a.reshape((768,-1))
-                if tras:
-                    a=a.T
-                    if multiplicar is cpu and calculo.admite_bloques() and a.shape[1]%16==0:
-                        a=a.reshape(a.shape[0],-1,16).transpose(1,0,2)
-                self.w[i]=np.array(a,dtype="f",order="C",copy=True)
-            pos+=tam*np.dtype(tipo).itemsize
-        tomar(0,"f",(77,512),usar=idioma)
-        tomar(1,"e",(512,512),usar=idioma)
-        pos+=28
-        tomar(6,"f",(768,),usar=visual)
-        tomar(7,"f",(50,768),usar=visual)
-        tomar(8,"e",(768,512),usar=visual)
-        tomar(9,"e",(768,3,32,32),True,visual)
-        tomar(10,"f",(768,),usar=visual)
-        tomar(11,"f",(768,),usar=visual)
-        for ini,d,usar in ((12,768,visual),(158,512,idioma)):
-            for i in range(ini,ini+144,12):
-                dims=[(3*d,d),(3*d,),(d,d),(d,),(d,),(d,),(4*d,d),(4*d,),(d,4*d),(d,),(d,),(d,)]
-                for j,dim in enumerate(dims):
-                    tomar(i+j,"f" if j in (4,5,10,11) else "e",dim,len(dim)==2,usar)
-            if ini==12:
-                tomar(156,"f",(768,),usar=visual)
-                tomar(157,"f",(768,),usar=visual)
-        tomar(302,"f",(49408,512),usar=idioma)
-        tomar(303,"f",(512,),usar=idioma)
-        tomar(304,"f",(512,),usar=idioma)
-        comprobar(pos==len(datos),"MODELO")
-        if idioma:
-            self.bpe=Vocabulario()
-
-    def transformar(self,x,ini):
-        w=self.w
-        n,d=x.shape
-        mask=np.triu(np.full((n,n),-1.e9,dtype="f"),1) if ini==158 else None
-        for i in range(ini,ini+144,12):
-            qkv=self.mult(capa(x,w[i+4],w[i+5]),w[i])+w[i+1]
-            q,k,v=qkv.reshape(n,3,d//64,64).transpose(1,2,0,3)
-            z=(q @ k.transpose(0,2,1))*0.125
-            if mask is not None:
-                z+=mask
-            a=np.exp(z-z.max(axis=-1,keepdims=True))
-            a/=a.sum(axis=-1,keepdims=True)
-            z=(a@v).transpose(1,0,2).reshape(n,d)
-            x=x+self.mult(z,w[i+2])+w[i+3]
-            y=self.mult(capa(x,w[i+10],w[i+11]),w[i+6])+w[i+7]
-            y=y/(1+np.exp(np.clip(-1.702*y,-80,80)))
-            x=x+self.mult(y,w[i+8])+w[i+9]
-        return x
-
-    def imagen(self,img):
-        w=self.w
-        img=ImageOps.fit(img,(224,224),Image.Resampling.BICUBIC)
-        a=np.asarray(img,dtype="f")/255
-        a-=np.array([.48145466,.4578275,.40821073],dtype="f")
-        a/=np.array([.26862954,.26130258,.27577711],dtype="f")
-        a=a.reshape(7,32,7,32,3).transpose(0,2,4,1,3).reshape(49,3072)
-        x=np.vstack((w[6],self.mult(a,w[9])))+w[7]
-        z=self.transformar(capa(x,w[10],w[11]),12)
-        return norma(capa(z[:1],w[156],w[157])@w[8])[0]
-
-    def texto(self,palabras,estricto=False):
-        w=self.w
-        tokens=self.bpe.tokens(palabras,estricto)
-        x=w[302][tokens]+w[0][:len(tokens)]
-        z=self.transformar(x,158)
-        return norma(capa(z[-1:],w[303],w[304])@w[1])[0]
+        comprobar(len(r)<self.largo and len(s)<=200,"FRASE")
+        return r+[49407]
 
 redes=nativa("redes")
 redes.cargar.argtypes=[P,Z]
@@ -223,6 +121,54 @@ redes.soltar.restype=None
 redes.nombre.argtypes=[P,I]
 redes.nombre.restype=C.c_char_p
 redes.pf_inferir_v2.argtypes=[P,P,Z,I,P,Z,P,Z]
+redes.pf_cargar_codificador.argtypes=[P,Z]
+redes.pf_cargar_codificador.restype=P
+redes.pf_codificar.argtypes=[P,P,Z,I,I,I,P,Z,I]
+
+class Codificador:
+    """Red de imagen o de texto en ONNX Runtime. Un hilo y un solo vector de salida."""
+    def __init__(self,modelo,parte="imagen"):
+        comprobar(modelo in REDES and parte in ("imagen","texto"),"MODELO")
+        self.r=None
+        self.red=REDES[modelo]
+        self.dim=self.red["dim"]
+        self.parte=parte
+        datos=archivo(modelo+("" if parte=="imagen" else "-texto")+".onnx")
+        self.r=redes.pf_cargar_codificador(datos,len(datos))
+        comprobar(self.r,"MODELO")
+
+    def __del__(self):
+        if getattr(self,"r",None):
+            redes.soltar(self.r)
+
+    def ejecutar(self,x,a,b,c):
+        x=np.require(x,dtype="f",requirements=("C","A"))
+        y=np.empty(self.dim,dtype="f")
+        comprobar(redes.pf_codificar(self.r,x.ctypes.data,x.nbytes,a,b,c,
+                                    y.ctypes.data,y.nbytes,self.dim)==0,"MODELO")
+        comprobar(np.all(np.isfinite(y)) and abs(float(y@y)-1)<1.e-2,"MODELO")
+        return norma(y)
+
+    def imagen(self,img):
+        """La foto entera, llevada al cuadrado que espera la red, sin recortes."""
+        comprobar(self.parte=="imagen","MODELO")
+        lado=self.red["lado"]
+        img=img.resize((lado,lado),Image.Resampling.BILINEAR)
+        a=(np.asarray(img,dtype="f")/255-.5)/.5
+        return self.ejecutar(a.transpose(2,0,1),3,lado,lado)
+
+class Frases:
+    """Red de texto de un modelo. Solo para la frase efímera de una búsqueda."""
+    def __init__(self,modelo):
+        self.red=Codificador(modelo,"texto")
+        self.ancho=self.red.red["ancho"]
+        self.fichas=np.frombuffer(archivo(modelo+"-fichas.f16"),dtype="<f2").reshape(-1,self.ancho)
+        self.bpe=Vocabulario(self.red.red["largo"])
+        comprobar(len(self.fichas)==49408,"MODELO")
+
+    def vector(self,frase):
+        x=self.fichas[self.bpe.tokens(frase)].astype("f")
+        return self.red.ejecutar(x[None],0,len(x),self.ancho)
 
 class Red:
     def __init__(self,modelo):

@@ -3,19 +3,19 @@
 from pathlib import Path
 import argparse,os,sys,subprocess,tempfile
 base=Path(__file__).resolve().parents[1]
-conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso_b","metadatos","color","multiplicacion","ensayo","detencion","cortes","progreso"],
+conjuntos={"basicas":["primer_muro","test_muros","test_fallos","consultas","caso_b","metadatos","color","clasificador","ensayo","detencion","cortes","progreso"],
      "contenidos":["matriz","animaciones","multipagina","codigos","calidad","rostros","reserva","medidas","perfiles","rafagas"],
      "carpetas":["carpetas"],
      "interfaz":["selector","tamanos","gui --sonda","gui --muestra","gui --memoria","gui --fallo","gui --interrumpir"],
      "ingles":["idiomas","gui --sonda --ingles","gui --muestra --ingles","gui --memoria --ingles","privados --ingles"],
      "privacidad":["canal","aislamiento","precarga","catalogo","texto","demora","memoria","privados"],
-     "pantallas":["tecnologia","geometria","superficies --ajuste","superficies --pequenas","superficies",
+     "pantallas":["superficies --ajuste","superficies --pequenas","superficies",
                   "superficies --nuevo"],
-     "variantes":["variantes"],"vulkan":["aceleracion"],"escala":["escala","volumen"],"ficheros":["cien_mil"],"grande":["grande","duracion"],
+     "variantes":["variantes"],"escala":["escala","volumen"],"ficheros":["cien_mil"],"grande":["grande","duracion"],
      "arch":["arch_entorno","arch_grafico","arch_grafico --denegar","arch_grafico --menu","arch_grafico --memoria","diario"],
      "debian":["arch_grafico --debian"],"ubuntu":["arch_grafico --ubuntu"],
      "ejemplos":["ejemplos"],"camaras":["camaras"],"escenas":["escenas"],"aves":["aves","aves --visibles","aves --equipos"],
-     "fauna":["animales","fauna --ajuste","fauna"],
+     "fauna":["fauna --ajuste","fauna"],
      "monitores":["cotidianas --ajuste","cotidianas"],"juegos":["cotidianas --juegos"],
      "programas":["programas --ajuste","programas"],"clips":["cortes_fauna"],"git":["git_local"],
      "flatpak":["contexto_flatpak","paquetes_local","protecciones","resumen_local"],"movimiento":["movimiento"],
@@ -36,8 +36,8 @@ def prueba(entrada):
     modulo,*arg=entrada.split()
     aislado=["/usr/bin/unshare","-cmfinp","--mount-proc","--keep-caps","--propagation","private"]
     programa=["/usr/bin/python3","-B","pruebas/"+modulo+".py"]
-    if modulo in ("primer_muro","test_muros","test_fallos","color","volumen","consultas","carpetas","idiomas","canal","geometria",
-                  "agrupaciones","animales","tecnologia","selector","vocabulario","git_local","contexto_flatpak","busqueda_ram","multiplicacion","paquetes_local","protecciones","resumen_local"):
+    if modulo in ("primer_muro","test_muros","test_fallos","color","volumen","consultas","carpetas","idiomas","canal","clasificador",
+                  "agrupaciones","selector","vocabulario","git_local","contexto_flatpak","busqueda_ram","paquetes_local","protecciones","resumen_local"):
         return aislado+programa
     if modulo=="arch_entorno":
         return aislado+["/usr/bin/python3","-B","pruebas/caso_b.py","./pruebas/arch_entorno.py"]

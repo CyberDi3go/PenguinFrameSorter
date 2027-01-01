@@ -25,9 +25,9 @@ def run(lanzador):
             assert p.parent.parts[-3:]==("Organizadas","Videojuegos","Juegos")
             assert p.read_bytes()==piezas[p.name]
             if p.suffix==".mp4":
-                assert p.relative_to(destino).parts[0]=="Privadas"
+                assert p.relative_to(destino).parts[0]=="Organizadas"
         print("Dos temas simultáneos, una salida física por medio. Elección de carpeta, deshacer y reinicio verificados.")
-        print("2/2 copias con bytes idénticos y ambas etiquetas en el manifiesto. Vídeo en la rama privada.")
+        print("2/2 copias con bytes idénticos y ambas etiquetas en el manifiesto. Vídeo en su tema con permiso único.")
         print("TEMAS_OK")
 if __name__=="__main__":
     run(sys.argv[1])

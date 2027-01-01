@@ -13,11 +13,12 @@ from estadisticas import proyectar
 
 def validar_opciones(o,buscar):
     # Reject unexpected capabilities before opening the reader and in the catalog.
-    comprobar(type(o) is dict and {"perfil","procesos","ocr","caras"}<=o.keys()<=
-              {"perfil","procesos","ocr","caras","gpu"},"SELECCION")
+    comprobar(type(o) is dict and o.keys()==
+              {"perfil","procesos","ocr","caras","modelo"},"SELECCION")
     comprobar(type(o["perfil"]) is str and o["perfil"] in PERFILES and
               type(o["procesos"]) is int and 1<=o["procesos"]<=MAX_PROCESOS and
-              all(type(o.get(k,False)) is bool for k in ("ocr","caras","gpu")),"SELECCION")
+              o["modelo"] in ("rapido","preciso") and
+              type(o["ocr"]) is bool and type(o["caras"]) is bool,"SELECCION")
     if buscar:
         comprobar(not o["ocr"] and not o["caras"],"SELECCION")
 
@@ -41,7 +42,10 @@ class Motor(Almacen,Inventario,Revision,Planes):
         self.pausas=0.
         self.operacion=""
         self.inicio=self.t0=time.monotonic()
-        self.opciones=self.cargar("opciones",{"perfil":"Equilibrado","procesos":1,"caras":False,"ocr":True})
+        inicial={"modelo":"rapido","perfil":"Equilibrado","procesos":1,"caras":False,"ocr":True}
+        # Los catálogos de la 1.0 no conocen el modelo y pueden traer «gpu».
+        guardadas=self.cargar("opciones",inicial)
+        self.opciones={k:guardadas.get(k,v) for k,v in inicial.items()}
         self.recuento_fijo=self.resumen_actual=self.rejilla_actual=None
         self.referencias={}
         self.umbrales={k:u for k,_,u in self.categorias()}
