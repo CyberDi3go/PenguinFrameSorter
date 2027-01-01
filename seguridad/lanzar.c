@@ -264,7 +264,8 @@ int main(void) {
     setenv("QT_XCB_NO_MITSHM","1",1); setenv("QT_XCB_GL_INTEGRATION","none",1);
     setenv("QT_NO_GLIB","1",1); setenv("QT_STYLE_OVERRIDE","Fusion",1);
     setenv("QT_LOGGING_RULES","*.debug=false;*.info=false;*.warning=false",1);
-    setenv("OMP_THREAD_LIMIT","1",1); setenv("OMP_NUM_THREADS","1",1);
+    /* Un hilo por defecto. Solo el asistente pide más, hasta los 16 de conversar.py. */
+    setenv("OMP_THREAD_LIMIT","16",1); setenv("OMP_NUM_THREADS","1",1);
     setenv("OPENBLAS_NUM_THREADS","1",1); setenv("OMP_DYNAMIC","FALSE",1);
     setenv("MESA_SHADER_CACHE_DISABLE","true",1);
     setenv("PFSORTER_BASE",path,1);
