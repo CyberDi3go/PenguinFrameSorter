@@ -14,7 +14,7 @@ import hashlib
 import json
 import re
 import unicodedata
-from temas import TEMAS
+from temas import CARPETAS,TEMAS
 
 ORDENES=("ver","contar","mover","quitar","apartar","conservar","desmarcar","deshacer","mirar","parecidas",
          "misma_persona","llamar","copiar","hablar")
@@ -569,6 +569,15 @@ def sin_nombres(frase,nombres):
                 break
     return " ".join(palabras)
 
+def lo_movido(frase,nombres,busca):
+    """La parte que dice qué fotos, sin la que dice adónde: «los loros verdes y ponlos en…»."""
+    t=sin_nombres(frase,nombres)
+    for corte in (_COLETA,_LLAMADA):
+        c=corte.sub("",t)
+        if set(_raices(busca))&set(_raices(c)):
+            t=c
+    return t
+
 def _fecha(s):
     try:
         a,m,d=map(int,s.split("-"))
@@ -703,7 +712,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         if r["orden"] in ("ver","contar"):
             r["busca"]=sin_relleno(frase) if not any(r[k] for k in ("carpeta","persona")) else ""
     if r["busca"]:
-        r["busca"]=completar(sin_nombres(frase,(r["carpeta"],r["destino"])) if r["orden"]=="mover" else frase,r["busca"]) or r["busca"]
+        r["busca"]=completar(lo_movido(frase,(r["carpeta"],r["destino"]),r["busca"]) if r["orden"]=="mover" else frase,r["busca"]) or r["busca"]
         visto=set(_raices(r["busca"]))
         # «Un coche oscuro» describe el coche. No pide fotos oscuras.
         if r["calidad"] in ("oscura","pequeña") and len(visto-_RELLENO)>1 and any(
@@ -772,7 +781,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         # «Memes de gatos» no es la carpeta de gatos. Si la red suelta algo que se puede ver, vuelve.
         faltan=[p for p in sin_atender(frase,r) if concepto(p)[0]]
         if faltan:
-            resto=sin_nombres(frase,(r["destino"],)) if r["destino"] else frase
+            resto=lo_movido(frase,(r["destino"],)," ".join((r["busca"],r["carpeta"],*faltan))) if r["destino"] else frase
             # «Los documentos que estén en Memes» son solo los de esa carpeta.
             dentro=r["carpeta"] if r["orden"]=="mover" and r["carpeta"] and _sitio(frase,r["carpeta"])=="en" else ""
             entera=completar(sin_nombres(resto,(dentro,)) if dentro else resto," ".join((r["busca"] or "" if dentro else r["busca"] or r["carpeta"],*faltan)))
@@ -814,7 +823,7 @@ _CORTESIA={_singular(p) for p in """por favor porfa gracias oye vale venga bueno
    create new folder topic place called named move put take place group set aside remove delete trash keep count how many much which what who where when are is be was were
    there have has had do does all any every some more other another photo picture image video clip file selected screen library collection appear appears showing contain
    containing taken here out back up so if not but except without he has ha siempre nada pinta pintan encanta encantan gusta gustan one ones
-   mucho medio buena bueno buenas buenos good quedo quedarme quedamos qiero kiero keep
+   selecciona seleccioname escoge elige select pick mucho medio buena bueno buenas buenos good quedo quedarme quedamos qiero kiero keep
    forever nothing love like likes""".split()}
 
 _VERBO=re.compile(r"(?:abr|elimin|borr|quit|sac|muev|mov|pas|pon|met|llev|guard|junt|agrup|apart|separ|cambi|desh|busc|encuentr|ensen|mostr|muestr|conserv|"
@@ -834,6 +843,10 @@ def sin_atender(frase,r):
     dichas={p for k in ("busca","sin","texto","carpeta","destino","persona") for p in _raices(r[k])}
     if r["calidad"]:
         frase=mala_calidad(frase)[0]
+    for es,en in (*((t[1],t[2]) for t in TEMAS.values()),*((c[1],c[2]) for c in CARPETAS)):
+        # La carpeta se puede decir en el otro idioma.
+        if {es,en}&{r["carpeta"],r["destino"]}:
+            dichas.update(_raices(es)+_raices(en))
     frase=corregida(frase,r["busca"])
     if r["orden"]=="quitar":
         # «Estas no son gatos» explica por qué. Lo que se pide es quitarlas.

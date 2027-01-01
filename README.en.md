@@ -24,7 +24,7 @@ Choose a folder, press **Start**, and an AI built into the app looks at each pho
 | | Filed correctly | Filed wrongly | Unsure |
 |---|---:|---:|---:|
 | AI in 1.0.1 | 37.5% | 4.4% | 58.1% |
-| **2.0 AI** | **@@B@@%** | @@M@@% | @@D@@% |
+| **2.0 AI** | **95.5%** | 1.2% | 3.2% |
 
 Measured with 2,198 public images that were not used to tune the app. **Results with your photos may vary.** Unsure ones go to **To review** so you decide. [Results by topic and method](manual/MODELOS.md#english).
 

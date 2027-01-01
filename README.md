@@ -24,7 +24,7 @@ Eliges una carpeta, pulsas **Empezar** y una IA que va dentro del programa mira 
 | | Bien colocadas | Mal colocadas | En duda |
 |---|---:|---:|---:|
 | IA de la 1.0.1 | 37,5 % | 4,4 % | 58,1 % |
-| **IA de la 2.0** | **@@B@@ %** | @@M@@ % | @@D@@ % |
+| **IA de la 2.0** | **95,5 %** | 1,2 % | 3,2 % |
 
 Medido con 2.198 imágenes públicas que no se usaron para ajustar la aplicación. **Con tus fotos puede variar.** Las dudosas se apartan en **Por revisar** para que decidas tú. [Resultados por tema y cómo se midió](manual/MODELOS.md).
 

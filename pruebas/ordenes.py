@@ -52,6 +52,8 @@ CASOS=(
  (0,0,"mete los perros y los gatos en Mascotas",dict(orden="mover",carpeta="Perros",destino="Mascotas"),dict(orden="mover",fotos="todas",busca="perros y los gatos",destino="Mascotas")),
  (0,0,"enseñame fotos d mi coxe azul",dict(orden="ver",busca="coche azul"),dict(orden="ver",fotos="todas",busca="coche azul")),
  (0,0,"mueve los documentos que estén en Memes a Papeles",dict(orden="mover",busca="Memes",destino="Papeles"),dict(orden="mover",fotos="todas",busca="documentos",carpeta="Memes",destino="Papeles")),
+ (0,0,"selecciona los loros verdes y ponlos en una carpeta que se llame Verdes",dict(orden="mover",busca="loros verdes",destino="Verdes"),dict(orden="mover",fotos="todas",busca="loros verdes",destino="Verdes")),
+ (0,0,"lleva los loros verdes a una carpeta llamada Verdes",dict(orden="mover",busca="loros",destino="Verdes"),dict(orden="mover",fotos="todas",busca="loros verdes",destino="Verdes")),
  (30,0,"estas no son gatos",dict(orden="quitar",fotos="estas"),dict(orden="quitar",fotos="estas")),
  (0,0,"fotos pixeladas",dict(orden="ver",calidad="baja"),dict(orden="ver",fotos="todas",calidad="baja")),
  (30,5,"estas cinco no pintan nada aquí",dict(orden="quitar",fotos="elegidas"),dict(orden="quitar",fotos="elegidas")),
