@@ -35,7 +35,7 @@ Resultados literales en [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) 
 
 La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huellas de la primera están en `terceros/historico/` con el nombre `2.0-inicial`.
 
-- **Catálogo de la 1.0.1.** Al abrir una carpeta ya analizada con la 1.0.1 salía el error PERMISO. El proceso que trae ese catálogo cambiaba el nombre de una carpeta y su propia barrera lo impide. Ahora solo cambia nombres de archivos. La barrera es la misma y lo comprueba `traslado`, que no existía.
+- **Catálogo anterior.** Al abrir una carpeta ya analizada con una compilación anterior salía el error PERMISO. El proceso que trae ese catálogo cambiaba el nombre de una carpeta y su propia barrera lo impide. Ahora solo cambia nombres de archivos. La barrera es la misma y lo comprueba `traslado`, que no existía.
 - **Barra de GNOME.** La ventana y el acceso del menú comparten nombre y ya se puede fijar.
 - **Puntero.** La app dibuja los suyos con el tamaño del escritorio. Sin los temas del equipo, que no puede leer, salían minúsculos.
 - **Ventana de carpetas.** Empieza siempre en una que existe. Antes el escritorio avisaba de un error si la última ya no estaba.
@@ -97,7 +97,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 
 2.0 was built again before being published, under the same number. The checksums of the first build are in `terceros/historico/` as `2.0-inicial`.
 
-- **1.0.1 catalog.** Opening a folder already analyzed with 1.0.1 stopped with the PERMISO error. The process that brings that catalog over renamed a folder, which its own barrier forbids. Now it only renames files. The barrier is the same, and `traslado`, which did not exist, checks it.
+- **Earlier catalog.** Opening a folder already analyzed with an earlier build stopped with the PERMISO error. The process that brings that catalog over renamed a folder, which its own barrier forbids. Now it only renames files. The barrier is the same, and `traslado`, which did not exist, checks it.
 - **GNOME dash.** The window and the menu entry share a name, so the app can be pinned.
 - **Mouse pointer.** The app draws its own at the size the desktop sets. Without the computer's themes, which it cannot read, they were tiny.
 - **Folder window.** It always starts in a folder that exists. The desktop used to show an error if the last one was gone.
