@@ -35,11 +35,21 @@ Resultados literales en [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) 
 
 La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huellas de la primera están en `terceros/historico/` con el nombre `2.0-inicial`.
 
-- **Catálogo de la 1.0.1.** Al abrir una carpeta ya analizada con la 1.0.1 salía el error PERMISO. El proceso que trae ese catálogo cambiaba el nombre de una carpeta y su propia barrera lo impide. Ahora solo cambia nombres de archivos. La barrera es la misma y lo comprueba `traslado`, que no existía.
+- **Catálogo anterior.** Al abrir una carpeta ya analizada con una compilación anterior salía el error PERMISO. El proceso que trae ese catálogo cambiaba el nombre de una carpeta y su propia barrera lo impide. Ahora solo cambia nombres de archivos. La barrera es la misma y lo comprueba `traslado`, que no existía.
 - **Barra de GNOME.** La ventana y el acceso del menú comparten nombre y ya se puede fijar.
 - **Puntero.** La app dibuja los suyos con el tamaño del escritorio. Sin los temas del equipo, que no puede leer, salían minúsculos.
 - **Ventana de carpetas.** Empieza siempre en una que existe. Antes el escritorio avisaba de un error si la última ya no estaba.
 - **Botones cortados** al abrir el asistente en una ventana estrecha. El puntero, el nombre de la ventana y estos botones los comprueba ahora `escritorio`.
+
+### Cambios posteriores, pendientes de compilar
+
+- **Tamaño.** La aplicación se ajusta sola a la resolución y a la escala de cada pantalla, también a las personalizadas, y eso es siempre el 100 %. Desde el menú se agranda o se reduce a partir de ahí. Medido en GNOME 48 con dos pantallas virtuales del 100 % al 200 %.
+- **Textos.** Fuera los avisos sobre la privacidad y los vectores faciales, que ya no corresponden a nada, y unos cuarenta textos que se podían malinterpretar. El progreso dice «Paso 2 de 4» con palabras llanas.
+- **Línea de progreso.** No se ensancha ni se encoge al cambiar las cifras.
+- **Botones.** Los de icono son redondos. El borde azul del foco sale al usar el teclado y no con el ratón.
+- **Mosaicos y varios escritorios.** Al volver de otro escritorio, la ventana ya no se va al centro. Cabe también en media pantalla de 1920 puntos, con la barra lateral plegada en iconos.
+- **Aviso al terminar.** Si estás en otra ventana, el escritorio te avisa. No lleva nombres ni rutas.
+- **Detalles.** La fecha de una foto se lee como «9 ago 2024, 10:11» y el diálogo de ordenar ya no queda recortado por abajo.
 
 ### Expectativas que han cambiado
 
@@ -55,7 +65,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 
 ### Qué no se ha probado
 
-- Un escritorio físico, Wayland sin XWayland y varios monitores con escalas distintas.
+- Un escritorio físico, Wayland sin XWayland y varios monitores físicos con escalas distintas.
 - Una colección real de decenas de miles de fotos distintas.
 - `calidad` no pasa entera. Un dibujo de comida se queda en Dibujos y la prueba espera ver también Comida entre los temas posibles. No se ha cambiado la prueba.
 - Una tarjeta gráfica AMD física. Si no pasa la comprobación en tu equipo, trabaja el procesador.
@@ -97,11 +107,21 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 
 2.0 was built again before being published, under the same number. The checksums of the first build are in `terceros/historico/` as `2.0-inicial`.
 
-- **1.0.1 catalog.** Opening a folder already analyzed with 1.0.1 stopped with the PERMISO error. The process that brings that catalog over renamed a folder, which its own barrier forbids. Now it only renames files. The barrier is the same, and `traslado`, which did not exist, checks it.
+- **Earlier catalog.** Opening a folder already analyzed with an earlier build stopped with the PERMISO error. The process that brings that catalog over renamed a folder, which its own barrier forbids. Now it only renames files. The barrier is the same, and `traslado`, which did not exist, checks it.
 - **GNOME dash.** The window and the menu entry share a name, so the app can be pinned.
 - **Mouse pointer.** The app draws its own at the size the desktop sets. Without the computer's themes, which it cannot read, they were tiny.
 - **Folder window.** It always starts in a folder that exists. The desktop used to show an error if the last one was gone.
 - **Clipped buttons** when the assistant is open in a narrow window. `escritorio` now checks these buttons, the pointer and the window name.
+
+### Later changes, not built yet
+
+- **Size.** The app adjusts itself to the resolution and scale of each screen, custom scales included, and that is always 100%. The menu makes it bigger or smaller from there. Measured on GNOME 48 with two virtual screens from 100% to 200%.
+- **Texts.** The notices about privacy and face vectors are gone, since they no longer matched anything, and so are some forty texts that could be misread. Progress says "Step 2 of 4" in plain words.
+- **Progress line.** It no longer grows or shrinks as the digits change.
+- **Buttons.** Icon buttons are round. The blue focus border shows with the keyboard and not with the mouse.
+- **Tiling and workspaces.** Coming back from another workspace no longer moves the window to the center. It also fits half of a 1920-point screen, with the sidebar folded to icons.
+- **Notice when done.** If you are in another window, the desktop lets you know. It carries no names or paths.
+- **Details.** A photo's date reads "Aug 9, 2024, 10:11" and the organize dialog is no longer cut off at the bottom.
 
 ### Expectations that changed
 
@@ -117,7 +137,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 
 ### What was not tested
 
-- A physical desktop, Wayland without XWayland, and several monitors with different scales.
+- A physical desktop, Wayland without XWayland, and several physical monitors with different scales.
 - A real collection with tens of thousands of different photos.
 - `calidad` does not pass completely. A drawing of food stays in Drawings and the test also expects Food among the possible topics. The test was not changed.
 - A physical AMD graphics card. If it does not pass the check on your computer, the processor does the work.

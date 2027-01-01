@@ -11,7 +11,7 @@ from PyQt5.QtCore import Qt,QPoint,QRect
 from PyQt5.QtWidgets import QApplication,QFrame,QLineEdit,QPushButton,QToolTip,QWidget
 app=QApplication(["escritorio","-platform","offscreen"])
 import puntero
-from estilo import Renglones,SinPortapapeles,aplicar_tema,boton,simbolo
+from estilo import Cifras,Renglones,SinPortapapeles,aplicar_tema,boton,simbolo
 
 # El tamaño que publica el escritorio manda, entre límites. Sin él, la escala.
 for texto,lado in ((b"Xft.dpi:\t192\nXcursor.size:\t48\nXcursor.theme:\tX\n",48),(b"Xcursor.size: 24",24),
@@ -67,6 +67,57 @@ assert im.pixelColor(0,0).alpha()==0 and im.pixelColor(im.width()//2,2).alpha()=
 QToolTip.hideText()
 redondo.close()
 
+# Al avanzar las cifras, la línea no se mueve.
+anchos=set()
+for hechos in (11111,25835,26081,80888):
+    linea=Cifras("texto",Qt.AlignHCenter)
+    linea.setText(f"{hechos} de 87862")
+    anchos.add(linea.sizeHint().width())
+assert len(anchos)==1
+
+# La fecha de una foto se lee en el idioma elegido. Una que no encaja se deja igual.
+import idioma
+for lengua,esperada in (("en","Aug 9, 2024, 10:11"),("es","9 ago 2024, 10:11")):
+    idioma.elegir_idioma(lengua)
+    assert idioma.fecha_legible("2024-08-09T10:11:12.5+02:00")==esperada
+assert [idioma.fecha_legible(x) for x in ("","2024-00-01","sin fecha")]==["","2024-00-01","sin fecha"]
+
+# El borde del foco sale con el teclado y no con el ratón.
+from PyQt5.QtTest import QTest
+ventana=QWidget()
+uno,dos=QPushButton("Uno",ventana),QPushButton("Dos",ventana)
+dos.move(0,60)
+ventana.show()
+ventana.activateWindow()
+app.processEvents()
+QTest.mouseClick(uno,Qt.LeftButton)
+uno.setFocus()
+assert uno.hasFocus() and uno.property("raton") is True
+QTest.keyClick(uno,Qt.Key_Tab)
+assert dos.hasFocus() and not dos.property("raton")
+ventana.close()
+
+# Al volver de otro escritorio, la ventana sigue donde estaba aunque llene el alto.
+from PyQt5.QtCore import QEvent,QObject
+from PyQt5.QtWidgets import QMainWindow
+class Vistas(QObject):
+    del_sistema=0
+    def eventFilter(self,obj,ev):
+        self.del_sistema+=ev.type()==QEvent.Show and ev.spontaneous()
+        return False
+sitio=app.primaryScreen().availableGeometry()
+mosaico=QMainWindow()
+vistas=Vistas()
+mosaico.installEventFilter(vistas)
+mosaico.show()
+mosaico.setGeometry(8,8,sitio.width()//2,sitio.height()-10)
+antes=mosaico.geometry()
+for estado in (Qt.WindowMinimized,Qt.WindowNoState):
+    mosaico.windowHandle().setWindowState(estado)
+    app.processEvents()
+assert vistas.del_sistema and mosaico.geometry()==antes,(vistas.del_sistema,mosaico.geometry())
+mosaico.close()
+
 # La ventana y el acceso del menú se llaman igual, o el escritorio no los une.
 ID="local.pfsorter.PenguinFrameSorter"
 arbol=ast.parse((BASE/"pfsorter/interfaz.py").read_text("utf-8"))
@@ -76,4 +127,9 @@ arranque=[ast.unparse(n.args[0]) for n in ast.walk(arbol) if isinstance(n,ast.Ca
 assert arranque==["[APLICACION]"],arranque
 assert "StartupWMClass={ID}" in (BASE/"util/flatpak.py").read_text("utf-8")
 assert "StartupWMClass="+ID in (BASE/"pfsorter/control.py").read_text("utf-8")
+# Los porcentajes que ofrece la ventana son los que se pueden guardar.
+import estilo
+arbol=ast.parse((BASE/"plataformas/flatpak/recinto.py").read_text("utf-8"))
+valores,=(ast.literal_eval(n.value) for n in arbol.body if isinstance(n,ast.Assign) and ast.unparse(n.targets[0])=="VALORES")
+assert valores["aumento"]==estilo.AUMENTOS and 100 in estilo.AUMENTOS
 print("Puntero al tamaño del escritorio, botones enteros y ventana reconocible. ESCRITORIO_OK")

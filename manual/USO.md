@@ -16,7 +16,7 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 flatpak install --user ./PenguinFrameSorter-2.0-x86_64.flatpak
 ```
 
-Flathub solo se usa para descargar la plataforma compartida de Freedesktop. Si tenías la 1.0 o la 1.0.1, se actualiza en el mismo sitio.
+Flathub solo se usa para descargar la plataforma compartida de Freedesktop. Si tenías la 1.0, se actualiza en el mismo sitio.
 
 ### Ordenar tus fotos
 
@@ -71,7 +71,7 @@ El progreso se guarda cada 32 archivos en `~/.penguinFrameSorter`. Puedes cerrar
 
 ### Aspecto
 
-En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas OLED, idioma y tamaño. El tamaño sigue la escala de tu escritorio. También puedes usar `Ctrl` `+`, `Ctrl` `−` y `Ctrl` `0`. Todo se recuerda.
+En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas OLED, idioma y tamaño. El 100 % es el tamaño propio de cada pantalla, según su resolución y la escala de tu escritorio, también si es personalizada. Con `Ctrl` `+` y `Ctrl` `−` la haces más grande o más pequeña, y con `Ctrl` `0` vuelve al 100 %. Todo se recuerda.
 
 ### Opciones avanzadas
 
@@ -121,7 +121,7 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 flatpak install --user ./PenguinFrameSorter-2.0-x86_64.flatpak
 ```
 
-Flathub is only used to fetch the shared Freedesktop platform. Versions 1.0 and 1.0.1 update in place.
+Flathub is only used to fetch the shared Freedesktop platform. Version 1.0 updates in place.
 
 ### Organize your photos
 
@@ -176,7 +176,7 @@ Progress is saved every 32 files in `~/.penguinFrameSorter`. Close at any time, 
 
 ### Appearance
 
-The main menu (`F10`) offers light, dark and OLED black themes, language and size. Size follows your desktop scaling. `Ctrl` `+`, `Ctrl` `−` and `Ctrl` `0` also work. Everything is remembered.
+The main menu (`F10`) offers light, dark and OLED black themes, language and size. 100% is the right size for each screen, based on its resolution and your desktop scaling, custom scaling included. `Ctrl` `+` and `Ctrl` `−` make it bigger or smaller, and `Ctrl` `0` goes back to 100%. Everything is remembered.
 
 ### Advanced options
 

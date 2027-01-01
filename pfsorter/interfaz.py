@@ -15,6 +15,15 @@ from dialogos import Ordenar,Mudanza,Simulacion,Informe,Etiquetas,Personas,Rendi
 VERSION="2.0"
 APLICACION="local.pfsorter.PenguinFrameSorter"
 
+# Los pasos del análisis, con palabras corrientes. Los nombres internos no cambian.
+PASOS={"Comprobando motores locales":(1,"Preparando la IA"),"Inventario":(1,"Buscando tus fotos y vídeos"),
+       "Firmas, SHA-256 y bytes":(2,"Comprobando los archivos y buscando repetidas"),
+       "Auxiliares":(2,"Comprobando los archivos y buscando repetidas"),
+       "Clasificando por temas":(3,"Clasificando por temas"),
+       "Relacionando archivos que van juntos":(4,"Relacionando archivos que van juntos"),
+       "Buscando caras":(4,"Buscando caras"),"Juntando las caras iguales":(4,"Juntando las caras iguales"),
+       "Similares y personas":(4,"Buscando fotos parecidas")}
+
 class Trabajo(QWidget):
     """Una frase, una barra y el tiempo que falta. Lo técnico, bajo demanda."""
     def __init__(self,owner):
@@ -24,15 +33,14 @@ class Trabajo(QWidget):
         self.titulo.setAlignment(Qt.AlignCenter)
         self.fase=etiqueta("","h3",True)
         self.fase.setAlignment(Qt.AlignCenter)
-        self.texto=etiqueta("","texto",True)
-        self.texto.setAlignment(Qt.AlignCenter)
+        self.texto=Cifras("texto",Qt.AlignHCenter)
         self.metrica=etiqueta("","menor",True)
         self.progreso=QProgressBar()
         self.progreso.setTextVisible(False)
         self.pausa=boton(tr("Pausar"),self.pausar)
         self.pausado=self.repaso=False
         self.cancelar=boton(tr("Cancelar"),self.parar)
-        self.contadores=[etiqueta("0","numero") for _ in range(3)]
+        self.contadores=[Cifras("numero") for _ in range(3)]
         self.incidencia=etiqueta("","texto",True)
         self.incidencia.setAlignment(Qt.AlignCenter)
         self.volver=boton(tr("Volver"),self.regresar,"primario")
@@ -77,13 +85,15 @@ class Trabajo(QWidget):
         if a["operacion"]=="repaso" and not self.repaso:
             # El análisis ya está guardado. Esto se puede dejar para otro día.
             self.repaso=True
+            QApplication.alert(self.window())
             self.cancelar.setText(tr("Ver mis carpetas ya"))
             self.incidencia.setText(tr("Tus fotos ya están clasificadas. Las que no se repasen ahora seguirán en «Dudosas»."))
         elif a["operacion"]=="agrupar" and not self.repaso:
             self.repaso=True
             self.cancelar.setText(tr("Dejarlo para otro día"))
             self.incidencia.setText(tr("No se mueve ni se cambia nada. Si lo dejas a medias, la próxima vez sigue desde ahí."))
-        self.fase.setText((tr("En pausa  ·  ") if self.pausado else "")+tr(p["fase"]))
+        paso,nombre=PASOS.get(p["fase"],(0,p["fase"])) if a["operacion"]=="analisis" else (0,p["fase"])
+        self.fase.setText((tr("En pausa  ·  ") if self.pausado else "")+(tr("Paso {0} de 4",paso)+"  ·  " if paso else "")+tr(nombre))
         if p["total"]:
             self.progreso.setRange(0,p["total"])
             self.progreso.setValue(p["hechos"])
@@ -178,7 +188,7 @@ class Ventana(Marco,QMainWindow):
         self.timer.timeout.connect(self.consultar)
         self.pidiendo=False
         self.enmarcar(Qt.Window)
-        self.setMinimumSize(*MINIMO)
+        self.setMinimumSize(ESTRECHA,MINIMO[1])
         self.resize(1340,855)
         self.construir()
         self.bus.pedir("inicio",self.inicial)
@@ -200,12 +210,15 @@ class Ventana(Marco,QMainWindow):
             b.setLayout(fila(1,n))
             b.layout().setContentsMargins(0,0,10,0)
             b.setMinimumHeight(38)
+            b.setAccessibleName(rotulo)
             self.nav.addButton(b)
             self.bts[clave]=b
             return b
         self.marca=QLabel()
         self.conexion=etiqueta(tr("Iniciando…"),"menor")
-        self.lateral.setLayout(caja([fila(self.marca,etiqueta("Penguin\nFrame Sorter","h3"),1,espacio=10),
+        self.plegada=False
+        self.nombre=etiqueta("Penguin\nFrame Sorter","h3")
+        self.lateral.setLayout(caja([fila(self.marca,self.nombre,1,espacio=10),
             seccion("Biblioteca",tr("Carpetas"),"carpeta"),seccion("Repetidas",tr("Repetidas"),"copias"),
             seccion("Revisar",tr("Por revisar"),"duda"),1,fila(Dibujo("escudo",16),(self.conexion,1),espacio=8)],margen=10,espacio=4))
         self.lateral.layout().setContentsMargins(9,13,9,13)
@@ -274,6 +287,11 @@ class Ventana(Marco,QMainWindow):
         self.apagar=QTimer(self.aviso_flotante)
         self.apagar.setSingleShot(True)
         self.apagar.timeout.connect(self.aviso_flotante.hide)
+        self.reajuste=QTimer(self)
+        self.reajuste.setSingleShot(True)
+        self.reajuste.setInterval(600)
+        self.reajuste.timeout.connect(self.reajustar)
+        self.sitio=entorno(self.screen())
         self.medida=None
         self.rotular_tamano()
         self.pagina_actual(0)
@@ -350,8 +368,22 @@ class Ventana(Marco,QMainWindow):
                 w.setProperty("lleno",self.lleno())
                 w.style().unpolish(w)
                 w.style().polish(w)
+    def plegar(self):
+        """En una ventana estrecha, la barra lateral se queda en sus iconos."""
+        sitio=self.width()-224-self.charla.width()*(not self.charla.isHidden())
+        if self.plegada==(sitio<MINIMO[0]-224):
+            return
+        self.plegada=not self.plegada
+        self.lateral.setFixedWidth(64 if self.plegada else 224)
+        for w in (self.nombre,self.conexion,*self.cuentas.values()):
+            w.setVisible(not self.plegada)
+        for clave in self.cuentas:
+            b=self.bts[clave]
+            b.setText("" if self.plegada else "  "+b.accessibleName())
+            b.setToolTip(b.accessibleName() if self.plegada else "")
     def resizeEvent(self,ev):
         super().resizeEvent(ev)
+        self.plegar()
         if hasattr(self,"menu_flotante") and self.menu_flotante.isVisible():
             self.cerrar_menu()
     def burbuja(self,texto):
@@ -399,37 +431,51 @@ class Ventana(Marco,QMainWindow):
     def event(self,ev):
         # Otra pantalla u otra escala del escritorio con la ventana abierta.
         if ev.type() in (QEvent.Move,QEvent.Resize,QEvent.WindowActivate,QEvent.UpdateRequest) and hasattr(self,"medida"):
+            if ev.type()==QEvent.Move and self.reajuste.isActive():
+                self.reajuste.start()
             self.rotular_tamano()
         return super().event(ev)
 
     def rotular_tamano(self):
-        k,todos=tamano(self.screen()),tamanos(self.screen())
-        if (k,todos)==self.medida:
+        p=self.screen()
+        sitio=entorno(p)
+        if sitio!=self.sitio:
+            # Otra pantalla u otra escala. Esperar a que la ventana se quede quieta.
+            self.sitio=sitio
+            self.reajuste.start()
+        k,todos=aumento(p),aumentos(p)
+        if (tamano(p),k,todos)==self.medida:
             return
-        self.medida=(k,todos)
-        self.marca.setPixmap(icono_pfsorter(32,k/100))
+        self.medida=(tamano(p),k,todos)
+        self.marca.setPixmap(icono_pfsorter(32,p.devicePixelRatio()))
         self.tam.setText(f"{k} %")
         self.menor.setEnabled(k>todos[0])
         self.mayor.setEnabled(k<todos[-1])
 
+    def reajustar(self):
+        """Adaptar el tamaño a la pantalla en la que ha quedado la ventana."""
+        if self.cerrando or not self.isVisible() or self.isMinimized():
+            return
+        if QApplication.activeModalWidget() or QApplication.activePopupWidget():
+            self.reajuste.start()
+            return
+        if abs(objetivo(self.screen())-tamano(self.screen()))>4:
+            cambiar_tamano(self,objetivo(self.screen()),True)
+        self.rotular_tamano()
+
     def ampliar(self,paso):
-        """Cambiar el tamaño de toda la interfaz. Con 0 vuelve al 100 %."""
-        k,todos=tamano(self.screen()),tamanos(self.screen())
+        """Hacer la interfaz más grande o más pequeña. Con 0 vuelve al 100 %."""
+        p=self.screen()
+        k,todos=aumento(p),aumentos(p)
         nuevo=100 if not paso else next((z for z in (todos if paso>0 else reversed(todos))
                                          if (z-k)*paso>0),k)
-        if nuevo==k or self.cerrando or QApplication.activeModalWidget():
+        if self.cerrando or QApplication.activeModalWidget():
             return
-        cambiar_tamano(self,nuevo)
+        elegir_aumento(nuevo)
+        if objetivo(p)!=tamano(p):
+            cambiar_tamano(self,objetivo(p))
         self.rotular_tamano()
-        self.recordar(zoom=nuevo)
-
-    def tamano_automatico(self):
-        """Volver a la escala del escritorio y seguirla en cada arranque."""
-        nuevo=ideal(self.screen())
-        if nuevo!=tamano(self.screen()):
-            cambiar_tamano(self,nuevo)
-            self.rotular_tamano()
-        self.recordar(zoom=0)
+        self.recordar(aumento=nuevo)
 
     def recordar(self,**cambios):
         """Save interface choices in the progress folder. Never paths or searches."""
@@ -741,6 +787,8 @@ class Ventana(Marco,QMainWindow):
             self.timer.start()
             return
         self.fin()
+        # Si la persona está en otra ventana, el escritorio le avisa de que ha terminado.
+        QApplication.alert(self)
         p=a["progreso"]
         if p["error_fase"]:
             self.proceso.incidencia.setText(tr(ERRORES.get(p["error_fase"],"Operación incompleta.")))
@@ -942,7 +990,7 @@ class Ventana(Marco,QMainWindow):
                 self.galeria.vaciar()
                 self.resultados()
         ocultar.toggled.connect(alternar)
-        automatico=boton(tr("Automático"),lambda:(d.accept(),QTimer.singleShot(0,self.tamano_automatico)))
+        automatico=boton(tr("Automático"),lambda:(d.accept(),QTimer.singleShot(0,lambda:self.ampliar(0))))
         sitio=self.info.get("progreso","")
         abrir=boton(tr("Abrir carpeta"),self.abrir_progreso)
         abrir.setEnabled(bool(self.info.get("ventanas")))
@@ -972,7 +1020,7 @@ class Ventana(Marco,QMainWindow):
             repaso=renglon(tr("Repasar las dudosas"),tr("Al terminar, una segunda IA las mira. Solo coloca las que las dos ven igual."),segunda)
         modelos=boton(tr("Ver"),self.info_modelos)
         piezas=[etiqueta(tr("Opciones"),"h2"),
-            lista(renglon(tr("Tamaño de la interfaz"),tr("Sigue la escala de tu escritorio. También puedes usar Ctrl + y Ctrl −."),automatico),
+            lista(renglon(tr("Tamaño de la interfaz"),tr("Se adapta sola a cada pantalla. Con Ctrl + y Ctrl − la haces más grande o más pequeña."),automatico),
                   renglon(tr("Ocultar lo sensible"),tr("Tapa los documentos y otras imágenes delicadas hasta que pulses en ellas."),ocultar)),
             lista(progreso,tarjeta,repaso,renglon(tr("Modelos y formatos"),tr("Qué lleva la aplicación por dentro."),modelos))]
         if not self.info.get("carpetas_fp"):
@@ -1089,7 +1137,9 @@ def mostrar_interfaz(sock,fallo,ajustes={}):
     # declara el acceso del menú. Sin él no deja fijarla en la barra.
     app=QApplication([APLICACION])
     app.setDesktopFileName(APLICACION)
-    tamano_inicial(app,ajustes.get("zoom",0))
+    # Hasta la 2.0 inicial se guardaba el tamaño real. Ya no vale como porcentaje.
+    ajustes={k:v for k,v in ajustes.items() if k!="zoom"}
+    tamano_inicial(app,ajustes.get("aumento",100))
     if app.primaryScreen() is not None:
         puntero.preparar(puntero.del_escritorio(),escala_propia(app.primaryScreen()),
                          escala_escritorio(app.primaryScreen())/100)

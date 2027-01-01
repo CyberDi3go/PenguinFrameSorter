@@ -4,6 +4,7 @@ UI only. Translate program strings before adding user input. Do not look up a
 file name, a personal name or a search in the translation dictionary. Never
 format a user-supplied template. No plugins, network, settings files or cache.
 """
+import re
 from temas import TEMAS,CARPETAS
 from ingles import INGLES
 
@@ -30,6 +31,17 @@ def nombre_categoria(k,nombre):
 
 def nombre_carpeta(clave):
     return next(c[2 if en_ingles() else 1] for c in CARPETAS if c[0]==clave)
+
+MESES=("ene feb mar abr may jun jul ago sep oct nov dic","Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec")
+
+def fecha_legible(s):
+    """«2024-08-09T10:11:12» como 9 ago 2024, 10:11. Lo que no encaje se deja igual."""
+    d=re.match(r"(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d:\d\d))?",s)
+    if not d or not 1<=int(d[2])<=12:
+        return s
+    mes=MESES[en_ingles()].split()[int(d[2])-1]
+    dia=f"{mes} {int(d[3])}, {d[1]}" if en_ingles() else f"{int(d[3])} {mes} {d[1]}"
+    return dia+(f", {d[4]}" if d[4] else "")
 
 def decimal(s):
     return s if en_ingles() else s.replace(".",",")

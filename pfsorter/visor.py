@@ -1,5 +1,6 @@
 """Visor de detalle, comparación y decisiones de catálogo. Los píxeles solo residen en RAM."""
 from estilo import *
+from idioma import fecha_legible
 from conceptos import RAZONES,muestra_tema
 
 class Lienzo(QScrollArea):
@@ -29,7 +30,7 @@ class Lienzo(QScrollArea):
             return
         # Al 100 %, un píxel de la muestra ocupa un píxel de la pantalla.
         d=self.devicePixelRatioF()
-        tam=self.pix.size()*(self.zoom/100/d) if self.zoom else self.viewport().size()-QSize(6,6)
+        tam=QSizeF(self.pix.size())*(self.zoom/100/d) if self.zoom else self.viewport().size()-QSize(6,6)
         w=encajar(self.pix,tam,self)
         self.img.resize(w.size()/d)
         self.img.setPixmap(w)
@@ -41,7 +42,7 @@ def descripcion(m):
     d=m["meta"]
     tam=f'{d.get("w","?")} × {d.get("h","?")} px'
     duracion=f'   ·   {d["duracion"]:.2f} s' if d.get("duracion") else ""
-    return "\n".join(x for x in (tam+duracion,d.get("fecha") or tr("Fecha desconocida"),d.get("dispositivo")) if x)
+    return "\n".join(x for x in (tam+duracion,fecha_legible(d.get("fecha","")) or tr("Fecha desconocida"),d.get("dispositivo")) if x)
 
 class Comparar(QDialog):
     def __init__(self,g,indices):

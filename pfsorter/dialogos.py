@@ -92,7 +92,7 @@ class Ordenar(QDialog):
         aqui=self.aqui.isChecked()
         self.propio.setVisible(aqui)
         self.ok.setEnabled(not aqui or self.otra.isChecked())
-        QTimer.singleShot(0,self.adjustSize)
+        QTimer.singleShot(0,lambda:ajustar_alto(self))
     def seguir(self):
         self.accept()
         if self.fuera.isChecked():

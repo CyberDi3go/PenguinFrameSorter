@@ -2,8 +2,9 @@
 import sys
 import os
 import math
+import re
 import ctypes as C
-from PyQt5.QtCore import (Qt,QSize,QPoint,QPointF,QRectF,QRect,QTimer,QEvent,QObject,
+from PyQt5.QtCore import (Qt,QSize,QSizeF,QPoint,QPointF,QRectF,QRect,QTimer,QEvent,QObject,
     QThread,pyqtSignal,pyqtSlot,QEventLoop,QItemSelectionModel)
 from PyQt5.QtGui import (QColor,QFont,QPalette,QIcon,QPainter,QPen,QBrush,QPainterPath,QLinearGradient,
     QPixmap,QImage,QPolygonF,QKeySequence,QFontMetrics,QRegion)
@@ -66,6 +67,7 @@ QPushButton { background:@control; border:2px solid transparent; border-radius:9
 QPushButton:hover { background:@control_encima; }
 QPushButton:pressed, QPushButton:checked { background:@control_pulsado; }
 QPushButton:focus { border-color:@foco; }
+QPushButton[raton="true"]:focus, QToolButton[raton="true"]:focus { border-color:transparent; }
 QPushButton:disabled { color:@inactivo; }
 QPushButton#primario { background:@acento_fondo; color:@sobre_color; }
 QPushButton#primario:hover { background:@acento_encima; }
@@ -94,7 +96,8 @@ QPushButton#alerta { background:@peligro_fondo; color:@sobre_color; }
 QPushButton#alerta:hover { background:@peligro_encima; }
 QPushButton[redondo="true"], QPushButton#plano[redondo="true"] { border-radius:15px; padding:0;
      min-width:26px; max-width:26px; min-height:26px; max-height:26px; }
-QPushButton[redondo="grande"], QPushButton#plano[redondo="grande"] { border-radius:20px; padding:0; }
+QPushButton[redondo="grande"], QPushButton#plano[redondo="grande"] { border-radius:20px; padding:0;
+     min-width:36px; max-width:36px; min-height:36px; max-height:36px; }
 QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QPlainTextEdit {
    background:@control; border:2px solid transparent; border-radius:9px;
    selection-background-color:@acento_fondo; selection-color:@sobre_color; padding:5px 9px; min-height:20px; }
@@ -157,6 +160,7 @@ QToolTip { background:@burbuja; color:@sobre_color; padding:3px 6px; border:0; b
 """
 
 MINIMO=(984,665)
+ESTRECHA=880        # Media pantalla de 1920 puntos con los márgenes de un mosaico.
 
 def tinta(nombre):
     return QColor(*color(nombre))
@@ -383,6 +387,33 @@ def etiqueta(texto="",estilo="texto",envolver=False):
         q.setMinimumWidth(60)
     return q
 
+class Cifras(QLabel):
+    """Una línea en la que todas las cifras ocupan lo mismo. Así no se mueve al cambiar."""
+    def __init__(self,estilo="texto",lado=Qt.AlignLeft):
+        super().__init__()
+        self.setTextFormat(Qt.PlainText)
+        self.setObjectName(estilo)
+        self.setAlignment(lado|Qt.AlignVCenter)
+    def medidas(self):
+        m=self.fontMetrics()
+        cifra=max(m.horizontalAdvance(c) for c in "0123456789")
+        # Los trozos sin cifras se miden y se dibujan enteros.
+        return [(t,cifra if t.isdecimal() else m.horizontalAdvance(t)) for t in re.findall(r"\d|\D+",self.text())]
+    def sizeHint(self):
+        return QSize(sum(a for _,a in self.medidas())+2,self.fontMetrics().height())
+    def minimumSizeHint(self):
+        return self.sizeHint()
+    def paintEvent(self,ev):
+        p=QPainter(self)
+        p.setPen(self.palette().color(self.foregroundRole()))
+        partes=self.medidas()
+        r=self.contentsRect()
+        x=r.x()+(max(0,r.width()-sum(a for _,a in partes))//2 if self.alignment()&Qt.AlignHCenter else 0)
+        for t,a in partes:
+            p.drawText(QRect(x,r.y(),a,r.height()),Qt.AlignVCenter|Qt.TextDontClip|(Qt.AlignHCenter if t.isdecimal() else Qt.AlignLeft),t)
+            x+=a
+        p.end()
+
 def colorear(b):
     blanco=b.objectName() in ("primario","pildora","alerta")
     b.setIcon(dibujo_icono(b.property("simbolo"),tinta("sobre_color" if blanco else "texto")))
@@ -600,7 +631,8 @@ def imagen_rgb(z):
 def encajar(pix,tam,w):
     """Ajustar una muestra a los píxeles reales de la ventana, sin emborronarla."""
     d=w.devicePixelRatioF()
-    z=pix.scaled(tam*d,Qt.KeepAspectRatio,Qt.SmoothTransformation)
+    # Con decimales. Redondear dos veces perdía un píxel en escalas como 165 %.
+    z=pix.scaled((QSizeF(tam)*d).toSize(),Qt.KeepAspectRatio,Qt.SmoothTransformation)
     z.setDevicePixelRatio(d)
     return z
 
@@ -789,10 +821,13 @@ def seleccion_local(q,ev):
     ev.accept()
     return True
 
-# Tamaño de la interfaz en esta sesión. Qt amplía texto, controles y dibujos con
+# Tamaño de la interfaz. El 100 % es el que corresponde a cada pantalla según la
+# escala del escritorio, también si es personalizada. La persona lo hace más
+# grande o más pequeño a partir de ahí. Qt amplía texto, controles y dibujos con
 # la nitidez de la pantalla. El factor del escritorio (Xft.dpi) llega por X11.
-TAMANOS=(100,125,150,175,200,250,300)
+AUMENTOS=(50,65,80,90,100,110,125,150,175,200)
 _factor=1.0
+_aumento=100
 
 def preparar_pantalla():
     """Antes de crear QApplication. No lee variables, archivos ni servicios."""
@@ -811,23 +846,37 @@ def _fijar(pantalla,pct):
     _factor=nuevo
 
 def tamano(pantalla):
-    """Porcentaje real en esa pantalla, con la escala del escritorio incluida."""
+    """Píxeles reales por cada cien de la interfaz, con la escala del escritorio incluida."""
     return round(100*pantalla.devicePixelRatio())
 
-def tamanos(pantalla):
-    """Tamaños con los que la ventana mínima todavía cabe en la pantalla."""
+def cabida(pantalla):
+    """El mayor tamaño real con el que la ventana mínima cabe en la pantalla."""
     z,d=pantalla.availableGeometry(),pantalla.devicePixelRatio()
-    return [k for k in TAMANOS if k==100 or MINIMO[0]*k<=100*z.width()*d+1 and (MINIMO[1]+30)*k<=100*z.height()*d+1]
+    return max(100,int(min((100*z.width()*d+1)/MINIMO[0],(100*z.height()*d+1)/(MINIMO[1]+30))))
 
-def tamano_inicial(app,elegido=0):
-    """Follow the desktop scaling, or the size the person saved in Options."""
+def aumentos(pantalla):
+    """Porcentajes que se pueden elegir. Nunca tan grandes que no quepan ni ilegibles."""
+    base,tope=ideal(pantalla),cabida(pantalla)
+    return [k for k in AUMENTOS if k==100 or 80<=base*k/100<=tope]
+
+def aumento(pantalla):
+    """El porcentaje en uso. Si en esta pantalla no cabe el elegido, el más cercano."""
+    return min(aumentos(pantalla),key=lambda k:(abs(k-_aumento),k))
+
+def elegir_aumento(k):
+    global _aumento
+    _aumento=k if k in AUMENTOS else 100
+
+def objetivo(pantalla):
+    """El tamaño real que toca en esa pantalla."""
+    return round(ideal(pantalla)*aumento(pantalla)/100)
+
+def tamano_inicial(app,elegido=100):
+    """Seguir la pantalla y el porcentaje que la persona dejó guardado."""
+    elegir_aumento(elegido)
     pantalla=app.primaryScreen()
-    if pantalla is None:
-        return
-    if elegido in tamanos(pantalla):
-        _fijar(pantalla,elegido)
-        return
-    _fijar(pantalla,ideal(pantalla))
+    if pantalla is not None:
+        _fijar(pantalla,objetivo(pantalla))
 
 def escala_propia(pantalla):
     """La escala que el escritorio comunica, sin el factor de esta aplicación."""
@@ -843,12 +892,24 @@ def escala_escritorio(pantalla):
     return propio*100 if propio>=1.1 else 150 if min(z.width(),z.height())*real>=1900 else 100
 
 def ideal(pantalla):
-    """El tamaño que corresponde a la escala del escritorio en esa pantalla."""
+    """El tamaño real que corresponde a la escala del escritorio, sea cual sea, si cabe."""
     justo=escala_escritorio(pantalla)
-    return min(tamanos(pantalla),key=lambda k:(abs(k-justo),k))
+    # A X11 le llega una sola escala, la de la pantalla más densa. En otra con
+    # bastantes menos píxeles todo saldría enorme. Ahí se reduce en proporción.
+    lado=lambda p:min(p.geometry().width(),p.geometry().height())*p.devicePixelRatio()
+    parte=lado(pantalla)/max(map(lado,(pantalla,*QApplication.screens())))
+    if parte<.8:
+        justo*=parte
+    return min(max(100,round(justo)),cabida(pantalla),300)
 
-def cambiar_tamano(ventana,pct):
-    """Recrear las ventanas nativas con otro factor. El contenido no cambia."""
+def entorno(pantalla):
+    """Cambia al pasar a otra pantalla o al tocar su escala o su resolución."""
+    z,d=pantalla.geometry(),pantalla.devicePixelRatio()
+    return pantalla.name(),len(QApplication.screens()),round(20*escala_propia(pantalla)),round(z.width()*d/16),round(z.height()*d/16)
+
+def cambiar_tamano(ventana,pct,igual=False):
+    """Recrear las ventanas nativas con otro factor. El contenido no cambia.
+    Con igual, la ventana abarca lo mismo que antes, como pide otra pantalla."""
     pantalla=ventana.screen()
     anterior=pantalla.devicePixelRatio()
     maxima=ventana.isMaximized()
@@ -864,9 +925,12 @@ def cambiar_tamano(ventana,pct):
         _fijar(pantalla,pct)
         if not maxima:
             z=anterior/pantalla.devicePixelRatio()
-            ventana.resize(round(ancho*z),round(alto*z))
             # Mismo sitio, sin salir de la zona visible de la pantalla.
             a=pantalla.availableGeometry()
+            if igual:
+                ventana.resize(min(ancho,a.width()-24),min(alto,a.height()-44))
+            else:
+                ventana.resize(max(round(ancho*z),min(ancho,MINIMO[0])),round(alto*z))
             p=pantalla.geometry().topLeft()+QPoint(round(lugar.x()*z),round(lugar.y()*z))
             ventana.move(max(a.left(),min(p.x(),a.right()-ventana.width())),
                          max(a.top(),min(p.y(),a.bottom()-ventana.height()-30)))
@@ -891,14 +955,31 @@ def ajustar_ventana(obj):
             obj.resize(min(obj.width(),ancho),min(obj.height(),alto))
             obj.move(disponible.center()-obj.rect().center())
 
+def ajustar_alto(d):
+    """El alto justo para sus textos. adjustSize lo recorta en pantallas bajas."""
+    alto=max(d.layout().totalHeightForWidth(d.width()),d.layout().totalMinimumSize().height())
+    d.resize(d.width(),min(alto,max(d.minimumHeight(),d.screen().availableGeometry().height()-44)))
+
 class SinPortapapeles(QObject):
+    raton=True
     def eventFilter(self,obj,ev):
         if ev.type() in (QEvent.Polish,QEvent.CursorChange):
             vestir(obj)
+        if ev.type() in (QEvent.KeyPress,QEvent.MouseButtonPress,QEvent.FocusIn):
+            # El borde del foco guía a quien usa el teclado. Con el ratón sobra.
+            if ev.type()!=QEvent.FocusIn:
+                self.raton=ev.type()==QEvent.MouseButtonPress
+            w=obj if ev.type()!=QEvent.KeyPress else QApplication.focusWidget()
+            if isinstance(w,(QPushButton,QToolButton)) and bool(w.property("raton"))!=self.raton:
+                w.setProperty("raton",self.raton)
+                w.style().unpolish(w)
+                w.style().polish(w)
         if ev.type()==QEvent.Polish and obj.metaObject().className()=="QTipLabel":
             # Sin fondo propio, las esquinas redondas del letrero se ven limpias.
             obj.setAttribute(Qt.WA_TranslucentBackground)
-        if ev.type()==QEvent.Show and isinstance(obj,(QMainWindow,QDialog)) and obj.isWindow():
+        # Al volver de otro escritorio también llega un Show, pero del sistema. Ahí la
+        # ventana ya tiene el sitio que eligió la persona o su gestor de mosaicos.
+        if ev.type()==QEvent.Show and not ev.spontaneous() and isinstance(obj,(QMainWindow,QDialog)) and obj.isWindow():
             ajustar_ventana(obj)
         if ev.type()==QEvent.KeyPress and (ev.matches(QKeySequence.Copy) or
                 ev.matches(QKeySequence.Cut) or ev.matches(QKeySequence.Paste)):

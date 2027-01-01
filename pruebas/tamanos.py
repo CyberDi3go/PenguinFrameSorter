@@ -17,10 +17,12 @@ os.environ["PFSORTER_BASE"]=str(root)
 sys.path.insert(0,str(core/"app"))
 from base import B,canal,atender,terminar
 
-# Ancho, alto, escala que el escritorio comunica por X11 (Xft.dpi) y tamaño esperado.
+# Ancho, alto, escala que el escritorio comunica por X11 (Xft.dpi) y tamaño real
+# esperado. La ventana siempre lo llama 100 %. Incluye escalas personalizadas.
 CASOS=((3840,2160,None,150),(3840,2160,192,200),(3840,2160,168,175),(3840,2160,480,300),
+       (3840,2160,160,167),(2560,1440,128,133),(1920,1080,106,110),
        (2560,1440,None,100),(2560,1440,144,150),(2160,3840,None,150),(1920,1080,120,125),
-       (1440,900,None,100),(1440,900,192,125),(1024,700,192,100),
+       (1440,900,None,100),(1440,900,192,129),(1024,700,192,100),
        # El último valor llega por XSETTINGS y cambia con la ventana abierta.
        (3840,2160,None,200,192),(3840,2160,None,150,96),(2560,1440,None,125,120))
 
@@ -100,15 +102,16 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
         if w.menu_flotante.isVisible():
             QTest.keyClick(w,Qt.Key_Escape)
         reposo()
-    def revisar(pct):
+    def revisar(k):
         reposo()
-        assert estilo.tamano(w.screen())==pct and w.isVisible() and abs(w.devicePixelRatioF()-pct/100)<.001,(pct,estilo.tamano(w.screen()),w.devicePixelRatioF())
+        pct=round(esperado*k/100)
+        assert estilo.tamano(w.screen())==pct and w.isVisible() and abs(w.devicePixelRatioF()-pct/100)<.006,(pct,estilo.tamano(w.screen()),w.devicePixelRatioF())
         real=raton.nativa(w)
-        assert all(abs(a-b*pct/100)<=2 for a,b in zip(real,(w.width(),w.height()))),(pct,real,w.size())
+        assert all(abs(a-b*pct/100)<=3 for a,b in zip(real,(w.width(),w.height()))),(pct,real,w.size())
         assert real[0]<=ancho and real[1]<=alto and w.width()>=984 and w.height()>=665
         # La letra ocupa los píxeles esperados y la ventana entera se ha pintado.
         f=w.grab()
-        assert abs(f.width()-w.width()*pct/100)<=2 and w.tam.text()==f"{pct} %"
+        assert abs(f.width()-w.width()*pct/100)<=3 and w.tam.text()==f"{k} %",(k,w.tam.text())
         assert w.fontMetrics().height()==alturas.setdefault("letra",w.fontMetrics().height())
         assert w.marca.pixmap().width()==round(32*pct/100)
         visibles=[v for v in app.topLevelWindows() if v.isVisible()]
@@ -116,13 +119,15 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
         assert w.portada.origen.text()=="/Fotos de ejemplo" and w.stack.currentIndex()==0
     alturas={}
     w.portada.origen.setText("/Fotos de ejemplo")
-    revisar(esperado)
+    revisar(100)
     foto("inicio")
-    posibles=estilo.tamanos(w.screen())
-    assert posibles==[k for k in estilo.TAMANOS if k==100 or 984*k<=100*ancho and 695*k<=100*alto],posibles
+    actual=lambda: estilo.aumento(w.screen())
+    posibles=estilo.aumentos(w.screen())
+    assert posibles==[k for k in estilo.AUMENTOS if k==100 or 80*100<=esperado*k and
+                      984*esperado*k<=10000*(ancho+1) and 695*esperado*k<=10000*(alto+1)],posibles
     # Botones reales, en toda la escala y de vuelta.
-    while estilo.tamano(w.screen())<posibles[-1]:
-        i=posibles.index(estilo.tamano(w.screen()))
+    while actual()<posibles[-1]:
+        i=posibles.index(actual())
         menu(w.mayor)
         revisar(posibles[i+1])
     assert not w.mayor.isEnabled()
@@ -130,13 +135,16 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
     for t in (estilo.CLARO,estilo.NEGRO,estilo.OSCURO):
         menu(w.temas[t])
         assert estilo.tema()==t and estilo.tema_claro()==(t==estilo.CLARO)
-    while estilo.tamano(w.screen())>100:
-        i=posibles.index(estilo.tamano(w.screen()))
+    while actual()>posibles[0]:
+        i=posibles.index(actual())
         menu(w.menor)
         revisar(posibles[i-1])
     assert not w.menor.isEnabled()
     # Atajos, lista desplegable ya abierta antes del cambio y diálogos.
-    if len(posibles)>1:
+    QTest.keyClick(w,Qt.Key_0,Qt.ControlModifier)
+    revisar(100)
+    siguiente=next((k for k in posibles if k>100),0)
+    if siguiente:
         w.activateWindow()
         combo=w.alcance.perfil
         w.stack.setCurrentIndex(1)
@@ -153,7 +161,7 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
             if not vuelta:
                 QTest.keyClick(w,Qt.Key_Plus,Qt.ControlModifier)
                 reposo()
-                assert estilo.tamano(w.screen())==posibles[1]
+                assert actual()==siguiente
         assert abs(medidas[0][0]-medidas[1][0])<=3 and abs(medidas[0][1]-medidas[1][1])<=3,medidas
         w.stack.setCurrentIndex(0)
         QTest.keyClick(w,Qt.Key_0,Qt.ControlModifier)
@@ -162,7 +170,7 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
         reposo()
         w.ampliar(1)
         reposo()
-        assert w.isMaximized() and estilo.tamano(w.screen())==posibles[1]
+        assert w.isMaximized() and actual()==siguiente
         w.showNormal()
         w.ampliar(0)
         reposo()
@@ -170,27 +178,31 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
         d.open()
         reposo()
         w.ampliar(1)
-        assert estilo.tamano(w.screen())==100
+        assert actual()==100
         d.reject()
     # Rebuilding the idle screen in another language keeps the size.
     w.ampliar(1)
-    antes=estilo.tamano(w.screen())
+    antes=actual()
     w.cambiar_idioma()
     reposo()
-    assert estilo.tamano(w.screen())==antes and w.tam.text()==f"{antes} %" and w.portada.origen.text()=="/Fotos de ejemplo"
+    assert actual()==antes and w.tam.text()==f"{antes} %" and w.portada.origen.text()=="/Fotos de ejemplo"
     if gnome:
-        # El porcentaje sigue la escala real aunque el escritorio la cambie en marcha.
+        # Si el escritorio cambia su escala en marcha, la ventana se adapta sola
+        # y sigue llamando 100 % a su tamaño. Lo elegido por la persona se mantiene.
+        nuevo=144 if gnome==96 else 96
+        for elegido in (100,110):
+            w.ampliar(0 if elegido==100 else 1)
+            reposo()
+            assert actual()==elegido and w.tam.text()==f"{elegido} %"
+            for dpi in (nuevo,gnome):
+                raton.escritorio(dpi)
+                QTest.qWait(1500)
+                # Sin escala comunicada, una pantalla de 4K parte del 150 %.
+                base=round(100*dpi/96) if dpi!=96 else 150 if min(ancho,alto)>=1900 else 100
+                real=estilo.tamano(w.screen())
+                assert abs(real-base*elegido/100)<=1 and w.tam.text()==f"{elegido} %",(dpi,elegido,real,w.tam.text())
         w.ampliar(0)
         reposo()
-        assert estilo.tamano(w.screen())==100
-        raton.escritorio(144 if gnome==96 else 96)
-        QTest.qWait(500)
-        real=estilo.tamano(w.screen())
-        assert real==round(100*(144 if gnome==96 else 96)/gnome),real
-        assert w.tam.text()==f"{real} %",(real,w.tam.text())
-        w.ampliar(0)
-        reposo()
-        assert estilo.tamano(w.screen())==100 and w.tam.text()=="100 %" and abs(w.devicePixelRatioF()-1)<.001
     # La muestra se ajusta a los píxeles reales y al 100 % no se reescala.
     from visor import Lienzo
     im=Lienzo()
@@ -217,7 +229,7 @@ def interfaz(env,sock,caso):
         HOME="/inexistente",TZ="UTC",XDG_RUNTIME_DIR="/inexistente",DBUS_SESSION_BUS_ADDRESS="disabled:",
         FONTCONFIG_FILE=str(core/"etc/fonts/aviso.conf"),PFSORTER_BASE=str(root),PFSORTER_QA="tamanos_")
     sys.path.insert(0,str(core/"lib/python3.13/site-packages"))
-    signal.alarm(100)
+    signal.alarm(170)
     # The interface seals itself against connections, new programs and writes.
     # Open the lab observer and the two result files beforehand.
     raton=Raton()
@@ -268,7 +280,7 @@ def probar(ancho,alto,dpi,esperado,gnome=None):
         finally:
             estado=terminar(a,pid)
         assert estado==0,(ancho,alto,dpi,estado)
-    print(f"{ancho}x{alto}",*(("XSETTINGS",gnome) if gnome else ("Xft.dpi",dpi or "ausente")),"· inicio",esperado,"%",flush=True)
+    print(f"{ancho}x{alto}",*(("XSETTINGS",gnome) if gnome else ("Xft.dpi",dpi or "ausente")),"· 100 % =",esperado,flush=True)
 
 capturas.mkdir(parents=True,exist_ok=True)
 # Cuatro pantallas independientes a la vez. Ninguna comparte datos con otra.

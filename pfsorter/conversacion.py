@@ -130,6 +130,7 @@ class Conversacion(QFrame):
         self.mostrar() if ver else self.cerrar()
     def mostrar(self,foco=True):
         self.show()
+        self.owner.plegar()
         self.owner.bcharla.setChecked(True)
         self.seleccion()
         if not foco:
@@ -140,6 +141,7 @@ class Conversacion(QFrame):
             self.pedir("preparar","")
     def cerrar(self):
         self.hide()
+        self.owner.plegar()
         self.owner.bcharla.setChecked(False)
     def limpiar(self):
         """Olvidar lo hablado. No cambia nada de la biblioteca."""

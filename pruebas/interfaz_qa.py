@@ -1,6 +1,6 @@
 """Conductor exclusivo de la variante de pruebas. Envía capturas sintéticas a su proceso padre."""
 import os,sys,base64,time
-from PyQt5.QtCore import QBuffer,QByteArray,QIODevice,QTimer,Qt
+from PyQt5.QtCore import QBuffer,QByteArray,QIODevice,QPoint,QRect,QTimer,Qt
 from PyQt5.QtWidgets import QApplication,QPushButton,QDialog
 from PyQt5.QtTest import QTest
 from integracion import contar
@@ -136,6 +136,17 @@ def paso(w):
     filas=carpetas(w)
     assert filas[0]["nombre"]==tr("Todas") and g.datos["total"]==4
     captura(w,"carpetas")
+    # En media pantalla, la barra lateral se queda en iconos y todo cabe entero.
+    w.resize(900,700)
+    QTest.qWait(160)
+    assert w.width()==900 and w.plegada and w.lateral.width()==64
+    for b in (*w.nav.buttons(),w.bcharla,w.expo,w.bmenu):
+        zona=QRect(b.mapTo(w,QPoint()),b.size())
+        assert w.rect().contains(zona) and b.width()>=b.sizeHint().width() and b.accessibleName()+b.text()
+    captura(w,"estrecha")
+    w.resize(1420,860)
+    QTest.qWait(160)
+    assert not w.plegada and w.nav.buttons()[0].text().strip()==tr("Carpetas")
     g.entrar(filas[0])
     QTest.qWait(210)
     assert g.total==4 and g.interior.currentIndex()==1 and w.volver.isVisible()
