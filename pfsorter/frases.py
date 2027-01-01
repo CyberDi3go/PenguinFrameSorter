@@ -1,13 +1,13 @@
 """Consultas efímeras ES/EN para el codificador de texto local. Sin historial.
 
-Small, deterministic Spanish vocabulary for English CLIP. Unrecognised
+Small, deterministic Spanish vocabulary for the image model. Unrecognised
 words remain part of the prompt. No external translator, OCR or file input.
 """
 import re
 import unicodedata
 from base import comprobar
 
-# English CLIP prompts and common Spanish forms. Keep a plain dictionary
+# English prompts and common Spanish forms. Keep a plain dictionary
 # with no user-generated rules or regular expressions.
 _GRUPOS = """
 dog perro perra perrito

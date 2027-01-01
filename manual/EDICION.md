@@ -16,11 +16,13 @@ Con imágenes sintéticas o públicas. Nunca con una colección personal.
 
 | Comprobación | Resultado |
 |---|---|
-| Acierto de la IA | Examen de 2.198 imágenes públicas apartadas antes de ajustar. Cifras por modelo y tema en [MODELOS.md](MODELOS.md). |
+| Acierto de la IA | Examen de 2.198 imágenes públicas apartadas antes de ajustar. Cifras por tema en [MODELOS.md](MODELOS.md), también con fotos estropeadas. |
+| Asistente | `ordenes` y `encargos`, y cinco listas de peticiones escritas antes de ver ninguna respuesta. Cifras en [MODELOS.md](MODELOS.md). |
+| Ordenar en la misma carpeta | `mudanza` y `ordenar`. Mover nunca borra ni pisa, también si se corta a mitad, y se puede deshacer. |
 | Compilación | Desde un clon limpio, con las 150 entradas externas cotejadas por tamaño y SHA-256. |
 | Aislamiento | `aislamiento`, `test_muros`, `primer_muro`, `contexto_flatpak`, `protecciones` y `canal`. |
-| Tarjeta gráfica | `grafica` con motores sintéticos que fallan de 18 formas. Motor real dentro del paquete instalado con una tarjeta simulada por software (llvmpipe), con los mismos resultados que el procesador. Ningún otro proceso pudo abrir la tarjeta. |
-| Originales | Contenido, fechas y permisos intactos en todos los recorridos. Las ramas excluidas no se abren. |
+| Tarjeta gráfica | `grafica` con motores sintéticos que fallan de 18 formas. Motor real dentro del paquete instalado con una tarjeta simulada por software (llvmpipe), con los mismos resultados que el procesador. El controlador de AMD preparó el modelo y respondió con una tarjeta simulada, sin calcular de verdad. Ningún otro proceso pudo abrir la tarjeta. |
+| Originales | Contenido, fechas y permisos intactos en todos los recorridos. Solo cambia la carpeta, y solo al ordenar en el mismo sitio. Las ramas excluidas no se abren. |
 | Interfaz | Español e inglés, claro, oscuro y negro, del 100 % al 300 %. La ventana se ha movido, ampliado, minimizado y cerrado con ratón simulado en Mutter 46 con X11. |
 | Cierre inesperado | Se mata el programa a mitad del análisis y al abrirlo sigue donde estaba. |
 | Colección grande | 100.000 archivos sintéticos pequeños. |
@@ -31,7 +33,8 @@ Resultados literales en [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) 
 
 ### Expectativas que han cambiado
 
-- **Documentos.** Un documento sensible va ahora a la carpeta de su tema. Antes iba a una carpeta bloqueada. Sigue marcado como sensible.
+- **Documentos.** Un documento sensible va ahora a la carpeta de su tema, igual que los demás. Antes iba a una carpeta bloqueada. Sigue marcado como sensible.
+- **Originales.** Antes no se podían mover nunca. Ahora se mueven dentro de la carpeta elegida, solo si lo pides y lo confirmas.
 - **Dos temas a la vez.** El filtro muestra las fotos de cualquiera de los dos, porque ahora cada foto tiene un solo tema.
 - **Permiso `dri`.** Antes se rechazaba cualquier dispositivo. Ahora se admite solo la tarjeta gráfica.
 - **Permisos a mano.** Con la carpeta de progreso fija ya no hace falta conceder otra para el catálogo.
@@ -60,11 +63,13 @@ With synthetic or public images. Never with a personal collection.
 
 | Check | Result |
 |---|---|
-| AI accuracy | Exam with 2,198 public images set aside before tuning. Figures per model and topic in [MODELOS.md](MODELOS.md#english). |
+| AI accuracy | Exam with 2,198 public images set aside before tuning. Figures per topic in [MODELOS.md](MODELOS.md#english), also with degraded photos. |
+| Assistant | `ordenes` and `encargos`, and five lists of requests written before seeing any answer. Figures in [MODELOS.md](MODELOS.md#english). |
+| Organizing the same folder | `mudanza` and `ordenar`. Moving never deletes or overwrites, even if interrupted halfway, and can be undone. |
 | Build | From a clean clone, with all 150 external inputs matched by size and SHA-256. |
 | Isolation | `aislamiento`, `test_muros`, `primer_muro`, `contexto_flatpak`, `protecciones` and `canal`. |
-| Graphics card | `grafica` with synthetic engines failing in 18 ways. Real engine inside the installed package with a software-simulated card (llvmpipe), with the same results as the processor. No other process could open the card. |
-| Originals | Contents, dates and permissions intact in every journey. Excluded branches are not opened. |
+| Graphics card | `grafica` with synthetic engines failing in 18 ways. Real engine inside the installed package with a software-simulated card (llvmpipe), with the same results as the processor. The AMD driver prepared the model and answered with a simulated card, without real computation. No other process could open the card. |
+| Originals | Contents, dates and permissions intact in every journey. Only the folder changes, and only when organizing in place. Excluded branches are not opened. |
 | Interface | Spanish and English, light, dark and black, from 100% to 300%. The window was moved, resized, minimized and closed with a simulated mouse in Mutter 46 on X11. |
 | Unexpected exit | The program is killed halfway through the analysis and resumes where it was. |
 | Large collection | 100,000 small synthetic files. |
@@ -75,7 +80,8 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 
 ### Expectations that changed
 
-- **Documents.** A sensitive document now goes to the folder of its topic. It used to go to a locked folder. It is still marked as sensitive.
+- **Documents.** A sensitive document now goes to the folder of its topic, like any other. It used to go to a locked folder. It is still marked as sensitive.
+- **Originals.** They could never be moved before. Now they are moved inside the chosen folder, only if you ask and confirm.
 - **Two topics at once.** The filter shows photos from either one, because each photo now has a single topic.
 - **`dri` permission.** Any device used to be refused. Now only the graphics card is accepted.
 - **Manual permissions.** With the fixed progress folder, a separate catalog folder no longer has to be granted.

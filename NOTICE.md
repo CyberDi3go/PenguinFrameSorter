@@ -26,7 +26,7 @@ This program is distributed in the hope that it will be useful, **without any wa
 - **Tarjeta gráfica / Graphics card.** ggml (The ggml authors, MIT), paquete oficial de Debian / official Debian package
 - **Iconos / Icons.** [Papirus](licencias/Papirus.txt) (Papirus Development Team, GPL-3.0)
 - **Letra / Font.** Inter (The Inter Project Authors, SIL OFL 1.1)
-- [Vocabulario de CLIP / CLIP vocabulary](licencias/CLIP.txt) · [YuNet](licencias/YuNet.txt) · [SFace](licencias/SFace.txt) · [Tesseract](licencias/Tesseract.txt)
+- [YuNet](licencias/YuNet.txt) · [SFace](licencias/SFace.txt) · [Tesseract](licencias/Tesseract.txt)
 
 Las marcas corresponden a sus respectivos titulares. Las referencias técnicas no implican afiliación ni respaldo oficial.
 
