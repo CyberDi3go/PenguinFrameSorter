@@ -19,7 +19,7 @@ Con imágenes sintéticas o públicas. Nunca con una colección personal.
 | Acierto de la IA | Examen de 2.198 imágenes públicas apartadas antes de ajustar. Cifras por tema en [MODELOS.md](MODELOS.md), también con fotos estropeadas. |
 | Asistente | `ordenes` y `encargos`, y cinco listas de peticiones escritas antes de ver ninguna respuesta. Cifras en [MODELOS.md](MODELOS.md). |
 | Ordenar en la misma carpeta | `mudanza` y `ordenar`. Mover nunca borra ni pisa, también si se corta a mitad, y se puede deshacer. |
-| Compilación | Desde un clon limpio, con las 150 entradas externas cotejadas por tamaño y SHA-256. |
+| Compilación | Desde un clon limpio, con las 152 entradas externas cotejadas por tamaño y SHA-256. |
 | Aislamiento | `aislamiento`, `test_muros`, `primer_muro`, `contexto_flatpak`, `protecciones` y `canal`. |
 | Tarjeta gráfica | `grafica` con motores sintéticos que fallan de 18 formas. Motor real dentro del paquete instalado con una tarjeta simulada por software (llvmpipe), con los mismos resultados que el procesador. El controlador de AMD preparó el modelo y respondió con una tarjeta simulada, sin calcular de verdad. Ningún otro proceso pudo abrir la tarjeta. |
 | Originales | Contenido, fechas y permisos intactos en todos los recorridos. Solo cambia la carpeta, y solo al ordenar en el mismo sitio. Las ramas excluidas no se abren. |
@@ -66,7 +66,7 @@ With synthetic or public images. Never with a personal collection.
 | AI accuracy | Exam with 2,198 public images set aside before tuning. Figures per topic in [MODELOS.md](MODELOS.md#english), also with degraded photos. |
 | Assistant | `ordenes` and `encargos`, and five lists of requests written before seeing any answer. Figures in [MODELOS.md](MODELOS.md#english). |
 | Organizing the same folder | `mudanza` and `ordenar`. Moving never deletes or overwrites, even if interrupted halfway, and can be undone. |
-| Build | From a clean clone, with all 150 external inputs matched by size and SHA-256. |
+| Build | From a clean clone, with all 152 external inputs matched by size and SHA-256. |
 | Isolation | `aislamiento`, `test_muros`, `primer_muro`, `contexto_flatpak`, `protecciones` and `canal`. |
 | Graphics card | `grafica` with synthetic engines failing in 18 ways. Real engine inside the installed package with a software-simulated card (llvmpipe), with the same results as the processor. The AMD driver prepared the model and answered with a simulated card, without real computation. No other process could open the card. |
 | Originals | Contents, dates and permissions intact in every journey. Only the folder changes, and only when organizing in place. Excluded branches are not opened. |

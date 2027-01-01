@@ -29,13 +29,13 @@ set -euo pipefail
 umask 077
 mkdir -m 700 build
 /usr/bin/python3 -s -B util/insumos.py plan > build/plan.tsv
-printf '%s\n' 'cc05be3a173cb865bedb0f8100c3f05de5041ea0a5d16944cf687c103c61c39f  build/plan.tsv' | sha256sum --strict --check
+printf '%s\n' 'c6a3bd9304e04ee59506a4a19da32a8d6acdfca83568751a2d01b5205b84c4c8  build/plan.tsv' | sha256sum --strict --check
 cut -f2,3,4 build/plan.tsv
 ```
 
-**ES** Son 150 archivos, unos 6,5 GB. Casi todo son los dos modelos de IA. El resto son paquetes y fuentes de Debian, FFmpeg, OpenCV Zoo y Tesseract.
+**ES** Son 152 archivos, unos 7,7 GB. Casi todo son los dos modelos de IA. El resto son paquetes y fuentes de Debian, FFmpeg, OpenCV Zoo y Tesseract.
 
-**EN** 150 files, about 6.5 GB, mostly the two AI models. The rest are Debian packages and sources, FFmpeg, OpenCV Zoo and Tesseract.
+**EN** 152 files, about 7.7 GB, mostly the two AI models. The rest are Debian packages and sources, FFmpeg, OpenCV Zoo and Tesseract.
 
 ## B · Descarga / Download
 
@@ -59,9 +59,9 @@ while IFS=$'\t' read -r sha bytes url alternativa; do
             seguir=()
             case "$origen" in
                 -) break ;;
-                https://huggingface.co/facebook/PE-Core-B16-224/resolve/*|https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/*)
+                https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/*|https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/*)
                     seguir=(--location --max-redirs 3 --proto-redir '=https') ;;
-                https://deb.debian.org/*|https://snapshot.debian.org/file/*|https://ffmpeg.org/releases/*|https://openaipublic.azureedge.net/clip/*|https://media.githubusercontent.com/media/opencv/*|https://raw.githubusercontent.com/tesseract-ocr/*) ;;
+                https://deb.debian.org/*|https://snapshot.debian.org/file/*|https://ffmpeg.org/releases/*|https://media.githubusercontent.com/media/opencv/*|https://raw.githubusercontent.com/tesseract-ocr/*) ;;
                 *) exit 1 ;;
             esac
             tmp=$(mktemp "$parcial/pfs-XXXXXXXX")
@@ -81,9 +81,9 @@ done < build/plan.tsv
 
 ## C · Compilar sin red / Offline build
 
-**ES** `preparar` convierte los modelos oficiales con [util/pesos.py](../util/pesos.py) y comprueba el resultado. `reconstruir.py` compara las firmas e inventarios, compila y audita. `sellar` fija los archivos y `exportar` crea el `.flatpak`.
+**ES** `preparar` convierte los modelos de Google con [util/pesos.py](../util/pesos.py) y comprueba el resultado. `reconstruir.py` compara las firmas e inventarios, compila y audita. `sellar` fija los archivos y `exportar` crea el `.flatpak`.
 
-**EN** `preparar` converts the official models with [util/pesos.py](../util/pesos.py) and verifies the output. `reconstruir.py` checks signatures and inventories, compiles and audits. `sellar` seals the files and `exportar` creates the `.flatpak`.
+**EN** `preparar` converts Google's models with [util/pesos.py](../util/pesos.py) and verifies the output. `reconstruir.py` checks signatures and inventories, compiles and audits. `sellar` seals the files and `exportar` creates the `.flatpak`.
 
 ```bash
 set -euo pipefail
