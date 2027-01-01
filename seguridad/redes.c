@@ -4,6 +4,7 @@
  */
 #include "onnxruntime_c_api.h"
 #include "limites.h"
+#include <malloc.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -47,6 +48,9 @@ static Red *abrir(const void *datos,size_t tam) {
     OK(SetIntraOpNumThreads(opts,1));
     OK(SetInterOpNumThreads(opts,1));
     OK(SetSessionGraphOptimizationLevel(opts,ORT_ENABLE_EXTENDED));
+    /* Los pesos fuera de la reserva común. Así se devuelve la copia que sobra al
+     * prepararlos, que ocupa tanto como ellos. Los resultados son los mismos. */
+    OK(AddSessionConfigEntry(opts,"session.use_device_allocator_for_initializers","1"));
     OK(CreateSessionFromArray(r->env,datos,tam,opts,&r->red));
     OK(GetAllocatorWithDefaultOptions(&r->al));
     OK(SessionGetInputName(r->red,0,r->al,&r->entra));
@@ -55,6 +59,7 @@ static Red *abrir(const void *datos,size_t tam) {
     for(size_t i=0;i<r->n;i++) { OK(SessionGetOutputName(r->red,i,r->al,&r->sale[i])); }
     OK(CreateCpuMemoryInfo(OrtArenaAllocator,OrtMemTypeDefault,&r->mem));
     api->ReleaseSessionOptions(opts);
+    malloc_trim(0);
     return r;
 error:
     if(opts) api->ReleaseSessionOptions(opts);
