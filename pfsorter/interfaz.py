@@ -760,17 +760,7 @@ class Ventana(Marco,QMainWindow):
         elif a["operacion"]=="prever_orden" and a["orden"]:
             Mudanza(self,a["orden"]).exec_()
         elif a["operacion"] in ("aplicar_orden","deshacer_orden") and a["ordenado"]:
-            r=a["ordenado"]
-            fallos=sum(r["errores"].values())
-            texto=(tr("{0} archivos han vuelto a su sitio.",formato(r["hechos"])) if r["volver"] else
-                   tr("{0} archivos están ya en la carpeta de su tema. No se ha borrado nada.",formato(r["hechos"])))
-            if fallos:
-                texto+="\n\n"+tr("{0} no se pudieron mover y siguen donde estaban.",formato(fallos))+" "+" ".join(
-                    tr(ERRORES.get(k,ERRORES["CAMBIO"])) for k in r["errores"])
-            if r["volver"] or not r["hechos"]:
-                mensaje(self,tr("Hecho"),texto)
-            elif mensaje(self,tr("Tus fotos están ordenadas"),texto,(tr("Deshacer"),tr("Entendido")))==1:
-                self.devolver_orden()
+            self.tras_ordenar(a["ordenado"])
         elif a["operacion"]=="exportacion" and a["informe"]:
             r=a["informe"]
             lineas=[tr("Copiados y comprobados · {0}",cuantas(r["medios"])),tr("Carpeta · {0}",r["carpeta"])]
@@ -782,6 +772,17 @@ class Ventana(Marco,QMainWindow):
                 lineas.append(tr("Archivos a medias de otro intento · {0}. No se han borrado.",formato(r["provisionales"])))
             lineas.append("\n"+tr("Tus originales siguen igual. El informe guardado junto a las copias tiene los detalles."))
             mensaje(self,tr("Copias listas") if r["estado"]=="COMPLETO" else tr("Copias incompletas"),"\n".join(lineas))
+    def tras_ordenar(self,r):
+        fallos=sum(r["errores"].values())
+        texto=(tr("{0} archivos han vuelto a su sitio.",formato(r["hechos"])) if r["volver"] else
+               tr("{0} archivos están ya en la carpeta de su tema. No se ha borrado nada.",formato(r["hechos"])))
+        if fallos:
+            texto+="\n\n"+tr("{0} no se pudieron mover y siguen donde estaban.",formato(fallos))+" "+" ".join(
+                tr(ERRORES.get(k,ERRORES["CAMBIO"])) for k in r["errores"])
+        if r["volver"] or not r["hechos"]:
+            mensaje(self,tr("Hecho"),texto)
+        elif aviso(self,tr("Tus fotos están ordenadas"),texto,(tr("Deshacer"),tr("Entendido")))==1:
+            self.devolver_orden()
     def fin(self):
         self.timer.stop()
         self.trabajando=False

@@ -485,8 +485,10 @@ def deslizador(a,b,v):
     q.setValue(v)
     return q
 
-def mensaje(padre,titulo,texto,botones=None,seguro=False):
-    """Aviso corto, centrado y con los botones a todo lo ancho."""
+def aviso(padre,titulo,texto,botones=None,seguro=False):
+    """Aviso corto, centrado y con los botones a todo lo ancho.
+
+    Devuelve el número del botón pulsado, desde 1, o 0 si se cierra sin pulsar."""
     if botones is None:
         botones=(tr("Entendido"),)
     d=QDialog(padre)
@@ -508,9 +510,12 @@ def mensaje(padre,titulo,texto,botones=None,seguro=False):
     for w in d.findChildren(QWidget):
         w.ensurePolished()
     d.setFixedSize(ancho,d.layout().totalHeightForWidth(ancho))
-    if seguro:
-        b[0].setFocus()
-    return d.exec_()==len(botones)
+    b[0 if seguro else -1].setFocus()
+    return d.exec_()
+
+def mensaje(padre,titulo,texto,botones=None,seguro=False):
+    """Verdadero solo si se pulsa el botón principal, que es el último."""
+    return aviso(padre,titulo,texto,botones,seguro)==len(botones or (0,))
 
 def confirmar(padre,titulo,texto,si=None):
     return mensaje(padre,titulo,texto,(tr("Volver"),si or tr("Continuar")),True)

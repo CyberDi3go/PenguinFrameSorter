@@ -422,11 +422,32 @@ def navegar(idioma):
     assert olvidos and not g.datos and not q.count() and not g.total and not g.todos.isEnabled() and not g.camino
     print(idioma,"· carpetas, temas, dudosas, búsqueda sin aplicar, atrás y cambio de perfil comprobados")
 
+def avisos(idioma):
+    """Cada botón hace lo suyo. Entendido nunca deshace y Deshacer sí lo pide."""
+    elegir_idioma(idioma)
+    class Dueno(QWidget):
+        vueltas=0
+        def devolver_orden(self):
+            self.vueltas+=1
+    def pulsar(cual,r):
+        def dentro():
+            d=QApplication.activeModalWidget()
+            d.reject() if cual is None else d.findChildren(QPushButton)[cual].click()
+        QTimer.singleShot(0,dentro)
+        w=Dueno()
+        Ventana.tras_ordenar(w,r)
+        return w.vueltas
+    r=dict(hechos=19,errores={},volver=False)
+    assert pulsar(0,r)==1 and pulsar(1,r)==0 and pulsar(None,r)==0
+    assert pulsar(0,dict(r,volver=True))==0 and pulsar(0,dict(r,hechos=0,errores={"CAMBIO":2}))==0
+    print(idioma,"· los botones del aviso final hacen lo que dicen")
+
 with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
     os.environ.update(HOME=d,XDG_RUNTIME_DIR=d,XDG_CACHE_HOME=d,QT_QPA_PLATFORM="offscreen",
                       QT_ACCESSIBILITY="0",QT_LINUX_ACCESSIBILITY_ALWAYS_ON="0")
     from PyQt5.QtTest import QTest
-    from estilo import QApplication,QPushButton,QWidget,Qt,Fallo,elegir_idioma
+    from estilo import QApplication,QPushButton,QTimer,QWidget,Qt,Fallo,elegir_idioma
+    from interfaz import Ventana
     from seleccion import Selector,Portada,rutas_escritas
     from dialogos import Copias
     from galeria import Galeria
@@ -438,4 +459,5 @@ with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
         perfiles(idioma)
         navegar(idioma)
         arbol(idioma)
+        avisos(idioma)
     print("SELECTOR_OK")

@@ -119,7 +119,9 @@ class Mudanza(QDialog):
         if c["sin"]:
             notas.append(tr("{0} sin un tema claro irán a «{1}».",cuantas(c["sin"]),next((p for p in d["arbol"] if p in ("Sin clasificar","Unclassified")),"")))
         if c["repetidas"]:
-            notas.append(tr("Las {0} copias repetidas irán a «{1}» y en cada tema quedará una sola.",formato(c["repetidas"]),ramas_copias(any(p==ramas_copias(True)[2] for p in d["arbol"]))[2]))
+            n,sitio=formato(c["repetidas"]),ramas_copias(any(p==ramas_copias(True)[2] for p in d["arbol"]))[2]
+            notas.append(tr("Una copia repetida irá a «{0}».",sitio) if c["repetidas"]==1 else
+                         tr("Las {0} copias repetidas irán a «{1}» y en cada tema quedará una sola.",n,sitio))
         if c["fuera"]:
             notas.append(tr("{0} archivos se quedan donde están, porque su carpeta es una de las que has excluido.",formato(c["fuera"])))
         if c["pendientes"]:
@@ -131,7 +133,8 @@ class Mudanza(QDialog):
         self.ok=boton(tr("Mover {0} archivos",formato(c["mover"])) if c["mover"]!=1 else tr("Mover 1 archivo"),self.iniciar,"primario","moverYa")
         self.ok.setEnabled(c["mover"]>0)
         self.setLayout(caja([etiqueta(tr("Así quedará tu carpeta"),"h2"),
-            etiqueta(tr("Todavía no se ha movido nada. {0} archivos ya están en su sitio.",formato(c["quietos"])) if c["mover"] else
+            etiqueta((tr("Todavía no se ha movido nada. {0} archivos ya están en su sitio.",formato(c["quietos"])) if c["quietos"]>1 else
+                      tr("Todavía no se ha movido nada.")) if c["mover"] else
                      tr("Todo está ya en su sitio. No hay nada que mover."),"texto",True),
             (carpetas,1),etiqueta("\n".join(notas),"menor",True),
             fila(boton(tr("Cancelar"),self.reject),1,self.ok)],margen=24,espacio=14))

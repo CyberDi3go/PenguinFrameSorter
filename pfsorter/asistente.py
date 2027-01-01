@@ -369,12 +369,12 @@ def _raiz(p):
 _FOTOS_DE=set("foto fotografia imagen video photo picture image todo toda all".split())
 
 _PEDIR=set("""busca buscar buscame muestra muestrame ensename ensena dame quiero ver encuentra encuentrame ponme saca
-   sacame hay algun alguna find show search me for""".split())
+   sacame hay algun alguna find show search me for ahora now""".split())
 # Palabras que cierran lo que se busca. Lo demás que rodea a la cosa la describe.
 _CORTA=set("""a al hacia para y que pero sin salvo excepto cuando pasa pasalas pasalos mueve muevelas muevelos ponlas ponlos
    metelas metelos mete crea haz carpeta carpetas folder llamada llamado llame hay tengo tienes tenemos salen sale salga
    salgan estan esta estas este estos hice saque hicimos tome mayor to into and but without except when where move put
-   create called named have from del desde hasta entre durante taken""".split())
+   create called named have do did i we you from del desde hasta entre durante taken""".split())
 
 _SALIR=set("""donde haya hay salga salgan sale salen aparezca aparezcan aparece aparecen se vea vean ve ven tenga tengan
    cuales cual where there is are showing shows show having containing contain contains""".split())
@@ -405,6 +405,15 @@ def completar(frase,busca):
     while b>a and simple(trozos[b]) in _RELLENO|{"en","por","in","on","at","with"}:
         b-=1
     return " ".join(trozos[a:b+1])
+
+def con_lo_de_antes(frase,palabra):
+    """«Pantallas rotas» empieza en «pantallas», aunque lo que falte sea «rotas»."""
+    t=re.findall(r"[\w'-]+",frase)
+    a=t.index(palabra) if palabra in t else 0
+    b=a
+    while a and (p:=simple(t[a-1])) not in _RELLENO|_PEDIR|_SALIR|_CORTA|_ARTICULOS|_TIEMPO and _singular(p) not in _FOTOS_DE and not _VERBO.match(p) and not p.isdigit():
+        a-=1
+    return " ".join(t[a:b])
 
 def corregida(frase,busca):
     """«Mi coxe azul» es un coche si la red lo lee así y la palabra escrita no existe para el programa."""
@@ -694,6 +703,9 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
                       carpeta_de(r["destino"],carpetas) or r["destino"])
         if r["carpeta"]==r["destino"]:
             r["carpeta"]=""
+    if r["orden"]=="conservar" and r["destino"] and _sitio(frase,r["destino"])=="a":
+        # «Guarda los mapas en Mapas» los lleva allí. No es marcarlos.
+        r["orden"]="mover"
     if r["orden"] not in ("mover","llamar"):
         r["destino"]=""
     # Lo buscado sin las palabras que ya dicen los otros campos.
@@ -743,6 +755,8 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
             simple(frase)):
         # Con varias elegidas, «de estas» son ellas y no todo lo que hay en pantalla.
         r["fotos"]="elegidas"
+    if r["orden"] in ("ver","contar","mover","apartar","conservar") and (r["busca"] or r["texto"] or r["carpeta"]) and not senala(frase):
+        r["fotos"]="todas"
     igual=carpeta_de(r["busca"],carpetas)
     if igual and igual!=r["destino"] and not r["sin"] and r["fotos"]=="todas" and r["carpeta"] in ("",igual):
         r["carpeta"],r["busca"]=igual,""
@@ -791,7 +805,20 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
                 igual=carpeta_de(r["busca"],carpetas)
                 if igual and igual!=r["destino"] and not dentro:
                     r["carpeta"],r["busca"]=igual,""
-    concreta=any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad"))
+    partes=("busca","texto","carpeta","persona","tipo","desde","hasta","calidad")
+    if r["orden"] in ("ver","contar","mover","apartar","conservar") and not senala(frase):
+        # «Mueve las consolas» son todas las consolas, aunque en pantalla haya gatos.
+        faltan=sin_atender(frase,r) if r["orden"] not in ("ver","contar") and not any(r[k] for k in partes) else []
+        if faltan:
+            resto=lo_movido(frase,(r["destino"],)," ".join(faltan)) if r["destino"] else frase
+            r["busca"]=sin_relleno(completar(resto,con_lo_de_antes(resto,faltan[0])+" "+" ".join(faltan)) or " ".join(faltan))
+            igual=carpeta_de(r["busca"],carpetas)
+            if igual and igual!=r["destino"]:
+                r["carpeta"],r["busca"]=igual,""
+        # «Aparta los vídeos» no nombra un tema. Puede ser de lo que se ve.
+        if any(r[k] for k in partes[:4]):
+            r["fotos"]="todas"
+    concreta=any(r[k] for k in partes)
     if r["orden"] in CON_FOTOS:
         r["fotos"]="elegidas"
     elif r["orden"]=="ver" and not concreta and not r["sin"]:
@@ -804,6 +831,18 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     if r["fotos"]=="elegidas" and not elegidas and r["orden"] not in CON_FOTOS and pantalla:
         r["fotos"]="estas"
     return r
+
+# Señalar lo que se ve o lo elegido: «estas», «muévelas», «de ahí», «solo las de noche», «las borrosas».
+_SENALA=re.compile(r"\b(?:est[aeo]s?|es[aeo]s?|aquel(?:la|los|las)?|ell[ao]s?|pantalla|vista|aqui|ahi|alli|elegid\w+|seleccionad\w+|marcad\w+|resultados?|solo|solamente|todas|todos|"
+                   r"this|these|that|those|them|it|here|screen|shown|selected|only|ones?|results?|all)\b|^(?:y|and) (?:en|con|sin|in|on|with|without)\b|"
+                   r"\b(?:las|los|the)\s+(?:de|del|que|borros|oscur|movid|pequen|mal|peor|mejor|pixelad|desenfocad|blurry|dark|bad)")
+_ESTAR=re.compile(r"\best(?:á|án|é|én)\b",re.I)
+_ENCLITICO=re.compile(r"\w+(?:a|e|o|ar|er|ir|an|en|ad)(?:me|se)?l[ao]s?$")
+
+def senala(frase):
+    """Verdadero si la frase se refiere a fotos que ya se ven o están elegidas."""
+    s=simple(_ESTAR.sub(" ",frase))
+    return bool(_SENALA.search(s)) or any(_ENCLITICO.match(p) and _VERBO.match(p) for p in s.split())
 
 # Palabras que acompañan a una petición sin pedir nada más.
 _NUMEROS={p:n for n,ps in enumerate(("","un una uno one","dos two","tres three","cuatro four","cinco five","seis six","siete seven","ocho eight","nueve nine","diez ten"))

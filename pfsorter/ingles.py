@@ -933,6 +933,8 @@ INGLES = {
     "Mover {0} archivos": "Move {0} files",
     "Mover 1 archivo": "Move 1 file",
     "Así quedará tu carpeta": "This is how your folder will look",
+    "Una copia repetida irá a «{0}».": "One duplicate will go to “{0}”.",
+    "Todavía no se ha movido nada.": "Nothing has been moved yet.",
     "Todavía no se ha movido nada. {0} archivos ya están en su sitio.": "Nothing has been moved yet. {0} files are already in place.",
     "Todo está ya en su sitio. No hay nada que mover.": "Everything is already in place. There is nothing to move.",
     "Preparando las carpetas": "Preparing the folders",
