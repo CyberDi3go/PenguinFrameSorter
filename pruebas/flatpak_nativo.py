@@ -48,8 +48,12 @@ def esperar(env,proceso,admitir):
         if v:
             # The block message is a small window. The application is a large one.
             vid,ancho,_=max(v,key=lambda q:q[1])
-            assert (ancho>=800)==admitir,"Ventana inesperada"
-            return vid
+            if (ancho>=800)==admitir:
+                return vid
+            if time.monotonic()-desde>40:
+                foto=subprocess.check_output(["import","-window",hex(vid),"png:-"],env=env)
+                texto=subprocess.run(["tesseract","stdin","stdout","-l","eng"],input=foto,capture_output=True).stdout
+                raise AssertionError("Ventana inesperada",ancho," ".join(texto.decode().split())[:400])
         time.sleep(.6)
     raise TimeoutError("Pantalla de inicio")
 

@@ -74,6 +74,7 @@ def autorizadas(valor):
 
     The only supported profiles are no paths, one read-only tree, that
     tree with a dedicated catalog, and optionally a separate copy target.
+    With the fixed progress folder, the copy target needs no catalog grant.
     Order in the metadata is immaterial. Disallow ambiguous or duplicate
     grants, writable media, path expansion, host/home aliases and :create.
     The single exception is the fixed progress folder declared by the package.
@@ -106,7 +107,9 @@ def autorizadas(valor):
         comprobar(not any(cruza(plegada,t) for t in canon))
         canon.append(plegada)
         elegidas[k]=p
-    comprobar(all(elegidas[:len(listado)]))
+    # The package's own progress folder stands in for a dedicated catalog.
+    previas=(elegidas[0],elegidas[1] or _declarada,elegidas[2])
+    comprobar(all(previas[:max((i+1 for i,r in enumerate(elegidas) if r),default=0)]))
     return tuple(elegidas)
 
 

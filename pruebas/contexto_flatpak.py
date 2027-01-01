@@ -51,7 +51,8 @@ def probar():
     # The only fixed grant of the package, alone or next to manual folders.
     propia="~/.penguinFrameSorter:create"
     previstos+=((con(propia),("","","")),(con(DIRECTORIO+propia[1:]),("","","")),
-        (con(propia,origen),(raiz,"","")),(con(origen,propia,catalogo,destino),(raiz,catalogo,destino)))
+        (con(propia,origen),(raiz,"","")),(con(origen,propia,catalogo,destino),(raiz,catalogo,destino)),
+        (con(origen,propia,destino),(raiz,"",destino)))
     for caso,esperado in previstos:
         assert revisar(caso)==esperado
         assert revisar(caso+"\n# sin red\nshared=!network;!ipc;\n")==esperado
@@ -84,7 +85,7 @@ def probar():
         (origen,catalogo,destino,"~/Extra:ro"),(origen,raiz+"/Catalogos"),(origen,"~/fotos de prueba/Catalogos"),
         ("~/Fotos/Catalogos/otra:ro","~/Fotos/Catalogos"),(origen,catalogo,catalogo+"/Copias"),
         ("~/A\u0301lbum:ro","~/Álbum/Catalogos"),(origen,"~/Catalogos:create"),(origen,"~/Catalogos:rw:rw"),
-        (propia,propia),(propia,DIRECTORIO+propia[1:]),("~/.penguinFrameSorter",),("~/.penguinFrameSorter:ro",),
+        (propia,propia),(propia,destino),(propia,catalogo),(propia,catalogo,destino),(propia,DIRECTORIO+propia[1:]),("~/.penguinFrameSorter",),("~/.penguinFrameSorter:ro",),
         ("~/.penguinFrameSorter/Otra:create",),("~/.penguinframesorter:create",),("/mnt/.penguinFrameSorter:create",)]]
     for s in [NORMAL+x for x in extras]+[NORMAL.replace(x,y) for x,y in cambios]+invalidas:
         assert s!=NORMAL

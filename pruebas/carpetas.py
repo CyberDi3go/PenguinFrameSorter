@@ -54,7 +54,12 @@ def decidir(m):
     b=alta(m,2,{12:[.5,1],221:[.45,1]})
     c=alta(m,3,{12:[.3,1]})
     d=alta(m,4,{4:[.95,1],11:[.95,3]},privado=1)
-    assert estados(m,a)=={12:1} and estados(m,b)=={12:0} and estados(m,c)=={} and estados(m,d)=={4:1,11:1}
+    assert estados(m,a)=={12:1} and estados(m,b)=={12:0} and estados(m,c)=={}
+    # Cada foto en un solo sitio. La señal de documento sensible cede ante un
+    # tema aceptado, pero la protección se conserva en el grupo.
+    assert estados(m,d)=={4:1} and m.escalar("SELECT privado FROM grupos WHERE gid=?",(d,))==1
+    e=alta(m,6,{4:[.4,1],11:[.95,3]},privado=1)
+    assert estados(m,e)[11]==1 and m.escalar("SELECT privado FROM grupos WHERE gid=?",(e,))==1
     # Un tema de referencia nunca se asigna solo.
     assert estados(m,alta(m,5,{2:[.9,1],3:[.9,1]}))=={}
     azar=random.Random(20)
