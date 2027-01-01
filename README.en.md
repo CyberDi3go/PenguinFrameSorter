@@ -1,80 +1,143 @@
-<p align="center"><img src="assets/PenguinFrameSorter.svg" width="128" alt="Penguin Frame Sorter logo"></p>
+<p align="center"><img src="assets/PenguinFrameSorter.svg" width="136" alt="Penguin Frame Sorter logo"></p>
 <h1 align="center">Penguin Frame Sorter</h1>
-<p align="center"><strong>Sorts your photos and videos into folders by topic.<br>On your computer, offline, and it never deletes anything.</strong></p>
-<p align="center"><a href="README.md">Español</a> · <strong>English</strong> · <a href="manual/USO.md#english">Guide</a> · <a href="manual/MODELOS.md#english">Accuracy</a> · <a href="manual/SEGURIDAD.md#english">Security</a> · <a href="NOTICE.md">Licenses</a></p>
+<p align="center"><strong>Thousands of mixed photos and videos. Each one in its folder.<br>On your computer, offline, and it never deletes anything.</strong></p>
+<p align="center"><a href="https://github.com/CyberDi3go/PenguinFrameSorter/releases"><strong>Download</strong></a> · <a href="#install">Install</a> · <a href="manual/USO.md#english">Guide</a> · <a href="manual/SEGURIDAD.md#english">Security</a> · <a href="README.md">Español</a> · <strong>English</strong></p>
+<p align="center"><sub>Linux · Flatpak · Open source, GPL-3.0 · Version 2.0</sub></p>
 
-<p align="center"><img src="assets/carpetas.en.webp" width="820" alt="Topic folders, each with a cover photo"></p>
+<p align="center"><img src="assets/carpetas.en.webp" width="900" alt="Main screen with photos sorted into topic folders"></p>
 
-Choose a folder, press **Start**, and an AI built into the app looks at each photo and puts it in its topic. Animals, people, landscapes, astrophotography, vehicles, computers, video games, screenshots, documents, food and more. There are **38 topics in 12 folders**.
+Choose a folder and press **Start**. An artificial intelligence built into the app looks at every photo and video and sorts them by topic. Animals, landscapes, space, vehicles, technology, video games, documents, food and more. That is **38 topics in 12 folders**.
 
-- **Simple.** Three sections, Folders, Duplicates and To review. GNOME look in light, dark and OLED black.
-- **Private.** No connection, accounts, telemetry or servers. The AI models are included.
-- **You decide where.** Organize that same folder or create an organized copy somewhere else.
-- **Never deletes or modifies a photo.** If you organize the same folder, files only change place. You see a summary first and can undo it later.
-- **An assistant you can ask.** "Show me the invoices from 2023", "move these to Travel", "find this person". It shows what it is about to do and waits for your approval.
-- **Search in your own words.** By what is seen in photos and videos, by the text of a document, or from an example photo.
-- **As few doubts as possible.** When the AI is unsure it says so, and a second AI looks at those photos on its own.
-- **Processor and graphics card.** The AI uses a compatible AMD card when there is one. Turn it off in Preferences.
-- **True duplicates.** Exact copies only, compared by SHA-256 and byte by byte.
-- **Keeps your progress.** If it closes halfway, it carries on where it was.
-- **Spanish and English.** The size adapts to 4K screens.
+## What it does for you
+
+| | |
+|---|---|
+| **Sorts on its own** | Puts each photo in the folder of its topic. When unsure, it says so and leaves it in **To review** |
+| **Understands you** | An assistant searches, moves and corrects from what you type, in English or Spanish |
+| **Finds things** | By what is in the picture, by the text in a document or from another photo |
+| **Sets duplicates apart** | Identical copies only, compared byte by byte. It deletes none |
+| **Keeps your progress** | Close it halfway. It carries on where it was |
+| **Fits your desktop** | GNOME look in light, dark and OLED black. Adapts to 4K screens |
+
+## Ask in your own words
+
+<p align="center"><img src="assets/asistente.en.webp" width="900" alt="The assistant shows the cat photos and asks before moving two of them to the Pets folder"></p>
+
+It shows what it is about to do and **waits for you to confirm**. Every change can be undone.
+
+| Say something like | And it does this |
+|---|---|
+| "Find night photos with stars" | Shows the ones that match |
+| "Create a Setup folder with the computer photos" | Selects them, shows them and waits for your yes |
+| "From these, set the blurry ones aside" | Works only with the ones you selected |
+| "Find this person" | Finds other photos they appear in |
+| "Documents that mention the warranty" | Searches the text that appears in your photos |
+
+With the assistant closed, you can also select photos and press **Move to…**.
+
+<p align="center"><img src="assets/animales.en.webp" width="900" alt="Animals folder with dogs, cats, parrots and other birds, and two selected photos"></p>
 
 ## How accurate it is
 
-| | Filed correctly | Filed wrongly | Unsure |
-|---|---:|---:|---:|
-| AI in 1.0.1 | 37.5% | 4.4% | 58.1% |
-| **2.0 AI** | **95.5%** | 1.2% | 3.2% |
+<p align="center"><img src="assets/precision.en.svg" width="900" alt="In version 1.0.1, 37.5% filed correctly. In 2.0, 95.5% correct, 3.2% unsure and 1.2% wrong"></p>
 
-Measured with 2,198 public images that were not used to tune the app. **Results with your photos may vary.** Unsure ones go to **To review** so you decide. [Results by topic and method](manual/MODELOS.md#english).
+This is the project's own exam, with public images that were not used to tune the app. Some topics are harder, such as drawings or very realistic video games. [Results for each topic and how it was measured](manual/MODELOS.md#english).
 
-<p align="center"><img src="assets/animales.en.webp" width="410" alt="Animals folder with two selected photos"> <img src="assets/claro.en.webp" width="410" alt="The same window in the light theme"></p>
-<p align="center"><sub>Screenshots use test drawings and made-up counts.</sub></p>
+## Your photos are safe
+
+- **It never deletes, overwrites or modifies a photo.** The app has no function to do so.
+- **Looking touches nothing.** During analysis your photos are opened read-only.
+- **You decide how to organize.** Move the files inside the same folder or create an organized copy somewhere else. You see a summary first and can undo it later.
+- **Nothing leaves your computer.** It has no permission to use the network. There are no accounts, telemetry or servers either.
+
+```text
+Before                        After
+Photos/                       Photos/
+├── IMG_0412.jpg              ├── Animals/Cats/IMG_0412.jpg
+├── IMG_0413.jpg              ├── Space/Astrophotography/IMG_0413.jpg
+├── VID_0044.mp4              ├── Landscapes/Beach and sea/VID_0044.mp4
+└── copy of IMG_0412.jpg      └── Duplicates set aside/…
+```
 
 ## Install
 
-Linux x86_64 with Flatpak, X11 or Xwayland and kernel **6.10 or later**. 16 GB of RAM and about 15 GB of free disk space to install it, 5 GB once installed. It works on any 64-bit processor. With a compatible AMD graphics card, [it uses it to go faster](manual/SEGURIDAD.md#the-graphics-card).
+**You need** Linux x86_64 with Flatpak, kernel **6.10 or later**, a desktop with X11 or Xwayland, 16 GB of RAM and about 15 GB of free space. Once installed it takes about 5 GB.
 
-1. Download every file of the [latest release](https://github.com/CyberDi3go/PenguinFrameSorter/releases) into the same folder and open a terminal there.
+**1.** Download every file of the [latest release](https://github.com/CyberDi3go/PenguinFrameSorter/releases) into the same folder and open a terminal there.
 
-2. Join the parts. The script checks the result.
+**2.** Join the parts. It checks that everything arrived intact.
 
 ```sh
 bash join.sh
 ```
 
-3. Add Flathub, used only to download the shared Flatpak platform.
+**3.** Add Flathub. It is only used to download the shared Flatpak platform.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 ```
 
-4. Install. A previous version is updated in place.
+**4.** Install. A previous version is updated in place.
 
 ```sh
 flatpak install --user ./PenguinFrameSorter-2.0-x86_64.flatpak
 ```
 
-Open it from the application menu. The source ZIP offered by GitHub does not install the app.
+Open it from the application menu. The source code ZIP offered by GitHub does not install the app.
 
-## Use
+## Start in four steps
 
-1. **Choose** your photo and video folder and confirm that you have another copy.
-2. **Start.** Keep using the computer, or close it and continue another day.
-3. **Look and correct.** Select as many photos as you like and press **Move to…**, or tell the assistant.
-4. **Organize.** Choose **Organize this same folder** or **Create organized copies in another folder**. Duplicates go to a separate folder and none is deleted.
+1. **Choose** your photo folder and confirm that you have another copy elsewhere.
+2. **Start.** Keep using the computer while it works, or close it and continue another day.
+3. **Review** whatever you like. Select and move, or tell the assistant.
+4. **Organize.** Choose the same folder or a copy in another one.
 
-[Full guide](manual/USO.md#english) · [Supported formats](manual/FORMATOS.md#english)
+<p align="center"><img src="assets/claro.en.webp" width="900" alt="The same screen in the light theme"></p>
 
-## Why you can trust it
+## Frequently asked questions
 
-- Flatpak only grants the window, the graphics card and its own `~/.penguinFrameSorter` folder. No network, microphone or camera.
-- A single confined process handles the card. It sees no files, names or paths.
-- A single process can move files. It cannot read, write or delete them, and it only exists when you ask for it.
-- The assistant proposes and the app checks. Nothing changes until you confirm, and everything can be undone.
-- Photos are opened in separate processes with [Landlock](https://docs.kernel.org/userspace-api/landlock.html) and seccomp. If a protection is missing, it does not start.
-- Everything is open source, from official sources and verified by SHA-256. [Where each piece comes from](manual/PROCEDENCIA.md#english).
-- You can [build it yourself](manual/RECONSTRUIR.md#english) and [see what was tested](manual/EDICION.md#english).
+<details>
+<summary><strong>Do I need a graphics card?</strong></summary>
+
+No. It works on any 64-bit processor. With a compatible AMD card it uses it to go faster, and you can turn it off in **Preferences**. So far it has only been tested with a simulated card. If yours does not pass the initial check, the processor does the work. [How the card is isolated](manual/SEGURIDAD.md#the-graphics-card).
+</details>
+
+<details>
+<summary><strong>Which files does it recognize?</strong></summary>
+
+JPEG, PNG, WebP, HEIC, AVIF, JPEG XL, GIF, TIFF, RAW from many cameras, MP4, MOV, MKV, WebM, AVI and more. Live Photos and Motion Photos too. [Full list](manual/FORMATOS.md#english).
+</details>
+
+<details>
+<summary><strong>Which AI does it use?</strong></summary>
+
+Google's SigLIP 2 recognizes the photos. Alibaba Cloud's Qwen3-VL 4B understands your requests and gives a second opinion on the unsure ones. Both are open, included and run on your computer. [More about the models](manual/MODELOS.md#english).
+</details>
+
+<details>
+<summary><strong>What if it gets one wrong?</strong></summary>
+
+Move the photo where it belongs. Your decision overrides the AI, even if you analyze the folder again. `Ctrl+Z` undoes the last change.
+</details>
+
+<details>
+<summary><strong>How do I uninstall it?</strong></summary>
+
+With `flatpak uninstall --user local.pfsorter.PenguinFrameSorter`. Your photos stay where they are. Your progress stays in `~/.penguinFrameSorter` until you delete it.
+</details>
+
+## Isolated by design
+
+Each task runs in a separate process with the minimum it needs. If a protection is missing, the app does not open.
+
+| Who | What it can do |
+|---|---|
+| Photo and video readers | See one file that is already open. They write nothing |
+| AI and assistant | See pixels and what you type. They touch no files |
+| Graphics card | Receive reduced pixels. It sees no names, paths or files |
+| The one that moves files | Change their folder when you confirm. It cannot read, write or delete them |
+
+It uses the barriers of Flatpak, [Landlock](https://docs.kernel.org/userspace-api/landlock.html) and seccomp. Every component comes from its [official source](manual/PROCEDENCIA.md#english) and is checked by SHA-256. You can [build it yourself](manual/RECONSTRUIR.md#english) and see [what was tested](manual/EDICION.md#english).
 
 No program is infallible and this one has no independent audit. [What it protects and what it does not](manual/SEGURIDAD.md#english).
 
@@ -83,6 +146,6 @@ No program is infallible and this one has no independent audit. [What it protect
 
 ## Development
 
-Start with [CONTINUAR.md](CONTINUAR.md#english). Rules and the code map, also for AI assistants, are in [AGENTS.md](AGENTS.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+Start with [CONTINUAR.md](CONTINUAR.md#english). The rules and code map, also for AI assistants, are in [AGENTS.md](AGENTS.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
-A **CyberDi3go** project · [GPL-3.0-or-later](COPYING) · Code generated entirely by AI · [Components and licenses](NOTICE.md)
+<p align="center"><sub>A <strong>CyberDi3go</strong> project · <a href="COPYING">GPL-3.0-or-later</a> · Code generated entirely by AI · <a href="NOTICE.md">Components and licenses</a><br>Screenshots use <a href="manual/CAPTURAS.md#english">public domain photos</a> and sample counts.</sub></p>

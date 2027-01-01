@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="t d" font-family="Inter,'Adwaita Sans',Cantarell,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">Fotos en su carpeta correcta</title><desc id="d">En la 1.0.1, 37,5 % bien, 58,1 % en duda y 4,4 % mal. En la 2.0, 95,5 % bien, 3,2 % en duda y 1,2 % mal.</desc>
+<rect width="1200" height="400" rx="24" fill="#1e1e22"/>
+<text x="48" y="66" font-size="30" font-weight="700" fill="#fff">Fotos en su carpeta correcta</text>
+<rect x="32" y="104" width="1136" height="102" rx="18" fill="#2a2a2f"/>
+<text x="60" y="152" font-size="28" font-weight="700" fill="#b9b9c0">1.0.1</text><text x="60" y="180" font-size="17" fill="#b9b9c0">Anterior</text>
+<rect x="210.0" y="126" width="279.3" height="26" rx="4" fill="#3987e5"/>
+<rect x="492.1" y="126" width="432.7" height="26" rx="4" fill="#c98500"/>
+<rect x="927.7" y="126" width="32.8" height="26" rx="4" fill="#d03b3b"/>
+<rect x="210" y="169" width="13" height="13" rx="3" fill="#3987e5"/><text x="232" y="181" font-size="17" fill="#d0d0d6">Bien colocadas <tspan font-weight="700" fill="#fff">37,5 %</tspan></text>
+<rect x="475" y="169" width="13" height="13" rx="3" fill="#c98500"/><text x="497" y="181" font-size="17" fill="#d0d0d6">En duda <tspan font-weight="700" fill="#fff">58,1 %</tspan></text>
+<rect x="740" y="169" width="13" height="13" rx="3" fill="#d03b3b"/><text x="762" y="181" font-size="17" fill="#d0d0d6">Mal colocadas <tspan font-weight="700" fill="#fff">4,4 %</tspan></text>
+<text x="1142" y="170" text-anchor="end" font-size="34" font-weight="700" fill="#b9b9c0">37,5 %</text>
+<rect x="32" y="222" width="1136" height="102" rx="18" fill="#2a2a2f"/>
+<text x="60" y="270" font-size="28" font-weight="700" fill="#fff">2.0</text><text x="60" y="298" font-size="17" fill="#b9b9c0">Nueva</text>
+<rect x="210.0" y="244" width="712.0" height="26" rx="4" fill="#3987e5"/>
+<rect x="924.9" y="244" width="23.8" height="26" rx="4" fill="#c98500"/>
+<rect x="951.6" y="244" width="8.9" height="26" rx="4" fill="#d03b3b"/>
+<rect x="210" y="287" width="13" height="13" rx="3" fill="#3987e5"/><text x="232" y="299" font-size="17" fill="#d0d0d6">Bien colocadas <tspan font-weight="700" fill="#fff">95,5 %</tspan></text>
+<rect x="475" y="287" width="13" height="13" rx="3" fill="#c98500"/><text x="497" y="299" font-size="17" fill="#d0d0d6">En duda <tspan font-weight="700" fill="#fff">3,2 %</tspan></text>
+<rect x="740" y="287" width="13" height="13" rx="3" fill="#d03b3b"/><text x="762" y="299" font-size="17" fill="#d0d0d6">Mal colocadas <tspan font-weight="700" fill="#fff">1,2 %</tspan></text>
+<text x="1142" y="288" text-anchor="end" font-size="40" font-weight="700" fill="#fff">95,5 %</text>
+<text x="48" y="366" font-size="17" fill="#a2a2aa">2.198 imágenes públicas que no se usaron para ajustar la aplicación. Con tus fotos puede variar.</text></svg>

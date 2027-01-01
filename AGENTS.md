@@ -23,9 +23,9 @@ Proyecto de **CyberDi3go** · A **CyberDi3go** project · Rama / branch `main` �
 
 ## Qué entra en Git / What belongs in Git
 
-**ES** Código, documentación, licencias, inventarios y resultados revisados. Nunca fotos, modelos, catálogos, registros, claves, rutas personales, datos del propietario ni conversaciones. El único nombre público es CyberDi3go. Los ejemplos son genéricos. Forzar el historial, crear etiquetas o lanzamientos y cambiar la visibilidad necesita permiso expreso. Mira [GIT.md](manual/GIT.md).
+**ES** Código, documentación, licencias, inventarios y resultados revisados. Nunca fotos, modelos, catálogos, registros, claves, rutas personales, datos del propietario ni conversaciones. La única excepción son las capturas de `assets/`, con fotos CC0 anotadas en [CAPTURAS.md](manual/CAPTURAS.md) y sin caras reconocibles. El único nombre público es CyberDi3go. Los ejemplos son genéricos. Forzar el historial, crear etiquetas o lanzamientos y cambiar la visibilidad necesita permiso expreso. Mira [GIT.md](manual/GIT.md).
 
-**EN** Code, documentation, licenses, inventories and reviewed results. Never photos, models, catalogs, logs, keys, personal paths, owner details or conversations. The only public name is CyberDi3go. Examples stay generic. Force pushes, tags, releases and visibility changes need explicit permission. See [GIT.md](manual/GIT.md).
+**EN** Code, documentation, licenses, inventories and reviewed results. Never photos, models, catalogs, logs, keys, personal paths, owner details or conversations. The only exception is the screenshots in `assets/`, with CC0 photos listed in [CAPTURAS.md](manual/CAPTURAS.md#english) and no recognizable faces. The only public name is CyberDi3go. Examples stay generic. Force pushes, tags, releases and visibility changes need explicit permission. See [GIT.md](manual/GIT.md).
 
 ## Mapa / Map
 

@@ -8,6 +8,8 @@ from procedencia import sha,base,datos,repos
 # Reviewed static SVG only. Recheck markup and paths before updating a digest.
 GRAFICOS={
     "assets/PenguinFrameSorter.svg":"6b6356e6d41429448e2a29422a524b3cfb3dce761145b5d5520858d9621cd8ba",
+    "assets/precision.en.svg":"4c8eab0fadad27cf3a23bef952a34df51c5d5fa67d5c676e91ef623c7fb3df58",
+    "assets/precision.es.svg":"69abf053035b67d1865acfbdbafb30c73ea169457aa4fa50a2506f6367df43df",
 }
 for _linea in (base/"terceros/papirus.sha256").read_text(encoding="ascii").splitlines():
     _huella,_ruta=_linea.split("  ")
@@ -22,20 +24,16 @@ TEMAS={
                   "4aaa0b220416ea1f5e3bfe0d0c83c47fbd65b5180c41b4f7fdaecea1833486ed",),
 }
 
-# Capturas de los README, hechas con los dibujos de pruebas/arte.py.
+# Capturas de los README, hechas con las fotos CC0 de manual/CAPTURAS.md.
 CAPTURAS={
-    "assets/animales.en.webp":("6782e1c8e7aad0492a840a92858541e4e2e7caa533b8d3fa5257c8273fb6571d",
-        "8105ea5794f8e400d4aebac72adec215aa004dc9c6814cd8db0fc2732da12a85",),
-    "assets/animales.es.webp":("24d16712517322c30dbc1d859143a0843728da4d2726683a99014881cccba0a8",
-        "b403c85dca983f46b49f5ae9d1ac488fc568dabc8106c2800dbf5cdd0c0fa9a1",),
-    "assets/carpetas.en.webp":("70d3d4788ba7889e9ff0fd23f83a0fb799bf5fd4cf5d726703d0a1c7704ab51a",
-        "6f8095e2a05ad350b623d6cfeae8d436f2fc45106f6a43060edda3bb84c209bd",),
-    "assets/carpetas.es.webp":("4fe6f7231a425b6a1b905ddfe44fb79d2a0f31059c5e77c940ccef815433282c",
-        "2b6ede3742f14281aa10b1a5bb05a2f35436d5300b8bd8011d63222ff48cca13",),
-    "assets/claro.en.webp":("424fb34fa41a1d97ddf05389b4c2f4daa2efcaf0e8d373651de6eeb5fcaaa4b6",
-        "97571ad3c761da36fdedf628768e343f05cdad293827114dfffd909bab80a32c",),
-    "assets/claro.es.webp":("c9377f458a8d1843b8bdb95b8e7600931d2a7a617990ef7191232728b4130541",
-        "be22ba8e279044675eacbcb181b934ebbce43390a151998a6c84c0a4e5d6bcc4",),
+    "assets/animales.en.webp":("d75a8a8e38164d31c6d2608a4bf3b4dedf90155429e4b5d2f5f7b7369314ec24",),
+    "assets/animales.es.webp":("682b0dd1d848bc0c8cf60218b8525b2497e19860c7940d2d33e380903ddb16bd",),
+    "assets/asistente.en.webp":("bc1a0955600424200cc84bdca9e6a00db5f1c49494097f7735dbd878aac83cea",),
+    "assets/asistente.es.webp":("0ea37a2366d38b6b7a6d80f0395f80d96d2177fef2e5df9f8bad3281a5a39355",),
+    "assets/carpetas.en.webp":("a7c9bda7359370317b9ece2d5ad852269c161656cab049332ff34bc863ff90b4",),
+    "assets/carpetas.es.webp":("e999d5bed17a17277f861e9462716409d925e54c75c846340f989f0ec7e2c78a",),
+    "assets/claro.en.webp":("ee3b7bcb3d216927ec5f51f52d872530b5230f78843dbce30f6fe00b60e57554",),
+    "assets/claro.es.webp":("e60a612c5e9589e13ab2a6a983fcfca76f6b01595ac68b0733bede9771ec5c67",),
 }
 BINARIOS={**TEMAS,**CAPTURAS}
 

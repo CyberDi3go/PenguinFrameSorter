@@ -8,3 +8,4 @@
 *.deb binary
 *.exe binary
 *.dll binary
+*.webp binary

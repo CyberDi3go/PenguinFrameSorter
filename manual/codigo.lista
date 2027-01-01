@@ -9,6 +9,16 @@ README.en.md
 README.md
 SECURITY.md
 assets/PenguinFrameSorter.svg
+assets/animales.en.webp
+assets/animales.es.webp
+assets/asistente.en.webp
+assets/asistente.es.webp
+assets/carpetas.en.webp
+assets/carpetas.es.webp
+assets/claro.en.webp
+assets/claro.es.webp
+assets/precision.en.svg
+assets/precision.es.svg
 licencias/ONNX.txt
 licencias/Papirus.txt
 licencias/Qwen3VL.txt
@@ -17,6 +27,7 @@ licencias/SigLIP2.txt
 licencias/Tesseract.txt
 licencias/YuNet.txt
 manual/AVISOS.md
+manual/CAPTURAS.md
 manual/EDICION.md
 manual/FORMATOS.md
 manual/GIT.md

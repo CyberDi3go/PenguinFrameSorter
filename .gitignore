@@ -45,6 +45,7 @@ __pycache__/
 *.f16
 !/pfsorter/temas-*.f16
 *.webp
+!/assets/*.webp
 *.gif
 *.dng
 *.heif
