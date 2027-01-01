@@ -464,10 +464,14 @@ INGLES = {
     "Se conservó lo confirmado. Puedes retomar la tarea al volver al perfil.":
         "Confirmed changes were saved. Open the same profile to resume.",
     "Biblioteca": "Library",
-    "Contenido verificado": "Content verified",
-    "Exportación incompleta": "Export incomplete",
-    "{0} medios y {1} auxiliares verificados byte a byte y por SHA-256.\n\n{2} pendientes · {3} sin campos interpretables · {4} con diferencias de atributos.\n\nProvisionales de intentos anteriores sin validar y sin borrar · {5}\nCarpeta {6}\nConsulta el informe privado para ver las rutas y las diferencias.":
-        "{0} media files and {1} sidecars verified byte by byte and by SHA-256.\n\n{2} pending · {3} with no readable fields · {4} with attribute differences.\n\nUnverified temporary files retained from earlier attempts · {5}\nFolder {6}\nSee the private report for paths and differences.",
+    "Copias listas": "Copies ready",
+    "Copias incompletas": "Copies incomplete",
+    "Copiados y comprobados · {0}": "Copied and verified · {0}",
+    "Carpeta · {0}": "Folder · {0}",
+    "Archivos auxiliares copiados · {0}": "Sidecar files copied · {0}",
+    "Sin copiar · {0}. Repite la copia para terminar.": "Not copied · {0}. Copy again to finish.",
+    "Archivos a medias de otro intento · {0}. No se han borrado.": "Partial files from an earlier attempt · {0}. They were not deleted.",
+    "Tus originales siguen igual. El informe guardado junto a las copias tiene los detalles.": "Your originals are unchanged. The report saved with the copies has the details.",
     "Muestra parcial": "Partial sample",
     "Selecciona toda la colección y termina el análisis para simular una exportación completa.":
         "Select the full collection and finish analysis before planning a complete export.",

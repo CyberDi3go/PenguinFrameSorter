@@ -66,13 +66,14 @@ class Pantalla:
         p=self.lugar/("pantalla-"+s+".png")
         subprocess.run(["import","-window","root" if raiz else hex(self.v),str(p)],env=self.env,check=True)
         return p
-    def leer(self,invertir=True):
+    def leer(self,modo="inverso"):
         """Palabras de la ventana con su recuadro. Solo se ven rótulos y datos de ensayo."""
         with Image.open(self.grabar("vista")) as f:
             im=f.convert("L")
         im=im.resize((im.width*2,im.height*2),Image.LANCZOS)
         buf=io.BytesIO()
-        (ImageOps.invert(im) if invertir else im).save(buf,format="PNG")
+        # La última pasada aísla el texto claro de los botones de color.
+        dict(inverso=ImageOps.invert,directo=lambda f:f,claro=lambda f:f.point([255]*190+[0]*66))[modo](im).save(buf,format="PNG")
         s=subprocess.run(["tesseract","stdin","stdout","-l","eng","--psm","11","tsv"],input=buf.getvalue(),
                          capture_output=True,timeout=60,check=True,env=dict(os.environ,OMP_THREAD_LIMIT="1")).stdout
         filas=[q.split("\t") for q in s.decode().splitlines()[1:]]
@@ -80,8 +81,8 @@ class Pantalla:
     def buscar(self,texto):
         """Centro de las palabras seguidas de un rótulo, o None."""
         claves=[self.llano(k) for k in texto.split()]
-        for invertir in (True,False):
-            p=self.leer(invertir)
+        for modo in ("inverso","directo","claro"):
+            p=[q for q in self.leer(modo) if self.llano(q[0])]
             for i in range(len(p)-len(claves)+1):
                 tramo=p[i:i+len(claves)]
                 if [self.llano(q[0]) for q in tramo]==claves and len({q[1][:3] for q in tramo})==1:
@@ -163,7 +164,7 @@ def ordenar(p):
     p.pulsar("Lote")
     p.pulsar("Reserva",tecla="Control_L")
     p.pulsar("Excluir")
-    p.esperar("2 carpetas")
+    p.esperar("Carpetas fuera 2")
     p.pulsar("Empezar")
     p.esperar("Por revisar",timeout=300)
     p.esperar("Crear copias",timeout=300)
@@ -182,7 +183,7 @@ def copiar(p,destino):
     p.clic(p.w-90,p.h-44)
     p.ventana(PRINCIPAL,timeout=150)
     p.grabar("resultado")
-    p.tecla("Return")
+    p.pulsar("Entendido")
     p.ventana()
     p.portapapeles()
     print("Copias creadas después de una revisión sin escritura.",flush=True)

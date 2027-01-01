@@ -98,6 +98,7 @@ QSpinBox::up-button, QDoubleSpinBox::up-button, QSpinBox::down-button, QDoubleSp
 QSpinBox::up-arrow, QDoubleSpinBox::up-arrow, QSpinBox::down-arrow, QDoubleSpinBox::down-arrow { image:none; width:0; height:0; }
 QAbstractItemView { border:1px solid @borde; background:@vista; border-radius:12px; alternate-background-color:@ventana;
    selection-background-color:@marcado; selection-color:@texto; padding:4px; }
+QTreeView { show-decoration-selected:0; }
 QAbstractItemView:focus { border-color:@foco; }
 QListView::item, QTreeView::item { min-height:28px; padding:3px; border-radius:6px; }
 QListView::item:hover, QTreeView::item:hover { background:@encima; }
@@ -360,6 +361,7 @@ def mensaje(padre,titulo,texto,botones=None,seguro=False):
     t.setTextInteractionFlags(Qt.NoTextInteraction)
     acciones=fila(1,*b)
     d.setLayout(caja([etiqueta(titulo,"h2",True),t,acciones],margen=24,espacio=16))
+    d.layout().setStretch(1,1)
     if seguro:
         b[0].setFocus()
     return d.exec_()==len(botones)

@@ -6,7 +6,7 @@ from estilo import *
 from base import recinto
 from seleccion import Portada,Alcance,Selector
 from explorar import EntradaIA,ResultadosIA
-from galeria import Galeria
+from galeria import Galeria,cuantas
 from dialogos import Copias,Simulacion,Informe,Etiquetas,Personas,Rendimiento
 
 VERSION="2.0"
@@ -716,8 +716,15 @@ class Ventana(QMainWindow):
             Simulacion(self,a["simulacion"]).exec_()
         elif a["operacion"]=="exportacion" and a["informe"]:
             r=a["informe"]
-            titulo=tr("Contenido verificado") if r["estado"]=="COMPLETO" else tr("Exportación incompleta")
-            mensaje(self,titulo,tr("{0} medios y {1} auxiliares verificados byte a byte y por SHA-256.\n\n{2} pendientes · {3} sin campos interpretables · {4} con diferencias de atributos.\n\nProvisionales de intentos anteriores sin validar y sin borrar · {5}\nCarpeta {6}\nConsulta el informe privado para ver las rutas y las diferencias.",r['medios'], r['aux'], r['pendientes'], r['internos'], r['limitaciones'], r['provisionales'], r['carpeta']))
+            lineas=[tr("Copiados y comprobados · {0}",cuantas(r["medios"])),tr("Carpeta · {0}",r["carpeta"])]
+            if r["aux"]:
+                lineas.append(tr("Archivos auxiliares copiados · {0}",formato(r["aux"])))
+            if r["pendientes"]:
+                lineas.append(tr("Sin copiar · {0}. Repite la copia para terminar.",formato(r["pendientes"])))
+            if r["provisionales"]:
+                lineas.append(tr("Archivos a medias de otro intento · {0}. No se han borrado.",formato(r["provisionales"])))
+            lineas.append("\n"+tr("Tus originales siguen igual. El informe guardado junto a las copias tiene los detalles."))
+            mensaje(self,tr("Copias listas") if r["estado"]=="COMPLETO" else tr("Copias incompletas"),"\n".join(lineas))
     def fin(self):
         self.timer.stop()
         self.trabajando=False
