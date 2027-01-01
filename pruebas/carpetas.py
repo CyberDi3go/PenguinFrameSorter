@@ -263,6 +263,13 @@ def segunda_mirada(m):
     lote=[alta(m,900+i,{12:[.5,1],221:[.1,1]},privado=i%2) for i in range(6)]
     alta(m,910,{12:[.5,1]},tipo="video")
     alta(m,911,{12:[.9,1]})
+    # Con muy poca seguridad, el acuerdo no basta. Sigue pendiente de la persona.
+    poco=alta(m,912,{12:[.36,1]})
+    r=m.resultado(poco)
+    r["repaso"]=12
+    m.etiquetar(poco,r)
+    assert estados(m,poco)=={12:0}
+    m.sql("UPDATE resultados SET dato=? WHERE gid=?",(m.cod(r),poco))
     respuestas=(12,221,0,12,12,7)
     assert m.por_repasar()==lote
     def vista(q):

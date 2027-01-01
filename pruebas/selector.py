@@ -357,6 +357,7 @@ def navegar(idioma):
     cabeceras=[]
     owner.encabezar=lambda *a:cabeceras.append(a)
     owner.burbuja=lambda s:None
+    owner.hay_segunda=lambda:False
     owner.stack=SimpleNamespace(setCurrentIndex=lambda i:None)
     llamadas=[]
     def peticion(op,**datos):

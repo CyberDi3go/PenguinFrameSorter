@@ -12,6 +12,8 @@ from temas import TEMAS,CARPETAS,DOCUMENTOS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CAR
 
 # Por debajo no se enseña ni como duda.
 DUDA=.35
+# Por debajo, ni el acuerdo de las dos redes basta para colocar una foto sola.
+ACUERDO=.385
 # Parecido entre vectores a partir del que un ejemplo corregido a mano cuenta.
 # Con este valor, el 98,5 % de las parejas
 # medidas con imágenes públicas compartía tema.
@@ -119,7 +121,7 @@ class Revision:
                     # Lo sensible nunca es un sitio aparte. La protección va en grupos.privado.
                     firme=sensible is not None and sensible[0]>=.68 and k in (4,*DOCUMENTOS)
                     # Las dos redes, cada una por su lado, han visto lo mismo.
-                    if res.get("repaso")==k and -valor<self.umbrales[k]:
+                    if res.get("repaso")==k and ACUERDO<=-valor<self.umbrales[k]:
                         firme,motivo=True,7
                     etiquetas[k]=(-valor,motivo,int(firme or -valor>=self.umbrales[k]))
         self.sql("DELETE FROM etiquetas WHERE gid=?",(g,))

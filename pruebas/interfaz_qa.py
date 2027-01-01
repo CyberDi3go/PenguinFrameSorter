@@ -45,7 +45,7 @@ def presentacion(w):
         assert not w.portada.solo.isChecked() and not w.portada.avanzar.isEnabled()
         assert w.portada.clave.text()==""
     assert w.idioma.text()=="Español" and w.ayuda.text()=="Quick guide"
-    assert w.expo.text()=="Create copies" and w.portada.avanzar.text()=="Continue"
+    assert w.expo.text().strip()=="Organize" and w.portada.avanzar.text()=="Continue"
     assert w.conexion.text().startswith("Offline")
     assert w.alcance.perfil.itemText(0)=="Low resource use" and w.alcance.perfil.itemData(0)=="Ahorro"
     assert nombre_categoria(2,"Aves de referencia")=="Reference birds"
