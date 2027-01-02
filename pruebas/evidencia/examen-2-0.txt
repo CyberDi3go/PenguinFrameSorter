@@ -1,46 +1,56 @@
-Examen de la IA 2.0. 2.198 imágenes públicas apartadas antes de ajustar nada.
-Exam of the 2.0 AI. 2,198 public images set aside before any fitting.
+Examen de la IA 2.0. Imágenes públicas apartadas antes de ajustar nada.
+Exam of the 2.0 AI. Public images set aside before any fitting.
 
-limpio    n=2198 bien 95.5 mal 1.2 duda 3.2 | de las colocadas, carpeta correcta 98.7 y tema exacto 97.8
-alterado  n=1792 bien 94.4 mal 1.9 duda 3.7 | de las colocadas, carpeta correcta 98.0 y tema exacto 97.1
-sin tema posible n=22 puestas en alguna carpeta 40.9 (limpio)
+Carpeta correcta según la etiqueta / Correct folder according to the label
+limpio, primera IA        n=2176 mal 43  bien 98.0
+limpio, las dos IA        n=2176 mal 50  bien 97.7 (241 sin respuesta de la segunda)
+  de esas 50, miradas una a una, mal 20  bien 99.1
+temas nuevos, primera IA  n=691  mal 19  bien 97.3
+alterado, primera IA      n=1774 mal 49  bien 97.2
 
-Tema | imágenes | bien/mal/duda
-Perros | 45 | 98/0/2
-Gatos | 39 | 97/0/3
-Loros | 45 | 100/0/0
-Otras aves | 49 | 98/0/2
-Otros animales | 48 | 96/0/4
-Caras y retratos | 48 | 100/0/0
-Grupos y fiestas | 141 | 100/0/0
-Montaña | 29 | 100/0/0
-Playa y mar | 42 | 95/0/5
-Nubes y cielo | 87 | 97/1/2
-Flores y plantas | 42 | 100/0/0
-Naturaleza y viajes | 78 | 96/0/4
-Astrofotografía | 45 | 98/0/2
-Cohetes | 45 | 89/0/11
-Telescopios | 6 | 83/17/0
-Calles y edificios | 42 | 90/0/10
-Interiores | 41 | 98/2/0
-Coches | 86 | 97/0/3
-Motos y bicis | 45 | 96/2/2
-Aviones | 45 | 96/0/4
-Barcos y trenes | 45 | 98/0/2
-Ordenadores y servidores | 85 | 99/1/0
-Periféricos y audio | 46 | 98/0/2
-Componentes | 45 | 98/0/2
-Cables y conectores | 45 | 96/2/2
-Aparatos | 46 | 85/7/9
-Juegos | 41 | 78/15/7
-Consolas y mandos | 45 | 93/0/7
-Capturas | 92 | 96/2/2
-Memes | 63 | 100/0/0
-Dibujos | 51 | 75/6/20
-Papeles | 129 | 99/1/0
-Apuntes | 42 | 100/0/0
-Recibos | 46 | 100/0/0
-Comida y bebida | 90 | 97/0/3
-Herramientas | 50 | 94/0/6
-Cajas y paquetes | 50 | 84/10/6
-Otros objetos | 117 | 93/1/6
+Fotos al azar, juzgadas a ciegas / Random photos, judged blind
+primera IA                n=300  mal 18  bien 94.0
+las dos IA                n=300  mal 12  bien 96.0
+  una se juzgó mal a ciegas, una polilla que parecía una seta, y cuenta como acierto
+
+Tema, primera IA | imágenes | bien
+Perros | 45 | 100
+Gatos | 39 | 100
+Loros | 45 | 100
+Otras aves | 57 | 100
+Otros animales | 58 | 98
+Caras y retratos | 55 | 100
+Grupos y fiestas | 151 | 100
+Montaña | 30 | 100
+Playa y mar | 56 | 98
+Nubes y cielo | 98 | 96
+Flores y plantas | 51 | 100
+Naturaleza y viajes | 92 | 98
+Astrofotografía | 50 | 100
+Cohetes | 45 | 96
+Telescopios | 6 | 83
+Calles y edificios | 55 | 98
+Interiores | 53 | 98
+Coches | 91 | 100
+Motos y bicis | 57 | 98
+Aviones | 49 | 100
+Barcos y trenes | 54 | 100
+Ordenadores y servidores | 94 | 99
+Periféricos y audio | 52 | 98
+Componentes | 54 | 98
+Cables y conectores | 56 | 96
+Impresión y diseño 3D | 32 | 94
+Aparatos | 79 | 96
+Juegos | 176 | 96
+Consolas y mandos | 57 | 100
+Capturas | 92 | 96
+Memes | 63 | 100
+Dibujos | 72 | 90
+Papeles | 138 | 99
+Apuntes | 46 | 100
+Recibos | 46 | 100
+Comida y bebida | 100 | 100
+Herramientas | 67 | 96
+Cajas y paquetes | 72 | 89
+Minerales y fósiles | 148 | 97
+Otros objetos | 186 | 98

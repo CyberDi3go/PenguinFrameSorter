@@ -16,7 +16,7 @@ Con imágenes sintéticas o públicas. Nunca con una colección personal.
 
 | Comprobación | Resultado |
 |---|---|
-| Acierto de la IA | Examen de 2.198 imágenes públicas apartadas antes de ajustar. Cifras por tema en [MODELOS.md](MODELOS.md), también con fotos estropeadas. |
+| Acierto de la IA | Examen de 2.176 imágenes públicas apartadas antes de ajustar y otras 300 al azar juzgadas a ciegas. Cifras en [MODELOS.md](MODELOS.md), también por tema y con fotos estropeadas. |
 | Asistente | `ordenes` y `encargos`, y seis listas de peticiones escritas antes de ver ninguna respuesta. Cifras en [MODELOS.md](MODELOS.md). |
 | Ordenar en la misma carpeta | `mudanza` y `ordenar`. Mover nunca borra ni pisa, también si se corta a mitad, y se puede deshacer. |
 | Compilación | Desde un clon limpio, con las 152 entradas externas cotejadas por tamaño y SHA-256. |
@@ -58,7 +58,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Un solo permiso.** Al crear copias, los documentos y lo sensible se preguntan una sola vez, en el resumen y sin marcar. Si no lo marcas, puedes seguir sin ellos.
 - **Progreso total.** La barra, el porcentaje y el tiempo son del trabajo entero, no de cada paso. Hay menos texto debajo, y ya no salen las cifras técnicas ni la ventana del recuento parcial. Los detalles son una lista con un dato por línea.
 - **Nada queda pendiente.** Al acabar el análisis entras en tus carpetas. La segunda IA coloca por detrás todo lo que la primera no tenía claro, y arriba hay un círculo con su avance. Al pulsarlo se ven el porcentaje, el tiempo y los botones de pausar y parar. Con la tarjeta gráfica también comprueba las fotos colocadas con seguridad media. Crear copias u ordenar la detiene, y se retoma al volver a abrir la carpeta.
-- **Segunda IA más precisa.** Gemma 4 12B de Google, si la tarjeta tiene unos 9 GB libres. Con menos memoria se usa la ligera, Qwen3-VL 4B. Se elige en **Opciones → Segunda IA**.
+- **Segunda IA más precisa.** Gemma 4 12B de Google, si la tarjeta tiene unos 9 GB libres. Con menos memoria se usa la ligera, Qwen3-VL 4B. Ve todas las carpetas y comprueba lo que la primera no tenía muy claro. Se elige en **Opciones → Segunda IA**.
 - **Segunda IA en la tarjeta.** Usa la tarjeta gráfica si tiene unos 6 GB de memoria propia. La lleva un segundo programa con las mismas barreras. Arrancó y respondió con una AMD simulada. Con las simuladas de Intel y nouveau no llegó a arrancar, y entonces trabaja el procesador.
 - **Tarjeta o procesador.** Se elige en Opciones. Abajo a la izquierda ya no pone «Sin conexión», solo **GPU** o **CPU**, y al pulsarlo se cambia.
 - **Memoria.** Se midió una caché mayor del catálogo y pedir los archivos por adelantado. Ninguna aceleró nada, porque Linux ya usa la RAM libre para eso. No se han incluido.
@@ -111,7 +111,7 @@ With synthetic or public images. Never with a personal collection.
 
 | Check | Result |
 |---|---|
-| AI accuracy | Exam with 2,198 public images set aside before tuning. Figures per topic in [MODELOS.md](MODELOS.md#english), also with degraded photos. |
+| AI accuracy | Exam with 2,176 public images set aside before tuning, plus 300 random ones judged blind. Figures in [MODELOS.md](MODELOS.md#english), also per topic and with degraded photos. |
 | Assistant | `ordenes` and `encargos`, and six lists of requests written before seeing any answer. Figures in [MODELOS.md](MODELOS.md#english). |
 | Organizing the same folder | `mudanza` and `ordenar`. Moving never deletes or overwrites, even if interrupted halfway, and can be undone. |
 | Build | From a clean clone, with all 152 external inputs matched by size and SHA-256. |
@@ -153,7 +153,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **A single permission.** When creating copies, documents and sensitive content are asked about only once, in the summary and unticked. If you leave it unticked, you can continue without them.
 - **Overall progress.** The bar, percentage and time are for the whole job, not for each step. There is less text below, and the technical figures and the partial count window are gone. Details are a list with one item per line.
 - **Nothing left to do.** When the analysis ends you go into your folders. The second AI files in the background everything the first one was unsure about, and a circle at the top shows its progress. Press it for the percentage, the time and the pause and stop buttons. With the graphics card it also checks photos filed with medium confidence. Creating copies or organizing stops it, and it goes on when you open the folder again.
-- **More precise second AI.** Google's Gemma 4 12B, if the card has about 9 GB free. With less memory the light one is used, Qwen3-VL 4B. Choose it in **Preferences → Second AI**.
+- **More precise second AI.** Google's Gemma 4 12B, if the card has about 9 GB free. With less memory the light one is used, Qwen3-VL 4B. It sees every folder and checks what the first one was not very sure about. Choose it in **Preferences → Second AI**.
 - **Second AI on the card.** It uses the graphics card if it has about 6 GB of its own memory. A second program with the same barriers runs it. It started and answered with a simulated AMD. With the simulated Intel and nouveau ones it did not start, and then the processor does the work.
 - **Card or processor.** Chosen in Preferences. The bottom left corner no longer says "Offline", only **GPU** or **CPU**, and pressing it lets you change it.
 - **Memory.** A larger catalog cache and requesting files ahead were measured. Neither sped anything up, because Linux already uses free RAM for that. They were left out.

@@ -125,7 +125,7 @@ else:
     for prefijo in ("libcurl","libarchive","libv4l","libQt5Network","libavdevice","libvulkan","libLLVM","libdrm"):
         if list(lib.glob(prefijo+"*")):
             raise ValueError("Componente no utilizado en la distribución "+prefijo)
-for p in (*(BASE/"pfsorter").glob("temas-*.f16"),*(BASE/"pfsorter").glob("temas-*.i8")):
+for p in (BASE/"pfsorter").glob("temas-*.f16"):
     copiar(p,core/"app"/p.name)
 escribir(core/"PenguinFrameSorter.svg",svg())
 for p in (BASE/"licencias").glob("*.txt"):

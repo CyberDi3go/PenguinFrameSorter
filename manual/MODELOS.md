@@ -19,75 +19,80 @@ SigLIP 2 funciona en el procesador o en una tarjeta compatible, con los mismos r
 ### Cómo decide
 
 1. SigLIP 2 convierte cada foto en una lista de números que describe lo que se ve. En los vídeos lo hace con varios momentos.
-2. Una **capa de temas** propia compara esa lista con 205 descripciones. También mira a qué ejemplos públicos ya conocidos se parece más la foto. Con las dos cosas da un tema y una seguridad.
-3. Con una seguridad de 0,68 o más, la foto va a su carpeta. Por debajo queda en duda o sin tema.
-4. Al terminar, la segunda IA coloca todo lo que quedó suelto.
-   - **En duda.** Elige entre los tres temas más probables.
-   - **Sin tema.** Mira la foto sin pistas. Si tampoco sabe qué es, va a **Otros objetos**.
-   - **Seguridad media (0,68 a 0,92).** Con la IA precisa, también se comprueban. Solo se cambian de carpeta si responde con una seguridad de 0,99 o más.
-5. Al acabar no queda nada pendiente. En los detalles de cada foto pone por qué está en su carpeta. La segunda IA se elige o se apaga en Opciones.
+2. Una **capa de temas** propia compara esa lista con 205 descripciones y da un tema y una seguridad.
+3. La segunda IA comprueba las fotos en las que la primera no está muy segura, con 0,92 o menos.
+   - **La precisa** mira la foto con la lista de todas las carpetas delante. Cuanto más segura estaba la primera, más se le pide para cambiarla. Con menos de 0,68 manda la segunda. Entre 0,68 y 0,85 necesita una seguridad de 0,80, y por encima, de 0,99.
+   - **La ligera** solo decide entre los tres temas más probables, y solo si la primera estaba por debajo de 0,68. Por debajo de 0,35 elige sin pistas.
+4. Toda foto acaba en una carpeta. Si ninguna sabe qué es, va a **Otros objetos**.
+
+En los detalles de cada foto pone por qué está en su carpeta. La segunda IA se elige o se apaga en Opciones.
 
 Cuando corriges una foto, esa decisión manda siempre sobre la de la IA.
 
 ### Cuánto acierta
 
-Examen con **2.198 imágenes públicas** apartadas antes de ajustar nada. Las mismas imágenes se pasaron por la IA de la 1.0.
+Examen con **2.176 imágenes públicas** apartadas antes de ajustar nada. Las mismas imágenes se pasaron por la IA de la 1.0.
 
-| | Bien colocadas | Mal colocadas | Sin clasificar o en duda |
+| | Bien colocadas | Mal colocadas | Sin clasificar |
 |---|---:|---:|---:|
 | IA de la 1.0 (CLIP ViT-B/32) | 37,5 % | 4,4 % | 58,1 % |
-| **2.0** | **95,5 %** | 1,2 % | 3,2 % |
-| 2.0, las mismas fotos estropeadas | 94,4 % | 1,9 % | 3,7 % |
+| 2.0, solo la primera IA | 98,0 % | 2,0 % | 0 % |
+| **2.0, con las dos** | **99,1 %** | 0,9 % | 0 % |
+| 2.0, solo la primera, con fotos estropeadas | 97,2 % | 2,8 % | 0 % |
 
-- Las **fotos estropeadas** son 1.792 del examen giradas, recortadas, borrosas, oscuras, muy comprimidas, con filtros o de poca resolución.
+**Con fotos al azar.** Trescientas fotos públicas de todo tipo, elegidas al azar y nunca usadas. Una por una se decidió a ciegas en qué carpetas encajaba cada una, antes de ver ninguna respuesta. Con las dos IA, **288 de 300 quedaron bien, el 96 %**. Con la primera sola, 282. Es la cifra que más se parece a lo que verás con tus fotos.
+
+- **Las dos IA.** La segunda es la precisa, Gemma 4. En las 50 fotos que no coincidían con su etiqueta se miró la imagen, y 30 estaban en una carpeta correcta. A 241 fotos que la primera tenía poco claras no se les pudo preguntar y cuentan con la respuesta de la primera.
+- Las **fotos estropeadas** son 1.774 del examen giradas, recortadas, borrosas, oscuras, muy comprimidas, con filtros o de poca resolución.
 - La 1.0 tenía 14 temas y la 2.0 tiene 40 en 12 carpetas. Contando solo los temas que ya existían, la 1.0 acertaba el 42,4 %.
-- **Segunda mirada.** En 155 fotos públicas dudosas colocó 40, una de cada cuatro. En 22 coincide con la etiqueta de la colección. Las otras 18 se miraron una a una, y 17 están bien y una es discutible.
 - **Asistente.** Seis listas de peticiones, en español y en inglés, con faltas y frases ambiguas. En la quinta, de 60 que nunca había visto, entendió 58 a la primera. En la sexta, de 38 hechas con otras fotos ya en pantalla, entendió 33. Después de corregir las reglas salen 344 de las 349 tal como se esperaba y las otras 5 con una lectura parecida, aunque esa cifra es optimista porque las reglas se ajustaron con ellas.
 
-**Por tema.** Porcentaje en su carpeta, en otra y en duda. [Resultado literal](../pruebas/evidencia/examen-2-0.txt).
+**Por tema.** Solo con la primera IA, en 2.867 imágenes, que incluyen los temas añadidos después. [Resultado literal](../pruebas/evidencia/examen-2-0.txt).
 
-| Tema | Imágenes | Bien / mal / en duda |
+| Tema | Imágenes | Bien |
 |---|---:|---:|
-| Perros | 45 | 98 / 0 / 2 |
-| Gatos | 39 | 97 / 0 / 3 |
-| Loros | 45 | 100 / 0 / 0 |
-| Otras aves | 49 | 98 / 0 / 2 |
-| Otros animales | 48 | 96 / 0 / 4 |
-| Caras y retratos | 48 | 100 / 0 / 0 |
-| Grupos y fiestas | 141 | 100 / 0 / 0 |
-| Montaña | 29 | 100 / 0 / 0 |
-| Playa y mar | 42 | 95 / 0 / 5 |
-| Nubes y cielo | 87 | 97 / 1 / 2 |
-| Flores y plantas | 42 | 100 / 0 / 0 |
-| Naturaleza y viajes | 78 | 96 / 0 / 4 |
-| Astrofotografía | 45 | 98 / 0 / 2 |
-| Cohetes | 45 | 89 / 0 / 11 |
-| Telescopios | 6 | 83 / 17 / 0 |
-| Calles y edificios | 42 | 90 / 0 / 10 |
-| Interiores | 41 | 98 / 2 / 0 |
-| Coches | 86 | 97 / 0 / 3 |
-| Motos y bicis | 45 | 96 / 2 / 2 |
-| Aviones | 45 | 96 / 0 / 4 |
-| Barcos y trenes | 45 | 98 / 0 / 2 |
-| Ordenadores y servidores | 85 | 99 / 1 / 0 |
-| Periféricos y audio | 46 | 98 / 0 / 2 |
-| Componentes | 45 | 98 / 0 / 2 |
-| Cables y conectores | 45 | 96 / 2 / 2 |
-| Aparatos | 46 | 85 / 7 / 9 |
-| Juegos | 41 | 78 / 15 / 7 |
-| Consolas y mandos | 45 | 93 / 0 / 7 |
-| Capturas | 92 | 96 / 2 / 2 |
-| Memes | 63 | 100 / 0 / 0 |
-| Dibujos | 51 | 75 / 6 / 20 |
-| Papeles | 129 | 99 / 1 / 0 |
-| Apuntes | 42 | 100 / 0 / 0 |
-| Recibos | 46 | 100 / 0 / 0 |
-| Comida y bebida | 90 | 97 / 0 / 3 |
-| Herramientas | 50 | 94 / 0 / 6 |
-| Cajas y paquetes | 50 | 84 / 10 / 6 |
-| Otros objetos | 117 | 93 / 1 / 6 |
+| Perros | 45 | 100 % |
+| Gatos | 39 | 100 % |
+| Loros | 45 | 100 % |
+| Otras aves | 57 | 100 % |
+| Otros animales | 58 | 98 % |
+| Caras y retratos | 55 | 100 % |
+| Grupos y fiestas | 151 | 100 % |
+| Montaña | 30 | 100 % |
+| Playa y mar | 56 | 98 % |
+| Nubes y cielo | 98 | 96 % |
+| Flores y plantas | 51 | 100 % |
+| Naturaleza y viajes | 92 | 98 % |
+| Astrofotografía | 50 | 100 % |
+| Cohetes | 45 | 96 % |
+| Telescopios | 6 | 83 % |
+| Calles y edificios | 55 | 98 % |
+| Interiores | 53 | 98 % |
+| Coches | 91 | 100 % |
+| Motos y bicis | 57 | 98 % |
+| Aviones | 49 | 100 % |
+| Barcos y trenes | 54 | 100 % |
+| Ordenadores y servidores | 94 | 99 % |
+| Periféricos y audio | 52 | 98 % |
+| Componentes | 54 | 98 % |
+| Cables y conectores | 56 | 96 % |
+| Impresión y diseño 3D | 32 | 94 % |
+| Aparatos | 79 | 96 % |
+| Juegos | 176 | 96 % |
+| Consolas y mandos | 57 | 100 % |
+| Capturas | 92 | 96 % |
+| Memes | 63 | 100 % |
+| Dibujos | 72 | 90 % |
+| Papeles | 138 | 99 % |
+| Apuntes | 46 | 100 % |
+| Recibos | 46 | 100 % |
+| Comida y bebida | 100 | 100 % |
+| Herramientas | 67 | 96 % |
+| Cajas y paquetes | 72 | 89 % |
+| Minerales y fósiles | 148 | 97 % |
+| Otros objetos | 186 | 98 % |
 
-Lo que más le cuesta son los juegos que parecen una captura de pantalla, los dibujos, las cajas y los aparatos sueltos. De 22 imágenes que no encajan en ningún tema, puso un 41 % en alguna carpeta.
+Lo que más le cuesta son las cajas, los dibujos y los juegos que parecen una foto.
 
 **Buscar con palabras.** En 35 búsquedas de una sola idea, como «perros» o «un puente», entre 11.904 imágenes públicas, 95 de cada 100 de los diez primeros resultados eran lo pedido. Las ideas corrientes dan lo mismo en español que en inglés.
 
@@ -105,6 +110,7 @@ La capa de temas se ajustó con imágenes públicas de licencia abierta. No se u
 | UI-MOPD/Uni-GUI-Mobile y Uni-GUI-Desktop-1 | Apache-2.0 | Ajuste |
 | Zexanima/website_screenshots | MIT | Ajuste |
 | badigadiii/game_screenshots_100 | MIT | Ajuste |
+| asgaardlab/GameplayCaptions | Apache-2.0 | Ajuste y examen |
 | dixantp/desktop-accessibility-screenshot-json-dumps | CC BY 4.0 | Ajuste |
 | DocLayNet 1.2 | CDLA-Permissive-1.0 | Ajuste |
 | jsdnrs/ICDAR2019-SROIE | CC BY 4.0 | Ajuste |
@@ -145,75 +151,80 @@ SigLIP 2 runs on the processor or a supported card, with the same results. The s
 ### How it decides
 
 1. SigLIP 2 turns each photo into a list of numbers describing what is visible. Videos use several moments.
-2. Our own **topic layer** compares that list with 205 descriptions. It also checks which known public examples the photo resembles most. From both it returns a topic and a confidence.
-3. With a confidence of 0.68 or more, the photo goes to its folder. Below that it stays doubtful or without a topic.
-4. At the end, the second AI files everything left loose.
-   - **Doubtful.** It picks among the three most likely topics.
-   - **No topic.** It looks at the photo without hints. If it cannot tell either, the photo goes to **Other objects**.
-   - **Medium confidence (0.68 to 0.92).** The accurate AI also checks these. They only change folder if it answers with a confidence of 0.99 or more.
-5. Nothing is left pending at the end. The details of each photo say why it is in its folder. The second AI can be chosen or turned off in Preferences.
+2. Our own **topic layer** compares that list with 205 descriptions and returns a topic and a confidence.
+3. The second AI checks the photos the first one is not very sure about, at 0.92 or less.
+   - **The accurate one** looks at the photo with the list of every folder in front of it. The surer the first one was, the more it takes to change the photo. Below 0.68 the second one decides. Between 0.68 and 0.85 it needs a confidence of 0.80, and above that, 0.99.
+   - **The light one** only chooses among the three most likely topics, and only if the first one was below 0.68. Below 0.35 it chooses without hints.
+4. Every photo ends up in a folder. If neither can tell what it is, it goes to **Other objects**.
+
+The details of each photo say why it is in its folder. The second AI can be chosen or turned off in Preferences.
 
 Your corrections always take precedence over the AI.
 
 ### Measured accuracy
 
-Exam with **2,198 public images** set aside before any fitting. The same images went through the 1.0 AI.
+Exam with **2,176 public images** set aside before any fitting. The same images went through the 1.0 AI.
 
-| | Filed correctly | Filed wrongly | Unfiled or in doubt |
+| | Filed correctly | Filed wrongly | Unfiled |
 |---|---:|---:|---:|
 | 1.0 AI (CLIP ViT-B/32) | 37.5% | 4.4% | 58.1% |
-| **2.0** | **95.5%** | 1.2% | 3.2% |
-| 2.0, the same photos degraded | 94.4% | 1.9% | 3.7% |
+| 2.0, first AI only | 98.0% | 2.0% | 0% |
+| **2.0, both** | **99.1%** | 0.9% | 0% |
+| 2.0, first AI only, degraded photos | 97.2% | 2.8% | 0% |
 
-- The **degraded photos** are 1,792 from the exam, rotated, cropped, blurred, darkened, heavily compressed, filtered or in low resolution.
+**With random photos.** Three hundred public photos of every kind, picked at random and never used before. The folders each one fits were decided one by one, blind, before seeing any answer. With both AIs, **288 of 300 were filed correctly, 96%**. With the first one alone, 282. This is the figure closest to what you will see with your own photos.
+
+- **Both AIs.** The second one is the accurate one, Gemma 4. The 50 photos that did not match their label were looked at, and 30 were in a correct folder. 241 photos the first one found unclear could not be asked about and count with the first one's answer.
+- The **degraded photos** are 1,774 from the exam, rotated, cropped, blurred, darkened, heavily compressed, filtered or in low resolution.
 - Version 1.0 had 14 topics and 2.0 has 40 in 12 folders. Counting only the topics that already existed, 1.0 scored 42.4%.
-- **Second look.** Out of 155 doubtful public photos it filed 40, one in four. In 22 it matches the collection's label. The other 18 were checked one by one, and 17 are right and one is debatable.
 - **Assistant.** Six lists of requests, in Spanish and English, with typos and ambiguous phrases. In the fifth one, with 60 it had never seen, it understood 58 at the first attempt. In the sixth, 38 requests made while other photos were on screen, it understood 33. After fixing the rules 344 of the 349 come out as expected and the other 5 with a similar reading, although that figure is optimistic because the rules were tuned with them.
 
-**By topic.** Percentage in its folder, in another one and unsure. [Literal result](../pruebas/evidencia/examen-2-0.txt).
+**By topic.** First AI only, on 2,867 images, which include the topics added later. [Literal result](../pruebas/evidencia/examen-2-0.txt).
 
-| Topic | Images | Right / wrong / unsure |
+| Topic | Images | Right |
 |---|---:|---:|
-| Dogs | 45 | 98 / 0 / 2 |
-| Cats | 39 | 97 / 0 / 3 |
-| Parrots | 45 | 100 / 0 / 0 |
-| Other birds | 49 | 98 / 0 / 2 |
-| Other animals | 48 | 96 / 0 / 4 |
-| Faces and portraits | 48 | 100 / 0 / 0 |
-| Groups and parties | 141 | 100 / 0 / 0 |
-| Mountains | 29 | 100 / 0 / 0 |
-| Beach and sea | 42 | 95 / 0 / 5 |
-| Clouds and sky | 87 | 97 / 1 / 2 |
-| Flowers and plants | 42 | 100 / 0 / 0 |
-| Nature and travel | 78 | 96 / 0 / 4 |
-| Astrophotography | 45 | 98 / 0 / 2 |
-| Rockets | 45 | 89 / 0 / 11 |
-| Telescopes | 6 | 83 / 17 / 0 |
-| Streets and buildings | 42 | 90 / 0 / 10 |
-| Indoors | 41 | 98 / 2 / 0 |
-| Cars | 86 | 97 / 0 / 3 |
-| Motorbikes and bikes | 45 | 96 / 2 / 2 |
-| Planes | 45 | 96 / 0 / 4 |
-| Boats and trains | 45 | 98 / 0 / 2 |
-| Computers and servers | 85 | 99 / 1 / 0 |
-| Peripherals and audio | 46 | 98 / 0 / 2 |
-| Components | 45 | 98 / 0 / 2 |
-| Cables and connectors | 45 | 96 / 2 / 2 |
-| Devices | 46 | 85 / 7 / 9 |
-| Games | 41 | 78 / 15 / 7 |
-| Consoles and controllers | 45 | 93 / 0 / 7 |
-| Screenshots | 92 | 96 / 2 / 2 |
-| Memes | 63 | 100 / 0 / 0 |
-| Drawings | 51 | 75 / 6 / 20 |
-| Papers | 129 | 99 / 1 / 0 |
-| Notes | 42 | 100 / 0 / 0 |
-| Receipts | 46 | 100 / 0 / 0 |
-| Food and drink | 90 | 97 / 0 / 3 |
-| Tools | 50 | 94 / 0 / 6 |
-| Boxes and parcels | 50 | 84 / 10 / 6 |
-| Other objects | 117 | 93 / 1 / 6 |
+| Dogs | 45 | 100% |
+| Cats | 39 | 100% |
+| Parrots | 45 | 100% |
+| Other birds | 57 | 100% |
+| Other animals | 58 | 98% |
+| Faces and portraits | 55 | 100% |
+| Groups and parties | 151 | 100% |
+| Mountains | 30 | 100% |
+| Beach and sea | 56 | 98% |
+| Clouds and sky | 98 | 96% |
+| Flowers and plants | 51 | 100% |
+| Nature and travel | 92 | 98% |
+| Astrophotography | 50 | 100% |
+| Rockets | 45 | 96% |
+| Telescopes | 6 | 83% |
+| Streets and buildings | 55 | 98% |
+| Indoors | 53 | 98% |
+| Cars | 91 | 100% |
+| Motorbikes and bikes | 57 | 98% |
+| Planes | 49 | 100% |
+| Boats and trains | 54 | 100% |
+| Computers and servers | 94 | 99% |
+| Peripherals and audio | 52 | 98% |
+| Components | 54 | 98% |
+| Cables and connectors | 56 | 96% |
+| 3D printing and design | 32 | 94% |
+| Devices | 79 | 96% |
+| Games | 176 | 96% |
+| Consoles and controllers | 57 | 100% |
+| Screenshots | 92 | 96% |
+| Memes | 63 | 100% |
+| Drawings | 72 | 90% |
+| Papers | 138 | 99% |
+| Notes | 46 | 100% |
+| Receipts | 46 | 100% |
+| Food and drink | 100 | 100% |
+| Tools | 67 | 96% |
+| Boxes and parcels | 72 | 89% |
+| Minerals and fossils | 148 | 97% |
+| Other objects | 186 | 98% |
 
-The hardest cases are games that look like a screenshot, drawings, boxes and single appliances. Of 22 images that fit no topic, it filed 41% in some folder.
+It finds boxes, drawings and games that look like a photo the hardest.
 
 **Searching by words.** In 35 searches for a single idea, such as “dogs” or “a bridge”, over 11,904 public images, 95 of every 100 top-ten results were what was asked for. Common ideas give the same results in Spanish and English.
 

@@ -8,8 +8,8 @@ from procedencia import sha,base,datos,repos
 # Reviewed static SVG only. Recheck markup and paths before updating a digest.
 GRAFICOS={
     "assets/PenguinFrameSorter.svg":"6b6356e6d41429448e2a29422a524b3cfb3dce761145b5d5520858d9621cd8ba",
-    "assets/precision.en.svg":"4c8eab0fadad27cf3a23bef952a34df51c5d5fa67d5c676e91ef623c7fb3df58",
-    "assets/precision.es.svg":"69abf053035b67d1865acfbdbafb30c73ea169457aa4fa50a2506f6367df43df",
+    "assets/precision.en.svg":"187c7e62b051294c9f75a702225748492e88cba94eb7405e2ee57f12d54bf247",
+    "assets/precision.es.svg":"3e50a71db11e0b439e504dce02b559c7eaf38117bff10aa4db482692e6efa67d",
 }
 for _linea in (base/"terceros/papirus.sha256").read_text(encoding="ascii").splitlines():
     _huella,_ruta=_linea.split("  ")
@@ -20,8 +20,7 @@ for _linea in (base/"terceros/papirus.sha256").read_text(encoding="ascii").split
 # La capa de temas se ajustó para este proyecto. Es una tabla de números, no un
 # programa. Cada edición admitida se fija aquí, la vigente en primer lugar.
 TEMAS={
-    "pfsorter/temas-preciso.i8":("d2736150c932ebe7a0e37a7919e7ae4d0324aacdbcf73cb5913af58d22ad2e68",),
-    "pfsorter/temas-preciso.f16":("2e18995df6119de2491358a8d6acb481bf31a9b2fe8da644f4a92d67aa18208e",
+    "pfsorter/temas-preciso.f16":("5d5e87c85353f8a1e648aef72d82ef99c264b971ac043a6fc30a558c1fe8bdcb",
                   "acba1aa0c8239b4d96cbf982c02caa7176da61a310afcfcd2ba5f32e7aeb955d",
                   "4aaa0b220416ea1f5e3bfe0d0c83c47fbd65b5180c41b4f7fdaecea1833486ed",),
 }
@@ -95,7 +94,7 @@ def archivos():
 
 def codigo(d,revision=False):
     for p in archivos():
-        if revision and p.suffix in (".f16",".i8",".webp"):
+        if revision and p.suffix in (".f16",".webp"):
             continue
         copiar(p,d/p.relative_to(base))
     (d/"pruebas/campo").mkdir(exist_ok=True)

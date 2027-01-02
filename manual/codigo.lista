@@ -92,7 +92,6 @@ pfsorter/rutas.py
 pfsorter/seleccion.py
 pfsorter/simbolos.py
 pfsorter/temas-preciso.f16
-pfsorter/temas-preciso.i8
 pfsorter/temas.py
 pfsorter/vision.py
 pfsorter/visor.py

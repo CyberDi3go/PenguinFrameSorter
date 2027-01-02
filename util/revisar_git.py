@@ -58,10 +58,16 @@ ANTERIORES={"assets/PenguinFrameSorter.svg":("3371fdf985566f3ae807e524deb9726d2a
                                              "6588f7f70f6f430b6da83671cfae6955b57ed86c88b359c25b78ae0c60b499d3",
                                              "67eba0c7c77d62628a371c53043ebfeeb0178f2773b4d5e18c4cc0149a2bd36f",),
             "assets/workflow.en.svg":("1c9ae10be36b3449a4f34f1368470e41401a673d2d0a8f2cc6bd6a8488ebc364",),
-            "assets/workflow.es.svg":("87bb57aaf20a46339076ef48a9b56887accc54765e0e1e726feffaf05a3645e3",)}
+            "assets/workflow.es.svg":("87bb57aaf20a46339076ef48a9b56887accc54765e0e1e726feffaf05a3645e3",),
+            "assets/precision.en.svg":("4c8eab0fadad27cf3a23bef952a34df51c5d5fa67d5c676e91ef623c7fb3df58",
+                                       "60cf4828dac50214f2c89468184ae111f8b1e8f1272f1b96e0a3eebe2623459f",),
+            "assets/precision.es.svg":("69abf053035b67d1865acfbdbafb30c73ea169457aa4fa50a2506f6367df43df",
+                                       "62aa917e27d9a47e8e1c05fd3172bc305e51eb1c4fc2ea78eecffc54c82aa310",)}
 # La capa del modelo que se retiró antes de publicar la 2.0 y la que se volvió a
-# ajustar con fotos estropeadas.
-BINARIOS_ANTERIORES={"pfsorter/temas-preciso.f16":("b7cdda8fbec9fe3d059013c41af8cbe061ad1f6d0e726c3604c1651d09a3dc2d",),
+# ajustar con fotos estropeadas, con más temas y con ejemplos.
+BINARIOS_ANTERIORES={"pfsorter/temas-preciso.f16":("b7cdda8fbec9fe3d059013c41af8cbe061ad1f6d0e726c3604c1651d09a3dc2d",
+                                                   "6d9a69e339161ecbe551d1543c5ac45157eb68c9c54fcdacfbb54c0a5f97562e",
+                                                   "2e18995df6119de2491358a8d6acb481bf31a9b2fe8da644f4a92d67aa18208e",),
                      "pfsorter/temas-rapido.f16":("c4ad456975c22e85315d92d6d9d08da8c4601563bb9fcb09ef0e03bb9b6da714",)}
 # Archivos que existieron y ya no están en la versión actual. Solo se admiten en
 # commits anteriores y su contenido pasa la misma revisión.

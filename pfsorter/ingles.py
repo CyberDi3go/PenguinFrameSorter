@@ -772,7 +772,6 @@ INGLES = {
     "Comparar las dos": "Compare both",
     "Buscar más como esta": "Find more like this",
     "Cambiará la clasificación de {0} elementos, también los que no se ven ahora. Los originales no se tocan y puedes deshacerlo.": "This changes the topic of {0} items, including those not on screen now. The originals are not touched and you can undo it.",
-    "Ninguna": "None",
     "Ver todas sus copias": "See all its copies",
     "Pulsa una carpeta. Se puede deshacer.": "Click a folder. You can undo it.",
     "¿A qué carpeta va?": "Which folder does it go in?",
