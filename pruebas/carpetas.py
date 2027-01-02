@@ -325,6 +325,15 @@ def cotejo(m,vidas):
         # La carpeta y las caras ya dicen que sale, aunque no se parezca.
         assert lista(dict(sin="perros"))==[g for g in L if estados(m,g).get(12)!=1]==[L[0],L[1],L[3],L[5]]
         m.sql("INSERT INTO rostros(id,gid,persona,region) VALUES('prueba',?,'','[]')",(L[4],))
+        # Con dos personas valen las fotos donde salen las dos, o una cualquiera si se pide así.
+        for i,(g,p) in enumerate(((L[0],"ana"),(L[2],"ana"),(L[2],"luis"),(L[4],"luis"))):
+            m.sql("INSERT INTO rostros(id,gid,persona,region) VALUES(?,?,?,'[]')",("dos%d"%i,g,p))
+        def quienes(**f):
+            base,args,_=m.predicado(dict(f,vista="Biblioteca"),True)
+            return {g for g, in m.sql("SELECT g.gid"+base,args)}
+        salen=quienes(persona="ana"),quienes(persona="ana",junto=["luis"]),quienes(persona="ana",junto=["luis"],alguien=True)
+        assert salen==({L[0],L[2]},{L[2]},{L[0],L[2],L[4]}),[sorted(map(L.index,x)) for x in salen]
+        m.sql("DELETE FROM rostros WHERE id LIKE 'dos%'")
         assert lista(dict(sin="gente"))==L[:4]+L[5:]
         m.sql("DELETE FROM rostros WHERE id='prueba'")
         # Si no hay segunda IA, queda lo claro y nada se da por mirado.

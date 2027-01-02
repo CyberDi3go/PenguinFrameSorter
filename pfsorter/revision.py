@@ -674,8 +674,13 @@ class Revision:
             # Construir una sola vez el conjunto de contenidos de esta persona.
             # Una subconsulta correlacionada puede releer todas sus apariciones
             # por cada foto de la biblioteca.
-            c+=["+g.privado=0","g.gid IN (SELECT gid FROM rostros WHERE persona=?)"]
-            args.append(f["persona"])
+            # Con varias, tienen que salir todas o basta con una.
+            otras=f.get("junto") or []
+            comprobar(type(otras) is list and len(otras)<=3 and all(type(p) is str and 0<len(p)<=64 for p in otras),"SELECCION")
+            quienes=[f["persona"],*otras]
+            suyas="g.gid IN (SELECT gid FROM rostros WHERE persona=?)"
+            c+=["+g.privado=0",*([" OR ".join([suyas]*len(quienes))] if f.get("alguien") is True else [suyas]*len(quienes))]
+            args+=quienes
         if f.get("calidad"):
             c+=[{"Oscuras":"g.luz<48","Borrosa":"g.nitidez<26",
                  "Resolución baja":"g.w*g.h BETWEEN 1 AND 640000",

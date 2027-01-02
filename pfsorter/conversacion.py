@@ -417,10 +417,15 @@ class Conversacion(QFrame):
             if not todo:
                 k,estado,carpeta=d.get("k",0),d.get("estado",""),d.get("carpeta","")
         if o["persona"]:
-            persona=next((p for p,n,_ in g.res.get("personas",[]) if n==o["persona"]),None)
-            if persona is None:
+            claves={n:p for p,n,_ in g.res.get("personas",[]) if n}
+            gente=asistente.gente_en(self.frase,claves) or [o["persona"]]
+            if any(n not in claves for n in gente):
                 return None
-            filtros["persona"]=persona
+            filtros["persona"]=claves[gente[0]]
+            if len(gente)>1:
+                filtros["junto"]=[claves[n] for n in gente[1:4]]
+                if asistente.cualquiera(self.frase,gente):
+                    filtros["alguien"]=True
         if o["tipo"]:
             filtros["tipo"]=o["tipo"]
         if o["calidad"]:
@@ -470,7 +475,9 @@ class Conversacion(QFrame):
         if o["sin"]:
             r+=tr(" sin «{0}»",o["sin"])
         if o["persona"]:
-            r+=tr(" con {0}",o["persona"])
+            gente=asistente.gente_en(self.frase,[n for _,n,_ in self.g.res.get("personas",[]) if n])[:4] or [o["persona"]]
+            quienes,otra=", ".join(gente[:-1]),gente[-1]
+            r+=tr(" con {0}",otra if not quienes else tr("{0} o {1}",quienes,otra) if asistente.cualquiera(self.frase,gente) else tr("{0} y {1}",quienes,otra))
         sentido=asistente.por_fecha(self.frase)[0] if o["orden"]=="ver" and n!=1 else 0
         if sentido:
             r+=tr(", primero las más recientes") if sentido>0 else tr(", primero las más antiguas")

@@ -74,7 +74,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Opciones.** Ordenadas en apariencia, inteligencia artificial y tus datos. **Abrir carpeta** funciona y la lista de modelos y formatos se ha rehecho.
 - **Asistente.** Ya no contesta que no sabe qué hacer con una palabra mal escrita. La conversación se puede borrar entera. La flecha de atrás vuelve al inicio y no a la búsqueda anterior. Las faltas corrientes se corrigen antes de buscar. Con 400 palabras estropeadas al azar arregló el 94 % y cambió mal una.
 - **Búsquedas comprobadas.** El asistente enseña al momento lo que se ve con claridad. Lo que no está claro lo mira la segunda IA, una foto detrás de otra, y solo añade al final lo que confirma. Con la tarjeta mira hasta 400 por búsqueda y con el procesador 40. También comprueba lo que no debe salir, como en «playas sin gente», y con la tarjeta lo hace antes de proponer un cambio.
-- **Órdenes más seguras.** Si la red del asistente se deja algo que la frase dice con claridad, como la cantidad, la calidad o el destino, lo ponen las reglas. Un nombre casi igual al de una persona que ya existe es esa persona. «Las más recientes» y «las más antiguas» van por fecha.
+- **Órdenes más seguras.** Si la red del asistente se deja algo que la frase dice con claridad, como la cantidad, la calidad o el destino, lo ponen las reglas. Un nombre casi igual al de una persona que ya existe es esa persona. «Las más recientes» y «las más antiguas» van por fecha, y «Ana y Marcos» busca las fotos donde salen los dos.
 
 ### Expectativas que han cambiado
 
@@ -173,7 +173,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Preferences.** Grouped into appearance, artificial intelligence and your data. **Open folder** works and the list of models and formats was redone.
 - **Assistant.** It no longer answers that it does not know what to do with a misspelled word. The whole conversation can be deleted. The back arrow returns to the start and not to the previous search. Ordinary typos are corrected before searching. With 400 words spoiled at random it fixed 94% and got one wrong.
 - **Checked searches.** The assistant shows at once what is clearly there. The second AI looks at the unclear ones, one by one, and only adds at the end those it confirms. With the graphics card it checks up to 400 per search, and 40 with the processor. It also checks what must not appear, as in "beaches without people", and with the graphics card it does so before offering a change.
-- **Safer orders.** If the assistant network leaves out something the phrase clearly says, such as how many, the quality or the destination, the rules fill it in. A name nearly equal to that of an existing person is that person. "The most recent" and "the oldest" go by date.
+- **Safer orders.** If the assistant network leaves out something the phrase clearly says, such as how many, the quality or the destination, the rules fill it in. A name nearly equal to that of an existing person is that person. "The most recent" and "the oldest" go by date, and "Ana and Marcos" finds the photos with both of them.
 
 ### Expectations that changed
 

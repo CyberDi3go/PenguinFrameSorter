@@ -23,7 +23,7 @@ class Falsa:
     sitio,temas_de=Galeria.sitio,Galeria.temas_de
     def __init__(self):
         self.nombres={k:t[1] for k,t in TEMAS.items()}
-        self.res=dict(personas=[["p1","Marcos",9],["p2","",4]],caras=True)
+        self.res=dict(personas=[["p1","Marcos",9],["p2","",4],["p3","Ana",5]],caras=True)
         self.filas,self.filtros,self.k,self.total,self.revision=[],{},0,0,1
         self.lugar=self.sitio()
         self.interior=N(currentIndex=lambda:1)
@@ -112,6 +112,10 @@ assert c.cotejo is None and textos()[-1]=="Comprobado. Aquí tienes 1 vídeo de 
 pide("perros sin gente",7,0,orden="ver",fotos="todas",carpeta="Perros",sin="gente")
 f=dato("cotejar")["filtro"]
 assert f["k"]==12 and f["pedidos"]==[dict(sin="gente",cotejo=2)] and textos()[-1]=="Aquí tienes 7 fotos y vídeos sin «gente» en «Perros»."
+# Dos personas a la vez.
+assert pide("fotos de Marcos y Ana",4,0,orden="ver",fotos="todas",persona="Marcos")==["consulta"]
+f=dato("consulta")["filtro"]
+assert (f["persona"],f["junto"],f.get("alguien"))==("p1",["p3"],None) and textos()[-1]=="Aquí tienes 4 fotos y vídeos con Marcos y Ana.",textos()[-1]
 # «Las más recientes» son por fecha. Con una cantidad no se sigue buscando.
 assert pide("las 3 fotos más recientes de gatos",3,0,orden="ver",fotos="todas",busca="gatos",cuantas=3)==["consulta"]
 assert {k:dato("consulta")["filtro"]["pedidos"][0][k] for k in ("tope","fecha")}==dict(tope=3,fecha=1) and "primero las más recientes" in textos()[-1]

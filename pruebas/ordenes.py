@@ -11,9 +11,19 @@ import asistente as a
 from faltas import sin_faltas
 
 CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Astrofotografía|Cohetes|Coches|Ordenadores y servidores|Componentes|Cables y conectores|Juegos|Capturas|Memes|Papeles|Recibos|Documentos sensibles|Otros objetos".split("|")
-GENTE=["Ana","Abuelo"]
+GENTE=["Ana","Abuelo","María José"]
 # La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
 SOLAS=(
+ (0,0,"fotos de Ana en la nieve","ver",dict(orden="ver",fotos="todas",persona="Ana",busca="nieve")),
+ (0,0,"fotos de María José y Ana juntas","ver",dict(orden="ver",fotos="todas",persona="María José")),
+ (0,0,"cuantas fotos hay en Perros","contar",dict(orden="contar",fotos="todas",carpeta="Perros")),
+ (0,0,"todo lo de 2019 menos las capturas","ver",dict(orden="ver",fotos="todas",sin="capturas",desde="2019-01-01",hasta="2019-12-31")),
+ (0,0,"ponme las fotos movidas aparte","apartar",dict(orden="apartar",fotos="todas",calidad="borrosa")),
+ (30,0,"solo los vídeos","ver",dict(orden="ver",fotos="estas",tipo="video")),
+ (30,0,"cuántas son","contar",dict(orden="contar",fotos="estas")),
+ (30,1,"ponle de nombre Lucía","llamar",dict(orden="llamar",fotos="elegidas",destino="Lucía")),
+ (30,2,"estas dos son de ana","ver",dict(orden="llamar",fotos="elegidas",destino="Ana")),
+ (30,5,"no son gatos, son perros","quitar",dict(orden="mover",fotos="elegidas",destino="Perros")),
  (0,0,"perros pero que no salga gente","ver",dict(orden="ver",fotos="todas",busca="perros",sin="gente")),
  (0,0,"montañas nevadas sin esquiadores de 2019","ver",dict(orden="ver",fotos="todas",busca="montañas nevadas",sin="esquiadores",desde="2019-01-01",hasta="2019-12-31")),
  (0,0,"playas donde no haya nadie","ver",dict(orden="ver",fotos="todas",busca="playas",sin="gente")),
@@ -138,6 +148,12 @@ def run():
         if r!=esperado:
             malas.append((frase,r,esperado))
     assert not malas,malas
+    # «María José» no es también «Ana María» ni sale dos veces.
+    for frase,quienes,una in (("Ana y María José",["Ana","María José"],False),("maría josé o ana",["María José","Ana"],True),("banana",[],False),("la mañana de Ana",["Ana"],False)):
+        q=a.gente_en(frase,GENTE)
+        assert (q,a.cualquiera(frase,q))==(quienes,una),(frase,q)
+    # Las palabras corrientes no se cambian por su raíz.
+    assert all(sin_faltas(p,a.conocidas(),CARPETAS,GENTE)==p for p in ("nombre","puede","siempre","solamente","hazme"))
     assert a.asentar("fotos de gatos",dict(a.VACIA,orden="ver",busca="gatos",calidad="otra"),CARPETAS,GENTE)["calidad"]==""
     for frase,queda in (("las 10 fotos más recientes de mi perro",(1,10,"de mi perro")),("mis últimas fotos",(1,0,"")),("la última foto",(1,1,"")),("the oldest photo of Ana",(-1,1,"of Ana")),
                         ("primeras 3 fotos de la playa",(-1,3,"de la playa")),("las más viejas",(-1,0,"")),("la más nueva",(1,1,"")),*((f,(0,0,f)) for f in (
