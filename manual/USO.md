@@ -61,9 +61,10 @@ Pulsa **Asistente** o `Ctrl+K` para mostrarlo u ocultarlo. Escríbele como habla
 | Para | Ejemplos |
 |---|---|
 | Buscar | «fotos de astrofotografía con baja calidad», «vídeos donde salga un perro», «documentos que hablen de la garantía» |
-| Por fecha | «selfies de 2022», «la playa del verano pasado», «las 10 fotos más recientes de mi perro», «la foto más antigua de la casa» |
+| Por fecha | «selfies de 2022», «la playa del verano pasado», «las 10 fotos más recientes de mi perro», «la primera semana de agosto de 2022», «de 2024 en adelante», «navidades de 2021» |
+| Por duración, tamaño o forma | «vídeos de más de 5 minutos», «fotos de más de 20 megas», «fotos verticales» |
 | Sin algo | «playas sin gente», «perros pero que no salga nadie», «gatos que no estén borrosas» |
-| Por persona | «Ana en la nieve», «Ana y Marcos juntos», «Ana o Marcos» |
+| Por persona | «Ana en la nieve», «Ana y Marcos juntos», «Ana o Marcos», «perros sin Ana», «Ana sola» |
 | Mover | «pasa las fotos de ordenadores a Trabajo», «crea una carpeta Setup con estas» |
 | Con fotos elegidas | Elige una o varias y pide «de estas aparta las borrosas», «pásalas a Viajes», «no son gatos, son perros», «¿qué pone aquí?» |
 | Con una foto de ejemplo | «busca a esta persona», «búscame este ordenador exactamente». Con el clip puedes darle una foto que no esté en la biblioteca |
@@ -195,9 +196,10 @@ Press **Assistant** or `Ctrl+K` to show or hide it. Write to it as you would tal
 | To | Examples |
 |---|---|
 | Search | "low quality astrophotography photos", "videos with a dog", "documents about the warranty" |
-| By date | "selfies from 2022", "the beach last summer", "the 10 most recent photos of my dog", "the oldest photo of the house" |
+| By date | "selfies from 2022", "the beach last summer", "the 10 most recent photos of my dog", "from July 3 to 10 2023", "from 2021 to now", "Christmas 2021" |
+| By length, size or shape | "videos longer than 5 minutes", "photos over 20 MB", "vertical photos" |
 | Without something | "beaches without people", "dogs but not puppies", "cats that are not blurry" |
-| By person | "Ana in the snow", "Ana and Marcos together", "Ana or Marcos" |
+| By person | "Ana in the snow", "Ana and Marcos together", "Ana or Marcos", "dogs without Ana", "Ana alone" |
 | Move | "move the computer photos to Work", "create a Setup folder with these" |
 | With selected photos | Select one or more and ask "of these, set aside the blurry ones", "move them to Travel", "what does it say here?" |
 | With an example photo | "find this person", "find this exact computer". The clip button takes a photo that is not in the library |
