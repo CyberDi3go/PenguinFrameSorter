@@ -649,7 +649,7 @@ _GENTE=set("""persona personas chico chica tio tia tipo senor senora hombre muje
    hija novio novia pareja bebe yo salgo salimos him her he she person man woman boy girl guy face friend someone""".split())
 def de_persona(frase):
     """«Esta persona», «mi hermana» o «búscalo a él», y no una cosa."""
-    return bool(set(simple(frase).split())&_GENTE-{"el"} or re.search("\\b(él|a el|de el|con el)$",frase.strip(" ?!.").lower()))
+    return bool(set(simple(frase).split())&_GENTE-{"el"} or re.search(r"\b(?:fotos?|videos?|mas|otras|photos?|more)\b.*\b(?:suy[oa]s?|his|hers)\b",simple(frase)) or re.search("\\b(él|a el|de el|con el)$",frase.strip(" ?!.").lower()))
 
 def exacta(frase):
     """«Este ordenador exactamente» y no otro que se le parezca."""
@@ -709,6 +709,7 @@ _NADA=set("""verlas verlos verla verlo ver cuantas cuantos cuanto tengo hay tota
 
 _ENLACES=set("""en de del a al la el los las carpeta que hay esta estan esten hacia to in into from the folder that are is""".split())
 
+_LLAMAN={"llame","llamen","llamada","llamado","nombre","called","named"}
 def sin_nombres(frase,nombres):
     """La frase sin «que están en Memes» ni «a Papeles»."""
     palabras=frase.split()
@@ -716,9 +717,9 @@ def sin_nombres(frase,nombres):
         n=simple(n).split()
         s=[simple(p) for p in palabras]
         for i in range(len(s)-len(n),0,-1):
-            if n and s[i:i+len(n)]==n and s[i-1] in _ENLACES:
+            if n and s[i:i+len(n)]==n and s[i-1] in _ENLACES|_LLAMAN:
                 j=i
-                while j>0 and s[j-1] in _ENLACES:
+                while j>0 and s[j-1] in _ENLACES|_LLAMAN:
                     j-=1
                 del palabras[j:i+len(n)]
                 break
@@ -778,7 +779,7 @@ _Y_SIN=re.compile(r"^[¿¡\s]*(?:(?:y|pero|ahora|and|but|now)\s+)*(?=(?:sin|with
 # «Dame cinco fotos de gatos».
 _TANTAS=re.compile(r"^((?:[\w¿¡]+\s+(?:me\s+)?)?)(?:unas\s+|otras\s+)?(\d{1,4}|\w+)\s+(?="+r"(?:fotos|v[ií]deos|im[aá]genes|capturas|photos|videos|pictures|pics)\b)",re.I)
 _CREA=re.compile(r"\b(?i:crea\w*|haz\w*|hacer?|quiero|necesito|make|create|i want|i need)\s+(?i:una|otra|la|a|another)\s+(?i:nueva\s+|new\s+)?(?i:carpeta|folder|[aá]lbum)\s+(?i:nueva\s+)?([A-ZÁÉÍÓÚÑ0-9][^,;]*?)(?=\s+(?i:con|para|with|for|y|and)\b|\s*[.!]*$)")
-_CON_ESOS=re.compile(r"^(?:p[oó]n|m[eé]te|j[uú]nta|p[aá]sa|ll[eé]va|put|move)(?:l[ao]s?|\s+them|\s+it)\s+(?:con|junto\s+a|with)\s+(?:l[ao]s\s+|el\s+|the\s+)?(?:dem[aá]s\s+|otr[ao]s\s+|other\s+)?(?:fotos\s+de\s+)?(?:l[ao]s\s+)?(.+?)\s*[.!]*$",re.I)
+_CON_ESOS=re.compile(r"^(?:(?:p[oó]n|m[eé]te|j[uú]nta|p[aá]sa|ll[eé]va|put|move)(?:l[ao]s?|\s+them|\s+it)|(?:(?:est[ao]s?|es[ao]s?|these|this)\s+)?(?:va|van|ir[ií]an?|deber[ií]an? ir|goes?|belongs?))\s+(?:con|junto\s+a|with)\s+(?:l[ao]s\s+|el\s+|the\s+)?(?:dem[aá]s\s+|otr[ao]s\s+|other\s+)?(?:fotos\s+de\s+)?(?:l[ao]s\s+)?(.+?)\s*[.!]*$",re.I)
 _CUENTA=re.compile(r"^(?:y\s+|and\s+|oye\s+|dime\s+|sabes\s+|tell me\s+)?(?:cuant[ao]s|how many)\b")
 _DESHAZ=re.compile(r"(?:^|\b(?:me he (?:liado|equivocado|confundido)|no|espera|wait|oops|ups)\s+)(?:deshaz\w*|deshacer|vuelve atras|undo)\b")
 _LLEVA=re.compile(r"^(?:(?:por favor|oye|venga|vale|ahora|y|please|can you|now|and)\s+)*(?:muev[ae]\w*|mover\w*|met[ae](?:l[ao]s?)?|pon(?:l[ao]s?)?|pas[ae](?:l[ao]s?)?|llev[ae](?:l[ao]s?)?|move|put)\b(?!\s+me\b)")
@@ -810,8 +811,8 @@ _ESTADO=re.compile(r"\b(?:fotos?|videos?|imagenes|las|los|photos?|pictures|pics|
 # «De esas, las que tengan agua», «¿cuántas hay aquí?» o «ahora solo las de noche».
 _DE_ESAS=re.compile(r"\b(?:de|entre|from|of|among)\s+(?:todas\s+|all\s+)?(?:estas|esas|estos|esos|ellas|ellos|these|those|them)(?=\s+(?:las|los|que|solo|cual\w*|cuantas|cuantos|the|which|only|show|ensen\w*|dame|quit\w*|apart\w*|muev\w*|pas\w*|pon\w*)\b|\s*$)"
                     r"|\b(?:hay|tengo|salen|ves|are|shown)\s+(?:aqui|ahi|en pantalla|here|on (?:the )?screen)\b|^(?:y\s+)?ahora\s+sol(?:o|amente)\b|^(?:now\s+)?only\b")
-_ES_TAL=re.compile(r"^(?:est[aeo]s?|es[aeo]s?|[eé]l|ella|ellos|ellas|this|that|these|those|he|she)(?:\s+(?:de la foto|de aqu[ií]|chic[oa]s?|niñ[oa]s?|señora?|hombre|mujer|persona|man|woman|boy|girl|person))?\s+"
-                   r"(?:es|son|se llaman?|is|are)\s+(?:mi\s+\w+\s+|my\s+\w+\s+)?([A-ZÁÉÍÓÚÑ][\w'-]+(?:\s+[A-ZÁÉÍÓÚÑ][\w'-]+){0,3})\s*[.!]*$",re.I)
+_ES_TAL=re.compile(r"^(?:(?:est[aeo]s?|es[aeo]s?|[eé]l|ella|ellos|ellas|this|that|these|those|he|she)(?:\s+(?:de la foto|de aqu[ií]|chic[oa]s?|niñ[oa]s?|señora?|hombre|mujer|persona|man|woman|boy|girl|person))?\s+)?"
+                   r"(?:es|son|se llaman?|is|are)\s+(?:mi\s+\w+\s+|my\s+\w+\s+)?([A-ZÁÉÍÓÚÑ][\w'-]+(?:\s+[A-ZÁÉÍÓÚÑ][\w'-]+){0,3})\s*(?:,\s*(?:mi|my|el|la|the)\s+[\w\s]{3,30})?[.!]*$",re.I)
 
 _JUNTOS={"junta","juntas","junto","juntos","ambos","ambas","together","both"}
 def gente_en(frase,gente):
@@ -823,6 +824,9 @@ def gente_en(frase,gente):
             r.append((x.start(),n))
             s=s[:x.start()]+"·"*(x.end()-x.start())+s[x.end():]
     return [n for _,n in sorted(r)]
+def gente_pedida(frase,gente,destino=""):
+    """Las anteriores, sin contar la que da nombre a la carpeta de destino."""
+    return gente_en(sin_nombres(frase,(destino,)) if destino else frase,gente)
 def cualquiera(frase,gente):
     """«Ana o Luis» vale con que salga uno. «Ana y Luis», los dos."""
     return len(gente)>1 and bool(re.search(r"\b"+re.escape(simple(gente[-2]))+r"\s+(?:o|u|or)\s+(?:de\s+|of\s+)?"+re.escape(simple(gente[-1]))+r"\b"," ".join(simple(frase).split())))
@@ -835,7 +839,7 @@ _NO_SUYAS=re.compile(r"^(?:(?:est[aeo]s?|es[aeo]s?|[eé]l|ellas?|ellos|this|thes
 # «Sin los vídeos» deja las fotos, y al revés.
 _SIN_TIPO=re.compile(r"(?:\s*,)?\s*\b(?:(?:pero|y|but|and)\s+)?(?:sin|menos|excepto|salvo|que\s+no\s+sean|without|except(?:\s+for)?|but\s+not|not)\s+(?:las?\s+|los?\s+|the\s+)?(v[ií]deos?|videos?|clips?|fotos?|photos?|pictures)\s*[.!?]*$",re.I)
 _PONLE=re.compile(r"^(?:por favor\s+|please\s+)?(?:p[oó]nl[ea]s?\s+(?:de|el|como)\s+nombre(?:\s+de)?|ll[aá]mal[aeo]s?|(?:name|call)\s+(?:her|him|them|this(?:\s+person)?))\s+(.+?)\s*[.!]*$",re.I)
-_SOLO=re.compile(r"^(?:y\s+|pero\s+|ahora\s+|and\s+|now\s+)*(?:solo|solamente|only|just)\s+(?:l[ao]s\b|(?:fotos|videos)\b|the\b|photos\b|videos\b|en\b|de\b)|^(?:y\s+|and\s+)?(?:cuant[ao]s\s+(?:son|hay|ves|salen)|how many(?:\s+are (?:there|these|they))?)\s*$")
+_SOLO=re.compile(r"^(?:(?:dame|deja|dejame|quiero|ensename|muestrame|show me|keep)\s+(?:solo|solamente|only|just)\s+(?:l[ao]s|the)\s+(?!fotos|videos|photos)|(?:y\s+|pero\s+|ahora\s+|and\s+|now\s+)*(?:solo|solamente|only|just)\s+(?:l[ao]s\b|(?:fotos|videos)\b|the\b|photos\b|videos\b|en\b|de\b))|^(?:y\s+|and\s+)?(?:cuant[ao]s\s+(?:son|hay|ves|salen)|how many(?:\s+are (?:there|these|they))?)\s*$")
 
 # «Que no estén borrosas», «sin las oscuras». Lo contrario de pedirlas.
 _MAL=re.compile(r"(?:\s*,)?\s*\b(?:(?:pero|y|but|and)\s+)?(?:(?:(?:las?|los?)\s+)?que\s+no\s+(?:est[eé]n?|sean?|salgan?|se\s+vean?|est[aá]n?|son|sale[n]?)|(?:that|which)\s+(?:are\s+not|aren'?t|is\s+not|isn'?t)|sin|menos|excepto|salvo|no|without|except(?:\s+for)?|but\s+not|not)\s+"
@@ -844,6 +848,17 @@ def sin_malas(frase):
     """(«borrosa», la frase sin eso) si pide que no salgan las borrosas o las oscuras."""
     x=_MAL.search(frase)
     return ("oscura" if simple(x[1]).startswith(("oscur","negr","dark")) else "borrosa"," ".join((frase[:x.start()]+frase[x.end():]).split())) if x and frase[:x.start()].strip() else ("",frase)
+
+# «Mete en Motos las fotos de motos» es «mete las fotos de motos en Motos».
+_LUEGO=r"((?:tod[oa]s\s+|all\s+)?(?:l[ao]s|mis|the|my|lo|todo)\s+(?:fotos?|v[ií]deos?|im[aá]genes|capturas|photos?|videos?|pictures|de|que|donde)\b.+?)\s*[.!]*$"
+_DELANTE=re.compile(r"^((?:por favor\s+)?(?:met|p[oó]n|pas|llev|muev|guard|junt|agrup|put|move)\w*)\s+((?:en|a|al|into|to|in)\s+(?:la\s+|el\s+|una\s+|the\s+|a\s+)?(?:carpeta\s+|folder\s+)?[^,;]+?)\s+"+_LUEGO,re.I)
+_DELANTE_DE_TODO=re.compile(r"^((?:en|a|into|to|in)\s+(?:la\s+|el\s+|the\s+)?(?:carpeta\s+|folder\s+)?[^,;]+?),?\s+((?:met|p[oó]n|pas|llev|muev|guard|junt|put|move)\w*)\s+"+_LUEGO,re.I)
+def del_derecho(frase):
+    x=_DELANTE.match(frase)
+    if x:
+        return f"{x[1]} {x[3]} {x[2]}"
+    x=_DELANTE_DE_TODO.match(frase)
+    return f"{x[2]} {x[3]} {x[1]}" if x else frase
 
 def tantas(frase):
     """(5, «dame fotos de gatos») si pide cinco. (0, frase) si no dice cuántas."""
@@ -893,7 +908,7 @@ def rescatar(frase,r,carpetas,elegidas,gente=(),pantalla=0):
     if elegidas and r["orden"] in ("ver","mirar","hablar","quitar") or r["orden"]=="llamar" and not r["destino"]:
         # «Este es Marcos» le pone nombre. En minúscula, solo si ya se conoce.
         x=_ES_TAL.match(frase)
-        if x and not carpeta_de(x[1],carpetas) and (x[1][:1].isupper() or simple(x[1]) in map(simple,gente)):
+        if x and not carpeta_cerca(x[1],carpetas) and not set(simple(x[1]).split())&_TIEMPO and (x[1][:1].isupper() or simple(x[1]) in map(simple,gente)):
             r["orden"],r["destino"]="llamar",x[1]
         x=_SON_SUYAS.match(frase) if r["orden"]!="llamar" or not r["destino"] else None
         suya=next((n for n in gente if x and simple(n)==simple(x[1])),"")
@@ -951,7 +966,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     r.update({k:v for k,v in datos.items() if k in r and type(v) is type(r[k])})
     if r["calidad"] not in CALIDADES:
         r["calidad"]=""
-    entera=frase
+    frase=entera=del_derecho(frase)
     if sin_malas(frase)[0] and r["orden"] in ("ver","contar","mover","apartar","conservar"):
         frase,r["busca"],r["sin"],r["calidad"]=sin_malas(frase)[1],sin_malas(r["busca"])[1],"",""
     x=_SIN_TIPO.search(frase) if r["orden"] in ("ver","contar","mover","apartar","conservar") else None
@@ -986,7 +1001,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     if r["fotos"] not in AMBITOS:
         r["fotos"]="todas"
     # Una persona con nombre va por su nombre, también si la red la puso como texto.
-    dichas=gente_en(entera,gente)
+    dichas=gente_pedida(entera,gente,nombre_nuevo(entera) or (r["destino"] if r["orden"]=="mover" else ""))
     r["persona"]=dichas[0] if dichas and r["orden"]!="llamar" else ""
     suyas={p for n in dichas for p in simple(n).split()}|(_JUNTOS|{"y","and","o","or"} if len(dichas)>1 else set())
     if r["persona"]:

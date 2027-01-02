@@ -23,6 +23,13 @@ SOLAS=(
  (30,1,"es el abuelo","mirar",dict(orden="llamar",fotos="elegidas",destino="Abuelo")),
  (30,1,"esto no es un perro","quitar",dict(orden="quitar",fotos="elegidas")),
  (30,2,"estas no son de Ana","quitar",dict(orden="quitar",fotos="elegidas",persona="Ana")),
+ (0,0,"mete en Motos las fotos de motos","mover",dict(orden="mover",fotos="todas",busca="motos",destino="Motos")),
+ (0,0,"en la carpeta Motos mete las fotos de motos","mover",dict(orden="mover",fotos="todas",busca="motos",destino="Motos")),
+ (30,0,"dame solo las borrosas","ver",dict(orden="ver",fotos="estas",calidad="borrosa")),
+ (30,5,"mételas en una carpeta que se llame Cumple Ana 2022","mover",dict(orden="mover",fotos="elegidas",destino="Cumple Ana 2022")),
+ (30,5,"estas van con los ordenadores","mover",dict(orden="mover",fotos="elegidas",destino="Ordenadores y servidores")),
+ (30,1,"este es Carlos, mi hermano","mirar",dict(orden="llamar",fotos="elegidas",destino="Carlos")),
+ (30,1,"búscame más fotos suyas","parecidas",dict(orden="misma_persona",fotos="elegidas")),
  (30,1,"esta no es Ana","llamar",dict(orden="quitar",fotos="elegidas",persona="Ana")),
  (30,1,"no es Ana, es el abuelo","ver",dict(orden="llamar",fotos="elegidas",destino="Abuelo")),
  (30,1,"no es Ana?","mirar",dict(orden="mirar",fotos="elegidas")),
@@ -176,6 +183,8 @@ def run():
         assert (q,a.cualquiera(frase,q))==(quienes,una),(frase,q)
     for frase,que in (("gatos que no estén borrosas","borrosa"),("todas menos las oscuras","oscura"),("cats that are not blurry","borrosa"),("fotos borrosas",""),("un gato negro","")):
         assert a.sin_malas(frase)[0]==que,frase
+    # El nombre de la carpeta nueva no es una persona más.
+    assert a.gente_pedida("mete las de María José en una carpeta que se llame Cumple Ana",GENTE,"Cumple Ana")==["María José"]
     # Las palabras corrientes no se cambian por su raíz.
     assert all(sin_faltas(p,a.conocidas(),CARPETAS,GENTE)==p for p in ("nombre","puede","siempre","solamente","hazme"))
     assert a.asentar("fotos de gatos",dict(a.VACIA,orden="ver",busca="gatos",calidad="otra"),CARPETAS,GENTE)["calidad"]==""
