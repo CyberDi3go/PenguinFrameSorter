@@ -8,7 +8,7 @@
 
 Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proyecto de **CyberDi3go**, GPL-3.0-or-later, código generado íntegramente con IA. La versión actual es la **2.0**, un único Flatpak para Linux x86_64 con los modelos dentro.
 
-- **Qué hace.** Lee una carpeta, clasifica en 40 temas dentro de 12 carpetas y separa las copias exactas. Después ordena esa misma carpeta o crea copias ordenadas y verificadas en otra. Un asistente entiende peticiones escritas para buscar, mover y corregir.
+- **Qué hace.** Lee una carpeta, clasifica en 41 temas dentro de 13 carpetas y separa las copias exactas. Después ordena esa misma carpeta o crea copias ordenadas y verificadas en otra. Un asistente entiende peticiones escritas para buscar, mover y corregir.
 - **Qué no hace nunca.** Conectarse, borrar, sobrescribir o modificar un original, moverlo sin que la persona lo confirme, abrir una carpeta excluida.
 - **Dónde está todo.** [AGENTS.md](AGENTS.md) tiene las reglas, el mapa de módulos y cómo probar. [RECONSTRUIR.md](manual/RECONSTRUIR.md) explica cómo compilar desde un clon limpio.
 
@@ -75,7 +75,7 @@ Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de proce
 
 Penguin Frame Sorter organizes photos and videos by topic on the user's own computer. A **CyberDi3go** project, GPL-3.0-or-later, with code generated entirely by AI. The current version is **2.0**, a single Flatpak for Linux x86_64 with its models inside.
 
-- **What it does.** Reads one folder, sorts it into 40 topics in 12 folders and separates exact duplicates. It then organizes that same folder or creates organized, verified copies elsewhere. An assistant understands written requests to search, move and correct.
+- **What it does.** Reads one folder, sorts it into 41 topics in 13 folders and separates exact duplicates. It then organizes that same folder or creates organized, verified copies elsewhere. An assistant understands written requests to search, move and correct.
 - **What it never does.** Go online, delete, overwrite or modify an original, move one without the person's confirmation, open an excluded folder.
 - **Where things are.** [AGENTS.md](AGENTS.md) holds the rules, module map and tests. [RECONSTRUIR.md](manual/RECONSTRUIR.md#english) covers building from a clean clone.
 

@@ -195,7 +195,8 @@ _ACLARAN={4:"captura de pantalla de una aplicación, web, chat o escritorio",
  282:"herramientas y material de taller",
  8:"campo, bosque, ríos, nieve",
  1:"una o pocas personas",
- 211:"varias personas juntas o un evento"}
+ 211:"varias personas juntas o un evento",
+ 291:"no se distingue nada"}
 ELEGIBLES={t[1]:k for k,t in TEMAS.items() if t[3] not in ("ref","priv")}
 
 # Comprobar lo que encuentra una búsqueda. Ve la foto y contesta si sale lo buscado.
@@ -257,7 +258,8 @@ _LITERAL={
  282:("Herramientas","herramientas, tornillos y material de taller"),
  283:("Cajas y paquetes","cajas y embalajes"),
  284:("Minerales y fósiles","piedras sueltas, minerales, meteoritos, fósiles, esqueletos de dinosaurio"),
- 281:("Objetos","ropa, joyas, relojes, muebles, instrumentos, juguetes, peluches, esculturas, señales, adornos y cualquier otra cosa")}
+ 281:("Objetos","ropa, joyas, relojes, muebles, instrumentos, juguetes, peluches, esculturas, señales, adornos y cualquier otra cosa"),
+ 291:("Hechas sin querer","solo si no se distingue nada: el bolsillo, un dedo delante, todo negro o blanco, un borrón sin forma")}
 # Seguridad que necesita la más precisa para cambiar una foto, según la que tenía la primera.
 PIDE=((.68,0.),(.9,.5),(2.,.8))
 # Si la primera ve claro un lugar, que al fondo haya gente no lo cambia.
@@ -468,6 +470,7 @@ _CONCEPTOS={
  284:("mineral y fosil|fosil y mineral|mineral and fossil|fossil and mineral",
     "mineral|fosil|roca|piedra|meteorito|cristal de cuarzo|cuarzo|geoda|amatista|trilobite|ammonite|amonite|esqueleto de dinosaurio|fossil|rock|stone|meteorite|quartz|geode|amethyst|dinosaur skeleton"),
  283:("caja|paquete|caja y paquete|caja de carton|box|package|parcel|cardboard box",""),
+ 291:("foto sin querer|foto hecha sin querer|foto hecha por error|foto accidental|accidental photo|photo taken by accident",""),
  211:("grupo|fiesta|grupo de gente|grupo y fiesta|group of people|party|crowd|multitud","boda|wedding|concierto|concert|cumpleano|birthday"),
  1:("cara|retrato|cara y retrato|selfie|portrait|face","bebe|baby|nino|autorretrato|nina|child|hombre|man|mujer|woman|anciano"),
 }

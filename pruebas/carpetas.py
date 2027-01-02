@@ -96,6 +96,12 @@ def aprender(m):
             m.etiquetar(g,dict(puntos={},vector=base64.b64encode(v.astype("<f2").tobytes()).decode()))
             assert (12 in estados(m,g))==bool(propone),(modelo,coseno)
             m.sql("DELETE FROM grupos WHERE gid=?",(g,));m.sql("DELETE FROM resultados WHERE gid=?",(g,))
+        # De una foto en la que no se ve nada no se aprende.
+        m.opciones,m.referencias=antes,{(291,"1"):ejemplo[None]}
+        g=alta(m,7,{8:[.3,1]})
+        m.etiquetar(g,dict(puntos={"8":[.3,1]},vector=base64.b64encode(ejemplo.astype("<f2").tobytes()).decode()))
+        assert estados(m,g)=={8:1}
+        m.sql("DELETE FROM grupos WHERE gid=?",(g,));m.sql("DELETE FROM resultados WHERE gid=?",(g,))
     finally:
         m.opciones,m.referencias=antes,{}
     print("Ejemplos corregidos a mano, con el umbral del modelo.")

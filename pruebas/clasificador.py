@@ -23,12 +23,15 @@ def rechazar(fn,codigo):
     raise AssertionError("Faltó rechazo")
 
 def tabla():
-    """Todo tema normal tiene frases y toda carpeta tiene al menos un tema."""
-    assert set(c.CLAVES)=={k for k,t in TEMAS.items() if t[3] not in ("ref","priv")}
+    """Todo tema normal tiene frases y toda carpeta tiene al menos un tema.
+
+    El de las fotos en las que no se distingue nada no las tiene. Solo lo pone la segunda IA."""
+    assert set(c.CLAVES)=={k for k,t in TEMAS.items() if t[3] not in ("ref","priv","nada")}
+    assert [k for k,t in TEMAS.items() if t[3]=="nada"]==[291]
     assert all(frases and all(type(s) is str and 3<len(s)<200 for s in frases) for _,frases in GRUPOS)
     assert c.SENSIBLE and c.AJENOS and len(c._PAPELES)>=3
     assert c._CARPETA.shape==(len(CARPETAS),len(c.CLAVES))
-    assert (c._CARPETA.sum(0)==1).all() and (c._CARPETA.sum(1)>=1).all()
+    assert (c._CARPETA.sum(0)==1).all() and {q for (q,_,_),n in zip(CARPETAS,c._CARPETA.sum(1)) if not n}=={"sinquerer"}
 
 def matriz(nombre):
     dim=REDES[nombre]["dim"]
@@ -62,7 +65,7 @@ def matriz(nombre):
             assert (x>=c.ACEPTA-.0006)==(mejor>=m.umbral),(x,mejor,m.umbral)
         assert abs(c.parte(p,k)-float(p[c.CLAVES.index(k)]))<1e-7
         vistos.add(TEMAS[k][0])
-    assert vistos=={q for q,_,_ in CARPETAS}
+    assert vistos=={q for q,_,_ in CARPETAS if q!="sinquerer"}
     # Más confianza en una carpeta nunca baja el valor que ve la interfaz.
     p=np.zeros(len(c.CLAVES),dtype="f")
     valores=[]

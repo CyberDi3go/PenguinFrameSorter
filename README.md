@@ -6,7 +6,7 @@
 
 <p align="center"><img src="assets/carpetas.es.webp" width="900" alt="Pantalla principal con las fotos repartidas en carpetas por temas"></p>
 
-Eliges una carpeta y pulsas **Empezar**. Una inteligencia artificial que va dentro del programa mira cada foto y cada vídeo y los reparte por temas. Animales, paisajes, espacio, vehículos, tecnología, videojuegos, documentos, comida y más. En total, **40 temas en 12 carpetas**.
+Eliges una carpeta y pulsas **Empezar**. Una inteligencia artificial que va dentro del programa mira cada foto y cada vídeo y los reparte por temas. Animales, paisajes, espacio, vehículos, tecnología, videojuegos, documentos, comida y más. En total, **41 temas en 13 carpetas**.
 
 ## Lo que hace por ti
 

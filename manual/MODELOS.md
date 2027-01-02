@@ -24,6 +24,7 @@ SigLIP 2 funciona en el procesador o en una tarjeta compatible, con los mismos r
    - **La precisa** mira la foto con la lista de todas las carpetas delante. De un vídeo ve hasta cuatro momentos a la vez. Si no coincide con la primera, o si las dos dudan, describe la foto en una frase y vuelve a elegir. Cuanto más segura estaba la primera, más se le pide para cambiarla. Con menos de 0,68 manda la segunda. Entre 0,68 y 0,90 necesita una seguridad de 0,50, y por encima, de 0,80. Si la primera veía muy claro un paisaje o una calle, con 0,90 o más, que haya gente al fondo no lo cambia. Si las dos ven a una persona, no manda lo que tiene detrás, salvo un coche, un animal u otra cosa que vea clara las dos veces. Y si contestó con seguridad y al describir la foto deja de tenerla, vale lo primero.
    - **La ligera** solo decide entre los tres temas más probables, y solo si la primera estaba por debajo de 0,68. Por debajo de 0,35 elige sin pistas.
 4. Toda foto acaba en una carpeta. Si ninguna sabe qué es, va a **Otros objetos**.
+5. Las fotos en las que no se distingue nada, como las del bolsillo, van a **Hechas sin querer**. Solo lo decide la segunda IA, la precisa, porque a la primera una foto a oscuras le parece el cielo de noche. Ninguna se borra.
 
 En los detalles de cada foto pone por qué está en su carpeta. La segunda IA se elige o se apaga en Opciones.
 
@@ -69,7 +70,7 @@ Juntando los dos exámenes son **421 de 449 según la etiqueta, el 93,8 %**, y 4
 
 - **Las dos IA.** La segunda es la precisa, Gemma 4. Según la etiqueta, en este examen fallan 50 y la primera sola falla 43. Se miraron las 50 y 30 estaban en una carpeta que también valía, de ahí el 99,1 %. Las 43 de la primera no se miraron, así que ese 99,1 % solo se puede comparar consigo mismo. A 241 fotos que la primera tenía poco claras no se les pudo preguntar y cuentan con la respuesta de la primera. Este examen se hizo antes de los últimos ajustes. Donde la segunda ayuda de verdad es en las fotos difíciles. En 125 fotos públicas de otra tanda, elegidas por ser las más dudosas, la primera sola falla 34 y las dos juntas 12.
 - Las **fotos estropeadas** son 1.774 del examen giradas, recortadas, borrosas, oscuras, muy comprimidas, con filtros o de poca resolución.
-- La 1.0 tenía 14 temas y la 2.0 tiene 40 en 12 carpetas. Contando solo los temas que ya existían, la 1.0 acertaba el 42,4 %.
+- La 1.0 tenía 14 temas y la 2.0 tiene 41 en 13 carpetas. Contando solo los temas que ya existían, la 1.0 acertaba el 42,4 %.
 - **Asistente.** En la última lista, de 55 peticiones que nunca había visto, en español y en inglés, con faltas y frases ambiguas, entendió 52 a la primera, el 94,5 %. Las otras tres se corrigieron después. Con la IA grande en el asistente fueron 51 y tardaba más del doble, así que se queda la ligera. Antes hubo otras seis listas. En la quinta, de 60, entendió 58. En la sexta, de 38 hechas con otras fotos ya en pantalla, entendió 33. Después de corregir las reglas salen 342 de las 349 tal como se esperaba y las otras 7 con una lectura parecida, aunque esa cifra es optimista porque las reglas se ajustaron con ellas.
 
 **Por tema.** Solo con la primera IA, en 2.867 imágenes, que incluyen los temas añadidos después. [Resultado literal](../pruebas/evidencia/examen-2-0.txt).
@@ -182,6 +183,7 @@ SigLIP 2 runs on the processor or a supported card, with the same results. The s
    - **The accurate one** looks at the photo with the list of every folder in front of it. For a video it sees up to four moments at once. If it does not agree with the first one, or both are unsure, it describes the photo in a sentence and chooses again. The surer the first one was, the more it takes to change the photo. Below 0.68 the second one decides. Between 0.68 and 0.90 it needs a confidence of 0.50, and above that, 0.80. If the first one saw a landscape or a street very clearly, at 0.90 or more, people in the background do not change it. If both see a person, what is behind them does not decide, except for a car, an animal or another thing it sees clearly both times. And if it answered with confidence and loses it when describing the photo, the first answer stands.
    - **The light one** only chooses among the three most likely topics, and only if the first one was below 0.68. Below 0.35 it chooses without hints.
 4. Every photo ends up in a folder. If neither can tell what it is, it goes to **Other objects**.
+5. Photos where nothing can be made out, such as the ones taken inside a pocket, go to **Accidental photos**. Only the accurate second AI decides that, because a dark photo looks like the night sky to the first one. None is ever deleted.
 
 The details of each photo say why it is in its folder. The second AI can be chosen or turned off in Preferences.
 
@@ -227,7 +229,7 @@ Both exams together give **421 of 449 going by the label, 93.8%**, and 437 after
 
 - **Both AIs.** The second one is the accurate one, Gemma 4. Going by the label, 50 fail in this exam and the first one alone fails 43. The 50 were looked at and 30 were in a folder that also suited them, hence the 99.1%. The first one's 43 were not looked at, so that 99.1% can only be compared with itself. 241 photos the first one found unclear could not be asked about and count with the first one's answer. This exam was run before the last adjustments. Where the second one really helps is with hard photos. On 125 public photos from another batch, chosen because they were the most unclear, the first one alone misses 34 and both together 12.
 - The **degraded photos** are 1,774 from the exam, rotated, cropped, blurred, darkened, heavily compressed, filtered or in low resolution.
-- Version 1.0 had 14 topics and 2.0 has 40 in 12 folders. Counting only the topics that already existed, 1.0 scored 42.4%.
+- Version 1.0 had 14 topics and 2.0 has 41 in 13 folders. Counting only the topics that already existed, 1.0 scored 42.4%.
 - **Assistant.** In the last list, with 55 requests it had never seen, in Spanish and English, with typos and ambiguous phrases, it understood 52 at the first attempt, 94.5%. The other three were fixed afterwards. With the large AI in the assistant it was 51 and took more than twice as long, so the light one stays. There were six earlier lists. In the fifth one, with 60, it understood 58. In the sixth, 38 requests made while other photos were on screen, it understood 33. After fixing the rules 342 of the 349 come out as expected and the other 7 with a similar reading, although that figure is optimistic because the rules were tuned with them.
 
 **By topic.** First AI only, on 2,867 images, which include the topics added later. [Literal result](../pruebas/evidencia/examen-2-0.txt).

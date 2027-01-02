@@ -6,7 +6,7 @@ belong to the topics a person creates and new built-in ones start at 201.
 """
 import re
 
-VERSION_TEMAS=3
+VERSION_TEMAS=4
 
 # (clave, nombre ES, nombre EN). El orden es el de la pantalla a igualdad de fotos.
 CARPETAS=(
@@ -22,10 +22,12 @@ CARPETAS=(
  ("documentos","Documentos","Documents"),
  ("comida","Comida y bebida","Food and drink"),
  ("objetos","Objetos","Objects"),
+ ("sinquerer","Hechas sin querer","Accidental photos"),
 )
 
 # número: (carpeta, nombre ES, nombre EN, papel)
 # papel: "" normal | "resto" el amplio de su carpeta | "ref" solo a mano | "priv" solo protegido
+#        "nada" donde no se distingue nada. La primera IA no lo propone, lo decide la segunda
 TEMAS={
  12:("animales","Perros","Dogs",""),
  221:("animales","Gatos","Cats",""),
@@ -69,6 +71,7 @@ TEMAS={
  283:("objetos","Cajas y paquetes","Boxes and parcels",""),
  284:("objetos","Minerales y fósiles","Minerals and fossils",""),
  281:("objetos","Otros objetos","Other objects","resto"),
+ 291:("sinquerer","Hechas sin querer","Accidental photos","nada"),
  11:("documentos","Documentos sensibles","Sensitive documents","priv"),
 }
 
@@ -154,6 +157,7 @@ PALABRAS={
  281:"objeto objetos ropa zapatos juguete juguetes object objects clothes shoes toy toys",
  284:"mineral minerales fosil fosiles roca rocas piedra piedras meteorito meteoritos cristal cristales cuarzo geoda minerals fossil fossils rock rocks stone stones meteorite meteorites crystal crystals quartz geode",
  282:"herramienta herramientas tornillo tornillos destornillador taladro martillo tool tools screw screws screwdriver drill hammer",
+ 291:"accidental accidentales accidentally",
  283:"caja cajas paquete paquetes embalaje box boxes parcel parcels package packages",
  11:"privado privados sensible sensibles dni pasaporte private sensitive passport confidential",
 }

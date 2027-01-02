@@ -38,7 +38,7 @@ En ningún caso se borra, se sobrescribe ni se modifica una foto. Las copias exa
 
 | Sección | Qué hay |
 |---|---|
-| **Carpetas** | Tus fotos por temas. Animales, Personas, Paisajes, Espacio, Ciudad, Vehículos, Tecnología, Videojuegos, Pantalla, Documentos, Comida y Objetos |
+| **Carpetas** | Tus fotos por temas. Animales, Personas, Paisajes, Espacio, Ciudad, Vehículos, Tecnología, Videojuegos, Pantalla, Documentos, Comida, Objetos y **Hechas sin querer**, para las del bolsillo, un dedo delante y otras en las que no se distingue nada. No se borra ninguna |
 | **Personas** | Una cara por persona. Ábrela para ver todas sus fotos y ponerle nombre |
 | **Repetidas** | Solo copias exactas, comprobadas por SHA-256 y byte a byte. Al ordenar, una va a su tema y las demás a **Repetidas apartadas** |
 
@@ -159,7 +159,7 @@ No photo is ever deleted, overwritten or modified. Extra exact copies go to **Du
 
 | Section | What it holds |
 |---|---|
-| **Folders** | Your photos by topic |
+| **Folders** | Your photos by topic. **Accidental photos** holds the ones taken in a pocket, with a finger in front or where nothing can be made out. None is deleted |
 | **People** | One face per person. Open it to see all their photos and give it a name |
 | **Duplicates** | Exact copies only, checked by SHA-256 and byte by byte. When organizing, one goes to its topic and the rest to **Duplicates set aside** |
 

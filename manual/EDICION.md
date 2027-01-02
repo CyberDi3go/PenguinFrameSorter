@@ -58,6 +58,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Un solo permiso.** Al crear copias, los documentos y lo sensible se preguntan una sola vez, en el resumen y sin marcar. Si no lo marcas, puedes seguir sin ellos.
 - **Progreso total.** La barra, el porcentaje y el tiempo son del trabajo entero, no de cada paso. Hay menos texto debajo, y ya no salen las cifras técnicas ni la ventana del recuento parcial. Los detalles son una lista con un dato por línea.
 - **Nada queda pendiente.** Al acabar el análisis entras en tus carpetas. La segunda IA coloca por detrás todo lo que la primera no tenía claro, y arriba hay un círculo con su avance. Al pulsarlo se ven el porcentaje, el tiempo y los botones de pausar y parar. Con la tarjeta gráfica y la IA precisa comprueba después todas las demás, de menos a más seguras. Crear copias u ordenar la detiene, y se retoma al volver a abrir la carpeta.
+- **Hechas sin querer.** Carpeta nueva para las fotos en las que no se distingue nada, como las del bolsillo o con un dedo delante. La decide la segunda IA y ninguna se borra.
 - **Segunda IA más precisa.** Gemma 4 12B de Google, si la tarjeta tiene unos 9 GB libres. Con menos memoria se usa la ligera, Qwen3-VL 4B. Ve cada foto con más detalle que antes y con todas las carpetas delante. También comprueba los vídeos, con varios de sus momentos a la vez. Si duda, describe la foto en una frase y vuelve a elegir. Se elige en **Opciones → Segunda IA**.
 - **Fotos pequeñas y vídeos.** Una foto pequeña le llega a la segunda IA con unas cuatro veces más detalle, así que ya no se inventa lo que no distingue. En un vídeo no cuentan los títulos ni los créditos. Al buscar se miran hasta cuatro momentos de cada vídeo y no uno solo.
 - **Qué manda en cada foto.** Un paisaje claro con gente al fondo sigue en su paisaje. Si las dos IA ven a una persona, no cuenta la sala o el mural que tiene detrás, pero sí un coche o un animal que se ve claro. Un archivo que mide lo que una pantalla sigue en Capturas aunque enseñe un calendario o un reloj.
@@ -89,6 +90,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Contenido del paquete.** `despliegue` espera también los dos motores de la tarjeta gráfica y el asistente.
 - **Memoria.** `busqueda_ram` usa los tamaños del modelo nuevo.
 - **Asistente.** `encargos` exige las dos fotos y el vídeo del loro, porque una búsqueda en español encuentra ya lo mismo que en inglés.
+- **Temas.** `clasificador` ya no exige que la primera IA proponga los 41. El de las fotos en las que no se distingue nada solo lo pone la segunda.
 - **Secciones.** `interfaz` espera también Personas. Un grupo de caras sin nombre ya no recibe uno inventado, y `agrupaciones` lo comprueba así.
 - **Repaso.** `interfaz` y `repaso` usan la biblioteca mientras la segunda IA trabaja, y comprueban que una corrección a mano se conserva. Antes esperaban a que terminara.
 
@@ -159,6 +161,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **A single permission.** When creating copies, documents and sensitive content are asked about only once, in the summary and unticked. If you leave it unticked, you can continue without them.
 - **Overall progress.** The bar, percentage and time are for the whole job, not for each step. There is less text below, and the technical figures and the partial count window are gone. Details are a list with one item per line.
 - **Nothing left to do.** When the analysis ends you go into your folders. The second AI files in the background everything the first one was unsure about, and a circle at the top shows its progress. Press it for the percentage, the time and the pause and stop buttons. With the graphics card and the accurate AI it then checks all the others, from least to most certain. Creating copies or organizing stops it, and it goes on when you open the folder again.
+- **Accidental photos.** A new folder for photos where nothing can be made out, such as the ones taken in a pocket or with a finger in front. The second AI decides and none is deleted.
 - **More precise second AI.** Google's Gemma 4 12B, if the card has about 9 GB free. With less memory the light one is used, Qwen3-VL 4B. It sees each photo in more detail than before, with every folder in front of it. It also checks videos, with several of their moments at once. If unsure, it describes the photo in a sentence and chooses again. Choose it in **Preferences → Second AI**.
 - **Small photos and videos.** A small photo reaches the second AI with about four times more detail, so it no longer makes up what it cannot see. Titles and credits do not count in a video. When searching it looks at up to four moments of each video instead of one.
 - **What decides in each photo.** A clear landscape with people in the background stays a landscape. If both AIs see a person, the room or mural behind them does not count, but a car or an animal clearly seen does. A file that measures what a screen does stays in Screenshots even if it shows a calendar or a watch.
@@ -190,6 +193,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Package contents.** `despliegue` also expects both graphics card engines and the assistant.
 - **Memory.** `busqueda_ram` uses the sizes of the new model.
 - **Assistant.** `encargos` requires both parrot photos and the video, because a search in Spanish now finds the same as in English.
+- **Topics.** `clasificador` no longer requires the first AI to propose all 41. Only the second one sets the topic for photos where nothing can be made out.
 - **Sections.** `interfaz` also expects People. A group of faces without a name no longer gets a made-up one, and `agrupaciones` checks that.
 - **Check.** `interfaz` and `repaso` use the library while the second AI works, and verify that a manual correction is kept. They used to wait for it to finish.
 

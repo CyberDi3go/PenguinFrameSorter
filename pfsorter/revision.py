@@ -97,7 +97,8 @@ class Revision:
             v=vector(res["vector"])
             minimo=EJEMPLO[self.opciones.get("modelo","preciso")]
             for (k,valor),ej in self.referencias.items():
-                if valor!="1" or k==11 or k in TEMAS and TEMAS[k][3]=="ref":
+                # Dos fotos en las que no se ve nada no enseñan nada sobre otra. Una del cielo de noche se les parece.
+                if valor!="1" or k==11 or k in TEMAS and TEMAS[k][3] in ("ref","nada"):
                     continue
                 cerca=float(np.max(ej@v))
                 otros=self.referencias.get((k,"-1"))

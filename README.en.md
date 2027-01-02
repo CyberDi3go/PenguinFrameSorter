@@ -6,7 +6,7 @@
 
 <p align="center"><img src="assets/carpetas.en.webp" width="900" alt="Main screen with photos sorted into topic folders"></p>
 
-Choose a folder and press **Start**. An artificial intelligence built into the app looks at every photo and video and sorts them by topic. Animals, landscapes, space, vehicles, technology, video games, documents, food and more. That is **40 topics in 12 folders**.
+Choose a folder and press **Start**. An artificial intelligence built into the app looks at every photo and video and sorts them by topic. Animals, landscapes, space, vehicles, technology, video games, documents, food and more. That is **41 topics in 13 folders**.
 
 ## What it does for you
 
