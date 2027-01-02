@@ -23,7 +23,7 @@ Flathub solo se usa para descargar la plataforma compartida de Freedesktop. Si t
 1. Abre la aplicación y elige la carpeta donde están tus fotos y vídeos. Al analizarla solo se lee.
 2. Marca **Tengo otra copia de estas fotos** y pulsa **Continuar**. Ten siempre una copia de seguridad aparte.
 3. Si hay carpetas que no quieres tocar, márcalas. No se abrirán.
-4. Pulsa **Empezar**. Al acabar entras en tus carpetas. Mientras las usas, una segunda IA repasa las dudosas. El círculo de arriba muestra cuánto lleva. Púlsalo para pausarla o pararla.
+4. Pulsa **Empezar**. Al acabar entras en tus carpetas. Mientras las usas, una segunda IA coloca lo que la primera no tenía claro. El círculo de arriba muestra cuánto lleva. Púlsalo para pausarla o pararla.
 5. Cada foto está en la carpeta de su tema. Haz clic para entrar y doble clic para verla en grande. Hasta aquí no se ha tocado ningún archivo.
 6. Pulsa **Ordenar** y elige una de las dos formas.
 
@@ -41,7 +41,7 @@ En ningún caso se borra, se sobrescribe ni se modifica una foto. Las copias exa
 | **Carpetas** | Tus fotos por temas. Animales, Personas, Paisajes, Espacio, Ciudad, Vehículos, Tecnología, Videojuegos, Pantalla, Documentos, Comida y Objetos |
 | **Personas** | Una cara por persona. Ábrela para ver todas sus fotos y ponerle nombre |
 | **Repetidas** | Solo copias exactas, comprobadas por SHA-256 y byte a byte. Al ordenar, una va a su tema y las demás a **Repetidas apartadas** |
-| **Por revisar** | Lo poco que la IA no tiene claro, carpeta por carpeta, y los archivos que no se pudieron abrir |
+| **Por revisar** | Los archivos que no se pudieron abrir. Mientras la segunda IA trabaja, también lo que le falta por colocar |
 
 **Corregir.** Elige una o varias fotos y pulsa **Cambiar de carpeta**. Las carpetas más probables salen primero, y al escribir un nombre nuevo se crea. `Ctrl+Z` deshace el último cambio. Los archivos no se mueven hasta que pulsas **Ordenar**.
 
@@ -143,7 +143,7 @@ Flathub is only used to fetch the shared Freedesktop platform. Version 1.0 updat
 1. Open the app and choose the folder that holds your photos and videos. Analyzing it only reads.
 2. Check **I have another copy of these photos** and press **Continue**. Always keep a separate backup.
 3. Check any folders you do not want touched. They will not be opened.
-4. Press **Start**. When it ends you go into your folders. While you use them, a second AI checks the unsure ones. The circle at the top shows its progress. Press it to pause or stop it.
+4. Press **Start**. When it ends you go into your folders. While you use them, a second AI files what the first one was unsure about. The circle at the top shows its progress. Press it to pause or stop it.
 5. Each photo is in the folder of its topic. Click to enter, double click to view. No file has been touched so far.
 6. Press **Organize** and choose one of the two ways.
 
@@ -161,7 +161,7 @@ No photo is ever deleted, overwritten or modified. Extra exact copies go to **Du
 | **Folders** | Your photos by topic |
 | **People** | One face per person. Open it to see all their photos and give it a name |
 | **Duplicates** | Exact copies only, checked by SHA-256 and byte by byte. When organizing, one goes to its topic and the rest to **Duplicates set aside** |
-| **To review** | The few photos the AI is unsure about, folder by folder, and files that could not be opened |
+| **To review** | Files that could not be opened. While the second AI works, also what it still has to file |
 
 **Correct.** Select one or more photos and press **Change folder**. The most likely folders come first, and typing a new name creates it. `Ctrl+Z` undoes the last change. Files do not move until you press **Organize**.
 
@@ -215,7 +215,7 @@ The main menu (`F10`) offers light, dark and OLED black themes, language and siz
 - **Browsing photos** (Preferences). By scrolling, all in a row, or by pages with buttons.
 - **Hide sensitive content** (Preferences). Covers documents and delicate images until you click them.
 - **Check with the second AI** (Preferences). At the end, a second AI files the unsure photos and those left without a topic. With the graphics card it also checks the ones filed with medium confidence, and only changes one when it is almost certain. You do not have to do anything. It works while you use the app. If you create copies or organize, it stops, and it goes on when you open the folder again.
-- **Second AI** (Preferences). **Automatic** uses the most precise one that fits your card. **Precise** always uses the large one, on the processor too, where it takes very long. **Light** is for cards with less memory and is a little less accurate.
+- **Second AI** (Preferences). **Automatic** uses the most precise one that fits your card. **Accurate** always uses the large one, on the processor too, where it takes very long. **Light** is for cards with less memory and is a little less accurate.
 - **Compute with** (Preferences). Choose **Graphics card** or **Processor**. The card is the default. For AMD, Intel, and NVIDIA with the free driver, and checked on every analysis. A running analysis ends with what it started. The bottom left corner shows **GPU** or **CPU**. While it works, that is what really does the computing. Press it to change it.
 
 ### Troubleshooting

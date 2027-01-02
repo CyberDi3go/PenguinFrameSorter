@@ -9,18 +9,23 @@ Todo se ejecuta en tu equipo. Los modelos van dentro del paquete, se comprueban 
 | Uso | Modelo | Autor | Licencia |
 |---|---|---|---|
 | Reconocer fotos y vídeos, y buscar con palabras | SigLIP 2 So400m/14 384 | Google | Apache-2.0 |
-| Asistente y segunda mirada a las dudosas | Qwen3-VL 4B Instruct | Alibaba Cloud | Apache-2.0 |
+| Segunda IA, la precisa | Gemma 4 12B IT, QAT Q4_0 | Google | Apache-2.0 |
+| Segunda IA ligera y asistente | Qwen3-VL 4B Instruct | Alibaba Cloud | Apache-2.0 |
 | Leer texto | Tesseract `tessdata_fast` en español e inglés | Tesseract OCR | Apache-2.0 |
 | Agrupar personas, opcional | YuNet y SFace | OpenCV Zoo | MIT y Apache-2.0 |
 
-SigLIP 2 funciona en el procesador o en una tarjeta compatible, con los mismos resultados. La segunda mirada usa también la tarjeta si tiene unos 6 GB de memoria propia. El asistente y lo demás, en el procesador. Los pesos oficiales se descargan una sola vez al construir el paquete, de una revisión fija. [util/pesos.py](../util/pesos.py) convierte los de Google a ONNX sin importar PyTorch ni ejecutar nada del archivo original. Los de Qwen se usan tal como los publica su autor.
+SigLIP 2 funciona en el procesador o en una tarjeta compatible, con los mismos resultados. La segunda IA usa también la tarjeta. La precisa pide unos 9 GB libres y la ligera unos 5. El asistente y lo demás, en el procesador. Los pesos oficiales se descargan una sola vez al construir el paquete, de una revisión fija. [util/pesos.py](../util/pesos.py) convierte los de Google a ONNX sin importar PyTorch ni ejecutar nada del archivo original. Los de Qwen y Gemma no se convierten. El archivo grande de Gemma solo se reparte en cuatro partes con [util/partir.py](../util/partir.py), sin cambiar un peso.
 
 ### Cómo decide
 
 1. SigLIP 2 convierte cada foto en una lista de números que describe lo que se ve. En los vídeos lo hace con varios momentos.
-2. Una **capa de temas** propia compara esa lista con 198 descripciones y da un tema y una seguridad.
-3. Si la seguridad es alta, la foto va a su carpeta. Si es media, es dudosa. Si es baja, queda sin tema.
-4. Al terminar, Qwen3-VL mira las fotos dudosas sin saber qué propuso la primera IA. **Solo se colocan si las dos eligen el mismo tema.** El resto te espera en **Por revisar**. Se puede apagar en Opciones.
+2. Una **capa de temas** propia compara esa lista con 205 descripciones y da un tema y una seguridad.
+3. Con una seguridad de 0,68 o más, la foto va a su carpeta. Por debajo queda en duda o sin tema.
+4. Al terminar, la segunda IA coloca todo lo que quedó suelto.
+   - **En duda.** Elige entre los tres temas más probables.
+   - **Sin tema.** Mira la foto sin pistas. Si tampoco sabe qué es, va a **Otros objetos**.
+   - **Seguridad media (0,68 a 0,92).** Con la IA precisa, también se comprueban. Solo se cambian de carpeta si responde con una seguridad de 0,99 o más.
+5. Al acabar no queda nada pendiente. En los detalles de cada foto pone por qué está en su carpeta. La segunda IA se elige o se apaga en Opciones.
 
 Cuando corriges una foto, esa decisión manda siempre sobre la de la IA.
 
@@ -104,6 +109,9 @@ La capa de temas se ajustó con imágenes públicas de licencia abierta. No se u
 | DocLayNet 1.2 | CDLA-Permissive-1.0 | Ajuste |
 | jsdnrs/ICDAR2019-SROIE | CC BY 4.0 | Ajuste |
 | pielet/cat-memes y memes sintéticos propios | MIT | Ajuste |
+| Smithsonian Open Access, minerales, meteoritos y fósiles | CC0 | Ajuste y examen |
+| cmudrc/3d-printed-or-not | CC BY 4.0 | Ajuste y examen |
+| Cielos casi negros con un punto de luz, sintéticos propios | GPL-3.0 | Ajuste y examen |
 | NoTeS-Bank ICDAR 2025 | Apache-2.0 | Examen |
 | SassyRong/meme-imgflip | CC0 | Examen |
 | Voxel51/consolidated_receipt | CC BY 4.0 | Examen |
@@ -127,18 +135,23 @@ Everything runs on your computer. Models ship inside the package, are verified b
 | Purpose | Model | Author | License |
 |---|---|---|---|
 | Recognizing photos and videos, and searching by words | SigLIP 2 So400m/14 384 | Google | Apache-2.0 |
-| Assistant and second look at doubtful photos | Qwen3-VL 4B Instruct | Alibaba Cloud | Apache-2.0 |
+| Second AI, the accurate one | Gemma 4 12B IT, QAT Q4_0 | Google | Apache-2.0 |
+| Light second AI and assistant | Qwen3-VL 4B Instruct | Alibaba Cloud | Apache-2.0 |
 | Reading text | Tesseract `tessdata_fast`, Spanish and English | Tesseract OCR | Apache-2.0 |
 | People grouping, optional | YuNet and SFace | OpenCV Zoo | MIT and Apache-2.0 |
 
-SigLIP 2 runs on the processor or a supported card, with the same results. The second look also uses the card if it has about 6 GB of its own memory. The assistant and everything else run on the processor. Official weights are fetched once, at build time, from a pinned revision. [util/pesos.py](../util/pesos.py) converts Google's to ONNX without importing PyTorch or executing anything from the original file. Qwen's are used exactly as published by their author.
+SigLIP 2 runs on the processor or a supported card, with the same results. The second AI also uses the card. The accurate one needs about 9 GB free and the light one about 5. The assistant and everything else run on the processor. Official weights are fetched once, at build time, from a pinned revision. [util/pesos.py](../util/pesos.py) converts Google's to ONNX without importing PyTorch or executing anything from the original file. Qwen's and Gemma's are not converted. Gemma's large file is only split into four parts with [util/partir.py](../util/partir.py), without changing a weight.
 
 ### How it decides
 
 1. SigLIP 2 turns each photo into a list of numbers describing what is visible. Videos use several moments.
-2. Our own **topic layer** compares that list with 198 descriptions and returns a topic and a confidence.
-3. High confidence files the photo in its folder. Medium confidence makes it doubtful. Low confidence leaves it without a topic.
-4. At the end, Qwen3-VL looks at the doubtful photos without knowing what the first AI suggested. **They are filed only if both choose the same topic.** The rest wait for you under **To review**. It can be turned off in Preferences.
+2. Our own **topic layer** compares that list with 205 descriptions and returns a topic and a confidence.
+3. With a confidence of 0.68 or more, the photo goes to its folder. Below that it stays doubtful or without a topic.
+4. At the end, the second AI files everything left loose.
+   - **Doubtful.** It picks among the three most likely topics.
+   - **No topic.** It looks at the photo without hints. If it cannot tell either, the photo goes to **Other objects**.
+   - **Medium confidence (0.68 to 0.92).** The accurate AI also checks these. They only change folder if it answers with a confidence of 0.99 or more.
+5. Nothing is left pending at the end. The details of each photo say why it is in its folder. The second AI can be chosen or turned off in Preferences.
 
 Your corrections always take precedence over the AI.
 

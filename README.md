@@ -12,7 +12,7 @@ Eliges una carpeta y pulsas **Empezar**. Una inteligencia artificial que va dent
 
 | | |
 |---|---|
-| **Ordena sola** | Pone cada foto en la carpeta de su tema. Si duda, te lo dice y la deja en **Por revisar** |
+| **Ordena sola** | Pone cada foto en la carpeta de su tema. Si la primera IA duda, decide una segunda. No te deja nada pendiente |
 | **Te entiende** | Un asistente busca, mueve y corrige con lo que le escribes, en español o en inglés |
 | **Encuentra** | Por lo que se ve, por el texto de un documento o a partir de otra foto |
 | **Separa las repetidas** | Solo copias idénticas, comparadas byte a byte. No borra ninguna |
@@ -99,11 +99,11 @@ flatpak install --user ./PenguinFrameSorter-2.0-x86_64.flatpak
 <details>
 <summary><strong>¿Necesito una tarjeta gráfica?</strong></summary>
 
-No. Funciona con cualquier procesador Intel o AMD de 64 bits. Si tu tarjeta sirve, la usa para ir más deprisa, y puedes apagarla en **Opciones**.
+No. Funciona con cualquier procesador Intel o AMD de 64 bits. Si tu tarjeta sirve, va más deprisa y acierta más, porque puede usar la segunda IA grande. Puedes apagarla en **Opciones**.
 
 | Tarjeta | Qué hace |
 |---|---|
-| AMD | La usa a partir de 2 GB de memoria propia, y también para la segunda IA a partir de unos 6 GB |
+| AMD | La usa a partir de 2 GB de memoria propia, para la segunda IA ligera a partir de unos 6 GB y para la precisa con unos 9 GB libres |
 | Intel | La usa si va más rápido que tu procesador |
 | NVIDIA con el controlador libre (nouveau) | La usa |
 | NVIDIA con el controlador oficial | Trabaja el procesador. Ese controlador es cerrado y no se puede aislar igual |
@@ -120,7 +120,7 @@ JPEG, PNG, WebP, HEIC, AVIF, JPEG XL, GIF, TIFF, RAW de muchas cámaras, MP4, MO
 <details>
 <summary><strong>¿Qué IA usa?</strong></summary>
 
-SigLIP 2 de Google reconoce las fotos. Qwen3-VL 4B de Alibaba Cloud entiende lo que pides y da una segunda opinión sobre las dudosas. Las dos son abiertas, van incluidas y trabajan en tu equipo. [Más sobre los modelos](manual/MODELOS.md).
+SigLIP 2 de Google reconoce las fotos. Gemma 4 12B, también de Google, coloca las que la primera no tenía claras. Qwen3-VL 4B de Alibaba Cloud entiende lo que pides, y hace de segunda IA si tu equipo tiene menos memoria. Las tres son abiertas, van incluidas y trabajan en tu equipo. [Más sobre los modelos](manual/MODELOS.md).
 </details>
 
 <details>

@@ -1529,7 +1529,7 @@ class Cliente:
         contar("ORDEN_DESHECHO")
 
     def repaso(self):
-        """Solo cambia lo dudoso, y solo al tema que ya se sospechaba."""
+        """Coloca todo lo dudoso sin tocar lo demás, y lo corregido a mano se queda."""
         self.abrir()
         self.iniciar()
         self.esperar()
@@ -1552,11 +1552,12 @@ class Cliente:
         e=self.esperar(tope=1500)
         despues=fichas()
         assert despues[mia][8][1]==1 and [k for k,(_,a) in despues[mia].items() if a==1]==[8]
-        despues[mia]=antes[mia]
         assert e["operacion"]=="repaso" and e["listo"] and e["progreso"]["hechos"]==len(dudas)
         assert self.p("rejilla")["repasables"]==0
         resueltas=[]
         for r,e in antes.items():
+            if r==mia:
+                continue
             if r not in dudas:
                 assert despues[r]==e,r
                 continue

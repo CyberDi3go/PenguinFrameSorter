@@ -162,7 +162,7 @@ mosaico.close()
 # La ventana y el acceso del menú se llaman igual, o el escritorio no los une.
 ID="local.pfsorter.PenguinFrameSorter"
 arbol=ast.parse((BASE/"pfsorter/interfaz.py").read_text("utf-8"))
-nombre=[n.value.value for n in arbol.body if isinstance(n,ast.Assign) and n.targets[0].id=="APLICACION" and isinstance(n.value,ast.Constant)]
+nombre=[n.value.value for n in arbol.body if isinstance(n,ast.Assign) and getattr(n.targets[0],"id","")=="APLICACION" and isinstance(n.value,ast.Constant)]
 assert nombre==[ID]
 arranque=[ast.unparse(n.args[0]) for n in ast.walk(arbol) if isinstance(n,ast.Call) and ast.unparse(n.func)=="QApplication"]
 assert arranque==["[APLICACION]"],arranque

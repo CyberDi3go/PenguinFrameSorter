@@ -12,7 +12,7 @@ Choose a folder and press **Start**. An artificial intelligence built into the a
 
 | | |
 |---|---|
-| **Sorts on its own** | Puts each photo in the folder of its topic. When unsure, it says so and leaves it in **To review** |
+| **Sorts on its own** | Puts each photo in the folder of its topic. When the first AI is unsure, a second one decides. Nothing is left for you to do |
 | **Understands you** | An assistant searches, moves and corrects from what you type, in English or Spanish |
 | **Finds things** | By what is in the picture, by the text in a document or from another photo |
 | **Sets duplicates apart** | Identical copies only, compared byte by byte. It deletes none |
@@ -99,11 +99,11 @@ Open it from the application menu. The source code ZIP offered by GitHub does no
 <details>
 <summary><strong>Do I need a graphics card?</strong></summary>
 
-No. It works on any 64-bit Intel or AMD processor. If your card is supported it uses it to go faster, and you can turn it off in **Preferences**.
+No. It works on any 64-bit Intel or AMD processor. If your card is supported, it is faster and more accurate, because it can use the large second AI. You can turn it off in **Preferences**.
 
 | Card | What happens |
 |---|---|
-| AMD | Used from 2 GB of its own memory, and also for the second AI from about 6 GB |
+| AMD | Used from 2 GB of its own memory, for the light second AI from about 6 GB and for the accurate one with about 9 GB free |
 | Intel | Used if it is faster than your processor |
 | NVIDIA with the free driver (nouveau) | Used |
 | NVIDIA with the official driver | The processor does the work. That driver is closed and cannot be isolated the same way |
@@ -120,7 +120,7 @@ JPEG, PNG, WebP, HEIC, AVIF, JPEG XL, GIF, TIFF, RAW from many cameras, MP4, MOV
 <details>
 <summary><strong>Which AI does it use?</strong></summary>
 
-Google's SigLIP 2 recognizes the photos. Alibaba Cloud's Qwen3-VL 4B understands your requests and gives a second opinion on the unsure ones. Both are open, included and run on your computer. [More about the models](manual/MODELOS.md#english).
+Google's SigLIP 2 recognizes the photos. Gemma 4 12B, also from Google, files the ones the first was unsure about. Alibaba Cloud's Qwen3-VL 4B understands your requests, and acts as the second AI if your computer has less memory. All three are open, included and run on your computer. [More about the models](manual/MODELOS.md#english).
 </details>
 
 <details>

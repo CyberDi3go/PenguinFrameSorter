@@ -646,8 +646,9 @@ def muestra(w):
     captura(w,"biblioteca")
     contar(["carpetas",len(filas)])
     contar(["cuentas",[c["n"] for c in g.datos["carpetas"]],[h["n"] for h in g.datos["propias"]],g.datos["total"],g.datos["revisar"]])
-    # Toda foto está en una carpeta, entre las dudosas o sin tema, y una sola vez.
+    # Toda foto está en una carpeta y una sola vez. El repaso no deja ninguna suelta.
     d=g.datos
+    assert not d["revisar"]["dudosas"] and not d["revisar"]["sin_tema"],d["revisar"]
     assert d["total"]==sum(c["n"] for c in d["carpetas"])+sum(h["n"] for h in d["propias"])+d["revisar"]["dudosas"]+d["revisar"]["sin_tema"]+d["revisar"]["fallidas"]
     grande=max(filas[1:],key=lambda f:len(f["destino"][4]))
     g.entrar(grande)
