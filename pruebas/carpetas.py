@@ -431,6 +431,11 @@ def segunda_mirada(m):
     FIRME,asistente.FIRME=asistente.FIRME,.97
     assert [s("fuerte","entre","x","y",14,segura=x)[1] for x in (True,False)]==[1,2] and s("fuerte","entre","x","y",221,segura=True)[1]==2
     asistente.FIRME=FIRME
+    # Si las dos ven a una persona, el mural que tiene detrás no manda. Un retrato pintado sí es un dibujo.
+    for dice,cree,queda in (("Un hombre frente a un mural",1,"Caras y retratos"),("Dos personas en una sala",211,"Grupos y fiestas"),("Un hombre frente a un mural",234,"Dibujos"),
+                            ("Un mural de un hombre",1,"Dibujos"),("Un retrato pintado de una mujer",1,"Dibujos")):
+        r=asistente.mirar("fuerte","elegir","","",cree,False,False,lambda *q:("Dibujos",.99) if q[1]==asistente.DIRECTA else (dice+".\nDibujos",.99))
+        assert r==(queda,.99),(dice,cree,r)
     # De un vídeo se avisa de que son varios momentos, en las dos preguntas y con los dos modelos.
     assert s("fuerte","entre","x","y",221,varios=True)[1]==2 and all(q[1].startswith(asistente.VARIOS) for q in hechas)
     assert s("ligera","entre","x","y",14,varios=True)[1]==1 and hechas==[("entre",asistente.VARIOS+"x","y")]

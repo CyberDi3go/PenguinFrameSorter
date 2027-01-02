@@ -266,6 +266,8 @@ LUGARES=tuple(k for k,t in TEMAS.items() if t[0] in ("paisajes","ciudad"))
 # Con esta seguridad y el mismo tema que la primera IA no hace falta mirar más despacio.
 FIRME=.9
 _TEMA_DE={n:k for k,(n,_) in _LITERAL.items()}
+# Una descripción que empieza por quien sale: «Un hombre frente a un mural», «Dos personas en una oficina».
+_ALGUIEN=re.compile(r"^(?:(?:Una?|Unos|Unas|Dos|Tres|Cuatro|Vari[oa]s|El|La|Los|Las)\s+)?(?:hombres?|mujer(?:es)?|personas?|niñ[oa]s?|chic[oa]s?|j[oó]ven(?:es)?|beb[eé]s?|gente|pareja|grupo de (?:personas|gente|hombres|mujeres|niñ[oa]s|amigos|j[oó]venes))\b",re.I)
 
 def _renglones(temas,aclaran=_ACLARAN):
     return "\n".join("- "+TEMAS[k][1]+(": "+aclaran[k] if k in aclaran else "") for k in temas)
@@ -303,7 +305,11 @@ def mirar(modelo,base,texto,forma,cree,varios,segura,preguntar):
     if _TEMA_DE.get(r)!=cree or seguro<FIRME and not segura:
         larga='root ::= [^\\n]{4,150} "\\n" tema\ntema'+corta[4:]
         r,seguro=preguntar("elegir",aviso+DESPACIO,larga)
+        alguien=bool(_ALGUIEN.match(r))
         r=r.rsplit("\n",1)[-1].strip()
+        if cree in GENTE and alguien and r in _TEMA_DE and _TEMA_DE[r] not in GENTE:
+            # Las dos dicen que sale una persona. El mural o la sala que tiene detrás no mandan.
+            return TEMAS[cree][1],seguro
     return TEMAS[_TEMA_DE[r]][1] if r in _TEMA_DE else "Ninguna",seguro
 
 def busca(frase):
