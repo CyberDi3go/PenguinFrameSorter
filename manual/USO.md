@@ -61,7 +61,7 @@ Pulsa **Asistente** o `Ctrl+K` para mostrarlo u ocultarlo. Escríbele como habla
 | Para | Ejemplos |
 |---|---|
 | Buscar | «fotos de astrofotografía con baja calidad», «vídeos donde salga un perro», «documentos que hablen de la garantía» |
-| Por fecha | «selfies de 2022», «la playa del verano pasado», «las 10 fotos más recientes de mi perro» |
+| Por fecha | «selfies de 2022», «la playa del verano pasado», «las 10 fotos más recientes de mi perro», «la foto más antigua de la casa» |
 | Sin algo | «playas sin gente», «perros pero que no salga nadie» |
 | Mover | «pasa las fotos de ordenadores a Trabajo», «crea una carpeta Setup con estas» |
 | Con fotos elegidas | Elige una o varias y pide «de estas aparta las borrosas», «pásalas a Viajes», «¿qué pone aquí?» |
@@ -181,7 +181,7 @@ Press **Assistant** or `Ctrl+K` to show or hide it. Write to it as you would tal
 | To | Examples |
 |---|---|
 | Search | "low quality astrophotography photos", "videos with a dog", "documents about the warranty" |
-| By date | "selfies from 2022", "the beach last summer", "the 10 most recent photos of my dog" |
+| By date | "selfies from 2022", "the beach last summer", "the 10 most recent photos of my dog", "the oldest photo of the house" |
 | Without something | "beaches without people", "dogs but not puppies" |
 | Move | "move the computer photos to Work", "create a Setup folder with these" |
 | With selected photos | Select one or more and ask "of these, set aside the blurry ones", "move them to Travel", "what does it say here?" |
