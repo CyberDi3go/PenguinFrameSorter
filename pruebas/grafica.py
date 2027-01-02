@@ -256,6 +256,21 @@ def abuso():
     print("ABUSO_OK")
 
 
+def repartos():
+    """Lo que contesta el motor grande. Una lista de carpetas y cuánto le toca a cada una, y nada más."""
+    assert G.repartida("0 900000 2 99900\n","Uno\nDos\nTres")==("",{"Uno":.9,"Tres":.0999})
+    dice,parte=G.repartida("Un gato.\n1 1000000","\nUno\nDos")
+    assert (dice,parte)==("Un gato.",{"Dos":1.}) and G.elegida(dice,parte)==("Un gato.\nDos",1.)
+    assert G.elegida(*G.repartida("0 400000 1 600000","Uno\nDos"))==("Dos",.6)
+    for mala in ("","Uno","0","0 1 1","3 1000","-1 1000","0 -5","0 900000 1 900000","0 99999999","0 1.5","Uno 1000","0 1000 x","0 ٣"):
+        try:
+            G.repartida(mala,"Uno\nDos\nTres")
+        except Fallo:
+            continue
+        raise AssertionError(mala)
+    print("REPARTOS_OK")
+
+
 def segundo(modo="bien",desde=0,grande=False):
     """El otro motor, el de la segunda IA. Contesta un nombre de tema según los píxeles."""
     evidentes={(d,"\nSe busca: "+f):r for d,f,r in G.REFERENCIAS}
@@ -318,10 +333,14 @@ def segundo(modo="bien",desde=0,grande=False):
                 elif modo=="largo":
                     b.sendall(G.CABECERA.pack(G.CLAVE,serie,5000,0)+b"x"*5000)
                     continue
-            if "frase corta" in duda:
-                # Describe la foto y elige en la última línea.
-                assert valen.startswith("root ::= [^")
-                nombre="Una cosa cualquiera.\n"+nombre
+            assert valen.startswith("root ::=")==(not grande or "Se busca" in duda)
+            if grande and "Se busca" not in duda:
+                # Reparte la respuesta entre las carpetas. Si se pide, describe antes la foto.
+                nombres=valen.strip("\n").split("\n")
+                assert valen.startswith("\n")==("frase corta" in duda)
+                nombre={"Ninguna":"Objetos"}.get(nombre,nombre)
+                i=nombres.index(nombre) if nombre in nombres else len(nombres)
+                nombre="Una cosa cualquiera.\n"*("frase corta" in duda)+f"{i} {950000 if evidente else 250000} {(i+1)%len(nombres)} 40000"
             d=nombre.encode("utf-8")
             b.sendall(G.CABECERA.pack(G.CLAVE,serie,len(d),950000 if evidente else 250000)+d)
     except (EOFError,OSError,Fallo):
@@ -335,7 +354,7 @@ def tema_de(rgb,duda=""):
         return ("Sí","No")[(sum(rgb[:50])+len(duda))%2]
     return ("Animales","Coches","Ninguna","Documentos")[sum(rgb[:50])%4]
 # El modelo grande lee nombres más literales. Fuera siempre se dice el de la carpeta.
-DE_CARPETA={"Animales":"Otros animales","Documentos":"Papeles"}
+DE_CARPETA={"Animales":"Otros animales","Documentos":"Papeles","Ninguna":"Otros objetos"}
 
 
 def segunda_ia():
@@ -423,4 +442,5 @@ if __name__=="__main__":
     rechazos()
     averias()
     abuso()
+    repartos()
     print("GRAFICA_OK")

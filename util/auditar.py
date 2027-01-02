@@ -135,7 +135,7 @@ def verificar(p):
     exige(all(f.name.startswith("libggml-cpu-") for f in (lib/"motores").iterdir()) and len(list((lib/"motores").iterdir()))==14,
           "Motores del asistente")
     exige(set(re.findall(r"\bcharla_\w+",subprocess.run(["nm","-D","--defined-only",str(lib/"charla.so")],capture_output=True,text=True,check=True).stdout))
-          =={"charla_abrir","charla_base","charla_foto","charla_turno","charla_cerrar"},"Puente del asistente")
+          =={"charla_abrir","charla_base","charla_foto","charla_turno","charla_reparto","charla_cerrar"},"Puente del asistente")
     externas=necesarias-{f.name for f in lib.iterdir() if f.is_file()}
     print("Ejecutables PIE, bibliotecas reubicables y GNU_RELRO. Sin segmentos LOAD de escritura y ejecución simultáneas.")
     exige(externas=={"libc.so.6","libm.so.6","ld-linux-x86-64.so.2"},str(externas))

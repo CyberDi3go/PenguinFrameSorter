@@ -51,6 +51,8 @@ class Charla:
         self.lib.charla_abrir.argtypes=[C.c_char_p]*3+[C.c_int]*2+[C.c_char_p]
         self.lib.charla_base.argtypes=self.lib.charla_foto.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t]
         self.lib.charla_turno.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t,C.c_char_p,C.c_int,C.c_char_p,C.c_size_t,C.POINTER(C.c_double)]
+        self.lib.charla_reparto.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t,C.POINTER(C.c_char_p),C.c_int,C.c_int,
+                                          C.POINTER(C.c_double),C.c_char_p,C.c_size_t]
         modelos=os.environ.get("PFSORTER_MODELOS","/modelos")+"/"
         motores=os.environ.get("PFSORTER_NATIVE","/lib")+"/motores"
         self.h=self.lib.charla_abrir(os.fsencode(motores),*(os.fsencode(modelos+k) for k in (nombres[0],nombres[-1])),hilos,6144,None)
@@ -83,7 +85,16 @@ class Charla:
             # Se lee una vez aunque luego se pregunte más por ella.
             comprobar(self.lib.charla_foto(self.h,*partes([(antes,True),(rgb,w,h)]))>0,"CHARLA")
             self.leida=True
-        r=self.turno([*([(texto,False)] if texto else []),(luego,True)],forma,100,C.byref(self.seguro)).strip()
+        pregunta=[*([(texto,False)] if texto else []),(luego,True)]
+        if not forma.startswith("root ::="):
+            # Una lista de nombres. Cuánto le toca a cada uno, que es lo que contesta la tarjeta.
+            nombres=forma.strip("\n").split("\n")
+            b,parte=C.create_string_buffer(8192),(C.c_double*len(nombres))()
+            n=self.lib.charla_reparto(self.h,*partes(pregunta),(C.c_char_p*len(nombres))(*(x.encode("utf-8") for x in nombres)),
+                                      len(nombres),60*forma.startswith("\n"),parte,b,len(b))
+            comprobar(n>=0,"CHARLA")
+            return grafica.elegida(b.raw[:n].decode("utf-8","replace").strip(),dict(zip(nombres,parte)))
+        r=self.turno(pregunta,forma,100,C.byref(self.seguro)).strip()
         return r,self.seguro.value
 
     def turno(self,lista,forma,maximo,seguro=None):

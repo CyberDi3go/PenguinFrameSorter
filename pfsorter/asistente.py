@@ -279,13 +279,17 @@ def _renglones(temas,aclaran=_ACLARAN):
 def _forma(nombres):
     return "root ::= "+" | ".join('"'+n+'"' for n in nombres)+"\n"
 
+def reparto(nombres,describe=False):
+    """Los nombres entre los que la red reparte su respuesta. Con la primera línea vacía describe antes la foto."""
+    return "\n"*describe+"\n".join(nombres)
+
 def miradas(modelo="ligera"):
     """Lo que se le puede preguntar a la segunda IA sobre una foto, con sus instrucciones
     y la forma de la respuesta: el nombre de un tema o «Ninguna», uno de unos pocos, o sí o no."""
     a,b,_,_=PLANTILLAS[modelo]
     return {k:([(a,True),(texto,False),(b,True)],forma) for k,(texto,forma) in dict(
         elegir=(PRECISO+"\nCarpetas:\n"+"\n".join("- "+": ".join(filter(None,_LITERAL[k])) for k in ELEGIBLES.values()),
-                _forma(_TEMA_DE)) if modelo=="fuerte" else
+                reparto(_TEMA_DE)) if modelo=="fuerte" else
                (REPASO+"\nCarpetas:\n"+_renglones(ELEGIBLES.values()),_forma((*ELEGIBLES,"Ninguna"))),
         entre=(ENTRE,_forma(ELEGIBLES)),
         cotejar=(COTEJO,SI_NO)).items()}
@@ -308,10 +312,9 @@ def mirar(modelo,base,texto,forma,cree,varios,segura,preguntar):
     corta=miradas("fuerte")["elegir"][1]
     r,seguro=preguntar("elegir",aviso+DIRECTA,corta)
     if _TEMA_DE.get(r)!=cree or seguro<FIRME and not segura:
-        larga='root ::= [^\\n]{4,150} "\\n" tema\ntema'+corta[4:]
         directa,claro=_TEMA_DE.get(r,0),seguro>=FIRME
         corto=r,seguro
-        r,seguro=preguntar("elegir",aviso+DESPACIO,larga)
+        r,seguro=preguntar("elegir",aviso+DESPACIO,reparto(_TEMA_DE,True))
         alguien=bool(_ALGUIEN.match(r))
         r=r.rsplit("\n",1)[-1].strip()
         k=_TEMA_DE.get(r,0)

@@ -304,6 +304,20 @@ def _trozos(lista):
     return b"".join(struct.pack("<2I",len(b),int(c))+b for b,c in ((t.encode("utf-8"),c) for t,c in lista))
 
 
+def repartida(texto,forma):
+    """La descripción, si la hay, y lo que le toca a cada nombre. Debajo van su número y sus millonésimas."""
+    dice,_,cuenta=texto.strip().rpartition("\n")
+    nombres=forma.strip("\n").split("\n")
+    n=[int(x) for x in cuenta.split() if x.isascii() and x.isdigit() and len(x)<8]
+    comprobar(n and len(n)==len(cuenta.split()) and not len(n)%2 and max(n[::2])<len(nombres) and sum(n[1::2])<=1000100)
+    return dice,{nombres[i]:x/1e6 for i,x in zip(n[::2],n[1::2])}
+
+def elegida(dice,parte):
+    """El nombre con más parte, debajo de la descripción, y su parte."""
+    r=max(parte,key=parte.get)
+    return (dice+"\n"+r if dice else r),min(1.,parte[r])
+
+
 # Dibujos con una pregunta evidente, para comprobar el modelo grande en cada tarjeta.
 DIBUJO=256
 def _referencias():
@@ -419,7 +433,7 @@ class Segunda:
         w,h,rgb=(0,0,b"") if self.leida else (w,h,rgb)
         r=self.turno(w,h,_trozos([(texto,False),(forma,False)])+rgb)
         self.leida=True
-        return r
+        return r if forma.startswith("root ::=") else elegida(*repartida(r[0],forma))
 
     def comparar(self,suya,propia):
         """Las dudosas son difíciles y alguna puede salir distinta. Más de una de cada cuatro, no."""

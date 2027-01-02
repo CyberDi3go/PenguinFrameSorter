@@ -20,6 +20,7 @@
 #include <cstring>
 #include <memory>
 #include <new>
+#include <utility>
 #include <vector>
 
 #define PUBLICA extern "C" __attribute__((visibility("default")))
@@ -226,4 +227,97 @@ PUBLICA int charla_turno(void *q, const parte *p, size_t n, const char *gramatic
         pos++;
     }
     return -7;
+} catch (...) { return -8; }
+
+/* Los nombres posibles, partidos en las palabras de la red y juntos por su comienzo común.
+ * Así basta con seguir las ramas que la red ve posibles. */
+struct rama { std::vector<std::pair<llama_token, size_t>> hijas; int nombre = -1; };
+
+static bool seguir(charla *c, llama_token t, llama_pos &pos) {
+    int32_t uno = 1;
+    llama_seq_id cero = 0, *sec = &cero;
+    int8_t si = 1;
+    llama_batch b = {1, &t, nullptr, &pos, &uno, &sec, &si};
+    if (llama_decode(c->ctx, b)) return false;
+    pos++;
+    return true;
+}
+
+static void sumar(const std::vector<rama> &r, size_t n, double parte, double *reparto) {
+    if (r[n].nombre >= 0) { reparto[r[n].nombre] += parte; return; }
+    for (auto &h : r[n].hijas) sumar(r, h.second, parte / double(r[n].hijas.size()), reparto);
+}
+
+static bool repartir(charla *c, const std::vector<rama> &r, size_t n, double parte, llama_pos pos, double *reparto) {
+    const float *puntos = llama_get_logits_ith(c->ctx, -1);
+    if (!puntos) return false;
+    std::vector<double> q;
+    double mayor = -1e30, suma = 0;
+    for (auto &h : r[n].hijas) mayor = std::max(mayor, double(puntos[h.first]));
+    for (auto &h : r[n].hijas) { q.push_back(std::exp(puntos[h.first] - mayor)); suma += q.back(); }
+    for (size_t i = 0; i < q.size(); i++) {
+        const double x = parte * q[i] / suma;
+        size_t hija = r[n].hijas[i].second;
+        /* Lo que solo puede acabar en un nombre, o casi no cuenta, no necesita más cálculo. */
+        size_t fin = hija;
+        while (r[fin].hijas.size() == 1) fin = r[fin].hijas[0].second;
+        if (!(x >= .002) || r[fin].nombre >= 0) { sumar(r, fin, x, reparto); continue; }
+        llama_pos sigue = pos;
+        if (!seguir(c, r[n].hijas[i].first, sigue) || !repartir(c, r, hija, x, sigue, reparto) ||
+            !llama_memory_seq_rm(llama_get_memory(c->ctx), 0, pos, -1)) return false;
+    }
+    return true;
+}
+
+/* Cuánto le corresponde a cada nombre de una lista, y suman uno. Con «maximo» describe antes
+ * la foto en una línea, que queda en «salida». Devuelve lo que ocupa esa línea.
+ * The share of each name in a list, adding up to one. With «maximo» it first describes the
+ * photo in one line, left in «salida». Returns the length of that line. */
+PUBLICA int charla_reparto(void *q, const parte *p, size_t n, const char *const *nombres, int cuantos, int maximo,
+                           double *reparto, char *salida, size_t cabe) try {
+    auto c = static_cast<charla *>(q);
+    if (!c || c->base <= 0 || !p || n < 1 || n > 64 || !nombres || cuantos < 2 || cuantos > 64 || maximo < 0 || maximo > 600 || !reparto || !salida) return -1;
+    auto v = llama_model_get_vocab(c->red);
+    std::vector<rama> r(1);
+    for (int i = 0; i < cuantos; i++) {
+        llama_token k[64];
+        const int m = llama_tokenize(v, nombres[i], static_cast<int32_t>(strlen(nombres[i])), k, 64, false, false);
+        if (m < 1) return -4;
+        size_t en = 0;
+        for (int j = 0; j < m; j++) {
+            size_t sigue = 0;
+            for (auto &h : r[en].hijas) if (h.first == k[j]) sigue = h.second;
+            if (!sigue) { sigue = r.size(); r[en].hijas.emplace_back(k[j], sigue); r.emplace_back(); }
+            en = sigue;
+        }
+        if (r[en].nombre >= 0) return -4;
+        r[en].nombre = i;
+    }
+    /* Ningún nombre puede ser el comienzo de otro. */
+    for (auto &x : r) if (x.nombre >= 0 && !x.hijas.empty()) return -4;
+    const llama_pos desde = c->foto ? c->foto : c->base;
+    if (!llama_memory_seq_rm(llama_get_memory(c->ctx), 0, desde, -1)) return -2;
+    llama_pos pos = poner(c, p, n, desde, true);
+    if (pos < 0) return -3;
+    size_t hecho = 0;
+    bool linea = !maximo;
+    for (int i = 0; i < maximo && !linea; i++) {
+        const float *puntos = llama_get_logits_ith(c->ctx, -1);
+        if (!puntos) return -4;
+        const auto t = static_cast<llama_token>(std::max_element(puntos, puntos + llama_vocab_n_tokens(v)) - puntos);
+        if (llama_vocab_is_eog(v, t) || llama_vocab_is_control(v, t)) break;
+        char trozo[256];
+        const int k = llama_token_to_piece(v, t, trozo, sizeof trozo, 0, false);
+        if (k < 0 || hecho + static_cast<size_t>(k) > cabe) return -5;
+        memcpy(salida + hecho, trozo, static_cast<size_t>(k));
+        hecho += static_cast<size_t>(k);
+        linea = memchr(trozo, '\n', static_cast<size_t>(k)) != nullptr;
+        if (!seguir(c, t, pos)) return -6;
+    }
+    if (!linea) {
+        llama_token salto[4];
+        if (llama_tokenize(v, "\n", 1, salto, 4, false, false) != 1 || !seguir(c, salto[0], pos)) return -6;
+    }
+    std::fill(reparto, reparto + cuantos, 0.);
+    return repartir(c, r, 0, 1, pos, reparto) ? static_cast<int>(hecho) : -7;
 } catch (...) { return -8; }

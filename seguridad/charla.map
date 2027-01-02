@@ -4,6 +4,7 @@
         charla_base;
         charla_foto;
         charla_turno;
+        charla_reparto;
         charla_cerrar;
     local:
         *;

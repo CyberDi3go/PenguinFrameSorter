@@ -45,6 +45,7 @@ void *charla_abrir(const char *motores,const char *red,const char *ojos,int hilo
 int charla_base(void *q,const struct parte *p,size_t n);
 int charla_foto(void *q,const struct parte *p,size_t n);
 int charla_turno(void *q,const struct parte *p,size_t n,const char *gramatica,int maximo,char *salida,size_t cabe,double *seguro);
+int charla_reparto(void *q,const struct parte *p,size_t n,const char *const *nombres,int cuantos,int maximo,double *reparto,char *salida,size_t cabe);
 
 typedef struct { char tarjeta[64]; uint64_t memoria; double segundos; } Hola;
 
@@ -88,6 +89,23 @@ static void base(void *ia,uint32_t n) {
     EXIGE(charla_base(ia,p,n)>0,53);
     for(uint32_t i=0;i<n;i++) olvida(p+i);
 }
+/* Cuánto le toca a cada nombre de una lista, uno por línea. Con la primera línea vacía
+ * describe antes la foto. Contesta con la descripción y, en la última línea, el número de
+ * los nombres que cuentan y sus millonésimas. */
+static int repartir(void *ia,const struct parte *p,size_t n,const char *lista,char *salida) {
+    char *copia=strdup(lista),*resto=NULL; const char *nombres[64]; double parte[64]; int cuantos=0;
+    EXIGE(copia,62);
+    for(char *s=strtok_r(copia,"\n",&resto);s;s=strtok_r(NULL,"\n",&resto)) { EXIGE(cuantos<64,62); nombres[cuantos++]=s; }
+    int k=charla_reparto(ia,p,n,nombres,cuantos,*lista=='\n'?60:0,parte,salida,RESPUESTA-256);
+    free(copia);
+    if(k<0) return -1;
+    while(k>0 && salida[k-1]=='\n') k--;
+    if(k) salida[k++]='\n';
+    const int linea=k;
+    for(int i=0;i<cuantos && k<RESPUESTA-16;i++)
+        if(parte[i]>=.002) k+=snprintf(salida+k,(size_t)(RESPUESTA-k),"%s%d %d",k>linea?" ":"",i,(int)(parte[i]<1?parte[i]*1e6:1e6));
+    return k>linea?k:-1;
+}
 /* Sin píxeles, otra pregunta sobre la misma foto, que ya está leída. */
 static int mirar(void *ia,const uint8_t *rgb,uint32_t w,uint32_t h,const struct parte *duda,const char *forma,char *salida,double *seguro) {
     if(rgb) {
@@ -97,6 +115,7 @@ static int mirar(void *ia,const uint8_t *rgb,uint32_t w,uint32_t h,const struct 
     struct parte p[2]; size_t n=0;
     if(duda && duda->largo) p[n++]=*duda;
     p[n++]=luego;
+    if(strncmp(forma,"root ::=",8)) return repartir(ia,p,n,forma,salida);
     return charla_turno(ia,p,n,forma,100,salida,RESPUESTA,seguro);
 }
 
