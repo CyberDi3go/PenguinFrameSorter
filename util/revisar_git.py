@@ -62,7 +62,8 @@ ANTERIORES={"assets/PenguinFrameSorter.svg":("3371fdf985566f3ae807e524deb9726d2a
             "assets/precision.en.svg":("4c8eab0fadad27cf3a23bef952a34df51c5d5fa67d5c676e91ef623c7fb3df58",
                                        "60cf4828dac50214f2c89468184ae111f8b1e8f1272f1b96e0a3eebe2623459f",),
             "assets/precision.es.svg":("69abf053035b67d1865acfbdbafb30c73ea169457aa4fa50a2506f6367df43df",
-                                       "62aa917e27d9a47e8e1c05fd3172bc305e51eb1c4fc2ea78eecffc54c82aa310",)}
+                                       "62aa917e27d9a47e8e1c05fd3172bc305e51eb1c4fc2ea78eecffc54c82aa310",),
+            "terceros/papirus/escudo.svg":("2218ceac8b998b3924c604d29a7c776cd2297a9eeba3f1082668e0be3070a569",)}
 # La capa del modelo que se retiró antes de publicar la 2.0 y la que se volvió a
 # ajustar con fotos estropeadas, con más temas y con ejemplos.
 BINARIOS_ANTERIORES={"pfsorter/temas-preciso.f16":("b7cdda8fbec9fe3d059013c41af8cbe061ad1f6d0e726c3604c1651d09a3dc2d",
