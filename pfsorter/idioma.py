@@ -44,6 +44,17 @@ def fecha_legible(s):
     dia=f"{mes} {int(d[3])}, {d[1]}" if en_ingles() else f"{int(d[3])} {mes} {d[1]}"
     return dia+(f", {d[4]}" if d[4] else "")
 
+def mes_legible(s):
+    """«2024-08» como agosto de 2024. Un año suelto se queda igual."""
+    d=re.fullmatch(r"(\d{4})-(\d\d)",s)
+    if not d or not 1<=int(d[2])<=12:
+        return s
+    mes=_LARGOS[en_ingles()].split()[int(d[2])-1]
+    return mes+(" " if en_ingles() else " de ")+d[1]
+
+_LARGOS=("Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre",
+         "January February March April May June July August September October November December")
+
 def instante_legible(ns):
     """Nanosegundos Unix como fecha y hora UTC, sin perder ninguna cifra. Un −1 es que no consta."""
     if ns==-1:

@@ -217,7 +217,7 @@ def paso(w):
             assert v.filas
             v.elegir.click()
         else:
-            assert not v.filas and not v.lista.count()
+            assert not v.leidas and not v.lista.isEnabled()
             v.reject()
     QTimer.singleShot(250,verificar)
     f.elegir("carpeta")
@@ -672,7 +672,7 @@ def muestra(w):
         v.elegir.click()
     QTimer.singleShot(250,elegir_carpeta)
     filtros.elegir("carpeta")
-    assert filtros.carpeta_id and filtros.campos["carpeta"].text()
+    assert filtros.carpeta_id and filtros.valores["carpeta"] and filtros.campos["carpeta"].currentText()!=tr("Cualquiera")
     filtros.aplicar()
     g.primera()
     assert g.filtros["carpeta_id"] and g.total>0
@@ -727,6 +727,12 @@ def muestra(w):
         QTest.qWait(250)
         assert [n for _,n,_ in g.res["personas"] if n]==["Ana de Ensayo"] and caras.count()==cuantas_habia-1
         contar("QUIEN_ES_OK")
+    # Los nombres también se deshacen, del último al primero, hasta que no queda ninguno.
+    vueltas=0
+    while w.peticion("accion",accion="deshacer")["cambios"]:
+        vueltas+=1
+    assert vueltas>=1 and not [n for _,n,_ in w.peticion("resumen")["personas"] if n]
+    contar(["NOMBRES_DESHECHOS",vueltas])
     g.ir_a(donde,False)
     QTest.qWait(250)
     normales=[i for i,e in enumerate(g.filas) if e["estado"]=="OK" and e["tipo"]!="video" and not e["privado"]]
@@ -750,7 +756,7 @@ def muestra(w):
         assert tabla and tabla.topLevelItemCount()>0
         componentes.append(True)
         v.reject()
-    al_mostrar(tr("Rutas e integridad"),comprobar_dialogo)
+    al_mostrar(tr("Dónde está"),comprobar_dialogo)
     contar("COMPONENTES")
     z.copias.click()
     assert componentes==[True]

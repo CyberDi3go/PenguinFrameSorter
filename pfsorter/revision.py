@@ -606,18 +606,19 @@ class Revision:
         ruta o una ficha por valor visible, sin volver a abrir los medios."""
         comprobar(self.cargar("listo",False),"REVISION")
         campo=q["campo"]
-        columnas={"carpeta":"r.carpeta","dispositivo":"g.dispositivo","fecha":"substr(g.fecha,1,7)"}
+        columnas={"carpeta":"r.carpeta","dispositivo":"g.dispositivo","fecha":"substr(g.fecha,1,7)",
+                  "anio":"substr(g.fecha,1,4)"}
         comprobar(campo in columnas,"SELECCION")
         clave=columnas[campo]
         pos=limite(q.get("pos",0),0,10000000)
-        orden="valor DESC" if campo=="fecha" else "n DESC,valor"
+        orden="valor DESC" if campo in ("fecha","anio") else "n DESC,valor"
         # Los nombres de las columnas y el orden proceden de constantes locales.
         res=self.sql(f"""SELECT {clave} AS valor,count(*) AS n,min(r.u) FROM grupos g JOIN rutas r ON r.gid=g.gid
                    WHERE g.privado=0 AND g.estado='OK' AND r.activo=1 AND r.tipo IN ('foto','video')
                    AND {clave}<>'' GROUP BY {clave} ORDER BY {orden} LIMIT 49 OFFSET ?""",(pos,)).fetchall()
         filas=[]
         for id_,n,u in res[:48]:
-            if campo=="fecha":
+            if campo in ("fecha","anio"):
                 nombre=id_
             else:
                 r=self.por_uid(u)

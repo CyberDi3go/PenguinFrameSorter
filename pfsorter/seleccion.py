@@ -106,7 +106,7 @@ class Portada(QWidget):
         self.asegurar.toggled.connect(self.clave.setVisible)
         self.avanzar=boton(tr("Continuar"),self.continuar,"pildora","preparar")
         self.avanzar.setEnabled(False)
-        self.falta=etiqueta("","ambar",True)
+        self.falta=etiqueta("","menor",True)
         self.falta.setAlignment(Qt.AlignCenter)
         self.solo=QCheckBox(tr("Tengo otra copia de estas fotos"))
         self.solo.toggled.connect(self.validar)

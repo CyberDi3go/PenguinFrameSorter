@@ -2,7 +2,7 @@
 from estilo import *
 import asistente
 from carpetas import Cuadricula,Gente,Retratos,Suave
-from idioma import nombre_carpeta
+from idioma import mes_legible,nombre_carpeta
 from nombres import arreglar
 from temas import TEMAS,CARPETAS
 
@@ -273,95 +273,144 @@ class MoverA(QDialog):
         self.carpetas.vaciar()
         self.deleteLater()
 
+class Cuentas(QStyledItemDelegate):
+    """El nombre a la izquierda y cuántas fotos tiene a la derecha."""
+    def sizeHint(self,op,ix):
+        return QSize(100,40)
+    def paint(self,p,op,ix):
+        o=QStyleOptionViewItem(op)
+        self.initStyleOption(o,ix)
+        o.text=""
+        o.widget.style().drawControl(QStyle.CE_ItemViewItem,o,p,o.widget)
+        r=QRectF(op.rect).adjusted(14,0,-14,0)
+        n=ix.data(Qt.UserRole)
+        for lado,s,tono in ((Qt.AlignRight,n or "","tenue"),(Qt.AlignLeft,ix.data(),"texto")):
+            p.setFont(tipografia(13,False))
+            p.setPen(tinta(tono))
+            m=p.fontMetrics()
+            p.drawText(r,int(lado|Qt.AlignVCenter),m.elidedText(s,Qt.ElideMiddle,int(r.width())))
+            r.setRight(r.right()-m.horizontalAdvance(s)-12)
+
 class Valores(QDialog):
-    """Meses, cámaras o carpetas que hay en la colección, con su cuenta."""
+    """Fechas, cámaras o carpetas que hay en la colección, con su cuenta."""
+    TITULOS={"carpeta":"¿De qué carpeta?","fecha":"¿De cuándo?","dispositivo":"¿Con qué cámara?"}
     def __init__(self,parent,clave):
         super().__init__(parent)
         self.owner=parent.g.owner
         self.clave=clave
-        nombre={"carpeta":tr("Carpetas"),"fecha":tr("Mes de captura"),"dispositivo":tr("Dispositivos")}[clave]
-        self.setWindowTitle("Penguin Frame Sorter  ·  "+nombre)
-        self.resize(540,505)
+        self.setWindowTitle(tr(self.TITULOS[clave]))
+        self.resize(480,505)
         self.lista=Suave()
-        self.lista.itemDoubleClicked.connect(lambda _:self.usar())
-        self.elegir=boton(tr("Usar filtro"),self.usar,"primario")
+        self.lista.setItemDelegate(Cuentas(self.lista))
+        self.lista.itemActivated.connect(lambda _:self.usar())
+        self.elegir=boton(tr("Elegir"),self.usar,"primario")
         self.lista.verticalScrollBar().valueChanged.connect(self.al_bajar)
-        self.setLayout(caja([etiqueta(nombre,"h2"),
-            etiqueta(tr("Se cuentan todas las fotos menos el contenido sensible. Los demás filtros se aplican al volver."),"texto",True),
-            (self.lista,1),fila(1,boton(tr("Cancelar"),self.reject),self.elegir)],
-            margen=20,espacio=14))
+        self.setLayout(caja([etiqueta(tr(self.TITULOS[clave]),"h2"),(self.lista,1),
+            fila(boton(tr("Cancelar"),self.reject),1,self.elegir)],margen=20,espacio=14))
         self.filas=[]
+        self.leidas=0
         self.mas=True
+        # Antes de los meses de cada año, el año entero.
+        self.anios={d["nombre"]:d["n"] for d in (self.owner.peticion("valores",campo="anio") or {}).get("filas",[])} if clave=="fecha" else {}
         self.elegir.setEnabled(False)
+        self.agregar(dict(nombre="",n=0,clave=""))
         self.cargar()
-        if self.filas:
-            self.lista.setCurrentRow(0)
+        if self.leidas:
+            puesto=parent.valores[clave]
+            self.lista.setCurrentRow(next((i for i,d in enumerate(self.filas) if puesto and d["nombre"]==puesto),1))
         else:
-            self.lista.addItem(tr("Sin resultados"))
+            self.lista.clear()
+            self.lista.addItem(tr("Tus fotos no lo dicen"))
             self.lista.setEnabled(False)
     def cargar(self):
-        r=self.owner.peticion("valores",campo=self.clave,pos=len(self.filas)) if self.mas else None
+        r=self.owner.peticion("valores",campo=self.clave,pos=self.leidas) if self.mas else None
         self.mas=bool(r and r["mas"])
         if not r:
             return
-        self.filas+=r["filas"]
+        self.leidas+=len(r["filas"])
         for d in r["filas"]:
-            self.lista.addItem(formato(d["n"])+"    ·    "+d["nombre"])
-        self.elegir.setEnabled(bool(self.filas))
+            anio=d["nombre"][:4]
+            if anio in self.anios:
+                self.agregar(dict(nombre=anio,n=self.anios.pop(anio),clave=""))
+            self.agregar(d)
+        self.elegir.setEnabled(bool(self.leidas))
+    def agregar(self,d):
+        self.filas.append(d)
+        x=QListWidgetItem(("      " if self.clave=="fecha" and len(d["nombre"])>4 else "")+(rotulo_valor(self.clave,d["nombre"]) or tr("Cualquiera")))
+        x.setData(Qt.UserRole,formato(d["n"]) if d["n"] else "")
+        self.lista.addItem(x)
     def al_bajar(self,v):
         if v>self.lista.verticalScrollBar().maximum()-self.lista.verticalScrollBar().pageStep():
             self.cargar()
     def usar(self):
         i=self.lista.currentRow()
-        if i>=0:
+        if 0<=i<len(self.filas):
             self.dato=self.filas[i]
             self.accept()
 
+def rotulo_valor(clave,v):
+    """«2024-08» como agosto de 2024, y lo que está suelto en la carpeta elegida, con palabras."""
+    return mes_legible(v) if clave=="fecha" else tr("Sin subcarpeta") if clave=="carpeta" and v=="/" else v
+
+class Elige(QComboBox):
+    """Como los otros desplegables, pero abre una lista con cuentas."""
+    def __init__(self,funcion):
+        super().__init__()
+        self.addItem("")
+        self.funcion=funcion
+    def showPopup(self):
+        self.funcion()
+    def wheelEvent(self,ev):
+        ev.ignore()
+
 class Filtros(QDialog):
+    """Una tarjeta con lo que se puede pedir a la vez. Nada se escribe a mano."""
     def __init__(self,g):
         super().__init__(g)
         self.g=g
         self.setWindowTitle(tr("Filtros"))
-        self.setMinimumWidth(490)
-        layout=QFormLayout()
-        layout.setSpacing(12)
+        self.setMinimumWidth(470)
         self.campos={}
+        self.valores={k:g.filtros.get(k,"") for k in ("fecha","carpeta","dispositivo")}
         self.carpeta_id=g.filtros.get("carpeta_id","")
-        for k,n,lista in [
+        renglones=[]
+        for k,n,lista_ in [
             ("tipo",tr("Tipo"),[(tr("Fotos"),"foto"),(tr("Vídeos"),"video")]),
             ("calidad",tr("Calidad"),["Baja calidad","Oscuras","Borrosa","Resolución baja"]),
             ("persona",tr("Persona"),[(n+"  ·  "+str(c),p) for p,n,c in g.res.get("personas",[]) if n]),
-            ("fecha",tr("Fecha"),tr("AAAA, AAAA-MM o AAAA-MM-DD")),
-            ("carpeta",tr("Carpeta"),tr("Ruta relativa exacta")),
-            ("dispositivo",tr("Dispositivo"),tr("Modelo exacto de la cámara"))]:
-            if k=="persona" and not lista:
+            ("fecha",tr("Fecha"),None),("carpeta",tr("Carpeta de origen"),None),("dispositivo",tr("Cámara"),None)]:
+            if k=="persona" and not lista_:
                 continue
-            if isinstance(lista,list):
-                w=opciones([(tr("Cualquiera"),"")]+lista)
+            if lista_:
+                w=opciones([(tr("Cualquiera"),"")]+lista_)
                 w.setCurrentIndex(max(0,w.findData(g.filtros.get(k,""))))
             else:
-                w=campo(lista)
-                w.setText(g.filtros.get(k,""))
-                if k=="carpeta":
-                    w.textChanged.connect(self.olvidar)
+                w=Elige(lambda clave=k:self.elegir(clave))
+            w.setFixedWidth(230)
+            w.setAccessibleName(n)
             self.campos[k]=w
-            layout.addRow(n,w if isinstance(lista,list) else fila((w,1),boton(tr("Elegir…"),lambda clave=k:self.elegir(clave),"liga")))
-        self.setLayout(caja([etiqueta(tr("Combinar filtros"),"h2"),layout,
-            fila(boton(tr("Limpiar"),self.limpiar),1,boton(tr("Cancelar"),self.reject),boton(tr("Aplicar"),self.aplicar,"primario"))],
+            renglones.append(renglon(n,"",w))
+        self.rotular()
+        self.setLayout(caja([etiqueta(tr("Filtros"),"h2"),lista(*renglones),
+            fila(boton(tr("Cancelar"),self.reject),1,boton(tr("Quitar todos"),self.limpiar,"plano"),boton(tr("Aplicar"),self.aplicar,"primario"))],
             margen=20,espacio=18))
-    def olvidar(self,*_):
-        self.carpeta_id=""
+    def rotular(self):
+        for k,v in self.valores.items():
+            s=rotulo_valor(k,v) if v else tr("Cualquiera")
+            self.campos[k].setItemText(0,self.campos[k].fontMetrics().elidedText(s,Qt.ElideMiddle,180))
+            self.campos[k].setToolTip(s if self.campos[k].itemText(0)!=s else "")
     def elegir(self,k):
         dialogo=Valores(self,k)
         if dialogo.exec_():
-            self.campos[k].setText(dialogo.dato["nombre"])
+            self.valores[k]=dialogo.dato["nombre"]
             if k=="carpeta":
                 self.carpeta_id=dialogo.dato["clave"]
+            self.rotular()
     def limpiar(self):
         self.g.filtros={}
         self.accept()
     def aplicar(self):
-        self.g.filtros.update({k:(v.text() if isinstance(v,QLineEdit) else v.currentData()) for k,v in self.campos.items()})
+        self.g.filtros.update({k:w.currentData() for k,w in self.campos.items() if k not in self.valores},**self.valores)
         self.g.filtros["carpeta_id"]=self.carpeta_id
         self.accept()
 

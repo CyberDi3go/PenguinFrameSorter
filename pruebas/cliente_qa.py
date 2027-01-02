@@ -1013,6 +1013,7 @@ class Cliente:
         contar(["resumen",a["principales"],a["privadas"],a["similares"]])
         assert a["rutas"]==a["principales"]==3 and a["privadas"]==0 and a["similares"]==2
         assert [(d["nombre"],d["n"]) for d in self.p("valores",campo="fecha")["filas"]]==[("2024-08",2),("2024-07",1)]
+        assert self.p("valores",campo="anio")["filas"]==[dict(nombre="2024",n=3,clave="")]
         assert self.p("valores",campo="dispositivo")["filas"]==[dict(nombre="Camara sintetica",n=3,clave="")]
         carpeta=self.p("valores",campo="carpeta")["filas"]
         assert len(carpeta)==1 and carpeta[0]["nombre"]=="/" and carpeta[0]["n"]==3

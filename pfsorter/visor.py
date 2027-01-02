@@ -128,7 +128,7 @@ class Visor(QDialog):
         self.im=Lienzo()
         self.privada=boton(tr("Mostrar"),self.abrir_privada,"primario")
         self.preferir=boton(tr("Dejar esta como la buena"),self.representar)
-        self.copias=boton(tr("Ver sus ubicaciones"),self.rutas)
+        self.copias=boton("",self.rutas)
         self.mover=simbolo(boton(" "+tr("Cambiar de carpeta"),self.mover_a,nombre="moverVisor"),"carpeta")
         self.zoom=deslizador(0,240,0)
         self.zoom.setMaximumWidth(130)
@@ -150,11 +150,11 @@ class Visor(QDialog):
         scroll.setWidget(lateral)
         scroll.setWidgetResizable(True)
         scroll.setFixedWidth(292)
-        top=fila(self.anterior,self.posicion,self.siguiente,1,self.titulo,1,
+        top=fila(self.anterior,self.posicion,self.siguiente,
+                 simbolo(boton("",self.deshacer,"plano"),"deshacer",tr("Deshacer el último cambio (Ctrl+Z)")),1,self.titulo,1,
                  etiqueta("Zoom","menor"),self.zoom,boton(tr("Cerrar"),self.accept))
         centro=fila((self.im,1),scroll)
-        abajo=fila(1,simbolo(boton("",self.deshacer,"plano"),"deshacer",tr("Deshacer el último cambio (Ctrl+Z)")),1)
-        self.setLayout(caja([top,centro,self.mini,abajo],margen=18,espacio=12))
+        self.setLayout(caja([top,centro,self.mini],margen=18,espacio=12))
         for tecla,accion in (("Left",lambda:self.ir(-1)),("Right",lambda:self.ir(1))):
             QShortcut(QKeySequence(tecla),self,activated=accion).setAutoRepeat(False)
         QShortcut(QKeySequence("Ctrl+Z"),self,activated=self.deshacer)
@@ -226,14 +226,9 @@ class Visor(QDialog):
         self.mover.show()
         m=d["meta"]
         self.titulo.setText(QFontMetrics(tipografia(17,True)).elidedText(d["ruta"].rsplit("/",1)[-1],Qt.ElideMiddle,315))
-        self.info.setText(descripcion(d)+"\n"+bytes_humanos(d["tam"])+"  ·  "+d["formato"].upper())
+        self.info.setText(descripcion(d)+"\n"+bytes_humanos(d["tam"])+"  ·  "+d["formato"].upper()+("  ·  "+m["codec"].upper() if m.get("codec") else ""))
         self.categorias.setText("\n".join(self.g.nombres.get(k,"") for k,_,_,ok in d["etiquetas"][:4] if ok==1) or tr("No se abrió"))
         notas=[]
-        if m.get("codec"):
-            equipo=m.get("decodificador","")
-            notas.append(tr("Códec · {0}",m["codec"].upper()))
-            if equipo and equipo!=m["codec"]:
-                notas.append(tr("Decodificador · {0}",equipo))
         if d["relaciones"]:
             notas+=sorted({relacion_legible(z[2])+(tr(" · sin confirmar") if not z[3] else "") for z in d["relaciones"]})
         if m.get("movimiento"):
@@ -248,15 +243,19 @@ class Visor(QDialog):
         if d["grupo"]["estado"]!="OK":
             notas.append(tr("Análisis incompleto"))
         if d["firma"][-1]>1:
-            notas.append(tr("Enlace físico compartido"))
+            notas.append(tr("El mismo archivo tiene otro nombre"))
         self.vinculos.setText("\n".join(notas))
+        self.vinculos.setVisible(bool(notas))
         otras=d["grupo"]["n"]-1
+        lugar=d["ruta"].rpartition("/")[0]
         self.info2.setText("\n".join(x for x in (
+                tr("En {0}",lugar.replace("/","/\u200b")) if lugar else "",
                 tr("{0} copias idénticas más",formato(otras)) if otras>1 else tr("1 copia idéntica más") if otras else "",
                 tr("Lleva la ubicación GPS") if m.get("gps") else "") if x))
         self.info2.setVisible(bool(self.info2.text()))
         self.preferir.setVisible(d["grupo"]["primero"]!=self.u)
-        self.copias.show()
+        self.copias.setText(tr("Ver sus copias") if otras else tr("Ver lo que va con ella"))
+        self.copias.setVisible(bool(otras or d["relaciones"]))
         self.duracion=float(m.get("duracion",0))
         if self.duracion>0:
             self.mini.show()
@@ -271,9 +270,9 @@ class Visor(QDialog):
                 self.momentos.setCurrentIndex(elegido)
                 self.pos=float(self.momentos.currentData())
                 self.timeline.setValue(int(1000*self.pos/self.duracion))
-                self.alerta.setText(tr("Muestra del tema elegido. Vídeo sin sonido. La detección puede fallar."))
+                self.alerta.setText(tr("Aquí sale el tema que miras. Los vídeos se ven sin sonido."))
             else:
-                self.alerta.setText(tr("Reproducción visual sin sonido. Los momentos son una muestra."))
+                self.alerta.setText(tr("Los vídeos se ven sin sonido."))
         self.cuadro()
     def cuadro(self):
         if self.esperando or not self.dato:
@@ -353,12 +352,12 @@ class Visor(QDialog):
         if not d:
             return
         v=QDialog(self)
-        v.setWindowTitle(tr("Rutas e integridad"))
-        v.resize(865,550)
+        v.setWindowTitle(tr("Dónde está"))
+        v.resize(760,460)
         l=QTreeWidget()
-        l.setHeaderLabels([tr("Ruta o componente"),tr("Relación"),tr("Estado")])
-        l.setColumnWidth(0,425)
-        l.setColumnWidth(1,185)
+        l.setHeaderLabels([tr("Archivo"),tr("Qué es"),""])
+        l.setColumnWidth(0,420)
+        l.setColumnWidth(1,170)
         l.header().setStretchLastSection(True)
         pos=0
         cuenta=etiqueta("","menor")
@@ -370,19 +369,28 @@ class Visor(QDialog):
                 return
             pos=p
             l.clear()
+            varias=r["total"]>1
+            for x in (todas,ant,sig,cuenta):
+                x.setVisible(r["total"]>(1 if x is todas else 40))
+            unidos=any(a["enlaces"] for a in r["rutas"])
+            juntos.setVisible(unidos)
+            nota.setText(" ".join(x for x in (
+                tr("{0} copias iguales, comprobadas byte a byte.",formato(r["total"])) if varias else "",
+                tr("Debajo de cada una están los archivos que van con ella.") if unidos else "") if x))
+            nota.setVisible(bool(nota.text()))
             for a in r["rutas"]:
                 principal=a["u"]==d["grupo"]["primero"]
-                item=QTreeWidgetItem([a["ruta"],tr("Principal") if principal else tr("Adicional"),
-                                      tr("Actual") if a["u"]==self.u else ""])
+                item=QTreeWidgetItem([a["ruta"],"" if not varias else tr("La buena") if principal else tr("Copia"),
+                                      tr("La que miras") if varias and a["u"]==self.u else ""])
                 item.setData(0,Qt.UserRole,[a["u"],a["conjunto"]])
                 l.addTopLevelItem(item)
                 for u,ruta,tipo,clase,segura in a["enlaces"]:
                     hijo=QTreeWidgetItem([ruta,{"LIVE":"Live Photo","RAW_JPEG":tr("RAW y JPEG")}.get(clase,clase),
-                                          tr("Vinculada") if segura else tr("Sin confirmar")])
+                                          "" if segura else tr("Puede que no vaya con ella")])
                     hijo.setData(0,Qt.UserRole,[u if tipo!="aux" else "",a["conjunto"] if segura else ""])
                     item.addChild(hijo)
                 item.setExpanded(True)
-            cuenta.setText(tr("{0}–{1} de {2} rutas",pos + 1, pos + len(r['rutas']), r['total']))
+            cuenta.setText(tr("{0} de {1}",f"{pos+1}–{pos+len(r['rutas'])}",formato(r["total"])))
             ant.setEnabled(pos>0)
             sig.setEnabled(pos+len(r["rutas"])<r["total"])
             l.setCurrentItem(l.topLevelItem(0))
@@ -406,12 +414,12 @@ class Visor(QDialog):
         ant=boton("‹",lambda:ver(pos-40))
         sig=boton("›",lambda:ver(pos+40))
         l.itemSelectionChanged.connect(actualizar)
-        uno=boton(tr("Ver medio"),lambda:elegir("unica"))
-        juntos=boton(tr("Ver conjunto"),lambda:elegir("conjunto"))
-        v.setLayout(caja([etiqueta(tr("Copias y componentes"),"h2",True),
-              etiqueta(tr("Cada ruta de primer nivel tiene el mismo tamaño, SHA-256 y contenido completo. Los componentes figuran debajo de su propia versión. Las relaciones por revisar son solo indicios."),"menor",True),
-              l,fila(ant,cuenta,sig,1),fila(boton(tr("Todas las copias"),lambda:elegir("grupo")),juntos,uno,1,
-                                         boton(tr("Volver"),v.reject,"primario"))],margen=20))
+        uno=boton(tr("Ver solo esta"),lambda:elegir("unica"))
+        juntos=boton(tr("Ver las que van juntas"),lambda:elegir("conjunto"))
+        todas=boton(tr("Ver todas las copias"),lambda:elegir("grupo"))
+        nota=etiqueta("","menor",True)
+        v.setLayout(caja([etiqueta(tr("Dónde está"),"h2",True),nota,l,fila(ant,cuenta,sig,1),
+              fila(todas,juntos,uno,1,boton(tr("Cerrar"),v.reject,"primario"))],margen=20))
         ver(0)
         if v.exec_() and self.destino:
             self.accept()
