@@ -32,9 +32,9 @@ PAPEL,PANTALLA,DELICADO=.30,.45,.25
 def cargar_matriz(modelo):
     """Matriz de temas del modelo, dentro del código verificado de la aplicación."""
     dim=REDES[modelo]["dim"]
-    with open((CORE if recinto.FLATPAK else "")+"/app/temas-"+modelo+".f16","rb") as f:
-        datos=f.read(1<<22)
-    return Clasificador(datos,dim)
+    sitio=(CORE if recinto.FLATPAK else "")+"/app/temas-"+modelo
+    with open(sitio+".f16","rb") as f,open(sitio+".i8","rb") as g:
+        return Clasificador(f.read(1<<22),dim,g.read(1<<24))
 
 def calidad(im):
     g=im.convert("L").resize((192,192),Image.Resampling.BILINEAR)

@@ -565,7 +565,7 @@ class Galeria(QWidget):
                                           (q["fallidas"],tr("No se abrieron"),"No se pudo analizar","alerta")):
                 if n:
                     filas.append(dict(nombre=nombre,detalle=cuantas(n),portada="",simbolo=dibujo,destino=self.sitio(vista)))
-            self.revisar.poner(filas)
+            self.revisar.poner(filas,q["dudosas"]+q["sin_tema"])
             return
         if clase in ("personas","sueltas"):
             self.interior.setCurrentIndex(3)

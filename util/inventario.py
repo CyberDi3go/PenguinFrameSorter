@@ -8,7 +8,7 @@ BASE=Path(__file__).resolve().parents[1]
 TERCEROS=BASE/"terceros"
 PORTABLE=TERCEROS/"portable"
 REFERENCIA=TERCEROS/"flatpak-2.0.spdx.json"
-ENTRADAS,RELACIONES=131,133
+ENTRADAS,RELACIONES=132,134
 
 def filas(p):
     for s in p.read_text(encoding="utf-8").splitlines()[1:]:
@@ -107,6 +107,10 @@ def generar():
     agregar(paquete("Temas-preciso","Capa de temas","2.0","temas-preciso.f16",
         hashlib.sha256(datos).hexdigest(),"NONE","GPL-3.0-or-later",
         "Ajustada para este proyecto con imágenes públicas. Véase manual/PROCEDENCIA.md."),"DEPENDS_ON")
+    datos=(BASE/"pfsorter/temas-preciso.i8").read_bytes()
+    agregar(paquete("Ejemplos-preciso","Ejemplos de la capa de temas","2.0","temas-preciso.i8",
+        hashlib.sha256(datos).hexdigest(),"NONE","GPL-3.0-or-later",
+        "Resumen numérico de imágenes públicas. No contiene imágenes. Véase manual/MODELOS.md."),"DEPENDS_ON")
     ids={p["SPDXID"] for p in ps}
     if len(ids)!=len(ps) or len(ps)!=ENTRADAS or len(rel)!=RELACIONES:
         raise ValueError("Inventario incompleto")

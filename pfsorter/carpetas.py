@@ -342,7 +342,7 @@ class PorRevisar(QWidget):
         self.carpetas=Cuadricula(owner)
         self.carpetas.abierta.connect(abrir)
         # Solo aparece si quedan dudosas que la segunda IA no ha mirado.
-        self.repasar=boton(tr("Que otra IA las mire"),lambda:owner.repasar(),"","duda")
+        self.repasar=boton(tr("Colocarlas todas"),lambda:owner.repasar(),"","duda")
         self.repasar.hide()
         self.hay_segunda=owner.hay_segunda
         self.repasando=lambda:owner.detras
@@ -350,15 +350,22 @@ class PorRevisar(QWidget):
         arriba.setContentsMargins(0,0,24,0)
         self.setLayout(columna(arriba,(self.carpetas,1),espacio=10))
         self.repasables=0
-    def poner(self,filas):
-        self.listo.setText(tr("No queda nada por revisar. Todo está en su carpeta.") if not filas else
-            tr("La segunda IA las está colocando. No tienes que hacer nada.") if self.repasando() else
-            tr("La IA duda de estas. Abre una carpeta y di si están bien ahí."))
+        self.sueltas=0
+    def poner(self,filas,sueltas):
+        self.sueltas=sueltas
+        self.explicar(bool(filas))
         self.carpetas.poner(filas)
+    def explicar(self,hay):
+        self.listo.setText(tr("No queda nada por revisar. Todo está en su carpeta.") if not hay else
+            tr("Todo está en su carpeta, menos lo que no se pudo abrir.") if not self.sueltas else
+            tr("La segunda IA las está colocando. No tienes que hacer nada.") if self.repasando() else
+            tr("Faltan estas por colocar. Pulsa el botón y se colocan solas.") if self.repasables and self.hay_segunda() else
+            tr("Faltan estas por colocar. Abre una carpeta y elige tú."))
     def vaciar(self):
         self.carpetas.vaciar()
     def ofrecer_repaso(self):
         self.repasar.setVisible(bool(self.repasables) and self.hay_segunda() and not self.repasando())
+        self.explicar(self.carpetas.count()>0)
     def showEvent(self,ev):
         # Los resultados pueden llegar antes de saber qué modelos hay.
         super().showEvent(ev)

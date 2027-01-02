@@ -44,6 +44,7 @@ __pycache__/
 *.bin
 *.f16
 !/pfsorter/temas-*.f16
+!/pfsorter/temas-*.i8
 *.webp
 !/assets/*.webp
 *.gif

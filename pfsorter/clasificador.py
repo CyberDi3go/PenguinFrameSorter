@@ -4,7 +4,11 @@ Each row of the matrix is one phrase group of clases.GRUPOS: a direction plus
 a bias. The best group gives the topic its score and a softmax turns the
 scores into shares that add up to one, with a few «none of these» groups
 taking their part. The confidence of a folder is the sum of its topics.
-Nothing is learnt here and nothing from the collection is kept.
+
+A second opinion comes from examples. Each photo is also compared with some
+fifteen thousand public images whose topic is known, reduced to 256 bytes
+each, and the topics of the closest ones are mixed in. That table is fixed
+too. Nothing is learnt here and nothing from the collection is kept.
 """
 import numpy as np
 from base import comprobar
@@ -20,6 +24,10 @@ _PAPELES=tuple(i for i,(k,_) in enumerate(GRUPOS) if k in (7,272,273))
 # Confianza con la que un tema se acepta en la interfaz. Cada matriz trae su
 # propio umbral medido y aquí se lleva a esta escala común.
 ACEPTA=.68
+
+# Ejemplos públicos. Bytes por ejemplo, cuántos se miran, cuánto pesa la
+# cercanía y qué parte de la decisión les toca. Medido al ajustar la matriz.
+LADO,VECINOS,CERCANIA,PARTE=256,15,16.,.45
 
 # Medidas de pantallas de ordenador, móvil y tableta, lado corto y lado largo.
 # 1536 × 2048 no está porque también es la de muchas cámaras.
@@ -53,10 +61,36 @@ def dibujo_prueba():
     a[56:168,56:168,1]=200
     return a
 
+class Ejemplos:
+    """Una media, una base de LADO direcciones y una fila por ejemplo, con sus
+    LADO bytes y los temas que le valen, un bit por cada uno de CLAVES."""
+    def __init__(self,datos,dim):
+        cabeza,fila=2*dim*(LADO+1),LADO+8
+        n,resto=divmod(len(datos)-cabeza,fila)
+        comprobar(VECINOS<=n<=60000 and not resto,"MODELO")
+        a=np.frombuffer(datos[:cabeza],dtype="<f2").reshape(LADO+1,dim).astype("f")
+        comprobar(np.all(np.isfinite(a)),"MODELO")
+        self.media,self.base=a[0].copy(),a[1:].copy()
+        t=np.frombuffer(datos[cabeza:],dtype=np.dtype([("v","i1",(LADO,)),("t","<u8")]))
+        v=t["v"].astype("f")
+        largo=np.linalg.norm(v,axis=1,keepdims=True)
+        comprobar(largo.min()>0 and not (t["t"]>>np.uint64(len(CLAVES))).any(),"MODELO")
+        self.v=v/largo
+        self.t=((t["t"][:,None]>>np.arange(len(CLAVES),dtype=np.uint64))&np.uint64(1)).astype("f")
+        self.t/=np.maximum(1,self.t.sum(1,keepdims=True))
+
+    def reparto(self,v):
+        """Los temas de los ejemplos más parecidos. Lo que falta hasta uno no es de ninguno."""
+        q=self.base@(v-self.media)
+        s=self.v@(q/max(1e-9,float(np.linalg.norm(q))))
+        i=np.argsort(-s,kind="stable")[:VECINOS]
+        e=np.exp((s[i]-s[i[0]])*CERCANIA)
+        return (e/e.sum())@self.t[i]
+
 class Clasificador:
     """Filas: los grupos, el fondo de las búsquedas con el umbral en su última
     casilla y el vector esperado del dibujo de prueba."""
-    def __init__(self,datos,dim):
+    def __init__(self,datos,dim,ejemplos):
         n=len(GRUPOS)
         comprobar(len(datos)==2*(n+2)*(dim+1),"MODELO")
         a=np.frombuffer(datos,dtype="<f2").reshape(-1,dim+1).astype("f")
@@ -68,6 +102,7 @@ class Clasificador:
         self.umbral=float(a[n,-1])
         self.patron=a[n+1,:-1].copy()
         comprobar(.3<=self.umbral<=.97,"MODELO")
+        self.ejemplos=Ejemplos(ejemplos,dim)
 
     def reparto(self,v):
         """Parte de cada tema y parte de documento sensible."""
@@ -83,7 +118,8 @@ class Clasificador:
         # solo con otros papeles y se llevan su parte de esa carpeta.
         sensible=float(np.exp(z[list(SENSIBLE)].max()-mayor))
         papeles=float(np.exp(z[list(_PAPELES)].max()-mayor))
-        return p[:len(CLAVES)],sensible/(1+sensible+papeles)
+        p=(1-PARTE)*p[:len(CLAVES)]+PARTE*self.ejemplos.reparto(v)
+        return p.astype("f"),sensible/(1+sensible+papeles)
 
     def apoyar(self,p,peso):
         """El reparto después de contar con el indicio del archivo."""

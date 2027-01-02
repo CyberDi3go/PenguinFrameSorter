@@ -20,7 +20,8 @@ for _linea in (base/"terceros/papirus.sha256").read_text(encoding="ascii").split
 # La capa de temas se ajustó para este proyecto. Es una tabla de números, no un
 # programa. Cada edición admitida se fija aquí, la vigente en primer lugar.
 TEMAS={
-    "pfsorter/temas-preciso.f16":("6d9a69e339161ecbe551d1543c5ac45157eb68c9c54fcdacfbb54c0a5f97562e",
+    "pfsorter/temas-preciso.i8":("d2736150c932ebe7a0e37a7919e7ae4d0324aacdbcf73cb5913af58d22ad2e68",),
+    "pfsorter/temas-preciso.f16":("2e18995df6119de2491358a8d6acb481bf31a9b2fe8da644f4a92d67aa18208e",
                   "acba1aa0c8239b4d96cbf982c02caa7176da61a310afcfcd2ba5f32e7aeb955d",
                   "4aaa0b220416ea1f5e3bfe0d0c83c47fbd65b5180c41b4f7fdaecea1833486ed",),
 }
@@ -94,7 +95,7 @@ def archivos():
 
 def codigo(d,revision=False):
     for p in archivos():
-        if revision and p.suffix in (".f16",".webp"):
+        if revision and p.suffix in (".f16",".i8",".webp"):
             continue
         copiar(p,d/p.relative_to(base))
     (d/"pruebas/campo").mkdir(exist_ok=True)

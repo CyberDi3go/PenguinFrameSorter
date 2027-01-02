@@ -33,14 +33,29 @@ def tabla():
 def matriz(nombre):
     dim=REDES[nombre]["dim"]
     datos=(Path("pfsorter")/("temas-"+nombre+".f16")).read_bytes()
-    m=c.Clasificador(datos,dim)
+    vecinos=(Path("pfsorter")/("temas-"+nombre+".i8")).read_bytes()
+    m=c.Clasificador(datos,dim,vecinos)
     a=np.frombuffer(datos,dtype="<f2").reshape(-1,dim+1).copy()
     nan,bajo,alto=a.copy(),a.copy(),a.copy()
     nan[3,5]=np.nan
     bajo[len(GRUPOS),-1]=.1
     alto[len(GRUPOS),-1]=1.
     for mala in (b"",datos[:-2],datos+b"\0\0",datos[:-2*(dim+1)],nan.tobytes(),bajo.tobytes(),alto.tobytes()):
-        rechazar(lambda:c.Clasificador(mala,dim),"MODELO")
+        rechazar(lambda:c.Clasificador(mala,dim,vecinos),"MODELO")
+    # Los ejemplos se comprueban igual. Ni filas a medias, ni números raros, ni temas que no existen.
+    cabeza,fila=2*dim*(c.LADO+1),c.LADO+8
+    nulo=vecinos[:cabeza]+bytes(c.LADO)+vecinos[cabeza+c.LADO:]
+    ajeno=vecinos[:cabeza+c.LADO]+b"\xff"*8+vecinos[cabeza+fila:]
+    raro=np.array([np.nan],dtype="<f2").tobytes()+vecinos[2:]
+    for malos in (b"",vecinos[:-1],vecinos[:cabeza],vecinos[:cabeza+fila*(c.VECINOS-1)],nulo,ajeno,raro):
+        rechazar(lambda:c.Clasificador(datos,dim,malos),"MODELO")
+    # Un ejemplo se reconoce a sí mismo, y cada reparto suma como mucho uno.
+    E=m.ejemplos
+    assert len(E.v)>5000 and (E.t.sum(1)<=1.0001).all()
+    for i in range(0,len(E.v),len(E.v)//40):
+        v=E.media+E.v[i]@E.base
+        p=E.reparto(v)
+        assert p.shape==(len(c.CLAVES),) and (p>=0).all() and p.sum()<=1.0001 and (not E.t[i].any() or p@E.t[i]>0)
     rechazar(lambda:m.reparto(np.zeros(dim-1,dtype="f")),"ANALISIS")
     rechazar(lambda:m.reparto(np.full(dim,np.nan,dtype="f")),"ANALISIS")
     assert abs(float(m.patron@m.patron)-1)<2e-3
@@ -83,7 +98,7 @@ def matriz(nombre):
     p[:]=0
     p[calle]=.995
     assert m.decidir(m.apoyar(p,24.))==m.decidir(p)
-    print("MATRIZ_OK ·",nombre,"· 7 tablas inválidas y 2 vectores rechazados, 600 repartos coherentes")
+    print("MATRIZ_OK ·",nombre,"· 14 tablas inválidas y 2 vectores rechazados, 600 repartos coherentes")
 
 if __name__=="__main__":
     tabla()

@@ -19,7 +19,7 @@ SigLIP 2 funciona en el procesador o en una tarjeta compatible, con los mismos r
 ### Cómo decide
 
 1. SigLIP 2 convierte cada foto en una lista de números que describe lo que se ve. En los vídeos lo hace con varios momentos.
-2. Una **capa de temas** propia compara esa lista con 205 descripciones y da un tema y una seguridad.
+2. Una **capa de temas** propia compara esa lista con 205 descripciones. También mira a qué ejemplos públicos ya conocidos se parece más la foto. Con las dos cosas da un tema y una seguridad.
 3. Con una seguridad de 0,68 o más, la foto va a su carpeta. Por debajo queda en duda o sin tema.
 4. Al terminar, la segunda IA coloca todo lo que quedó suelto.
    - **En duda.** Elige entre los tres temas más probables.
@@ -145,7 +145,7 @@ SigLIP 2 runs on the processor or a supported card, with the same results. The s
 ### How it decides
 
 1. SigLIP 2 turns each photo into a list of numbers describing what is visible. Videos use several moments.
-2. Our own **topic layer** compares that list with 205 descriptions and returns a topic and a confidence.
+2. Our own **topic layer** compares that list with 205 descriptions. It also checks which known public examples the photo resembles most. From both it returns a topic and a confidence.
 3. With a confidence of 0.68 or more, the photo goes to its folder. Below that it stays doubtful or without a topic.
 4. At the end, the second AI files everything left loose.
    - **Doubtful.** It picks among the three most likely topics.
