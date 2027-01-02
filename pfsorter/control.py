@@ -6,7 +6,7 @@ import signal
 from base import *
 from rutas import (montajes,anclar,separar,disco,carpetas,limpiar_exclusiones,lector,excluida,
                    cruza,debajo,LOCALES,comprobar_destino)
-from conceptos import indice_mb,tope_procesos
+from conceptos import indice_mb,tope_procesos,POTENCIAS,SOBRA_RAM
 import motor
 import medios
 import exportar
@@ -470,6 +470,7 @@ class Control:
             extra=dict(frase=q.pop("frase"),indice=indice_mb(self.info.get("para_indice"),q["opciones"]["perfil"]))
         # No cambia los resultados. Por eso no forma parte del perfil guardado.
         extra["grafica"]=q.get("grafica") is True and self.info.get("grafica") is True
+        extra.update(self.potencia(q))
         extra["repaso"]=q.get("repaso") is True and not self.buscar
         return pedir(self.cliente,"iniciar",exclusiones=perfil,perfil_id=perfil_id,
                    modo=q["modo"],opciones=q["opciones"],**extra)
@@ -604,6 +605,13 @@ class Control:
             self.validar(False)
             return pedir(self.cliente,"adjunta",fd=fd,extension=r["extension"])
 
+    def potencia(self,q):
+        """Qué modelo se intenta en la tarjeta y cuál abre el procesador. El grande, solo si se pide y cabe de sobra."""
+        p=q.get("potencia","auto")
+        comprobar(type(p) is str and p in POTENCIAS,"SELECCION")
+        cabe=self.info.get("disponible",0)>=SOBRA_RAM
+        return dict(potencia=p,propio="fuerte" if p=="maxima" and cabe else "ligera")
+
     def resolver(self,q):
         vigencia()
         op=q.get("op")
@@ -697,6 +705,8 @@ class Control:
         if op in ORDENES:
             return self.ordenar(q)
         comprobar(op in (BUSQUEDAS if self.buscar else ACEPTADOS),"SELECCION")
+        if op in ("charla","cotejar","repasar"):
+            q.update(self.potencia(q))
         if op not in ("cancelar","fin","pausa"):
             try:
                 self.validar(op in ("exportar","detalle","vista","vista_ia","nueva_frase"))

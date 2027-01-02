@@ -14,17 +14,22 @@ import stat
 import sys
 import tempfile
 
-from pesos import OFICIAL, RECETAS, convertir
+import partir
+import pesos
 from procedencia import base, repos, sha
 
 # El plan es público. SHA-256 cubre también el orden, los tamaños y las URL.
 # Debian snapshot IDs are locators only. Package verification uses SHA-256
 # and the signed indices checked again by reconstruir.py.
-PLAN = "c6a3bd9304e04ee59506a4a19da32a8d6acdfca83568751a2d01b5205b84c4c8"
-TABLA = "9cb924eefd80f2e118a52235ec8eb90b61cc800be28edacb688ef3afdff2cbe6"
+PLAN = "32ae7525e05498219ebb91b0a04b5b9a8b6a0410b62ba71051d35d38b4b0ea7b"
+TABLA = "4ab133d0d92506f994a203c83d5258d47f619427f7bf39c400b7147e761a992a"
 FFMPEG = "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
 LLAMA = "87cb77fd756841d039532370ff466dba10261c6968fccc00f2a8f037ee42c90e"
-CANTIDAD = 154
+CANTIDAD = 159
+
+# Un archivo oficial da lugar a varios de la aplicación, siempre con los mismos bytes.
+DERIVADOS = {**{k: ("util/pesos.py", pesos.OFICIAL, pesos.convertir) for k in pesos.RECETAS},
+             **{k: ("util/partir.py", partir.OFICIAL, partir.partir) for k in partir.PARTES}}
 
 
 @dataclass(frozen=True)
@@ -74,7 +79,7 @@ def plan():
     def agregar(k, destino, url, esperado=None, final=None, indice=False):
         n, h, ref = aprobados.pop(k)
         exigir(esperado is None or h == esperado, k)
-        exigir(re.fullmatch(r"[a-f0-9]{64}", h) and 0 < n <= 5 << 30, k)
+        exigir(re.fullmatch(r"[a-f0-9]{64}", h) and 0 < n <= 8 << 30, k)
         exigir(not destino.is_absolute() and ".." not in destino.parts, k)
         segunda = "-"
         if destino.is_relative_to(deb):
@@ -85,10 +90,9 @@ def plan():
         entradas[k] = Insumo(k, destino, n, h, final or h, url, segunda)
 
     def red(nombre, info):
-        # Un solo archivo oficial da lugar a varias redes de la aplicación.
-        k, h = OFICIAL
+        programa, (k, h), _ = DERIVADOS[nombre]
         n, anotada, _ = aprobados[k]
-        exigir(info["sha256_original"] == h == anotada and info["conversion"] == "util/pesos.py", nombre)
+        exigir(info["sha256_original"] == h == anotada and info["conversion"] == programa, nombre)
         exigir(re.fullmatch(r"https://huggingface\.co/[\w./-]+", info["origen"]), nombre)
         usados.add(k)
         entradas[nombre] = Insumo(nombre, Path("modelos") / nombre, n, h, info["sha256"], info["origen"], "-")
@@ -113,11 +117,11 @@ def plan():
     m = base / "modelos/manifest.json"
     archivo(m)
     modelos = json.loads(m.read_text("utf-8"))
-    exigir(set(modelos) == {*RECETAS, "preciso-palabras.model", "charla.gguf", "charla-ojos.gguf",
+    exigir(set(modelos) == {*DERIVADOS, "preciso-palabras.model", "charla.gguf", "charla-ojos.gguf", "fuerte-ojos.gguf",
                             "yunet.onnx", "sface.onnx",
                             "spa.traineddata", "eng.traineddata"}, "Modelos / Models")
     for nombre, info in modelos.items():
-        if nombre in RECETAS:
+        if nombre in DERIVADOS:
             red(nombre, info)
         else:
             agregar(nombre, Path("modelos") / nombre, info["origen"], info["sha256"])
@@ -176,8 +180,8 @@ def preparar(raiz, entradas):
         directorio(destino.parent)
         with tempfile.TemporaryDirectory(dir=destino.parent, prefix=".pfs-") as carpeta:
             tmp = Path(carpeta) / "dato"
-            if p.nombre in RECETAS:
-                convertir(p.nombre, original, tmp)
+            if p.nombre in DERIVADOS:
+                DERIVADOS[p.nombre][2](p.nombre, original, tmp)
             else:
                 with original.open("rb") as src, tmp.open("xb") as dst:
                     shutil.copyfileobj(src, dst, 1 << 20)

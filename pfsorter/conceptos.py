@@ -23,8 +23,16 @@ REDES={
 }
 # La red del asistente, en lenguaje y en imagen. Se comprueba al abrir el chat.
 CHARLA=("charla.gguf","charla-ojos.gguf")
+# La segunda IA más precisa. Va en partes porque no cabe entera en memoria al instalarla.
+FUERTE=(*(f"fuerte-{i}-of-00004.gguf" for i in ("00001","00002","00003","00004")),"fuerte-ojos.gguf")
+IAS={"ligera":"Qwen3-VL 4B","fuerte":"Gemma 4 12B"}
+SEGUNDAS={"ligera":CHARLA,"fuerte":FUERTE}
+# Qué modelos se intentan con cada potencia, por orden. Manda la memoria de la tarjeta.
+POTENCIAS={"auto":("fuerte","ligera"),"maxima":("fuerte",),"ligera":("ligera",)}
+# RAM libre con la que el procesador puede abrir el modelo grande.
+SOBRA_RAM=11<<30
 BUSQUEDA=("preciso.onnx","preciso-texto.onnx","preciso-fichas.q8","preciso-palabras.model")
-ARCHIVOS_MODELOS=(*(k+".onnx" for k in REDES),*BUSQUEDA[1:],*CHARLA,"spa.traineddata","eng.traineddata","sface.onnx","yunet.onnx")
+ARCHIVOS_MODELOS=(*(k+".onnx" for k in REDES),*BUSQUEDA[1:],*CHARLA,*FUERTE,"spa.traineddata","eng.traineddata","sface.onnx","yunet.onnx")
 
 def indice_mb(disponible,perfil):
     """Cap a growing, in-memory index. Never preallocate or spill to a file."""
@@ -61,4 +69,4 @@ RAZONES = {1:"Coincidencia visual",2:"Detector de caras",3:"Indicios de texto o 
            5:"Ejemplos locales",6:"Corrección manual",
            7:"Tratada como sensible por precaución",8:"Coincidencia probable con referencias",
            9:"Lo ha confirmado la segunda IA"}
-VERSION="pfsorter-r22-siglip2.so400m-temas.3-yunet.202303-sface.202112-ocr.spa.6f2e04d0.eng.7d4322bd"
+VERSION="pfsorter-r23-siglip2.so400m-temas.4-yunet.202303-sface.202112-ocr.spa.6f2e04d0.eng.7d4322bd"

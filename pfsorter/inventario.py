@@ -666,10 +666,11 @@ class Inventario:
         self.confirmar()
         if recinto.FLATPAK:
             yield from self.preparar_motor()
-        yield from self.listar()
-        # Un grupo se escribe después de comparar sus bytes y se borra si el archivo cambia.
+        # Un grupo se escribe después de comparar sus bytes y deja de valer si el archivo cambia.
+        # Se recuerda antes del inventario, que vuelve a apuntar todos los archivos.
         self.cotejadas=dict(self.sql("""SELECT u,gid FROM rutas WHERE sha IS NOT NULL
             AND gid IN (SELECT gid FROM rutas WHERE gid IS NOT NULL GROUP BY gid HAVING count(*)>1)""").fetchall())
+        yield from self.listar()
         self.releer=frozenset(self.cargar("releer",[]))
         yield from self.identificar()
         yield from self.identificar(True)

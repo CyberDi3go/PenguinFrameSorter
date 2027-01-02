@@ -311,7 +311,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
                 comprobar(self.cargar("listo",False) and self.medios,"REVISION")
                 self.simulacion=self.orden=None
                 if op=="repasar":
-                    self.grafica=q.get("grafica") is True
+                    self.calcular_con(q)
                 self.trabajo=self.repasar() if op=="repasar" else self.agrupar()
             elif op=="prever_orden":
                 self.orden=None
@@ -332,7 +332,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
                 comprobar(self.lector and self.medios)
                 self.excluidas=set(q["exclusiones"])
                 self.opciones=q["opciones"]
-                self.grafica=q.get("grafica") is True
+                self.calcular_con(q)
                 validar_opciones(self.opciones,q.get("modo")=="busqueda")
                 # El análisis necesita la memoria que ocupa el asistente.
                 self.cerrar_charla()

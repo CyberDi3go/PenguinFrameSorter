@@ -73,7 +73,8 @@ class Encargos:
     frases=None
     atendidos=None
     segunda=None        # Canal con la segunda IA. Se queda abierto mientras se usa.
-    segunda_en=False
+    segunda_en=None     # Con qué tarjeta y modelos se abrió.
+    potencia,propio="auto","ligera"
     mirando=False
     debe=0              # Respuestas de preguntas que ya no interesan.
     cotejo=None         # Búsqueda que la segunda IA está comprobando.
@@ -340,8 +341,11 @@ class Encargos:
                 v=self.vista(dict(u=q["u"],revelar=True,lado=768))
             m.update(w=v["w"],h=v["h"])
             foto=bytes(v["_bin"])
+        propio=q.get("propio","ligera")
+        if self.charla is not None and self.charla["propio"]!=propio and not self.charla["espera"]:
+            self.cerrar_charla()
         if self.charla is None:
-            self.charla=dict(canal=ipc(pedir(self.medios,"charla")),espera=[],clase="")
+            self.charla=dict(canal=ipc(pedir(self.medios,"charla",propio=propio)),espera=[],clase="",propio=propio)
         try:
             enviar(self.charla["canal"],m,bloque=foto)
         except OSError:
@@ -367,6 +371,16 @@ class Encargos:
         """Lo que tarda este equipo, para calcular mejor el tiempo la próxima vez."""
         self.guardar("ritmos",{k:round(self.rumbo.ritmos[k],5) for k in self.rumbo.medidos})
 
+    def calcular_con(self,q):
+        """Lo que ha elegido la persona: tarjeta o procesador, y qué modelo."""
+        self.grafica=q.get("grafica") is True
+        self.potencia,self.propio=q.get("potencia","auto"),q.get("propio","ligera")
+        if self.segunda_en not in (None,self.segunda_con()):
+            self.cerrar_segunda()
+
+    def segunda_con(self,tarjeta=True):
+        return self.grafica and tarjeta,self.potencia,self.propio
+
     def mirar_con_segunda(self,v,tarjeta=True,**q):
         """Una pregunta sobre una foto. El repaso y una búsqueda pueden turnarse."""
         while self.mirando:
@@ -377,8 +391,8 @@ class Encargos:
                 try:
                     nueva=self.segunda is None
                     if nueva:
-                        self.segunda_en=self.grafica and tarjeta
-                        self.segunda=ipc(pedir(self.medios,"repaso",grafica=self.segunda_en))
+                        self.segunda_en=self.segunda_con(tarjeta)
+                        self.segunda=ipc(pedir(self.medios,"repaso",**dict(zip(("grafica","potencia","propio"),self.segunda_en))))
                         self.debe=0
                     enviar(self.segunda,dict(q,w=v["w"],h=v["h"]),bloque=bytes(v["_bin"]))
                     self.debe+=1
@@ -405,7 +419,7 @@ class Encargos:
     def cerrar_segunda(self):
         if self.segunda is not None:
             self.segunda.close()
-            self.segunda=None
+            self.segunda=self.segunda_en=None
         return {}
 
     def empezar_cotejo(self,q):
@@ -418,9 +432,7 @@ class Encargos:
         p=self.pedido_cotejo(pedidos)
         lista=self.posibles[:COTEJA] if p else []
         if self.trabajo is None:
-            self.grafica=q.get("grafica") is True
-            if self.segunda_en!=self.grafica:
-                self.cerrar_segunda()
+            self.calcular_con(q)
         self.avance_cotejo=dict(total=len(lista),hechos=0,nuevas=0,acabado=not lista)
         if lista:
             self.cotejo=self.cotejar(p["frase"],lista)
@@ -479,6 +491,8 @@ class Encargos:
         self.operacion="repaso"
         self.rumbo=Rumbo("repaso",self.cargar("ritmos",{}))
         self.fase("Una segunda IA mira las dudosas",len(lista))
+        if self.grafica:
+            self.motor.update(grafica="preparando",codigo=0)
         try:
             for i,g in enumerate(lista):
                 if self.escalar("SELECT 1 FROM manual WHERE gid=? AND k>0",(g,)):
@@ -498,14 +512,14 @@ class Encargos:
                     self.avance["hechos"]+=1
                     yield
                     continue
-                # Con pocas dudas no compensa preparar la tarjeta.
-                res=yield from self.mirar_con_segunda(v,len(lista)>=MINIMO_TARJETA,
+                # Con pocas dudas no compensa preparar la tarjeta, salvo para usar la IA más precisa.
+                res=yield from self.mirar_con_segunda(v,self.potencia!="ligera" or len(lista)>=MINIMO_TARJETA,
                     **(dict(clase="entre",temas=probables) if duda and len(probables)>1 else dict(clase="elegir")))
                 if res is None:
                     # Sin memoria o sin respuesta. Lo que falta sigue dudoso, sin perder nada.
                     break
                 tema,seguro=res.get("tema"),res.get("seguro")
-                self.motor.update(grafica=res.get("grafica",""),codigo=res.get("codigo",0))
+                self.motor.update(grafica=res.get("grafica",""),codigo=res.get("codigo",0),ia=res.get("ia",""))
                 comprobar(type(tema) is int and (tema==0 or tema in self.umbrales) and type(seguro) is float and 0<=seguro<=1,"CHARLA")
                 # Mientras contestaba pudo llegar un ejemplo nuevo o una corrección.
                 dato=self.resultado(g)

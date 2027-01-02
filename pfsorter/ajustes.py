@@ -5,6 +5,7 @@ Anything with more to read opens as a second page inside the same window.
 """
 from estilo import *
 from base import recinto
+from conceptos import IAS,SEGUNDAS
 
 CAMARAS="DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW"
 
@@ -169,7 +170,8 @@ def modelos(d,info):
     d.abrir(tr("Modelos y formatos"),
         grupo(tr("Inteligencia artificial"),
             ia(tr("Reconocimiento de fotos"),"SigLIP 2 · Google","preciso.onnx"),
-            ia(tr("Segunda opinión y asistente"),"Qwen3-VL · Alibaba","charla.gguf","charla-ojos.gguf"),
+            ia(tr("Segunda IA, la más precisa"),IAS["fuerte"]+" · Google",*SEGUNDAS["fuerte"]),
+            ia(tr("Segunda IA ligera y asistente"),IAS["ligera"]+" · Alibaba",*SEGUNDAS["ligera"]),
             ia(tr("Búsqueda con palabras"),"SigLIP 2 · Google","preciso-texto.onnx","preciso-fichas.q8","preciso-palabras.model"),
             ia(tr("Personas"),"YuNet, SFace · OpenCV","yunet.onnx","sface.onnx"),
             ia(tr("Lectura de texto"),tr("Apagada, porque este equipo puede pasar memoria al disco.") if info["swap"] else "Tesseract",
@@ -226,7 +228,7 @@ def opciones_ui(v):
             Interruptor(tr("Ocultar lo sensible"),v.ocultar,sensible)))]
 
     # Solo el paquete Flatpak lleva el motor de la tarjeta.
-    tarjeta=segunda=None
+    tarjeta=segunda=potencia=None
     if info.get("carpetas_fp"):
         detalle=etiqueta(v.estado_grafica(),"menor",True)
         def calcular(x):
@@ -247,7 +249,20 @@ def opciones_ui(v):
     if v.hay_segunda():
         segunda=renglon(tr("Repasar las dudosas"),tr("Al terminar, una segunda IA las mira y coloca las que ve claras."),
             Interruptor(tr("Repasar las dudosas"),v.usar_repaso(),lambda x:v.recordar(repaso=x)))
-    partes.append(grupo(tr("Inteligencia artificial"),tarjeta,segunda,
+        cual={"auto":tr("Usa la más precisa que quepa en tu tarjeta gráfica."),
+              "maxima":tr("Siempre la más precisa. Pide unos 9 GB libres en la tarjeta. Con el procesador tarda mucho."),
+              "ligera":tr("Acierta algo menos. Pide unos 5 GB libres en la tarjeta.")}
+        nota=etiqueta(cual[v.potencia()],"menor",True)
+        def forzar(x):
+            if x==v.potencia():
+                return
+            v.recordar(potencia=x)
+            nota.setText(cual[x])
+            if v.detras and not v.tarea_en_pausa:
+                v.repasar()
+        potencia=renglon(tr("Segunda IA"),nota,tramos((("auto",tr("Automática"),"potencia-auto"),("maxima",tr("Precisa"),"potencia-maxima"),
+                                                      ("ligera",tr("Ligera"),"potencia-ligera")),v.potencia(),forzar))
+    partes.append(grupo(tr("Inteligencia artificial"),tarjeta,segunda,potencia,
         Paso(tr("Modelos y formatos"),tr("Qué lleva la aplicación y qué archivos abre."),lambda:modelos(d,info)) if info else None))
     sitio=info.get("progreso","")
     if sitio:

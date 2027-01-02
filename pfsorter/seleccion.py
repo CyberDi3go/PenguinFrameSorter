@@ -554,7 +554,7 @@ class Alcance(QWidget):
             return
         self.owner.ejecutar("iniciar",modo=modo,opciones=dict(self.guardadas),ramas=sorted(self.raices),
                             ambito=self.ambito,confirmado=True,revisado=self.cambio,
-                            grafica=self.owner.usar_grafica(),repaso=self.owner.usar_repaso())
+                            **self.owner.calcular_con(),repaso=self.owner.usar_repaso())
     def confirmar(self):
         if self.pendientes:
             self.owner.fallo("REVISAR_RAICES")
@@ -576,7 +576,7 @@ class Alcance(QWidget):
             if confirmar(self,tr("Confirmar búsqueda local"),texto,tr("Buscar")):
                 self.owner.ejecutar("iniciar",modo="busqueda",opciones=dict(o,caras=False,ocr=False),
                     frase=self.frase.text(),ramas=sorted(self.raices),ambito=self.ambito,confirmado=True,revisado=self.cambio,
-                    grafica=self.owner.usar_grafica())
+                    **self.owner.calcular_con())
             return
         # Empezar empieza. Solo se pregunta cuando algo cambia lo que se espera.
         avisos=[]
@@ -589,4 +589,4 @@ class Alcance(QWidget):
         if not avisos or confirmar(self,tr("Antes de empezar"),"\n\n".join(avisos),tr("Empezar")):
             self.owner.ejecutar("iniciar",modo=modo,opciones=o,ramas=sorted(self.raices),
                                   ambito=self.ambito,confirmado=True,revisado=self.cambio,
-                                  grafica=self.owner.usar_grafica(),repaso=self.owner.usar_repaso())
+                                  **self.owner.calcular_con(),repaso=self.owner.usar_repaso())

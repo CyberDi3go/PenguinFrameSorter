@@ -299,7 +299,8 @@ class Conversacion(QFrame):
         self.en_curso=clase
         self.owner.bus.pedir("charla",respuesta,clase=clase,frase=frase,carpetas=self.carpetas(),
             hoy=datetime.date.today().isoformat(),ingles=en_ingles(),antes=self.anterior[-1:],
-            pantalla=self.g.total if self.en_lista() else 0,elegidas=1 if self.foto else self.cuantas_elegidas(),**mas)
+            pantalla=self.g.total if self.en_lista() else 0,elegidas=1 if self.foto else self.cuantas_elegidas(),
+            potencia=self.owner.potencia(),**mas)
     def terminar(self):
         self.timer.stop()
         self.en_curso=None
@@ -542,7 +543,7 @@ class Conversacion(QFrame):
     # Comprobar lo que no está claro -------------------------------------------
     def comprobar(self,o,lugar,n,pedidos):
         """Lo claro se enseña ya. Lo demás lo mira la segunda IA y se añade si es."""
-        a=self.owner.peticion("cotejar",pedidos=pedidos,grafica=self.owner.usar_grafica())
+        a=self.owner.peticion("cotejar",pedidos=pedidos,**self.owner.calcular_con())
         if a is None:
             return
         if n:

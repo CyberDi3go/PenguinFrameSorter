@@ -5,7 +5,7 @@ from base import B,vigencia,comprobar
 from estilo import *
 import puntero
 from base import recinto
-from conceptos import CHARLA,SIN_TARJETA
+from conceptos import CHARLA,IAS,SIN_TARJETA
 from seleccion import Portada,Alcance,Selector
 from explorar import EntradaIA,ResultadosIA
 from galeria import Galeria,cuantas
@@ -484,7 +484,7 @@ class Ventana(Marco,QMainWindow):
         self.anillo.hide()
     def repasar(self):
         """Lo pide la persona desde «Por revisar». No tapa lo que está mirando."""
-        self.enviar_estado("repasar",grafica=self.usar_grafica())
+        self.enviar_estado("repasar",**self.calcular_con())
     def pausar_tarea(self):
         a=self.peticion("pausa",valor=not self.tarea_en_pausa)
         if a:
@@ -1186,6 +1186,7 @@ class Ventana(Marco,QMainWindow):
     def poner_motor(self,motor):
         """Quién calcula, al pie de la ventana y en las opciones."""
         self.grafica=(motor.get("grafica",""),motor.get("codigo",0))
+        self.ia=motor.get("ia","")
         nombre="CPU" if self.grafica[0] in SIN_TARJETA else "GPU"
         self.rotular_calculo()
         return nombre
@@ -1210,6 +1211,13 @@ class Ventana(Marco,QMainWindow):
     def usar_grafica(self):
         return bool(self.info.get("grafica")) and self.preferencias.get("calculo","auto")=="auto"
 
+    def potencia(self):
+        return self.preferencias.get("potencia","auto")
+
+    def calcular_con(self):
+        """Lo elegido en las opciones, para acompañar a cada trabajo."""
+        return dict(grafica=self.usar_grafica(),potencia=self.potencia())
+
     def estado_grafica(self):
         if not self.info.get("grafica"):
             return tr("No disponible. Se usa el procesador.")
@@ -1219,11 +1227,11 @@ class Ventana(Marco,QMainWindow):
         if estado=="procesador":
             return (tr("No hay una tarjeta compatible. Se usa el procesador.") if numero==26 else
                     tr("En este equipo el procesador es más rápido que la gráfica integrada.") if numero==27 else
-                    tr("La segunda IA necesita 4,6 GB libres en una tarjeta con memoria propia. La hace el procesador.") if numero==28 else
+                    tr("La segunda IA no cabe en la memoria libre de la tarjeta. La hace el procesador.") if numero==28 else
                     tr("No ha pasado la comprobación ({0}). Se usa el procesador.",numero))
         return {"":tr("Acelera la IA en tarjetas compatibles. Se comprueba al empezar el análisis."),
                 "preparando":tr("Preparándose. Mientras tanto trabaja el procesador.")
-                }.get(estado,tr("En uso · {0}",estado))
+                }.get(estado,tr("En uso · {0}",estado)+(" · "+IAS[self.ia] if self.ia in IAS else ""))
 
     def olvidar(self):
         """Borrar el progreso de todas las carpetas. Nunca llega a las fotos."""

@@ -256,8 +256,9 @@ def abuso():
     print("ABUSO_OK")
 
 
-def segundo(modo="bien",desde=0):
+def segundo(modo="bien",desde=0,grande=False):
     """El otro motor, el de la segunda IA. Contesta un nombre de tema según los píxeles."""
+    evidentes={(d,"\nSe busca: "+f):r for d,f,r in G.REFERENCIAS}
     a,b=socket.socketpair()
     pid=os.fork()
     if pid:
@@ -265,8 +266,8 @@ def segundo(modo="bien",desde=0):
         return a,pid
     a.close()
     try:
-        clave,serie,partes,rapida=G.CABECERA.unpack(_exacto(b,16))
-        assert (clave,serie)==(G.CLAVE,0) and partes==3 and rapida in (0,1)
+        clave,serie,partes,pide=G.CABECERA.unpack(_exacto(b,16))
+        assert (clave,serie)==(G.CLAVE,0) and partes==3 and pide in ((2,3) if grande else (0,1))
         def trozo(vacio=False):
             n,control=struct.unpack("<2I",_exacto(b,8))
             d=bytes(_exacto(b,n)) if n else b""
@@ -274,7 +275,8 @@ def segundo(modo="bien",desde=0):
             return d.decode("utf-8")
         # Las instrucciones, lo que envuelve cada turno y la respuesta con la que se prepara.
         fijas=[trozo() for _ in range(partes)]
-        for _ in range(3):
+        assert ("|turn>" in trozo())==grande
+        for _ in range(2):
             trozo()
         if type(modo) is int:
             b.sendall(G.CABECERA.pack(G.CLAVE,0xffffffff,modo,0))
@@ -293,7 +295,9 @@ def segundo(modo="bien",desde=0):
                 continue
             duda,valen=trozo(True),trozo()
             assert ("buscador" in fijas[1])==("Se busca" in duda)==("Sí" in valen)
-            nombre=tema_de(bytes(_exacto(b,w*h*3)),duda)
+            rgb=bytes(_exacto(b,w*h*3))
+            evidente=(rgb,duda) in evidentes
+            nombre=evidentes[rgb,duda] if evidente else tema_de(rgb,duda)
             hechas+=1
             if hechas>desde:
                 if modo=="distinto":
@@ -310,7 +314,7 @@ def segundo(modo="bien",desde=0):
                     b.sendall(G.CABECERA.pack(G.CLAVE,serie,5000,0)+b"x"*5000)
                     continue
             d=nombre.encode("utf-8")
-            b.sendall(G.CABECERA.pack(G.CLAVE,serie,len(d),250000)+d)
+            b.sendall(G.CABECERA.pack(G.CLAVE,serie,len(d),950000 if evidente else 250000)+d)
     except (EOFError,OSError,Fallo):
         pass
     finally:
@@ -325,10 +329,10 @@ def tema_de(rgb,duda=""):
 
 def segunda_ia():
     import asistente
-    def probar(*modos,total=150,pausa=0.,mezcla=False):
+    def probar(*modos,total=150,pausa=0.,mezcla=False,modelos=("ligera",)):
         vivos=[segundo(**m) if type(m) is dict else segundo(m) for m in modos]
         fijos=asistente.miradas()
-        s=G.Segunda([a for a,_ in vivos],fijos,asistente.PLANTILLAS["qwen"][2:],"entre")
+        s=G.Segunda([a for a,_ in vivos],modelos)
         propias=[0]
         def propio(base,texto,forma,rgb,w,h):
             propias[0]+=1
@@ -351,20 +355,20 @@ def segunda_ia():
     G.PLAZOS[:]=[5,1.5,1.5]
     # Las doce primeras sirven para comparar y una de cada cien se repite.
     bien,propias,estado=probar("bien","bien",pausa=.01)
-    assert bien==150 and 12<=propias<=40 and estado=={"grafica":"SEGUNDA"},(bien,propias,estado)
+    assert bien==150 and 12<=propias<=40 and estado=={"grafica":"SEGUNDA","ia":"ligera"},(bien,propias,estado)
     bien,propias,estado=probar("bien","bien",pausa=.01,mezcla=True)
-    assert bien==150 and 12<=propias<=40 and estado=={"grafica":"SEGUNDA"},(bien,propias,estado)
+    assert bien==150 and 12<=propias<=40 and estado=={"grafica":"SEGUNDA","ia":"ligera"},(bien,propias,estado)
     bien,propias,estado=probar("muere","bien",pausa=.01,mezcla=True)
-    assert bien==150 and estado=={"grafica":"SEGUNDA"},(bien,propias,estado)
+    assert bien==150 and estado=={"grafica":"SEGUNDA","ia":"ligera"},(bien,propias,estado)
     bien,propias,estado=probar("tarda",pausa=.03)
-    assert bien==150 and 20<=propias<=90 and estado=={"grafica":"SEGUNDA"},(bien,propias,estado)
+    assert bien==150 and 20<=propias<=90 and estado=={"grafica":"SEGUNDA","ia":"ligera"},(bien,propias,estado)
     # Alguna distinta no la descarta. Son fotos dudosas y el cálculo no es idéntico.
     bien,propias,estado=probar("algunas",pausa=.01)
-    assert bien>=125 and estado=={"grafica":"SEGUNDA"}
+    assert bien>=125 and estado=={"grafica":"SEGUNDA","ia":"ligera"}
     # Una que falla deja el sitio a la siguiente, y después al procesador.
     for modo in ("distinto","muere","lento","serie","largo",52):
         bien,propias,estado=probar(modo,"bien",pausa=.01)
-        assert bien==150 and propias<=60 and estado=={"grafica":"SEGUNDA"},(modo,bien,propias,estado)
+        assert bien==150 and propias<=60 and estado=={"grafica":"SEGUNDA","ia":"ligera"},(modo,bien,propias,estado)
         bien,propias,estado=probar(modo,total=60,pausa=.01)
         assert bien==propias==60 and estado["grafica"]=="procesador",(modo,bien,propias,estado)
     assert probar(28,28,total=30,pausa=.01)==(30,30,{"grafica":"procesador","codigo":28})
@@ -373,6 +377,30 @@ def segunda_ia():
     for modo in ("muere","lento","serie","largo"):
         bien,propias,estado=probar(dict(modo=modo,desde=40),pausa=.01)
         assert bien==150 and estado["grafica"]=="procesador",(modo,bien,propias,estado)
+    # El modelo grande no se compara con el procesador. Lo examinan dibujos de respuesta conocida.
+    bien_=dict(modo="bien",grande=True)
+    dos=("fuerte","ligera")
+    for mezcla in (False,True):
+        assert probar(bien_,modelos=dos,mezcla=mezcla)==(150,0,{"grafica":"SEGUNDA","ia":"fuerte"})
+    # Mientras se prepara se le espera, sin gastar el procesador.
+    assert probar(dict(bien_,modo="tarda"),modelos=dos)==(150,0,{"grafica":"SEGUNDA","ia":"fuerte"})
+    # Si no cabe, no se insiste y entra el ligero.
+    bien,propias,estado=probar(dict(modo=28,grande=True),"bien",pausa=.01,modelos=dos)
+    assert bien==150 and 12<=propias<=40 and estado=={"grafica":"SEGUNDA","ia":"ligera"},(bien,propias,estado)
+    # Si falla el examen se prueba sin matrices, luego el ligero y al final el procesador.
+    for modo in ("distinto","algunas","muere","lento","serie","largo",52):
+        malo=dict(modo=modo,grande=True)
+        assert probar(malo,bien_,modelos=dos)==(150,0,{"grafica":"SEGUNDA","ia":"fuerte"}),modo
+        bien,propias,estado=probar(malo,malo,"bien",pausa=.01,modelos=dos)
+        assert bien==150 and estado=={"grafica":"SEGUNDA","ia":"ligera"},(modo,bien,propias,estado)
+        bien,propias,estado=probar(malo,malo,total=30,modelos=("fuerte",))
+        assert bien==propias==30 and estado["grafica"]=="procesador",(modo,bien,propias,estado)
+    # Una avería a mitad del trabajo tampoco cambia ningún resultado.
+    bien,propias,estado=probar(dict(modo="muere",desde=60,grande=True),bien_,modelos=dos)
+    assert (bien,propias,estado)==(150,0,{"grafica":"SEGUNDA","ia":"fuerte"})
+    # Un fallo silencioso lo descubre el dibujo que se repite cada cien fotos.
+    bien,propias,estado=probar(dict(modo="distinto",desde=90,grande=True),bien_,modelos=dos)
+    assert estado["ia"]=="fuerte" and bien>=130,(bien,propias,estado)
     print("SEGUNDA_IA_OK · la tarjeta repasa, se compara y cede el sitio al procesador si falla.")
 
 

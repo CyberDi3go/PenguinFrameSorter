@@ -143,9 +143,9 @@ static char *entorno(const char *k) {
  * aplicación. Nacen aquí porque todos los demás procesos pierden enseguida, y
  * para siempre, las órdenes de dispositivo. No hacen nada hasta que el paquete
  * entero coincide con su inventario. Sin permiso no se crea ninguno. */
-/* Cuatro para clasificar y ocho para la segunda IA. Cada uno sirve una vez y,
+/* Cuatro para clasificar y doce para la segunda IA. Cada uno sirve una vez y,
  * mientras espera, no hace nada. control.py usa los mismos números. */
-#define MOTORES 12
+#define MOTORES 16
 #define CLASIFICAN 4
 #define PRIMERO 200
 static int permiso_grafica(void) {

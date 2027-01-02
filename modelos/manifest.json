@@ -24,6 +24,54 @@
     "git_blob": "bbef4675053b5b468cdb477053e28b1c698ba08e",
     "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
   },
+  "fuerte-00001-of-00004.gguf": {
+    "proveedor": "Google",
+    "version": "gemma-4-12B-it-qat-q4_0-gguf",
+    "licencia": "Apache-2.0",
+    "nombre": "Gemma 4 12B, parte 1 de 4",
+    "origen": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf",
+    "conversion": "util/partir.py",
+    "sha256_original": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+    "sha256": "8958d34ca6b2da9b8c9171c473d9a36fe0073cc024251f1a54e1acf11e3820f4"
+  },
+  "fuerte-00002-of-00004.gguf": {
+    "proveedor": "Google",
+    "version": "gemma-4-12B-it-qat-q4_0-gguf",
+    "licencia": "Apache-2.0",
+    "nombre": "Gemma 4 12B, parte 2 de 4",
+    "origen": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf",
+    "conversion": "util/partir.py",
+    "sha256_original": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+    "sha256": "074f3fe3932a6f152b2f14a9a78b3b8fdb4bc89d47d5ad85dbec65975aab9b28"
+  },
+  "fuerte-00003-of-00004.gguf": {
+    "proveedor": "Google",
+    "version": "gemma-4-12B-it-qat-q4_0-gguf",
+    "licencia": "Apache-2.0",
+    "nombre": "Gemma 4 12B, parte 3 de 4",
+    "origen": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf",
+    "conversion": "util/partir.py",
+    "sha256_original": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+    "sha256": "193a5f21ebe93efedae30a31bbba94a00908ed45daeec226ebc15d26ce47ccc6"
+  },
+  "fuerte-00004-of-00004.gguf": {
+    "proveedor": "Google",
+    "version": "gemma-4-12B-it-qat-q4_0-gguf",
+    "licencia": "Apache-2.0",
+    "nombre": "Gemma 4 12B, parte 4 de 4",
+    "origen": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf",
+    "conversion": "util/partir.py",
+    "sha256_original": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+    "sha256": "8313125ae0884fbabcc478012658010a6e87fa72e4793c3c58f33a81f592d86b"
+  },
+  "fuerte-ojos.gguf": {
+    "proveedor": "Google",
+    "version": "gemma-4-12B-it-qat-q4_0-gguf",
+    "licencia": "Apache-2.0",
+    "nombre": "Gemma 4 12B, imagen",
+    "origen": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/mmproj-gemma-4-12b-it-qat-q4_0.gguf",
+    "sha256": "cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7"
+  },
   "preciso-fichas.q8": {
     "proveedor": "Google",
     "nombre": "SigLIP 2 So400m/14 384",

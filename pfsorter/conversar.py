@@ -15,14 +15,15 @@ import os
 import select
 import signal
 from base import comprobar,enviar,limitar_mb,recibir,vigencia
-from conceptos import CHARLA
+from conceptos import POTENCIAS,SEGUNDAS
 from vision import archivo,nativa
 import asistente
 import grafica
 
 ESPERA=600      # Segundos sin uso antes de liberar la memoria.
 TURNO=420       # Un turno que no termina acaba con el proceso.
-MB=9216
+# Memoria que puede usar cada modelo.
+MB={"ligera":9216,"fuerte":14336}
 
 class Parte(C.Structure):
     _fields_=[("texto",C.c_char_p),("rgb",C.c_char_p),("largo",C.c_uint64),
@@ -40,8 +41,10 @@ def partes(lista):
     return (Parte*len(r))(*r),len(r)
 
 class Charla:
-    def __init__(self,hilos):
-        for k in CHARLA:
+    def __init__(self,hilos,modelo="ligera"):
+        self.modelo=modelo
+        nombres=SEGUNDAS[modelo]
+        for k in nombres:
             archivo(k,False)
         self.lib=nativa("charla")
         self.lib.charla_abrir.restype=C.c_void_p
@@ -50,7 +53,7 @@ class Charla:
         self.lib.charla_turno.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t,C.c_char_p,C.c_int,C.c_char_p,C.c_size_t,C.POINTER(C.c_double)]
         modelos=os.environ.get("PFSORTER_MODELOS","/modelos")+"/"
         motores=os.environ.get("PFSORTER_NATIVE","/lib")+"/motores"
-        self.h=self.lib.charla_abrir(os.fsencode(motores),*(os.fsencode(modelos+k) for k in CHARLA),hilos,6144,None)
+        self.h=self.lib.charla_abrir(os.fsencode(motores),*(os.fsencode(modelos+k) for k in (nombres[0],nombres[-1])),hilos,6144,None)
         comprobar(self.h,"MODELO")
         self.fijo=None
         # Probabilidad de la última respuesta frente a las demás que valían.
@@ -59,7 +62,7 @@ class Charla:
     def preparar(self,carpetas,gente,hoy):
         if self.fijo!=(carpetas,gente,hoy):
             self.fijo=None
-            comprobar(self.lib.charla_base(self.h,*partes(asistente.instrucciones(carpetas,gente,hoy)))>0,"CHARLA")
+            comprobar(self.lib.charla_base(self.h,*partes(asistente.instrucciones(carpetas,gente,hoy,self.modelo)))>0,"CHARLA")
             self.fijo=(carpetas,gente,hoy)
             self.forma=asistente.gramatica(carpetas,gente)
 
@@ -67,9 +70,9 @@ class Charla:
         """Lo mismo que contesta la tarjeta, calculado en el procesador."""
         if self.fijo!=base:
             self.fijo=None
-            comprobar(self.lib.charla_base(self.h,*partes(asistente.miradas()[base][0]))>0,"CHARLA")
+            comprobar(self.lib.charla_base(self.h,*partes(asistente.miradas(self.modelo)[base][0]))>0,"CHARLA")
             self.fijo=base
-        _,_,antes,luego=asistente.PLANTILLAS["qwen"]
+        _,_,antes,luego=asistente.PLANTILLAS[self.modelo]
         r=self.turno([(antes,True),(rgb,w,h),*([(texto,False)] if texto else []),(luego,True)],forma,40).strip()
         return r,self.seguro.value
 
@@ -79,23 +82,29 @@ class Charla:
         comprobar(n>0,"CHARLA")
         return b.raw[:n].decode("utf-8","replace")
 
-def repasar(sock,hilos,peso,motores=()):
-    """Segunda IA. Mira las dudosas y comprueba lo que encuentra una búsqueda.
+def repasar(sock,hilos,peso,potencia,propio,motores=()):
+    """Segunda IA. Mira lo que no está claro y comprueba lo que encuentra una búsqueda.
 
-    Con una tarjeta compatible, lo hace la tarjeta."""
+    Con una tarjeta compatible, lo hace la tarjeta. «propio» es el modelo del procesador."""
     vigencia()
-    limitar_mb(MB+peso*2)
+    limitar_mb(MB[propio]+peso*2)
     signal.signal(signal.SIGALRM,signal.SIG_DFL)
     signal.alarm(TURNO)
     fijos=asistente.miradas()
-    tarjeta=grafica.Segunda(motores,fijos,asistente.PLANTILLAS["qwen"][2:],"entre")
-    c=Charla(hilos)
+    tarjeta=grafica.Segunda(motores,POTENCIAS[potencia])
+    c=None
+    def mirar(*caso):
+        # Si todo lo hace la tarjeta, el procesador no llega a abrir el suyo.
+        nonlocal c
+        if c is None:
+            c=Charla(hilos,propio)
+        return c.mirar(*caso)
     while True:
         signal.alarm(0)
         if not select.select([sock],[],[],ESPERA)[0]:
             return
         # Un relevo de la tarjeta al procesador puede sumar varias esperas.
-        signal.alarm(TURNO*2)
+        signal.alarm(TURNO*3)
         q=recibir(sock)
         clase=q["clase"]
         comprobar(clase in fijos,"SELECCION")
@@ -106,17 +115,17 @@ def repasar(sock,hilos,peso,motores=()):
             texto,forma=asistente.entre(temas)
         elif clase=="cotejar":
             comprobar(type(q["frase"]) is str and 0<len(q["frase"])<=200 and q["frase"].isprintable(),"FRASE")
-            texto="\nSe busca: "+q["frase"]
-        r,seguro=tarjeta.responder(clase,texto,forma,bytes(q["_bin"]),q["w"],q["h"],c.mirar)
+            texto,forma=asistente.busca(q["frase"])
+        r,seguro=tarjeta.responder(clase,texto,forma,bytes(q["_bin"]),q["w"],q["h"],mirar)
         enviar(sock,dict(tarjeta.estado(),seguro=seguro,
                          **({"sale":r=="Sí"} if clase=="cotejar" else {"tema":asistente.ELEGIBLES.get(r,0)})))
 
-def conversar(sock,hilos,peso):
+def conversar(sock,hilos,peso,modelo):
     vigencia()
-    limitar_mb(MB+peso*2)
+    limitar_mb(MB[modelo]+peso*2)
     signal.signal(signal.SIGALRM,signal.SIG_DFL)
     signal.alarm(TURNO)
-    c=Charla(hilos)
+    c=Charla(hilos,modelo)
     while True:
         signal.alarm(0)
         if not select.select([sock],[],[],ESPERA)[0]:
@@ -128,10 +137,10 @@ def conversar(sock,hilos,peso):
         if clase=="preparar":
             enviar(sock,{"listo":True})
         elif clase=="orden":
-            lista=asistente.turnos(q["antes"],q["caso"],q["frase"])
+            lista=asistente.turnos(q["antes"],q["caso"],q["frase"],modelo)
             enviar(sock,{"orden":json.loads(c.turno(lista,c.forma,asistente.TOPE))})
         else:
             comprobar(clase in ("mirar","hablar"),"SELECCION")
             foto=(bytes(q["_bin"]),q["w"],q["h"]) if clase=="mirar" else None
-            texto=c.turno(asistente.libre(q["frase"],q["ingles"],foto),asistente.GRAMATICA_LIBRE,320)
+            texto=c.turno(asistente.libre(q["frase"],q["ingles"],foto,modelo),asistente.GRAMATICA_LIBRE,320)
             enviar(sock,{"texto":texto.strip()})

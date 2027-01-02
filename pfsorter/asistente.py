@@ -135,25 +135,32 @@ primera ::= [^\x00-\x20\x7f{}"[`]
 letra ::= [^\x00-\x1f\x7f{}`]
 '''
 
-def instrucciones(carpetas,gente,hoy):
+# Cómo marca cada modelo las instrucciones y los turnos.
+PLANTILLAS={
+ "ligera":("<|im_start|>system\n","<|im_end|>\n","<|im_start|>user\n","<|im_end|>\n<|im_start|>assistant\n"),
+ "fuerte":("<bos><|turn>system\n","<turn|>\n","<|turn>user\n","<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"),
+}
+
+def instrucciones(carpetas,gente,hoy,modelo="ligera"):
     """Partes fijas de la conversación: [(texto, es_control)]."""
     lista=", ".join(n for n in carpetas if _admisible(n))
     texto=GUIA+"\n\nHoy es "+hoy+".\nCarpetas: "+lista+"."
     gente=[n for n in gente if _admisible(n)][:200]
     if gente:
         texto+="\nPersonas: "+", ".join(gente)+"."
-    partes=[("<|im_start|>system\n",True),(texto,False),("<|im_end|>\n",True)]
+    sistema,fin,_,_=PLANTILLAS[modelo]
+    partes=[(sistema,True),(texto,False),(fin,True)]
     for caso,frase,orden in EJEMPLOS:
-        partes+=turno(caso,frase)
-        partes+=[(compacto(orden),False),("<|im_end|>\n",True)]
+        partes+=turno(caso,frase,modelo)
+        partes+=[(compacto(orden),False),(fin,True)]
     return partes
 
-def turnos(antes,caso,frase):
+def turnos(antes,caso,frase,modelo="ligera"):
     """La petición nueva, con la anterior delante para entender «¿y de gatos?»."""
     r=[]
     for anterior,orden in antes[-1:]:
-        r+=[*turno("",anterior),(compacto(orden),False),("<|im_end|>\n",True)]
-    return r+turno(caso,frase)
+        r+=[*turno("",anterior,modelo),(compacto(orden),False),(PLANTILLAS[modelo][1],True)]
+    return r+turno(caso,frase,modelo)
 
 SOBRE="""Esta vez contesta con palabras, en {0}, con una o dos frases cortas y claras, sin JSON ni listas. \
 No inventes: si no lo sabes, dilo. La aplicación se llama Penguin Frame Sorter. Ordena fotos y vídeos por temas en este \
@@ -164,13 +171,14 @@ prepare la copia ordenada. No sabe de otras cosas, como el tiempo o las noticias
 MIRAR="""Mira la foto y contesta a la pregunta con palabras, en {0}, en una o dos frases, sin JSON. Di solo lo que se ve. \
 Si no se distingue, dilo."""
 
-def libre(frase,ingles,foto=None):
+def libre(frase,ingles,foto=None,modelo="ligera"):
     """Una respuesta con palabras. Con foto, sobre lo que se ve en ella."""
     texto=(MIRAR if foto else SOBRE).format("inglés" if ingles else "español")
-    r=[("<|im_start|>user\n",True)]
+    _,_,antes,luego=PLANTILLAS[modelo]
+    r=[(antes,True)]
     if foto:
         r.append(foto)
-    return r+[("\n"+texto+"\n\n"+frase,False),("<|im_end|>\n<|im_start|>assistant\n",True)]
+    return r+[("\n"+texto+"\n\n"+frase,False),(luego,True)]
 
 # Segunda mirada a una foto dudosa. Aquí la red no conversa, solo elige un tema.
 REPASO="""Mira la foto y elige la carpeta a la que pertenece por lo que es lo principal en ella. \
@@ -197,11 +205,6 @@ SI_NO='root ::= "Sí" | "No"\n'
 # Entre las pocas carpetas que la primera IA ve posibles.
 ENTRE="""Eres un archivero de fotos muy preciso. Ves una foto y unas pocas carpetas posibles. Fíjate en qué es lo principal \
 de la foto, lo que alguien diría que enseña, y elige la carpeta que mejor le va. Responde solo con el nombre de la carpeta."""
-# Cómo marca cada modelo las instrucciones y los turnos.
-PLANTILLAS={
- "qwen":("<|im_start|>system\n","<|im_end|>\n","<|im_start|>user\n","<|im_end|>\n<|im_start|>assistant\n"),
- "gemma":("<bos><|turn>system\n","<turn|>\n","<|turn>user\n","<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"),
-}
 # Por debajo, lo que contesta entre varias carpetas solo vale si coincide con la primera IA.
 FIRME=.8
 
@@ -210,10 +213,10 @@ def _renglones(temas):
 def _forma(nombres):
     return "root ::= "+" | ".join('"'+n+'"' for n in nombres)+"\n"
 
-def miradas(plantilla="qwen"):
+def miradas(modelo="ligera"):
     """Lo que se le puede preguntar a la segunda IA sobre una foto, con sus instrucciones
     y la forma de la respuesta: el nombre de un tema o «Ninguna», uno de unos pocos, o sí o no."""
-    a,b,_,_=PLANTILLAS[plantilla]
+    a,b,_,_=PLANTILLAS[modelo]
     return {k:([(a,True),(texto,False),(b,True)],forma) for k,(texto,forma) in dict(
         elegir=(REPASO+"\nCarpetas:\n"+_renglones(ELEGIBLES.values()),_forma((*ELEGIBLES,"Ninguna"))),
         entre=(ENTRE,_forma(ELEGIBLES)),
@@ -222,6 +225,10 @@ def miradas(plantilla="qwen"):
 def entre(temas):
     """Pregunta y respuestas posibles con las carpetas que la primera IA ve más probables."""
     return "\nCarpetas posibles:\n"+_renglones(sorted(temas)),_forma(TEMAS[k][1] for k in temas)
+
+def busca(frase):
+    """Pregunta y respuestas posibles para comprobar si en la foto sale lo que se busca."""
+    return "\nSe busca: "+frase,SI_NO
 
 def decidir(probables,duda,tema,seguro):
     """Tema que se da por bueno tras la segunda mirada, o 0 si sigue sin estar claro.
@@ -233,9 +240,9 @@ def decidir(probables,duda,tema,seguro):
         return 0
     return tema if not duda or seguro>=FIRME or tema==probables[0] else 0
 
-def turno(caso,frase):
-    return [("<|im_start|>user\n",True),((caso+"\n" if caso else "")+frase,False),
-            ("<|im_end|>\n<|im_start|>assistant\n",True)]
+def turno(caso,frase,modelo="ligera"):
+    _,_,antes,luego=PLANTILLAS[modelo]
+    return [(antes,True),((caso+"\n" if caso else "")+frase,False),(luego,True)]
 
 # Comprobaciones ------------------------------------------------------------
 _MESES=("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",

@@ -29,7 +29,7 @@ set -euo pipefail
 umask 077
 mkdir -m 700 build
 /usr/bin/python3 -s -B util/insumos.py plan > build/plan.tsv
-printf '%s\n' 'c6a3bd9304e04ee59506a4a19da32a8d6acdfca83568751a2d01b5205b84c4c8  build/plan.tsv' | sha256sum --strict --check
+printf '%s\n' '32ae7525e05498219ebb91b0a04b5b9a8b6a0410b62ba71051d35d38b4b0ea7b  build/plan.tsv' | sha256sum --strict --check
 cut -f2,3,4 build/plan.tsv
 ```
 

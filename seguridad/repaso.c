@@ -11,8 +11,6 @@
  */
 #include "tarjeta.h"
 
-#define RED "charla.gguf"
-#define OJOS "charla-ojos.gguf"
 #ifndef PROCESADOR
 #define PROCESADOR "/app/bin/nucleo/lib/motores"
 #endif
@@ -20,8 +18,17 @@
 #define CONTEXTO 2048
 #define LADO 1024
 #define RESPUESTA 120
-/* Lo que ocupa en la tarjeta. Con menos memoria libre trabaja el procesador. */
-#define MEMORIA (4600ull<<20)
+/* Los dos modelos. «memoria» es lo que ocupa en la tarjeta, en MiB. Con menos libre no
+ * se abre. El grande va en partes y llama.cpp las encuentra desde la primera. */
+struct pieza { const char *ruta,*suma; };
+static const struct modelo { uint64_t memoria; struct pieza red[5],ojos; } MODELO[2]={
+    {4600,{{MODELOS "/charla.gguf","66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a"}},
+     {MODELOS "/charla-ojos.gguf","30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d"}},
+    {8800,{{MODELOS "/fuerte-00001-of-00004.gguf","8958d34ca6b2da9b8c9171c473d9a36fe0073cc024251f1a54e1acf11e3820f4"},
+           {MODELOS "/fuerte-00002-of-00004.gguf","074f3fe3932a6f152b2f14a9a78b3b8fdb4bc89d47d5ad85dbec65975aab9b28"},
+           {MODELOS "/fuerte-00003-of-00004.gguf","193a5f21ebe93efedae30a31bbba94a00908ed45daeec226ebc15d26ce47ccc6"},
+           {MODELOS "/fuerte-00004-of-00004.gguf","8313125ae0884fbabcc478012658010a6e87fa72e4793c3c58f33a81f592d86b"}},
+     {MODELOS "/fuerte-ojos.gguf","cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7"}}};
 #ifdef LABORATORIO
 #define PLAZO_INICIO 5400
 #define PLAZO 1800
@@ -41,14 +48,14 @@ typedef struct { char tarjeta[64]; uint64_t memoria; double segundos; } Hola;
 static double ahora(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t); return (double)t.tv_sec+(double)t.tv_nsec*1e-9; }
 
 /* El archivo que se va a cargar es el esperado. La carpeta no admite cambios. */
-static void comprobar(const char *ruta,const char *suma) {
+static void comprobar(const struct pieza *p) {
     struct stat t;
-    int fd=open(ruta,O_RDONLY|O_CLOEXEC|O_NOFOLLOW);
+    int fd=open(p->ruta,O_RDONLY|O_CLOEXEC|O_NOFOLLOW);
     EXIGE(fd>=0 && !fstat(fd,&t) && S_ISREG(t.st_mode) && t.st_size>1024 && t.st_size<(off_t)4<<30,72);
     void *d=mmap(NULL,(size_t)t.st_size,PROT_READ,MAP_PRIVATE,fd,0);
     EXIGE(d!=MAP_FAILED,72);
     madvise(d,(size_t)t.st_size,MADV_SEQUENTIAL);
-    exige_suma(d,(size_t)t.st_size,suma);
+    exige_suma(d,(size_t)t.st_size,p->suma);
     munmap(d,(size_t)t.st_size); close(fd);
 }
 /* Un texto con su longitud delante. Nunca más largo que lo que cabe. */
@@ -93,13 +100,14 @@ int main(int argc,char **argv) {
     /* En espera, sin haber abierto la tarjeta, hasta que el repaso la pida. */
     Cab c;
     if(recibe(&c,sizeof(c))) _exit(0);
-    EXIGE(c.clave==CLAVE && !c.serie && c.a>=1 && c.a<=8 && c.b<2,35);
+    EXIGE(c.clave==CLAVE && !c.serie && c.a>=1 && c.a<=8 && c.b<4,35);
+    const struct modelo *elegido=&MODELO[c.b>>1];
     alarm(PLAZO_INICIO);
     struct parte fijo[8]={{0}};
     for(uint32_t i=0;i<c.a;i++) fijo[i]=trozo(0);
     antes=trozo(0); luego=trozo(0);
     const struct parte forma=trozo(0);
-    ambiente(icd,(int)c.b,&lab);
+    ambiente(icd,(int)(c.b&1),&lab);
 
     /* Primero la tarjeta. Si no tiene sitio, no merece la pena leer el modelo. */
     EXIGE(ggml_backend_load(VULKAN),50);
@@ -111,10 +119,10 @@ int main(int argc,char **argv) {
 #ifdef LABORATORIO
     if(!lab.sin_nodo)
 #endif
-    EXIGE(ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_GPU && libre>=MEMORIA,28);
-    comprobar(MODELOS "/" RED,"66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a");
-    comprobar(MODELOS "/" OJOS,"30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d");
-    void *ia=charla_abrir(PROCESADOR,MODELOS "/" RED,MODELOS "/" OJOS,2,CONTEXTO,VULKAN);
+    EXIGE(ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_GPU && libre>=elegido->memoria<<20,28);
+    for(const struct pieza *p=elegido->red;p->ruta;p++) comprobar(p);
+    comprobar(&elegido->ojos);
+    void *ia=charla_abrir(PROCESADOR,elegido->red[0].ruta,elegido->ojos.ruta,2,CONTEXTO,VULKAN);
     EXIGE(ia,52);
     EXIGE(charla_base(ia,fijo,c.a)>0,53);
     uint8_t *u=malloc((size_t)LADO*LADO*3);

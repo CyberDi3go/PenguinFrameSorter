@@ -7,13 +7,18 @@ import struct
 
 import numpy as np
 from PIL import Image, ImageOps
-from conceptos import CHARLA,REDES
+from conceptos import CHARLA,FUERTE,REDES
 from base import recinto,SOLO,NA,RUTA,Fallo,comprobar,estable,huella,cerrar
 
 MODELOS = {
     "charla-ojos.gguf":"30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d",
     "charla.gguf":"66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a",
     "eng.traineddata":"7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "fuerte-00001-of-00004.gguf":"8958d34ca6b2da9b8c9171c473d9a36fe0073cc024251f1a54e1acf11e3820f4",
+    "fuerte-00002-of-00004.gguf":"074f3fe3932a6f152b2f14a9a78b3b8fdb4bc89d47d5ad85dbec65975aab9b28",
+    "fuerte-00003-of-00004.gguf":"193a5f21ebe93efedae30a31bbba94a00908ed45daeec226ebc15d26ce47ccc6",
+    "fuerte-00004-of-00004.gguf":"8313125ae0884fbabcc478012658010a6e87fa72e4793c3c58f33a81f592d86b",
+    "fuerte-ojos.gguf":"cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7",
     "preciso-fichas.q8":"f564fd75566fc2a6a74c8b756014e6729522b0405d9d5f70733ed188224fda7a",
     "preciso-palabras.model":"61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2",
     "preciso-texto.onnx":"f2a60329e6f9439b0a111b9bbbbedb0953cdd5f94747bd2216de651870b3f567",
@@ -62,9 +67,9 @@ def catalogo_modelos():
     r={}
     for k in MODELOS:
         try:
-            # El asistente pesa mucho y no interviene en el análisis. Aquí solo
-            # consta que está. Se comprueba entero cada vez que se abre.
-            r[k]=presente(k) if k in CHARLA else archivo(k,False)
+            # La segunda IA y el asistente pesan mucho y no intervienen en el análisis.
+            # Aquí solo consta que están. Se comprueban enteros cada vez que se abren.
+            r[k]=presente(k) if k in (*CHARLA,*FUERTE) else archivo(k,False)
         except (Fallo,MemoryError):
             r[k]=False
     return r

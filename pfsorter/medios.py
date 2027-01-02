@@ -9,7 +9,7 @@ import base64
 import hashlib
 from PIL import Image
 from base import *
-from conceptos import PERFILES,REDES,BUSQUEDA,CHARLA
+from conceptos import PERFILES,REDES,BUSQUEDA,POTENCIAS,SEGUNDAS
 from clasificador import ACEPTA,Clasificador,dibujo_prueba,indicio,parte
 from vision import Codificador,Frases,Red,np,norma,describir,detectar,catalogo_modelos
 from privacidad import iniciar_lector,revisar
@@ -346,13 +346,14 @@ def servidor(sock,fd_modelos,swap,motores=()):
             canal_texto,_=hijo(codificar_consulta,preparados["temas"] or cargar_matriz("preciso"))
             return {"_fd":canal_texto.detach()}
         if q["op"]=="charla":
-            comprobar(set(q)=={"op"} and all(disponibles[k] for k in CHARLA),"MODELO")
-            canal_charla,_=hijo(conversar.conversar,HILOS,preparados["peso"])
+            comprobar(set(q)=={"op","propio"} and all(disponibles[k] for k in SEGUNDAS[q["propio"]]),"MODELO")
+            canal_charla,_=hijo(conversar.conversar,HILOS,preparados["peso"],q["propio"])
             return {"_fd":canal_charla.detach()}
         if q["op"]=="repaso":
-            comprobar(set(q)=={"op","grafica"} and all(disponibles[k] for k in CHARLA),"MODELO")
-            usados=[repasos.pop(0) for _ in repasos[:2]] if q["grafica"] is True else []
-            canal_repaso,_=hijo(conversar.repasar,HILOS,preparados["peso"],usados,conservar=usados)
+            comprobar(set(q)=={"op","grafica","potencia","propio"} and
+                      all(disponibles[k] for m in (q["propio"],*POTENCIAS[q["potencia"]]) for k in SEGUNDAS[m]),"MODELO")
+            usados=[repasos.pop(0) for _ in repasos[:3]] if q["grafica"] is True else []
+            canal_repaso,_=hijo(conversar.repasar,HILOS,preparados["peso"],q["potencia"],q["propio"],usados,conservar=usados)
             for s in usados:
                 s.close()
             return {"_fd":canal_repaso.detach()}

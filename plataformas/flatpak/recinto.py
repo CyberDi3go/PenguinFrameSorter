@@ -470,6 +470,7 @@ def vaciar_resto(raiz):
 
 VALORES={"tema":("oscuro","claro","negro"),"idioma":("es","en"),"zoom":(0,100,125,150,175,200,250,300),
          "aumento":(50,65,80,90,100,110,125,150,175,200),"calculo":("auto","cpu"),
+         "potencia":("auto","maxima","ligera"),
          "ocultar":(False,True),"subcarpetas":(False,True),"asistente":(False,True),"repaso":(False,True),
          "paginas":(False,True),"barra":(False,True)}
 

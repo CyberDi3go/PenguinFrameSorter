@@ -15,6 +15,7 @@ from PIL import Image
 from base import *
 from base import _exacto
 from clasificador import dibujo_prueba
+import asistente
 from vision import np,norma
 
 CABECERA=struct.Struct("<4I")
@@ -31,6 +32,8 @@ PLAZOS=[300,45,90]
 IMAGEN,CONFORME,DISTINTO=1,2,3
 # La integrada va bien, pero en este equipo el procesador acaba antes.
 LENTA=27
+# No hay memoria libre en la tarjeta para ese modelo.
+SIN_SITIO=28
 # Los primeros motores que crea el arranque clasifican. Los demás son de la segunda IA.
 CLASIFICAN=4
 # La segunda IA se compara con el procesador en las primeras fotos y luego en una de cada tantas.
@@ -301,35 +304,60 @@ def _trozos(lista):
     return b"".join(struct.pack("<2I",len(b),int(c))+b for b,c in ((t.encode("utf-8"),c) for t,c in lista))
 
 
+# Dibujos con una pregunta evidente, para comprobar el modelo grande en cada tarjeta.
+DIBUJO=256
+def _referencias():
+    y,x=np.mgrid[:DIBUJO,:DIBUJO]-DIBUJO//2
+    def pintar(zona,color,fondo=(245,245,245)):
+        a=np.empty((DIBUJO,DIBUJO,3),dtype=np.uint8)
+        a[:]=fondo
+        a[zona]=color
+        return a.tobytes()
+    circulo=pintar(x*x+y*y<80*80,(210,30,30))
+    cuadrado=pintar((abs(x)<70)&(abs(y)<70),(30,60,210))
+    rayas=pintar((y+DIBUJO//2)//32%2==0,(0,0,0),(255,255,255))
+    triangulo=pintar((y>-78)&(y<72)&(abs(x)<(y+78)//2),(20,150,60))
+    return [(circulo,"un círculo rojo","Sí"),(circulo,"un cuadrado azul","No"),(cuadrado,"un cuadrado azul","Sí"),
+            (cuadrado,"un triángulo verde","No"),(rayas,"rayas blancas y negras","Sí"),(rayas,"un círculo rojo","No"),
+            (triangulo,"un triángulo verde","Sí"),(triangulo,"rayas blancas y negras","No")]
+REFERENCIAS=_referencias()
+
 class Segunda:
     """La segunda IA en la tarjeta, vista desde el proceso que pregunta por las fotos.
 
     Cada pregunta lleva unas instrucciones fijas, un texto corto y las respuestas
-    que valen. Mientras el motor se prepara sigue el procesador, y esas mismas fotos
-    sirven para comparar los dos. Con demasiadas diferencias, o si el motor falla,
-    todo lo que queda lo hace el procesador. Solo salen píxeles ya reducidos."""
-    def __init__(self,motores,fijos,turno,empieza):
+    que valen. Con el modelo ligero, mientras el motor se prepara sigue el procesador,
+    y esas mismas fotos sirven para comparar los dos. El grande no cabe en todos los
+    equipos, así que se comprueba con dibujos de respuesta conocida. Con demasiadas
+    diferencias, o si el motor falla, se prueba el siguiente y al final lo hace todo
+    el procesador. Solo salen píxeles ya reducidos."""
+    def __init__(self,motores,modelos,empieza="entre"):
         self.motores=list(motores)
-        self.fijos,self.empieza=fijos,empieza
-        lista,forma=fijos[empieza]
-        self.mensaje=_trozos([*lista,*((t,True) for t in turno),(forma,False)])
+        # Cada modelo se intenta con las matrices de la tarjeta y, si falla, sin ellas.
+        self.pasos=[(m,rapida) for m in modelos for rapida in (1,0)]
+        self.fijos={m:asistente.miradas(m) for m in modelos}
+        self.empieza=empieza
+        self.modelo=modelos[-1]
         self.casos=[]
         self.sock=None
         self.codigo=0
         self.empezar()
 
     def empezar(self):
-        """El primer intento usa las matrices de la tarjeta. El segundo no."""
         self.soltar()
         self.lista=self.buena=False
         self.base=self.empieza
         self.hechas=self.iguales=self.distintas=self.serie=0
-        if self.motores:
+        if self.motores and self.pasos:
+            self.modelo,rapida=self.pasos.pop(0)
+            lista,forma=self.fijos[self.modelo][self.base]
+            turno=asistente.PLANTILLAS[self.modelo][2:]
             self.sock=self.motores.pop(0)
             self.sock.settimeout(PLAZOS[0])
             self.fin=time.monotonic()+PLAZOS[0]
             try:
-                self.sock.sendall(CABECERA.pack(CLAVE,0,len(self.fijos[self.base][0]),int(bool(self.motores)))+self.mensaje)
+                self.sock.sendall(CABECERA.pack(CLAVE,0,len(lista),rapida|2*(self.modelo=="fuerte"))
+                                  +_trozos([*lista,*((t,True) for t in turno),(forma,False)]))
             except OSError:
                 pass  # Ya terminó. Queda por leer el motivo.
 
@@ -340,7 +368,7 @@ class Segunda:
 
     def estado(self):
         if self.buena:
-            return {"grafica":self.tarjeta}
+            return {"grafica":self.tarjeta,"ia":self.modelo}
         return {"grafica":"preparando"} if self.sock is not None else {"grafica":"procesador","codigo":self.codigo}
 
     def leer_saludo(self):
@@ -348,6 +376,8 @@ class Segunda:
         comprobar(clave==CLAVE)
         if serie==0xffffffff:
             self.codigo=a
+            if a==SIN_SITIO:
+                self.pasos=[p for p in self.pasos if p[0]!=self.modelo]
             raise Fallo("MODELO")
         nombre,_,_=struct.unpack("<64sQd",bytes(_exacto(self.sock,80)))
         comprobar(serie==0 and 512<=a<=4096 and 16<=b<=4096)
@@ -366,7 +396,8 @@ class Segunda:
     def preguntar(self,base,texto,forma,rgb,w,h):
         comprobar(0<w<=self.lado and 0<h<=self.lado and len(rgb)==w*h*3)
         if base!=self.base:
-            self.turno(0,len(self.fijos[base][0]),_trozos(self.fijos[base][0]))
+            lista=self.fijos[self.modelo][base][0]
+            self.turno(0,len(lista),_trozos(lista))
             self.base=base
         return self.turno(w,h,_trozos([(texto,False),(forma,False)])+rgb)
 
@@ -376,25 +407,40 @@ class Segunda:
         self.distintas+=suya[0]!=propia[0]
         comprobar(self.distintas*4<=max(COMPARA,self.iguales+self.distintas),"MODELO")
 
+    def examinar(self,i):
+        """Un dibujo con una pregunta de respuesta evidente, en vez de repetir el cálculo."""
+        rgb,frase,debe=REFERENCIAS[i%len(REFERENCIAS)]
+        r,seguro=self.preguntar("cotejar",*asistente.busca(frase),rgb,DIBUJO,DIBUJO)
+        comprobar(r==debe and seguro>=.9,"MODELO")
+
     def responder(self,base,texto,forma,rgb,w,h,propio):
         """La respuesta elegida y su seguridad. Propio la calcula el procesador cuando hace falta."""
         caso=(base,texto,forma,rgb,w,h)
         while self.sock is not None:
             try:
                 if not self.lista:
-                    if not select.select([self.sock],[],[],0)[0]:
+                    # Con el grande compensa esperar. El del procesador es otro y acierta menos.
+                    espera=max(0,self.fin-time.monotonic()) if self.modelo=="fuerte" else 0
+                    if not select.select([self.sock],[],[],espera)[0]:
                         comprobar(time.monotonic()<self.fin)
                         break
                     self.leer_saludo()
                 if not self.buena:
-                    if len(self.casos)<COMPARA:
+                    if self.modelo=="fuerte":
+                        for i in range(len(REFERENCIAS)):
+                            self.examinar(i)
+                    elif len(self.casos)<COMPARA:
                         break
-                    for otro,suyo in self.casos:
-                        self.comparar(self.preguntar(*otro),suyo)
+                    else:
+                        for otro,suyo in self.casos:
+                            self.comparar(self.preguntar(*otro),suyo)
                     self.buena=True
                 suya=self.preguntar(*caso)
                 self.hechas+=1
                 if self.hechas%REPITE:
+                    return suya
+                if self.modelo=="fuerte":
+                    self.examinar(self.hechas//REPITE)
                     return suya
                 mio=propio(*caso)
                 self.comparar(suya,mio)
