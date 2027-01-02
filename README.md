@@ -41,7 +41,9 @@ Con el asistente cerrado, también puedes seleccionar las fotos y pulsar **Mover
 
 <p align="center"><img src="assets/precision.es.svg" width="900" alt="En la versión 1.0, 37,5 % bien colocadas. En la 2.0, 97,7 % bien y 2,3 % mal"></p>
 
-Es un examen propio, con imágenes públicas que no se usaron para ajustar el programa. Algunos temas son más difíciles, como los dibujos o los videojuegos muy realistas. [Resultados de cada tema y cómo se midió](manual/MODELOS.md).
+**Con 600 fotos al azar que ninguna de sus IA había visto, acertó el 99,0 %.** El margen va del 97,8 % al 99,5 %. En los vídeos ronda el 95 %.
+
+La imagen compara las dos versiones con las mismas 2.176 imágenes públicas, antes del último ajuste. Son exámenes propios, con imágenes que no se usaron para ajustar el programa. Algunos temas son más difíciles, como los dibujos o los videojuegos muy realistas. [Resultados de cada tema y cómo se midió](manual/MODELOS.md).
 
 ## Tus fotos están a salvo
 
@@ -120,7 +122,7 @@ JPEG, PNG, WebP, HEIC, AVIF, JPEG XL, GIF, TIFF, RAW de muchas cámaras, MP4, MO
 <details>
 <summary><strong>¿Qué IA usa?</strong></summary>
 
-SigLIP 2 de Google reconoce las fotos. Gemma 4 12B, también de Google, coloca las que la primera no tenía claras. Qwen3-VL 4B de Alibaba Cloud entiende lo que pides, y hace de segunda IA si tu equipo tiene menos memoria. Las tres son abiertas, van incluidas y trabajan en tu equipo. [Más sobre los modelos](manual/MODELOS.md).
+SigLIP 2 de Google reconoce las fotos. Gemma 4 12B, también de Google, las mira después con más detalle y deciden entre las dos. Qwen3-VL 4B de Alibaba Cloud entiende lo que pides, y hace de segunda IA si tu equipo tiene menos memoria. Las tres son abiertas, van incluidas y trabajan en tu equipo. [Más sobre los modelos](manual/MODELOS.md).
 </details>
 
 <details>

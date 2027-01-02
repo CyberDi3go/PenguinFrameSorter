@@ -312,11 +312,6 @@ def repartida(texto,forma):
     comprobar(n and len(n)==len(cuenta.split()) and not len(n)%2 and max(n[::2])<len(nombres) and sum(n[1::2])<=1000100)
     return dice,{nombres[i]:x/1e6 for i,x in zip(n[::2],n[1::2])}
 
-def elegida(dice,parte):
-    """El nombre con más parte, debajo de la descripción, y su parte."""
-    r=max(parte,key=parte.get)
-    return (dice+"\n"+r if dice else r),min(1.,parte[r])
-
 
 # Dibujos con una pregunta evidente, para comprobar el modelo grande en cada tarjeta.
 DIBUJO=256
@@ -417,12 +412,12 @@ class Segunda:
         comprobar(clave==CLAVE and serie==self.serie and 0<n<=self.cabe and seguro<=1000000)
         return bytes(_exacto(self.sock,n)).decode("utf-8","replace").strip(),seguro/1e6
 
-    def preguntar(self,base,texto,forma,rgb,w,h,cree=0,varios=False,segura=False):
+    def preguntar(self,base,texto,forma,rgb,w,h,primera=(),varios=False):
         comprobar(0<w<=self.lado and 0<h<=self.lado and len(rgb)==w*h*3)
         if self.modelo!="fuerte":
             rgb,w,h=mitad(rgb,w,h)
         self.leida=False
-        return asistente.mirar(self.modelo,base,texto,forma,cree,varios,segura,lambda *q:self.una(*q,rgb,w,h))
+        return asistente.mirar(self.modelo,base,texto,forma,primera,varios,lambda *q:self.una(*q,rgb,w,h))
 
     def una(self,base,texto,forma,rgb,w,h):
         if base!=self.base:
@@ -433,7 +428,7 @@ class Segunda:
         w,h,rgb=(0,0,b"") if self.leida else (w,h,rgb)
         r=self.turno(w,h,_trozos([(texto,False),(forma,False)])+rgb)
         self.leida=True
-        return r if forma.startswith("root ::=") else elegida(*repartida(r[0],forma))
+        return r if forma.startswith("root ::=") else repartida(r[0],forma)
 
     def comparar(self,suya,propia):
         """Las dudosas son difíciles y alguna puede salir distinta. Más de una de cada cuatro, no."""
@@ -444,12 +439,12 @@ class Segunda:
     def examinar(self,i):
         """Un dibujo con una pregunta de respuesta evidente, en vez de repetir el cálculo."""
         rgb,frase,debe=REFERENCIAS[i%len(REFERENCIAS)]
-        r,seguro=self.preguntar("cotejar",*asistente.busca(frase),rgb,DIBUJO,DIBUJO)
+        r,seguro,_=self.preguntar("cotejar",*asistente.busca(frase),rgb,DIBUJO,DIBUJO)
         comprobar(r==debe and seguro>=.9,"MODELO")
 
-    def responder(self,base,texto,forma,rgb,w,h,propio,cree=0,varios=False,segura=False):
-        """La respuesta elegida y su seguridad. Propio la calcula el procesador cuando hace falta."""
-        caso=(base,texto,forma,rgb,w,h,cree,varios,segura)
+    def responder(self,base,texto,forma,rgb,w,h,propio,primera=(),varios=False):
+        """La respuesta elegida, su seguridad y lo repartido en cada mirada. Propio la calcula el procesador cuando hace falta."""
+        caso=(base,texto,forma,rgb,w,h,primera,varios)
         while self.sock is not None:
             try:
                 if not self.lista:

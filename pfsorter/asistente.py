@@ -12,6 +12,7 @@ import datetime
 import difflib
 import hashlib
 import json
+import math
 import re
 import unicodedata
 from temas import ACEPTA,CARPETAS,DUDA,TEMAS
@@ -210,21 +211,21 @@ de la foto, lo que alguien diría que enseña, y elige la carpeta que mejor le v
 PRECISO="""Eres un archivero de fotos muy preciso. Miras una foto y decides en qué carpeta la buscaría su dueño. Fíjate primero en \
 si es una foto, un videojuego, un dibujo, un papel o una captura de pantalla, y después en qué es lo principal. Una \
 persona o un animal que se ve bien manda sobre el lugar donde está. No te dejes llevar por cosas pequeñas o del fondo. Si salió \
-borrosa, movida u oscura, decide por lo que se adivina."""
+borrosa, movida u oscura pero se adivina qué es, decide por lo que se adivina."""
 DIRECTA="Responde solo con el nombre de la carpeta."
 # De un vídeo se enseñan varios momentos juntos.
 VARIOS="La imagen junta varios momentos de un mismo vídeo. Decide por el vídeo entero, sin contar los títulos y créditos. "
 ALGUNO="La imagen junta varios momentos de un mismo vídeo. Basta con que se vea en uno. "
-# Si no lo tiene claro o no coincide con la primera, describe la foto antes de elegir. Así acierta más.
+# Si entre las dos no lo tienen claro, describe la foto antes de elegir. Así acierta más.
 DESPACIO="""Escribe primero en una frase corta qué es lo principal de la foto. Después, en otra línea, solo el nombre de la \
 carpeta."""
 _LITERAL={
  12:("Perros",""),
  221:("Gatos",""),
  13:("Loros","loros, cacatúas y periquitos"),
- 14:("Aves","cualquier otra ave"),
+ 14:("Aves","cualquier otra ave que se vea bien"),
  229:("Animales","mamíferos, peces, corales, insectos, arañas y reptiles, también telarañas y nidos"),
- 1:("Personas","una o pocas personas, de cerca o de cuerpo entero, también manos, pies, tatuajes y ropa puesta"),
+ 1:("Personas","una o pocas personas, de cerca o de cuerpo entero, aunque estén haciendo algo o llevando algo, también manos, pies, tatuajes y ropa puesta"),
  211:("Grupos y fiestas","mucha gente, conciertos, teatro, deporte, bodas, desfiles, fuegos artificiales"),
  232:("Montaña","montañas y volcanes como tema principal"),
  231:("Playa y mar","costa, playa, mar, islas"),
@@ -250,29 +251,33 @@ _LITERAL={
  252:("Consolas y mandos","consolas, mandos, recreativas"),
  4:("Capturas","captura de pantalla de un móvil, tableta, ordenador o reloj, de una web, chat o videollamada"),
  9:("Memes","imagen con texto de broma"),
- 271:("Dibujos","dibujos, pinturas, murales, grafitis, ilustraciones, logotipos"),
- 7:("Documentos","documentos impresos, libros, revistas, gráficos, mapas"),
+ 271:("Dibujos","dibujos, pinturas, murales, grafitis, ilustraciones, logotipos. Una estatua o una escultura no"),
+ 7:("Documentos","documentos impresos, libros, revistas, folletos, carteles, portadas, gráficos, mapas"),
  273:("Apuntes","notas escritas a mano, pizarras"),
  272:("Recibos","tiques y facturas"),
  10:("Comida y bebida","platos, fruta, verdura, bebidas, mesas puestas para comer"),
  282:("Herramientas","herramientas, tornillos y material de taller"),
  283:("Cajas y paquetes","cajas y embalajes"),
  284:("Minerales y fósiles","piedras sueltas, minerales, meteoritos, fósiles, esqueletos de dinosaurio"),
- 281:("Objetos","ropa, joyas, relojes, muebles, instrumentos, juguetes, peluches, esculturas, señales, adornos y cualquier otra cosa"),
+ 281:("Objetos","ropa, joyas, relojes, muebles, instrumentos, juguetes, peluches, estatuas y esculturas, señales, botellas, adornos y cualquier otra cosa"),
  291:("Hechas sin querer","solo si no se distingue nada: el bolsillo, un dedo delante, todo negro o blanco, un borrón sin forma")}
-# Seguridad que necesita la más precisa para cambiar una foto, según la que tenía la primera.
-PIDE=((.68,0.),(.9,.5),(2.,.8))
-# Si la primera ve claro un lugar, que al fondo haya gente no lo cambia.
-GENTE=(1,211)
-PAPELES=tuple(k for k,t in TEMAS.items() if t[0] in ("pantalla","documentos"))+(6,)
 # Lo que se ve en una captura, si no se sabe que lo es.
 DE_CAPTURA=(*(k for k,t in TEMAS.items() if t[0]=="documentos"),281)
-LUGARES=tuple(k for k,t in TEMAS.items() if t[0] in ("paisajes","ciudad"))
-# Con esta seguridad y el mismo tema que la primera IA no hace falta mirar más despacio.
-FIRME=.9
+# Cómo se juntan las dos IA. Cuenta lo que reparte cada mirada de la segunda y, al final, lo
+# que reparte la primera, según las miradas que haya. Después se suma lo de cada grupo de
+# carpetas: la segunda ve juegos, dibujos y animales de más, y edificios y objetos de menos.
+# Ajustado con 3 147 fotos y vídeos públicos y comprobado una sola vez con otras 600.
+# How both AIs are combined: a weight per look, the first AI last, plus an offset per group.
+PESOS=((.73,.85),(.57,.17,.84),(.38,.13,.32,.76))
+SUMAS=dict(animales=(-.79,-.77,-.83),personas=(-.39,-.43,-.61),paisajes=(.13,.12,.39),espacio=(-.7,-.68,-.49),
+           ciudad=(1.92,1.86,1.75),vehiculos=(-.04,-.08,.11),tecnologia=(-.24,-.2,-.07),videojuegos=(-1.14,-1.04,-1.06),
+           pantalla=(-.87,-.85,-.78),documentos=(-.48,-.49,-.56),comida=(-.02,-.03,-.01),objetos=(1.29,1.25,1.),
+           sinquerer=(1.32,1.34,1.16))
+# Cuatro momentos de un vídeo en una misma imagen le parecen un juego aunque no lo sean.
+EN_VIDEO=dict(videojuegos=-2.)
+# Con esta seguridad basta una mirada.
+FIRME=.95
 _TEMA_DE={n:k for k,(n,_) in _LITERAL.items()}
-# Una descripción que empieza por quien sale: «Un hombre frente a un mural», «Dos personas en una oficina».
-_ALGUIEN=re.compile(r"^(?:(?:Una?|Unos|Unas|Dos|Tres|Cuatro|Vari[oa]s|El|La|Los|Las)\s+)?(?:hombres?|mujer(?:es)?|personas?|niñ[oa]s?|chic[oa]s?|j[oó]ven(?:es)?|beb[eé]s?|gente|pareja|grupo de (?:personas|gente|hombres|mujeres|niñ[oa]s|amigos|j[oó]venes))\b",re.I)
 
 def _renglones(temas,aclaran=_ACLARAN):
     return "\n".join("- "+TEMAS[k][1]+(": "+aclaran[k] if k in aclaran else "") for k in temas)
@@ -285,12 +290,16 @@ def reparto(nombres,describe=False):
 
 def miradas(modelo="ligera"):
     """Lo que se le puede preguntar a la segunda IA sobre una foto, con sus instrucciones
-    y la forma de la respuesta: el nombre de un tema o «Ninguna», uno de unos pocos, o sí o no."""
+    y la forma de la respuesta: el nombre de un tema o «Ninguna», uno de unos pocos, o sí o no.
+
+    La más precisa reparte su respuesta entre todas las carpetas. «otra» se las enseña en el
+    orden contrario, para que el orden no cuente."""
     a,b,_,_=PLANTILLAS[modelo]
+    lista=["- "+": ".join(filter(None,_LITERAL[k])) for k in ELEGIBLES.values()]
+    corta=REPASO+"\nCarpetas:\n"+_renglones(ELEGIBLES.values()),_forma((*ELEGIBLES,"Ninguna"))
     return {k:([(a,True),(texto,False),(b,True)],forma) for k,(texto,forma) in dict(
-        elegir=(PRECISO+"\nCarpetas:\n"+"\n".join("- "+": ".join(filter(None,_LITERAL[k])) for k in ELEGIBLES.values()),
-                reparto(_TEMA_DE)) if modelo=="fuerte" else
-               (REPASO+"\nCarpetas:\n"+_renglones(ELEGIBLES.values()),_forma((*ELEGIBLES,"Ninguna"))),
+        elegir=(PRECISO+"\nCarpetas:\n"+"\n".join(lista),reparto(_TEMA_DE)) if modelo=="fuerte" else corta,
+        otra=(PRECISO+"\nCarpetas:\n"+"\n".join(lista[::-1]),reparto(reversed(_TEMA_DE))) if modelo=="fuerte" else corta,
         entre=(ENTRE,_forma(ELEGIBLES)),
         cotejar=(COTEJO,SI_NO)).items()}
 
@@ -298,59 +307,75 @@ def entre(temas):
     """Pregunta y respuestas posibles con las carpetas que la primera IA ve más probables."""
     return "\nCarpetas posibles:\n"+_renglones(sorted(temas)),_forma(TEMAS[k][1] for k in temas)
 
-def mirar(modelo,base,texto,forma,cree,varios,segura,preguntar):
-    """La respuesta de una segunda mirada y su seguridad. «preguntar(base,texto,forma)» la hace.
+def es_reparto(lista):
+    """Si lo que llega de otro proceso son temas que existen, sin repetir, y la parte de cada uno."""
+    return type(lista) is list and len(lista)<=len(ELEGIBLES) and \
+        all(type(x) is list and len(x)==2 and type(x[0]) is int and x[0] in TEMAS and type(x[1]) in (int,float) and 0<=x[1]<=1.001 for x in lista) and \
+        len({k for k,_ in lista})==len(lista)
 
-    La ligera acierta más con pocas carpetas. La más precisa elige siempre entre todas, y si
-    duda o no coincide con «cree», el tema de la primera IA, describe la foto y elige otra vez.
-    Con «segura», la primera lo veía claro y basta con que las dos coincidan.
-    Con «varios», la imagen junta momentos de un vídeo. La descripción no se guarda ni sale
-    del proceso."""
+def juntar(primera,vistas,menos=(),varios=False):
+    """Tema que sale de juntar lo que reparte la primera IA y cada mirada de la segunda, y su seguridad.
+
+    Cada reparto es una lista de (tema, parte). Gana un grupo de carpetas y, dentro de él, su
+    mejor tema. Los de «menos» no cuentan, porque la persona ha dicho que ahí no va.
+    Con «varios», lo que ha visto la segunda son momentos de un vídeo en una misma imagen."""
+    partes=[dict(v) for v in (*vistas,primera)]
+    # Lo que la primera deja fuera ya era casi nada, así que solo se igualan los de la segunda.
+    todo=[sum(d.values()) or 1 for d in partes[:-1]]+[1]
+    def puntos(temas):
+        return sum(p*math.log(sum(d.get(k,0) for k in temas)/n+.003) for p,d,n in zip(PESOS[len(vistas)-1],partes,todo))
+    grupos={}
+    for k in ELEGIBLES.values():
+        if k not in menos:
+            grupos.setdefault(TEMAS[k][0],[]).append(k)
+    z={g:puntos(temas)+SUMAS[g][len(vistas)-1]+(EN_VIDEO.get(g,0) if varios else 0) for g,temas in grupos.items()}
+    mejor=max(z,key=z.get)
+    return max(grupos[mejor],key=lambda k:puntos([k])),1/sum(math.exp(x-z[mejor]) for x in z.values())
+
+def mirar(modelo,base,texto,forma,primera,varios,preguntar):
+    """La respuesta de una segunda mirada, su seguridad y lo que ha repartido en cada pregunta.
+    «preguntar(base,texto,forma)» la hace.
+
+    La ligera acierta más con pocas carpetas. La más precisa reparte siempre entre todas, y si
+    junto a «primera», lo que repartió la primera IA, no queda claro, describe la foto y
+    reparte otra vez. Con «varios», la imagen junta momentos de un vídeo. La descripción no
+    se guarda ni sale del proceso."""
     aviso=(ALGUNO if base=="cotejar" else VARIOS) if varios else ""
     if modelo!="fuerte" or base=="cotejar":
-        return preguntar(base,aviso+texto,forma)
-    corta=miradas("fuerte")["elegir"][1]
-    r,seguro=preguntar("elegir",aviso+DIRECTA,corta)
-    if _TEMA_DE.get(r)!=cree or seguro<FIRME and not segura:
-        directa,claro=_TEMA_DE.get(r,0),seguro>=FIRME
-        corto=r,seguro
-        r,seguro=preguntar("elegir",aviso+DESPACIO,reparto(_TEMA_DE,True))
-        alguien=bool(_ALGUIEN.match(r))
-        r=r.rsplit("\n",1)[-1].strip()
-        k=_TEMA_DE.get(r,0)
-        if directa and claro and seguro<.5:
-            # Lo tenía claro y al describir la foto deja de tenerlo. Vale lo primero.
-            (r,seguro),k=corto,directa
-        if k and k not in GENTE and alguien:
-            # Las dos IA dicen que sale una persona. La sala que tiene detrás no manda. Un cartel o un
-            # juego con personas, si lo ha visto claro, sí. Un coche o un animal, si lo ha visto claro las dos veces.
-            if cree in GENTE and not (k==directa and claro and (k in PAPELES or seguro>=FIRME and k not in LUGARES)):
-                return TEMAS[cree][1],seguro
-            # Gente en un lugar que no termina de ver como lo principal.
-            if directa in GENTE and k in LUGARES and seguro<.7:
-                return TEMAS[directa][1],seguro
-    return TEMAS[_TEMA_DE[r]][1] if r in _TEMA_DE else "Ninguna",seguro
+        return (*preguntar(base,aviso+texto,forma),[])
+    def vista(base,pide,describe=False):
+        nombres=_TEMA_DE if base=="elegir" else reversed(_TEMA_DE)
+        _,parte=preguntar(base,"\n"+aviso+pide,reparto(nombres,describe))
+        return [[_TEMA_DE[n],round(x,4)] for n,x in parte.items() if x>=.0005]
+    if base=="otra":
+        vistas=[vista("otra",DIRECTA)]
+        k,seguro=juntar(primera,vistas,varios=varios)
+    else:
+        vistas=[vista("elegir",DIRECTA)]
+        k,seguro=juntar(primera,vistas,varios=varios)
+        if seguro<FIRME:
+            vistas.append(vista("elegir",DESPACIO,True))
+            k,seguro=juntar(primera,vistas,varios=varios)
+    return TEMAS[k][1],seguro,vistas
 
 def busca(frase):
     """Pregunta y respuestas posibles para comprobar si en la foto sale lo que se busca."""
     return "\nSe busca: "+frase,SI_NO
 
-def decidir(probables,valor,tema,seguro,ia="ligera",pantalla=False):
+def decidir(probables,valor,tema,ia="ligera",pantalla=False):
     """Tema que se da por bueno tras la segunda mirada. Siempre hay uno.
 
     «probables» son los temas de la primera IA, del más al menos probable, y «valor»
-    la seguridad del primero. Cuanto más segura estaba la primera, más se le pide a la
-    segunda para cambiarlo. La ligera solo decide entre los probables, y solo si la
-    primera dudaba. Si la primera no veía nada, vale lo que diga la segunda.
+    la seguridad del primero. La ligera solo decide entre los probables, y solo si la
+    primera dudaba. Si la primera no veía nada, vale lo que diga la segunda. Con la más
+    precisa, «tema» ya cuenta con las dos.
     Con «pantalla», el archivo mide lo que una pantalla. La segunda no lo sabe, así que un
     calendario o un reloj no sacan la foto de Capturas."""
     tema=tema or ELEGIBLES["Otros objetos"]
     if not probables:
         return tema
     if ia=="fuerte":
-        if valor>=FIRME and probables[0] in LUGARES and tema in GENTE or valor>=ACEPTA and pantalla and probables[0]==4 and tema in DE_CAPTURA:
-            return probables[0]
-        return tema if seguro>=next((pide for tope,pide in PIDE if valor<tope),2) else probables[0]
+        return probables[0] if valor>=ACEPTA and pantalla and probables[0]==4 and tema in DE_CAPTURA else tema
     return tema if valor<DUDA or tema in probables and valor<ACEPTA else probables[0]
 
 def turno(caso,frase,modelo="ligera"):

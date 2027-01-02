@@ -68,12 +68,12 @@ class Charla:
             self.fijo=(carpetas,gente,hoy)
             self.forma=asistente.gramatica(carpetas,gente)
 
-    def mirar(self,base,texto,forma,rgb,w,h,cree=0,varios=False,segura=False):
+    def mirar(self,base,texto,forma,rgb,w,h,primera=(),varios=False):
         """Lo mismo que contesta la tarjeta, calculado en el procesador."""
         if self.modelo!="fuerte":
             rgb,w,h=grafica.mitad(rgb,w,h)
         self.leida=False
-        return asistente.mirar(self.modelo,base,texto,forma,cree,varios,segura,lambda *q:self.preguntar(*q,rgb,w,h))
+        return asistente.mirar(self.modelo,base,texto,forma,primera,varios,lambda *q:self.preguntar(*q,rgb,w,h))
 
     def preguntar(self,base,texto,forma,rgb,w,h):
         if self.fijo!=base:
@@ -93,7 +93,7 @@ class Charla:
             n=self.lib.charla_reparto(self.h,*partes(pregunta),(C.c_char_p*len(nombres))(*(x.encode("utf-8") for x in nombres)),
                                       len(nombres),60*forma.startswith("\n"),parte,b,len(b))
             comprobar(n>=0,"CHARLA")
-            return grafica.elegida(b.raw[:n].decode("utf-8","replace").strip(),dict(zip(nombres,parte)))
+            return b.raw[:n].decode("utf-8","replace").strip(),dict(zip(nombres,parte))
         r=self.turno(pregunta,forma,100,C.byref(self.seguro)).strip()
         return r,self.seguro.value
 
@@ -129,21 +129,21 @@ def repasar(sock,hilos,peso,potencia,propio,motores=()):
         q=recibir(sock)
         clase=q["clase"]
         comprobar(clase in fijos,"SELECCION")
-        texto,forma,cree="",fijos[clase][1],0
+        texto,forma,primera="",fijos[clase][1],q.get("primera",[])
+        comprobar(asistente.es_reparto(primera),"SELECCION")
         if clase=="entre":
             temas=q["temas"]
             comprobar(type(temas) is list and 1<=len(temas)<=3 and all(type(k) is int and k in asistente.ELEGIBLES.values() for k in temas),"SELECCION")
             texto,forma=asistente.entre(temas)
-            cree=temas[0]
         elif clase=="cotejar":
             comprobar(type(q["frase"]) is str and 0<len(q["frase"])<=200 and q["frase"].isprintable(),"FRASE")
             texto,forma=asistente.busca(q["frase"])
-        r,seguro=tarjeta.responder(clase,texto,forma,bytes(q["_bin"]),q["w"],q["h"],mirar,cree,q.get("varios") is True,q.get("segura") is True)
+        r,seguro,vistas=tarjeta.responder(clase,texto,forma,bytes(q["_bin"]),q["w"],q["h"],mirar,primera,q.get("varios") is True)
         estado=tarjeta.estado()
         if estado["grafica"]=="procesador":
             estado["ia"]=propio
         enviar(sock,dict(estado,seguro=seguro,
-                         **({"sale":r=="Sí"} if clase=="cotejar" else {"tema":asistente.ELEGIBLES.get(r,0)})))
+                         **({"sale":r=="Sí"} if clase=="cotejar" else {"tema":asistente.ELEGIBLES.get(r,0),"vistas":vistas})))
 
 def conversar(sock,hilos,peso,modelo):
     vigencia()

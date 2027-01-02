@@ -16,7 +16,7 @@ from motor import Motor
 def firma(i,n=1):
     return [1,1000+i,100+i,17*10**17,17*10**17,stat.S_IFREG|0o600,n]
 
-def alta(m,i,puntos,privado=0,estado="OK",tipo="foto",luz=100,nitidez=100,copias=1,cerca=()):
+def alta(m,i,puntos,privado=0,estado="OK",tipo="foto",luz=100,nitidez=100,copias=1,cerca=(),reparto=()):
     g=m.id("g"+str(i))
     for j in range(copias):
         ruta=f"Lote/{i}-{j}.jpg"
@@ -27,7 +27,7 @@ def alta(m,i,puntos,privado=0,estado="OK",tipo="foto",luz=100,nitidez=100,copias
             primero=u
     m.sql("INSERT INTO grupos(gid,primero,n,privado,estado,luz,nitidez) VALUES(?,?,?,?,?,?,?)",
           (g,primero,copias,privado,estado,luz,nitidez))
-    res={"estado":estado,"puntos":{str(k):v for k,v in puntos.items()},"cerca":list(cerca),"meta":{}}
+    res={"estado":estado,"puntos":{str(k):v for k,v in puntos.items()},"cerca":list(cerca),"reparto":[list(x) for x in reparto],"meta":{}}
     m.sql("INSERT INTO resultados VALUES(?,?,?)",(g,m.version,m.cod(res)))
     m.etiquetar(g,res)
     return g
@@ -409,6 +409,60 @@ def tira(m):
     finally:
         m.vista=antes
 
+def juntar_miradas(asistente):
+    """Cómo pregunta la más precisa y cómo se junta lo que reparte con lo que veía la primera."""
+    hechas=[]
+    clara,dudosa={"Aves":.99,"Animales":.01},{"Aves":.5,"Dibujos":.5}
+    def contesta(reparte):
+        def una(*q):
+            hechas.append(q)
+            return ("No",.9) if q[2].startswith("root ::=") else ("Un pájaro en una rama." if q[2][0]=="\n" else "",reparte)
+        return una
+    def s(*q,varios=False,reparte=clara):
+        hechas.clear()
+        return asistente.mirar(*q,varios,contesta(reparte))
+    forma="root ::= x"
+    assert s("ligera","entre","x",forma,[[14,.9]])==("No",.9,[]) and hechas==[("entre","x",forma)]
+    assert s("fuerte","cotejar","x",forma,[])==("No",.9,[]) and hechas==[("cotejar","x",forma)]
+    # Si entre las dos está claro, basta con una pregunta con todas las carpetas.
+    tema,seguro,vistas=s("fuerte","entre","x",forma,[[14,.99]])
+    assert (tema,len(hechas),vistas)==("Otras aves",1,[[[14,.99],[229,.01]]]) and seguro>asistente.FIRME and hechas[0][0]=="elegir"
+    # Si no, describe la foto y vuelve a repartir. La tercera mirada enseña las carpetas al revés.
+    tema,seguro,vistas=s("fuerte","elegir","","",[[241,.9]],reparte=dudosa)
+    assert len(hechas)==len(vistas)==2 and seguro<asistente.FIRME and hechas[1][2][0]=="\n" and hechas[1][1].endswith(asistente.DESPACIO)
+    assert len(s("fuerte","otra","","",[],reparte=dudosa)[2])==1 and [h[0] for h in hechas]==["otra"]
+    lista,revés=(asistente.miradas("fuerte")[k] for k in ("elegir","otra"))
+    assert revés[1].split("\n")==lista[1].split("\n")[::-1] and hechas[0][2]==revés[1]
+    assert sorted(revés[0][1][0].split("\n"))==sorted(lista[0][1][0].split("\n"))
+    # De un vídeo se avisa de que son varios momentos, en todas las preguntas y con los dos modelos.
+    s("fuerte","entre","x","y",[[241,.9]],varios=True,reparte=dudosa)
+    assert len(hechas)==2 and all(q[1].startswith("\n"+asistente.VARIOS) for q in hechas)
+    assert s("ligera","entre","x",forma,[],varios=True) and hechas==[("entre",asistente.VARIOS+"x",forma)]
+    # Al buscar basta con que salga en uno de ellos.
+    assert all(s(x,"cotejar","x",forma,[],varios=True) and hechas==[("cotejar",asistente.ALGUNO+"x",forma)] for x in ("fuerte","ligera"))
+    # Cuando coinciden no hay duda. Cuando no, cada una pesa y ninguna manda siempre.
+    j=asistente.juntar
+    for primera,vistas,queda in (([[1,.99]],[[[1,.99]]],1),([[234,.99],[211,.01]],[[[211,.6],[234,.4]]],234),([[234,.4],[211,.3]],[[[211,.98]]],211),
+            # Un videojuego o un dibujo que solo ve la segunda y sin estar segura no basta.
+            ([[241,.95]],[[[6,.7],[241,.3]]],241),([[281,.5],[271,.1]],[[[271,.6],[281,.4]]],281),([[6,.9]],[[[6,.95]]],6),
+            # Con tres miradas cuentan las tres.
+            ([[12,.5],[221,.5]],[[[12,.6],[221,.4]],[[221,.9],[12,.1]],[[221,.9],[12,.1]]],221)):
+        assert j(primera,vistas)[0]==queda,(primera,vistas,j(primera,vistas))
+    # Cuatro momentos de un vídeo juntos parecen un juego. Si solo lo ve la segunda, no lo es. Una partida grabada, sí.
+    dudoso=([[253,.3],[6,.1]],[[[6,.7],[253,.02]]])
+    assert j(*dudoso)[0]==6 and j(*dudoso,varios=True)[0]==253 and j([[6,.6],[241,.2]],[[[6,.97]]],varios=True)[0]==6
+    # Lo que la persona ha negado no vuelve. Siempre queda un sitio, aunque no se sepa nada.
+    assert j([[12,.9],[221,.05]],[[[12,.95],[221,.05]]],{12})[0]==221 and j([],[[]])[0] in asistente.ELEGIBLES.values()
+    assert all(0<j([[a,.6]],[[[b,.7]]])[1]<=1 for a in (1,4,291) for b in (1,4,291))
+    # «Hechas sin querer» solo cuando no se ve nada de verdad.
+    assert j([[235,.9]],[[[235,.9],[291,.1]]])[0]==235 and j([[8,.3]],[[[291,.97]]])[0]==291
+    # Lo que llega de otro proceso se comprueba.
+    assert asistente.es_reparto([]) and asistente.es_reparto([[1,.5],[12,0]])
+    assert not any(asistente.es_reparto(x) for x in (None,{},[[1,2.]],[[1,-.1]],[[999,.5]],[["1",.5]],[[1,.5],[1,.5]],[[1,.5],[1,.4]],[[1]],[[1,float("nan")]],[[True,.5]],[[1,.5]]*60))
+
+# Lo que repartía la primera IA.
+FACIL,DIFICIL=[[12,.9],[221,.1]],[[12,.5],[7,.4]]
+
 def segunda_mirada(m):
     """La segunda red coloca todo lo suelto y corrige lo menos seguro. Se puede cortar y seguir."""
     import asistente,encargos,socket
@@ -421,7 +475,7 @@ def segunda_mirada(m):
     # La última se queda sin tema. La primera IA no veía nada claro.
     lote=[alta(m,900+i,{12:[.5 if i<5 else .2,1]},privado=i%2,cerca=[12,221,13]) for i in range(6)]
     # Lo que la primera daba por bueno se comprueba aparte, y solo con la IA más precisa.
-    claras=[alta(m,911+i,{12:[v,1]},cerca=[12,221]) for i,v in enumerate((.9,.7,.95))]
+    claras=[alta(m,911+i,{12:[v,1]},cerca=[12,221],reparto=r) for i,(v,r) in enumerate(((.9,DIFICIL),(.7,FACIL),(.95,DIFICIL)))]
     m.grafica,m.potencia=True,"auto"
     for g in m.por_comprobar():
         if g not in claras:
@@ -434,48 +488,14 @@ def segunda_mirada(m):
     m.grafica,m.potencia=False,"auto"
     d,otros=asistente.decidir,asistente.ELEGIBLES["Otros objetos"]
     # La ligera, en una duda, elige entre las tres. Lo claro no lo cambia.
-    assert [d([12,221],.5,*x) for x in ((12,.4),(221,.9),(221,.5),(7,1.),(0,1.))]==[12,221,221,12,12]
-    assert [d([12,221],.7,*x) for x in ((221,1.),(7,1.),(12,.3))]==[12,12,12]
-    # La más precisa puede elegir cualquiera. Cuanto más segura la primera, más se le pide.
-    assert [d([12,221],v,7,s,"fuerte") for v,s in ((.5,.1),(.7,.49),(.7,.5),(.9,.79),(.9,.8),(1.,.8))]==[7,12,7,12,7,7]
+    assert [d([12,221],.5,x) for x in (12,221,7,0)]==[12,221,12,12]
+    assert [d([12,221],.7,x) for x in (221,7,12)]==[12,12,12]
+    # Con la más precisa vale lo que sale de juntar las dos.
+    assert [d([12,221],v,7,"fuerte") for v in (.2,.7,1.)]==[7]*3
     # Si la primera no veía nada, mira sin pistas. Nunca se queda sin sitio.
     for ia in ("ligera","fuerte"):
-        assert [d([12,221],.2,221,.5,ia),d([12,221],.2,7,1.,ia),d([12,221],.2,0,1.,ia),d([],0,0,1.,ia)]==[221,7,otros,otros]
-    # A la más precisa se le enseñan siempre todas las carpetas.
-    hechas=[]
-    def contesta(*q):
-        hechas.append(q)
-        return ("Aves",.95) if q[1].endswith(asistente.DIRECTA) else ("Un pájaro en una rama.\nAnimales",.8)
-    s=lambda *q,varios=False,segura=False:(hechas.clear(),asistente.mirar(*q,varios,segura,contesta),len(hechas))[1:]
-    assert s("ligera","entre","x","y",14)==(("Un pájaro en una rama.\nAnimales",.8),1) and hechas==[("entre","x","y")]
-    assert s("fuerte","cotejar","x","y",14)[1]==1 and hechas==[("cotejar","x","y")]
-    # Si coincide con la primera y está segura, basta con una pregunta. Si no, describe la foto y vuelve a elegir.
-    assert s("fuerte","entre","x","y",14)==(("Otras aves",.95),1) and hechas[0][0]=="elegir"
-    assert s("fuerte","entre","x","y",221)==s("fuerte","elegir","","",0)==(("Otros animales",.8),2)
-    # Si la primera lo veía claro y coinciden, no hace falta más aunque la segunda dude.
-    FIRME,asistente.FIRME=asistente.FIRME,.97
-    assert [s("fuerte","entre","x","y",14,segura=x)[1] for x in (True,False)]==[1,2] and s("fuerte","entre","x","y",221,segura=True)[1]==2
-    asistente.FIRME=FIRME
-    # Si las dos ven a una persona, lo que tiene detrás no manda. Un retrato pintado sí es un dibujo, y un cartel claro, un documento.
-    for dice,tema,antes,cree,queda in (("Un hombre frente a un mural","Dibujos",.8,1,"Caras y retratos"),("Dos personas en una sala","Interiores",.99,211,"Grupos y fiestas"),
-            ("Un hombre frente a un mural","Dibujos",.8,234,"Dibujos"),("Un retrato pintado de una mujer","Dibujos",.8,1,"Dibujos"),
-            ("Dos personas con trajes antiguos","Documentos",.99,1,"Papeles"),("Dos personas con trajes antiguos","Documentos",.6,1,"Caras y retratos")):
-        r=asistente.mirar("fuerte","elegir","","",cree,False,False,lambda *q:(tema,antes) if q[1]==asistente.DIRECTA else (dice+".\n"+tema,.95))
-        assert r==(queda,.95),(dice,tema,cree,r)
-    # Lo que ve claro las dos veces manda aunque salga una persona, como quien conduce. Si al describir deja de verlo claro, vale lo primero.
-    for dice,primero,luego,cree,queda in (("Un hombre conduciendo una carretilla",("Coches",.99),("Coches",.99),1,("Coches",.99)),
-            ("Una persona con una cámara",("Máquinas y aparatos",.99),("Máquinas y aparatos",.7),1,("Caras y retratos",.7)),
-            ("Una casa con personas delante",("Personas",.98),("Bosque, campo y nieve",.43),235,("Caras y retratos",.98)),
-            ("Una casa con personas delante",("Personas",.98),("Bosque, campo y nieve",.6),235,("Naturaleza y viajes",.6)),
-            ("Personas con un caballo en el campo",("Personas",.52),("Bosque, campo y nieve",.68),221,("Caras y retratos",.68)),
-            ("Personas con un caballo en el campo",("Personas",.52),("Bosque, campo y nieve",.75),221,("Naturaleza y viajes",.75))):
-        r=asistente.mirar("fuerte","elegir","","",cree,False,False,lambda *q:primero if q[1]==asistente.DIRECTA else (dice+".\n"+luego[0],luego[1]))
-        assert r==queda,(dice,primero,luego,cree,r)
-    # De un vídeo se avisa de que son varios momentos, en las dos preguntas y con los dos modelos.
-    assert s("fuerte","entre","x","y",221,varios=True)[1]==2 and all(q[1].startswith(asistente.VARIOS) for q in hechas)
-    assert s("ligera","entre","x","y",14,varios=True)[1]==1 and hechas==[("entre",asistente.VARIOS+"x","y")]
-    # Al buscar basta con que salga en uno de ellos.
-    assert all(s(x,"cotejar","x","y",0,varios=True)[1]==1 and hechas==[("cotejar",asistente.ALGUNO+"x","y")] for x in ("fuerte","ligera"))
+        assert [d([12,221],.2,221,ia),d([12,221],.2,7,ia),d([12,221],.2,0,ia),d([],0,0,ia)]==[221,7,otros,otros]
+    juntar_miradas(asistente)
     # Cada carpeta tiene un nombre propio en la pregunta.
     assert sorted(asistente._TEMA_DE.values())==sorted(asistente.ELEGIBLES.values())
     # Un ejemplo que ha puesto la persona pesa más que la segunda.
@@ -501,18 +521,25 @@ def segunda_mirada(m):
         try:
             for _ in range(aguanta):
                 q=recibir(s)
-                # Solo píxeles. Ni rutas, ni nombres, ni lo que creía la primera red.
+                # Solo píxeles y temas. Ni rutas ni nombres.
                 if q["clase"]=="cotejar":
                     assert set(q)<={"clase","frase","w","h","_bin"}
                     enviar(s,{"sale":q["_bin"][0]%{"algo":2,"otra":3}[q["frase"]]==(q["frase"]=="algo")})
                     continue
                 i=q["_bin"][0]
                 if i>=6:
-                    assert q["clase"]=="entre" and q["temas"]==[12,221] and q["segura"] is True
-                    enviar(s,dict(tema=221,seguro=.8 if i==7 else .4,ia=marca[0]))
+                    assert set(q)<={"clase","temas","primera","w","h","_bin"}
+                    if q["clase"]=="otra":
+                        # Solo las que no quedaron claras.
+                        assert i!=7
+                        enviar(s,dict(tema=221,seguro=.5,ia=marca[0],vistas=[[[12 if i==6 else 7,.99]]]))
+                        continue
+                    assert q["clase"]=="entre" and q["temas"]==[12,221] and q["primera"]==(FACIL if i==7 else DIFICIL)
+                    enviar(s,dict(tema=221,seguro=.8 if i==7 else .4,ia=marca[0],
+                                  **({"vistas":[[[221,1.]]] if i==7 else [[[12,.5],[7,.5]]]*2} if marca[0]=="fuerte" else {})))
                     continue
                 assert q["clase"]==("entre" if i<5 else "elegir") and q.get("temas")==([12,221,13] if i<5 else None)
-                assert set(q)<={"clase","temas","w","h","_bin"} and len(q["_bin"])==3
+                assert set(q)<={"clase","temas","primera","w","h","_bin"} and q["primera"]==[] and len(q["_bin"])==3
                 enviar(s,dict(zip(("tema","seguro"),respuestas[i])))
         finally:
             os._exit(0)
@@ -574,8 +601,9 @@ def segunda_mirada(m):
         vidas[:]=[9]
         for _ in m.repasar():
             pass
-        # Solo cambia la que la segunda ve segura, y ninguna se vuelve a preguntar.
-        assert [estados(m,g) for g in claras]==[{12:1},{221:1},{12:1}] and not m.por_comprobar()
+        # Cada una queda donde dicen las dos juntas, con otra mirada a las difíciles, y ninguna se vuelve a preguntar.
+        assert [estados(m,g) for g in claras]==[{12:1},{221:1},{7:1}] and not m.por_comprobar() and not m.por_rematar()
+        assert all("vistas" not in m.resultado(g) for g in claras)
         m.cerrar_segunda()
         m.grafica=False
         vidas.clear()

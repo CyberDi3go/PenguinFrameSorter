@@ -41,7 +41,9 @@ With the assistant closed, you can also select photos and press **Move to…**.
 
 <p align="center"><img src="assets/precision.en.svg" width="900" alt="In version 1.0, 37.5% filed correctly. In 2.0, 97.7% correct and 2.3% wrong"></p>
 
-This is the project's own exam, with public images that were not used to tune the app. Some topics are harder, such as drawings or very realistic video games. [Results for each topic and how it was measured](manual/MODELOS.md#english).
+**With 600 random photos none of its AIs had seen, it got 99.0% right.** The margin goes from 97.8% to 99.5%. With videos it is around 95%.
+
+The picture compares both versions with the same 2,176 public images, before the last adjustment. These are the project's own exams, with images that were not used to tune the app. Some topics are harder, such as drawings or very realistic video games. [Results for each topic and how it was measured](manual/MODELOS.md#english).
 
 ## Your photos are safe
 
@@ -120,7 +122,7 @@ JPEG, PNG, WebP, HEIC, AVIF, JPEG XL, GIF, TIFF, RAW from many cameras, MP4, MOV
 <details>
 <summary><strong>Which AI does it use?</strong></summary>
 
-Google's SigLIP 2 recognizes the photos. Gemma 4 12B, also from Google, files the ones the first was unsure about. Alibaba Cloud's Qwen3-VL 4B understands your requests, and acts as the second AI if your computer has less memory. All three are open, included and run on your computer. [More about the models](manual/MODELOS.md#english).
+Google's SigLIP 2 recognizes the photos. Gemma 4 12B, also from Google, then looks at them in more detail and both decide together. Alibaba Cloud's Qwen3-VL 4B understands your requests, and acts as the second AI if your computer has less memory. All three are open, included and run on your computer. [More about the models](manual/MODELOS.md#english).
 </details>
 
 <details>

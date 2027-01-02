@@ -205,13 +205,14 @@ def combinar(modelos,src,q,control):
         if visto==1:
             meta["solo_previa"]=True
     parcial=bool(dudas or meta.get("solo_previa") or meta.get("movimiento_pendiente"))
-    puntos,cerca={},[]
+    puntos,cerca,reparto={},[],[]
     if repartos:
         # Un vídeo cuenta entero: manda lo que aparece en la mayor parte.
         media=np.mean(repartos,axis=0)
         k,valor=modelos["temas"].decidir(media)
         puntos[k]=[valor,1]
         cerca=modelos["temas"].cerca(media,k)
+        reparto=modelos["temas"].principales(media)
     if sensibles:
         puntos[11]=[.95,3]
     privada|=bool(parcial or meta.get("movimiento") or meta.get("solo_previa") or q["tipo"]=="video" or meta.get("cuadros",1)>1 or meta.get("secuencia"))
@@ -222,7 +223,7 @@ def combinar(modelos,src,q,control):
                 estado="FALLO_IA" if modelos["red"] is None else "OK",
                 vector=codificar(norma(vector)) if vector is not None and not privada else "",
                 # El archivo mide justo lo que una pantalla y no lo firma una cámara.
-                puntos=puntos,cerca=cerca,pantalla=peso>1,
+                puntos=puntos,cerca=cerca,reparto=reparto,pantalla=peso>1,
                 # Para buscar después: un vector por fotograma y las huellas de las palabras.
                 busca=dict(v=base64.b64encode(b"".join(muestras)).decode("ascii"),
                            p=base64.b64encode(np.array(sorted(vistas)[:2400],dtype="<u4").tobytes()).decode("ascii")),

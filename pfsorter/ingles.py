@@ -591,6 +591,7 @@ INGLES = {
     "No encuentro a una misma persona en todas las fotos elegidas.": "I cannot find the same person in all the selected photos.",
     "Repasando las fotos": "Checking the photos",
     "La segunda IA repasa las fotos": "The second AI checks the photos",
+    "La segunda IA mira otra vez las más difíciles": "The second AI looks again at the hardest ones",
     "Es la carpeta más probable": "It is the most likely folder",
     "Parar": "Stop",
     "Lo hace tu tarjeta gráfica.": "Your graphics card is doing it.",

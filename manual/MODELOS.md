@@ -21,7 +21,7 @@ SigLIP 2 funciona en el procesador o en una tarjeta compatible, con los mismos r
 1. SigLIP 2 convierte cada foto en una lista de números que describe lo que se ve. En los vídeos lo hace con varios momentos. Una foto muy oscura se aclara antes, solo en la copia reducida que ve la IA.
 2. Una **capa de temas** propia compara esa lista con 205 descripciones y da un tema y una seguridad.
 3. La segunda IA comprueba el resultado. Con la tarjeta, la precisa mira todas las fotos, de menos a más seguras. En el procesador, solo las que tienen menos de 0,92.
-   - **La precisa** mira la foto con la lista de todas las carpetas delante. De un vídeo ve hasta cuatro momentos a la vez. Si no coincide con la primera, o si las dos dudan, describe la foto en una frase y vuelve a elegir. Cuanto más segura estaba la primera, más se le pide para cambiarla. Con menos de 0,68 manda la segunda. Entre 0,68 y 0,90 necesita una seguridad de 0,50, y por encima, de 0,80. Si la primera veía muy claro un paisaje o una calle, con 0,90 o más, que haya gente al fondo no lo cambia. Si las dos ven a una persona, no manda lo que tiene detrás, salvo un coche, un animal u otra cosa que vea clara las dos veces. Y si contestó con seguridad y al describir la foto deja de tenerla, vale lo primero.
+   - **La precisa** mira la foto con la lista de todas las carpetas delante y dice cuánto le pega cada una. De un vídeo ve hasta cuatro momentos a la vez. Lo que dice se junta con lo que veía la primera, y cada una pesa según lo que acierta. Si el resultado no llega a una seguridad de 0,95, describe la foto en una frase y vuelve a contestar. Después, en una segunda vuelta, mira solo el centro de la foto con las carpetas en otro orden, y se decide con todas las miradas. Eso le pasa más o menos a una de cada seis.
    - **La ligera** solo decide entre los tres temas más probables, y solo si la primera estaba por debajo de 0,68. Por debajo de 0,35 elige sin pistas.
 4. Toda foto acaba en una carpeta. Si ninguna sabe qué es, va a **Otros objetos**.
 5. Las fotos en las que no se distingue nada, como las del bolsillo, van a **Hechas sin querer**. Solo lo decide la segunda IA, la precisa, porque a la primera una foto a oscuras le parece el cielo de noche. Ninguna se borra.
@@ -32,7 +32,28 @@ Cuando corriges una foto, esa decisión manda siempre sobre la de la IA.
 
 ### Cuánto acierta
 
-Examen con **2.176 imágenes públicas** apartadas antes de ajustar nada. Las mismas imágenes se pasaron por la IA de la 1.0.
+**Con fotos al azar.** Es la cifra que más se parece a lo que verás con tus fotos. Son 600 fotos públicas de todo tipo, elegidas al azar y nunca usadas. Antes de que las viera ninguna IA del programa se decidió, una por una, en qué carpetas encajaba cada una. Lo hizo otro asistente de IA mirándolas. Con la forma de decidir ya cerrada, se midió una sola vez.
+
+| 600 fotos al azar | Bien | Mal |
+|---|---:|---:|
+| Solo la primera IA | 550 (91,7 %) | 50 |
+| Gemma 4, como decidía antes | 592 (98,7 %) | 8 |
+| **Las dos juntas, como decide ahora** | **594 (99,0 %)** | 6 |
+
+Con 600 fotos hay un margen. El acierto real está entre el 97,8 % y el 99,5 % con una confianza del 95 %, y la mejora sobre lo anterior es pequeña.
+
+**Con otros tipos de foto.** La forma de juntar las dos se ajustó con 3.147 fotos y vídeos públicos. Estas cifras salen de ellos, ajustando siempre con una parte y midiendo en la otra, así que son algo menos fiables que las de arriba.
+
+| | Cuántas | Bien |
+|---|---:|---:|
+| Fotos al azar | 1.743 | 98,3 % |
+| Vídeos | 174 | 95,3 % |
+| Borrosas, movidas, a oscuras o muy pequeñas | 60 | 98,8 % |
+| Fotos en las que no se distingue nada | 181 | 94,2 % |
+
+En esos datos ninguna foto buena acabó en **Hechas sin querer**. Los fallos que quedan son sobre todo fotos raras, como estatuas, personas muy pequeñas en un paisaje o vídeos hechos con trozos de otros.
+
+**Frente a la 1.0.** Examen con **2.176 imágenes públicas** apartadas antes de ajustar nada. Las mismas imágenes se pasaron por la IA de la 1.0. Se hizo con la forma de decidir anterior.
 
 | | Bien colocadas | Mal colocadas | Sin clasificar |
 |---|---:|---:|---:|
@@ -42,33 +63,11 @@ Examen con **2.176 imágenes públicas** apartadas antes de ajustar nada. Las mi
 | 2.0, con las dos, tras mirar los fallos | 99,1 % | 0,9 % | 0 % |
 | 2.0, solo la primera, con fotos estropeadas | 97,2 % | 2,8 % | 0 % |
 
-**Con fotos al azar.** Trescientas fotos públicas de todo tipo, elegidas al azar y nunca usadas. Una por una se decidió a ciegas en qué carpetas encajaba cada una, antes de ver ninguna respuesta. En una no se distinguía nada, así que cuentan 299. Es la cifra que más se parece a lo que verás con tus fotos.
-
-| 299 fotos al azar | Bien | Mal |
-|---|---:|---:|
-| Solo la primera IA | 274 (91,6 %) | 25 |
-| **Con las dos, según la etiqueta** | **282 (94,3 %)** | 17 |
-| Con las dos, tras mirar los 17 fallos | 294 (98,3 %) | 5 |
-
-En 12 de los 17 la carpeta también valía para la foto, por ejemplo unos ciervos en el bosque que fueron a Otros animales. Esa segunda cuenta es un juicio de quien hizo el examen. Después se corrigieron dos reglas con lo aprendido de estos fallos, así que lo que mejoren aquí no cuenta.
-
-Para medir esas dos reglas se hizo un segundo examen igual, con otras 150 fotos al azar. Salió algo peor, y dos de los fallos eran culpa de las reglas nuevas.
-
-| Otras 150 fotos al azar | Bien | Mal |
-|---|---:|---:|
-| Solo la primera IA | 136 (90,7 %) | 14 |
-| **Con las dos, según la etiqueta** | **139 (92,7 %)** | 11 |
-| Con las dos, tras mirar los 11 fallos | 143 (95,3 %) | 7 |
-
-Juntando los dos exámenes son **421 de 449 según la etiqueta, el 93,8 %**, y 437 tras mirar los fallos, el 97,3 %. Las dos reglas se afinaron después y en estas 150 fotos los fallos bajan de 11 a 7. Ese número ya no es a ciegas.
-
-**Con vídeos al azar.** De 64 vídeos públicos nunca usados, 60 quedaron bien, el 94 %. En tres de los cuatro fallos salía una persona y se eligió lo que tenía detrás. Es una de las dos reglas corregidas después.
-
-**Con fotos estropeadas al azar.** 60 fotos públicas al azar, estropeadas a propósito: desenfocadas, movidas, casi a oscuras o reducidas a unos cien puntos de lado. Las originales ya se habían usado al ajustar las reglas, así que no es un examen a ciegas. La primera IA sola falla 10 y las dos juntas 5, un 91,7 % bien según la etiqueta. De esos 5, dos eran fuegos artificiales en Grupos y fiestas, que es su carpeta, y solo una estaba claramente mal.
+**Exámenes anteriores.** Antes hubo otros dos a ciegas, de 299 y 150 fotos al azar. Juntos dieron 421 de 449 según la etiqueta, el 93,8 %, y 437 tras mirar los fallos, el 97,3 %. De 64 vídeos nunca usados, 60 quedaron bien, el 94 %. Lo aprendido de esos fallos forma parte de la forma de decidir de ahora.
 
 **Con capturas de reloj y tableta.** 18 dibujadas para la prueba. La primera acierta las 18 cuando cuenta con el tamaño del archivo. La segunda sacaba dos de Capturas, un reloj de agujas y un calendario, y ahora ya no puede cambiar eso si el archivo mide justo lo que una pantalla.
 
-- **Las dos IA.** La segunda es la precisa, Gemma 4. Según la etiqueta, en este examen fallan 50 y la primera sola falla 43. Se miraron las 50 y 30 estaban en una carpeta que también valía, de ahí el 99,1 %. Las 43 de la primera no se miraron, así que ese 99,1 % solo se puede comparar consigo mismo. A 241 fotos que la primera tenía poco claras no se les pudo preguntar y cuentan con la respuesta de la primera. Este examen se hizo antes de los últimos ajustes. Donde la segunda ayuda de verdad es en las fotos difíciles. En 125 fotos públicas de otra tanda, elegidas por ser las más dudosas, la primera sola falla 34 y las dos juntas 12.
+- **Las dos IA.** La segunda es la precisa, Gemma 4. Según la etiqueta, en el examen de 2.176 imágenes fallan 50 y la primera sola falla 43. Se miraron las 50 y 30 estaban en una carpeta que también valía, de ahí el 99,1 %. Las 43 de la primera no se miraron, así que ese 99,1 % solo se puede comparar consigo mismo. A 241 fotos que la primera tenía poco claras no se les pudo preguntar y cuentan con la respuesta de la primera. Donde la segunda ayuda de verdad es en las fotos difíciles. En 125 fotos públicas de otra tanda, elegidas por ser las más dudosas, la primera sola falla 34 y las dos juntas 12.
 - Las **fotos estropeadas** son 1.774 del examen giradas, recortadas, borrosas, oscuras, muy comprimidas, con filtros o de poca resolución.
 - La 1.0 tenía 14 temas y la 2.0 tiene 41 en 13 carpetas. Contando solo los temas que ya existían, la 1.0 acertaba el 42,4 %.
 - **Asistente.** En la última lista, de 55 peticiones que nunca había visto, en español y en inglés, con faltas y frases ambiguas, entendió 52 a la primera, el 94,5 %. Las otras tres se corrigieron después. Con la IA grande en el asistente fueron 51 y tardaba más del doble, así que se queda la ligera. Antes hubo otras seis listas. En la quinta, de 60, entendió 58. En la sexta, de 38 hechas con otras fotos ya en pantalla, entendió 33. Después de corregir las reglas salen 342 de las 349 tal como se esperaba y las otras 7 con una lectura parecida, aunque esa cifra es optimista porque las reglas se ajustaron con ellas.
@@ -180,7 +179,7 @@ SigLIP 2 runs on the processor or a supported card, with the same results. The s
 1. SigLIP 2 turns each photo into a list of numbers describing what is visible. Videos use several moments. A very dark photo is brightened first, only in the reduced copy the AI sees.
 2. Our own **topic layer** compares that list with 205 descriptions and returns a topic and a confidence.
 3. The second AI checks the result. With the card, the accurate one looks at every photo, from least to most certain. On the processor, only at those below 0.92.
-   - **The accurate one** looks at the photo with the list of every folder in front of it. For a video it sees up to four moments at once. If it does not agree with the first one, or both are unsure, it describes the photo in a sentence and chooses again. The surer the first one was, the more it takes to change the photo. Below 0.68 the second one decides. Between 0.68 and 0.90 it needs a confidence of 0.50, and above that, 0.80. If the first one saw a landscape or a street very clearly, at 0.90 or more, people in the background do not change it. If both see a person, what is behind them does not decide, except for a car, an animal or another thing it sees clearly both times. And if it answered with confidence and loses it when describing the photo, the first answer stands.
+   - **The accurate one** looks at the photo with the list of every folder in front of it and says how well each one fits. For a video it sees up to four moments at once. Its answer is combined with what the first one saw, each weighing according to how often it is right. If the result does not reach a confidence of 0.95, it describes the photo in a sentence and answers again. Then, in a second round, it looks only at the center of the photo with the folders in another order, and all the looks decide together. That happens to about one in six.
    - **The light one** only chooses among the three most likely topics, and only if the first one was below 0.68. Below 0.35 it chooses without hints.
 4. Every photo ends up in a folder. If neither can tell what it is, it goes to **Other objects**.
 5. Photos where nothing can be made out, such as the ones taken inside a pocket, go to **Accidental photos**. Only the accurate second AI decides that, because a dark photo looks like the night sky to the first one. None is ever deleted.
@@ -191,7 +190,28 @@ Your corrections always take precedence over the AI.
 
 ### Measured accuracy
 
-Exam with **2,176 public images** set aside before any fitting. The same images went through the 1.0 AI.
+**With random photos.** This is the figure closest to what you will see with your own photos. They are 600 public photos of every kind, picked at random and never used before. Before any of the program's AIs saw them, the folders each one fits were decided one by one. Another AI assistant did that by looking at them. With the way of deciding already closed, it was measured only once.
+
+| 600 random photos | Right | Wrong |
+|---|---:|---:|
+| First AI alone | 550 (91.7%) | 50 |
+| Gemma 4, as it decided before | 592 (98.7%) | 8 |
+| **Both together, as they decide now** | **594 (99.0%)** | 6 |
+
+With 600 photos there is a margin. The true accuracy is between 97.8% and 99.5% with 95% confidence, and the gain over the previous way is small.
+
+**With other kinds of photos.** The way of combining both was adjusted with 3,147 public photos and videos. These figures come from them, always adjusting with one part and measuring on the other, so they are somewhat less reliable than the ones above.
+
+| | How many | Right |
+|---|---:|---:|
+| Random photos | 1,743 | 98.3% |
+| Videos | 174 | 95.3% |
+| Blurred, shaken, dark or very small | 60 | 98.8% |
+| Photos where nothing can be made out | 181 | 94.2% |
+
+In that data no good photo ended up in **Accidental photos**. The remaining failures are mostly odd photos, such as statues, very small people in a landscape or videos made of pieces of others.
+
+**Against 1.0.** Exam with **2,176 public images** set aside before any fitting. The same images went through the 1.0 AI. It was run with the previous way of deciding.
 
 | | Filed correctly | Filed wrongly | Unfiled |
 |---|---:|---:|---:|
@@ -201,33 +221,11 @@ Exam with **2,176 public images** set aside before any fitting. The same images 
 | 2.0, both, after looking at the failures | 99.1% | 0.9% | 0% |
 | 2.0, first AI only, degraded photos | 97.2% | 2.8% | 0% |
 
-**With random photos.** Three hundred public photos of every kind, picked at random and never used before. The folders each one fits were decided one by one, blind, before seeing any answer. In one of them nothing could be made out, so 299 count. This is the figure closest to what you will see with your own photos.
-
-| 299 random photos | Right | Wrong |
-|---|---:|---:|
-| First AI alone | 274 (91.6%) | 25 |
-| **Both, going by the label** | **282 (94.3%)** | 17 |
-| Both, after looking at the 17 failures | 294 (98.3%) | 5 |
-
-In 12 of the 17 the folder also suited the photo, such as deer in a forest filed under Other animals. That second count is the judgment of whoever ran the exam. Two rules were then corrected with what these failures taught, so any gain here does not count.
-
-To measure those two rules, a second exam like it was run with another 150 random photos. It went somewhat worse, and two of the failures were caused by the new rules.
-
-| Another 150 random photos | Right | Wrong |
-|---|---:|---:|
-| First AI alone | 136 (90.7%) | 14 |
-| **Both, going by the label** | **139 (92.7%)** | 11 |
-| Both, after looking at the 11 failures | 143 (95.3%) | 7 |
-
-Both exams together give **421 of 449 going by the label, 93.8%**, and 437 after looking at the failures, 97.3%. The two rules were refined afterwards and failures on these 150 photos drop from 11 to 7. That number is no longer blind.
-
-**With random videos.** Out of 64 public videos never used before, 60 were filed correctly, 94%. In three of the four failures there was a person and what was behind them was chosen. That is one of the two rules corrected afterwards.
-
-**With random degraded photos.** 60 random public photos, degraded on purpose: out of focus, shaken, almost dark or reduced to about a hundred pixels a side. The originals had already been used while adjusting the rules, so this is not a blind exam. The first AI alone misses 10 and both together 5, 91.7% right going by the label. Of those 5, two were fireworks in Groups and parties, which is their folder, and only one was clearly wrong.
+**Earlier exams.** There were two other blind ones before, with 299 and 150 random photos. Together they gave 421 of 449 going by the label, 93.8%, and 437 after looking at the failures, 97.3%. Out of 64 videos never used before, 60 were filed correctly, 94%. What those failures taught is part of the current way of deciding.
 
 **With watch and tablet screenshots.** 18 drawn for the test. The first one gets all 18 right when it takes the file size in pixels into account. The second one took two of them out of Screenshots, an analog watch and a calendar, and now it cannot change that when the file measures exactly what a screen does.
 
-- **Both AIs.** The second one is the accurate one, Gemma 4. Going by the label, 50 fail in this exam and the first one alone fails 43. The 50 were looked at and 30 were in a folder that also suited them, hence the 99.1%. The first one's 43 were not looked at, so that 99.1% can only be compared with itself. 241 photos the first one found unclear could not be asked about and count with the first one's answer. This exam was run before the last adjustments. Where the second one really helps is with hard photos. On 125 public photos from another batch, chosen because they were the most unclear, the first one alone misses 34 and both together 12.
+- **Both AIs.** The second one is the accurate one, Gemma 4. Going by the label, 50 fail in the exam of 2,176 images and the first one alone fails 43. The 50 were looked at and 30 were in a folder that also suited them, hence the 99.1%. The first one's 43 were not looked at, so that 99.1% can only be compared with itself. 241 photos the first one found unclear could not be asked about and count with the first one's answer. Where the second one really helps is with hard photos. On 125 public photos from another batch, chosen because they were the most unclear, the first one alone misses 34 and both together 12.
 - The **degraded photos** are 1,774 from the exam, rotated, cropped, blurred, darkened, heavily compressed, filtered or in low resolution.
 - Version 1.0 had 14 topics and 2.0 has 41 in 13 folders. Counting only the topics that already existed, 1.0 scored 42.4%.
 - **Assistant.** In the last list, with 55 requests it had never seen, in Spanish and English, with typos and ambiguous phrases, it understood 52 at the first attempt, 94.5%. The other three were fixed afterwards. With the large AI in the assistant it was 51 and took more than twice as long, so the light one stays. There were six earlier lists. In the fifth one, with 60, it understood 58. In the sixth, 38 requests made while other photos were on screen, it understood 33. After fixing the rules 342 of the 349 come out as expected and the other 7 with a similar reading, although that figure is optimistic because the rules were tuned with them.

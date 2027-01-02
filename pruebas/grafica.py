@@ -260,8 +260,7 @@ def repartos():
     """Lo que contesta el motor grande. Una lista de carpetas y cuánto le toca a cada una, y nada más."""
     assert G.repartida("0 900000 2 99900\n","Uno\nDos\nTres")==("",{"Uno":.9,"Tres":.0999})
     dice,parte=G.repartida("Un gato.\n1 1000000","\nUno\nDos")
-    assert (dice,parte)==("Un gato.",{"Dos":1.}) and G.elegida(dice,parte)==("Un gato.\nDos",1.)
-    assert G.elegida(*G.repartida("0 400000 1 600000","Uno\nDos"))==("Dos",.6)
+    assert (dice,parte)==("Un gato.",{"Dos":1.})
     for mala in ("","Uno","0","0 1 1","3 1000","-1 1000","0 -5","0 900000 1 900000","0 99999999","0 1.5","Uno 1000","0 1000 x","0 ٣"):
         try:
             G.repartida(mala,"Uno\nDos\nTres")
@@ -364,18 +363,22 @@ def segunda_ia():
         fijos=asistente.miradas()
         s=G.Segunda([a for a,_ in vivos],modelos)
         propias=[0]
-        def propio(base,texto,forma,rgb,w,h,cree,varios,segura):
-            assert cree==0 and varios is segura is False
+        def propio(base,texto,forma,rgb,w,h,primera,varios):
+            assert primera==() and varios is False
             propias[0]+=1
             time.sleep(pausa)
-            return tema_de(rgb,texto),.25
+            return tema_de(rgb,texto),.25,[]
         bien=0
         for i in range(total):
             f=np.random.default_rng(i).integers(0,256,(24,32,3),dtype="u1").tobytes()
             # Entre las dudosas se cuela lo que alguien busca, y cambian las instrucciones.
             base,texto=("cotejar","\nSe busca: "+"gato"*(i%3+1)) if mezcla and i%7>3 else ("elegir","")
             r,debe=s.responder(base,texto,fijos[base][1],f,32,24,propio),tema_de(f,texto)
-            bien+=r==(DE_CARPETA.get(debe,debe) if s.buena and s.modelo=="fuerte" else debe,.25)
+            if s.buena and s.modelo=="fuerte" and base=="elegir":
+                # Reparte entre todas, y si no lo ve claro mira otra vez.
+                bien+=r[0]==DE_CARPETA.get(debe,debe) and len(r[2])==2
+            else:
+                bien+=r==(debe,.25,[])
         estado=s.estado()
         s.soltar()
         for a in s.motores:

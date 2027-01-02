@@ -123,5 +123,10 @@ class Clasificador:
         orden=[CLAVES[i] for i in np.argsort(-p,kind="stable")[:3] if p[i]>=.002]
         return [k,*(x for x in orden if x!=k)][:3]
 
+    @staticmethod
+    def principales(p):
+        """Los seis temas con más parte, para juntarlos con lo que vea la segunda IA."""
+        return [[CLAVES[i],round(float(p[i]),4)] for i in np.argsort(-p,kind="stable")[:6] if p[i]>=.0001]
+
 def parte(p,*claves):
     return float(sum(p[CLAVES.index(k)] for k in claves))

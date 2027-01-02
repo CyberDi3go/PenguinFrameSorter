@@ -410,23 +410,42 @@ class Encargos:
             WHERE g.estado='OK' AND r.tipo IN ('foto','video') AND e.aceptada=1 AND e.razon=1 AND e.valor<? ORDER BY g.rowid""",(ACEPTA,)).fetchall()
                 if "repaso" not in self.resultado(g)]
 
+    def con_la_precisa(self):
+        """Si se cuenta con la IA más precisa. En el procesador solo cuando la persona la ha pedido."""
+        return self.potencia!="ligera" and (self.grafica or self.potencia=="maxima")
+
     def por_comprobar(self):
         """Lo que la primera IA veía claro. Solo la más precisa acierta más que ella en estas.
 
         Con la tarjeta las mira todas, de menos a más seguras. En el procesador tardaría
         días, así que deja las que la primera tenía muy claras."""
-        if self.potencia=="ligera" or not (self.grafica or self.potencia=="maxima"):
+        if not self.con_la_precisa():
             return []
         return [g for g,in self.sql("""SELECT g.gid FROM grupos g CROSS JOIN etiquetas e ON e.gid=g.gid CROSS JOIN rutas r ON r.u=g.primero
             WHERE g.estado='OK' AND r.tipo IN ('foto','video') AND e.aceptada=1 AND e.razon=1 AND e.valor>=? AND e.valor<?
             AND e.k IN (%s) ORDER BY e.valor,g.rowid"""%",".join(map(str,asistente.ELEGIBLES.values())),(ACEPTA,2 if self.grafica else MUY_SEGURA)).fetchall()]
 
+    def por_rematar(self):
+        """Las difíciles. La más precisa ya las ha mirado y les falta otra mirada."""
+        if not self.con_la_precisa():
+            return []
+        return [g for g,in self.sql("""SELECT g.gid FROM grupos g CROSS JOIN etiquetas e ON e.gid=g.gid
+            WHERE g.estado='OK' AND e.aceptada=1 AND e.razon=10 ORDER BY g.rowid""").fetchall() if "vistas" in self.resultado(g)]
+
+    def negados(self,g):
+        """Las carpetas en las que la persona ha dicho que no va."""
+        return {k for k,in self.sql("SELECT k FROM manual WHERE gid=? AND v='-1'",(g,))}
+
     def probables(self,g,dato):
         """Los temas que la primera IA ve más probables y la seguridad del primero."""
-        negados={k for k,in self.sql("SELECT k FROM manual WHERE gid=? AND v='-1'",(g,))}
+        negados=self.negados(g)
         cerca=[k for k in dato.get("cerca",[]) if k in asistente.ELEGIBLES.values() and k not in negados]
         valor=dato["puntos"].get(str(cerca[0]),[0])[0] if cerca else 0
         return cerca,valor
+
+    def primera(self,dato):
+        """Lo que la primera IA reparte entre las carpetas que se pueden elegir."""
+        return [x for x in dato.get("reparto",[]) if x[0] in asistente.ELEGIBLES.values()]
 
     def entero(self,u,dato):
         """Un vídeo se mira entero: hasta cuatro momentos repartidos, juntos en una imagen."""
@@ -466,8 +485,14 @@ class Encargos:
     def segunda_con(self,tarjeta=True):
         return self.grafica and tarjeta,self.potencia,self.propio
 
-    def mirar_con_segunda(self,v,tarjeta=True,**q):
-        """Una pregunta sobre una foto. El repaso y una búsqueda pueden turnarse."""
+    def mirar_con_segunda(self,v,tarjeta=True,centro=False,**q):
+        """Una pregunta sobre una foto. El repaso y una búsqueda pueden turnarse.
+
+        Con «centro» solo enseña las tres cuartas partes centrales de cada lado."""
+        a=aclarar(pixeles(v))
+        h,w=a.shape[:2]
+        if centro and min(h,w)>=64:
+            a=a[h//8:h//8+h*3//4,w//8:w//8+w*3//4]
         while self.mirando:
             yield
         self.mirando=True
@@ -479,7 +504,7 @@ class Encargos:
                         self.segunda_en=self.segunda_con(tarjeta)
                         self.segunda=ipc(pedir(self.medios,"repaso",**dict(zip(("grafica","potencia","propio"),self.segunda_en))))
                         self.debe=0
-                    enviar(self.segunda,dict(q,w=v["w"],h=v["h"]),bloque=aclarar(pixeles(v)).tobytes())
+                    enviar(self.segunda,dict(q,w=a.shape[1],h=a.shape[0]),bloque=a.tobytes())
                     self.debe+=1
                     while True:
                         while not select.select([self.segunda],[],[],.04)[0]:
@@ -584,73 +609,130 @@ class Encargos:
         return {}
 
     def repasar(self):
-        """La segunda IA decide dónde va lo menos seguro. asistente.decidir pone la regla.
+        """La segunda IA mira las fotos y asistente.juntar y asistente.decidir ponen la regla.
 
         Nothing a person decided changes. Each answer is saved, so this can stop
-        at any time and go on another day."""
+        at any time and go on another day. The accurate model looks once at every
+        photo, and then again only at the ones still unclear."""
         lista=self.por_repasar()
         sueltas=len(lista)
         lista+=self.por_comprobar()
-        if not lista:
+        if not lista and not self.por_rematar():
             return
         self.operacion="repaso"
-        self.rumbo=Rumbo("repaso",self.cargar("ritmos",{}))
-        self.fase("La segunda IA repasa las fotos",len(lista))
+        self.rumbo=Rumbo("repaso",self.cargar("ritmos",{}),otra=self.con_la_precisa())
         if self.grafica:
             self.motor.update(grafica="preparando",codigo=0)
         try:
+            # Con pocas dudas no compensa preparar la tarjeta, salvo para usar la IA más precisa.
+            tarjeta=self.potencia!="ligera" or len(lista)>=MINIMO_TARJETA
+            self.fase("La segunda IA repasa las fotos",len(lista))
             for i,g in enumerate(lista):
-                if self.escalar("SELECT 1 FROM manual WHERE gid=? AND k>0",(g,)):
-                    # Mientras tanto alguien la ha puesto en su sitio.
-                    self.avance["hechos"]+=1
-                    continue
-                dato=self.resultado(g)
-                probables,valor=self.probables(g,dato)
-                if i>=sueltas and not probables:
-                    # No hay otra carpeta posible.
-                    self.avance["hechos"]+=1
-                    continue
-                v=None
-                u,tipo=self.sql("SELECT r.u,r.tipo FROM grupos g CROSS JOIN rutas r ON r.u=g.primero WHERE g.gid=?",(g,)).fetchone()
-                try:
-                    v=(yield from self.entero(u,dato)) if tipo=="video" else self.vista(dict(u=u,revelar=True,lado=1024))
-                except (Fallo,OSError) as e:
-                    if codigo(e)=="PROTECCION":
-                        raise
-                if v is None:
-                    self.avance["hechos"]+=1
-                    yield
-                    continue
-                # Con pocas dudas no compensa preparar la tarjeta, salvo para usar la IA más precisa.
-                res=yield from self.mirar_con_segunda(v,self.potencia!="ligera" or len(lista)>=MINIMO_TARJETA,
-                    **(dict(clase="entre",temas=probables) if valor>=DUDA and probables else dict(clase="elegir")),
-                    **({"varios":True} if v.get("varios") else {}),**({"segura":True} if probables and valor>=ACEPTA else {}))
-                if res is None:
-                    # Sin memoria o sin respuesta. Lo que falta se queda donde lo puso la primera.
-                    break
-                tema,seguro=res.get("tema"),res.get("seguro")
-                self.motor.update(grafica=res.get("grafica",""),codigo=res.get("codigo",0),ia=res.get("ia",""))
-                comprobar(type(tema) is int and (tema==0 or tema in self.umbrales) and type(seguro) is float and 0<=seguro<=1,"CHARLA")
-                # Mientras contestaba pudo llegar un ejemplo nuevo o una corrección.
-                dato=self.resultado(g)
-                if i>=sueltas and res.get("ia")!="fuerte":
-                    # La tarjeta no ha podido con la más precisa. La otra no mejora estas.
-                    break
-                dato["repaso"]=asistente.decidir(probables,valor,tema,seguro,res.get("ia"),dato.get("pantalla") is True)
-                if valor<ACEPTA and dato["repaso"]!=(probables or [0])[0] and seguro<.8:
-                    dato["probable"]=True
-                self.sql("UPDATE resultados SET dato=? WHERE gid=?",(self.cod(dato),g))
-                self.etiquetar(g,dato)
-                self.resumen_actual=None
+                if not (yield from self.mirar_otra(g,tarjeta,i>=sueltas)):
+                    return
                 self.avance["hechos"]+=1
                 if i%8==7:
                     self.confirmar()
-                yield
+            lista=self.por_rematar()
+            self.fase("La segunda IA mira otra vez las más difíciles",len(lista))
+            for i,g in enumerate(lista):
+                if not (yield from self.rematar(g)):
+                    return
+                self.avance["hechos"]+=1
+                if i%8==7:
+                    self.confirmar()
         finally:
             self.guardar_ritmos()
             self.resumen_actual=None
             self.guardar("epoca",self.cargar("epoca",0)+1)
             self.confirmar()
+
+    def para_mirar(self,g):
+        """Lo que se sabe de un archivo y su imagen, o nada si ya lo ha colocado una persona."""
+        if self.escalar("SELECT 1 FROM manual WHERE gid=? AND k>0 AND v='1'",(g,)):
+            return None,None
+        dato=self.resultado(g)
+        u,tipo=self.sql("SELECT r.u,r.tipo FROM grupos g CROSS JOIN rutas r ON r.u=g.primero WHERE g.gid=?",(g,)).fetchone()
+        try:
+            return dato,(yield from self.entero(u,dato)) if tipo=="video" else self.vista(dict(u=u,revelar=True,lado=1024))
+        except (Fallo,OSError) as e:
+            if codigo(e)=="PROTECCION":
+                raise
+            return dato,None
+
+    def contestada(self,res):
+        """El tema que da la segunda IA y lo que reparte, comprobado. Solo reparte la más precisa."""
+        tema,seguro,vistas=res.get("tema"),res.get("seguro"),res.get("vistas",[])
+        self.motor.update(grafica=res.get("grafica",""),codigo=res.get("codigo",0),ia=res.get("ia",""))
+        comprobar(type(tema) is int and (tema==0 or tema in self.umbrales) and type(seguro) is float and 0<=seguro<=1 and
+                  type(vistas) is list and len(vistas)<=2 and all(asistente.es_reparto(v) for v in vistas),"CHARLA")
+        return tema,vistas
+
+    def asignar(self,g,dato,tema):
+        """Guarda el sitio que le toca tras mirarla."""
+        dato["repaso"]=tema
+        self.sql("UPDATE resultados SET dato=? WHERE gid=?",(self.cod(dato),g))
+        self.etiquetar(g,dato)
+        self.resumen_actual=None
+
+    def mirar_otra(self,g,tarjeta,clara):
+        """Una foto en la primera vuelta. Falso si no se puede seguir."""
+        dato,v=yield from self.para_mirar(g)
+        if v is None:
+            yield
+            return True
+        probables,valor=self.probables(g,dato)
+        if clara and not probables:
+            # No hay otra carpeta posible.
+            return True
+        primera=self.primera(dato)
+        res=yield from self.mirar_con_segunda(v,tarjeta,primera=primera,
+            **(dict(clase="entre",temas=probables) if valor>=DUDA and probables else dict(clase="elegir")),
+            **({"varios":True} if v.get("varios") else {}))
+        if res is None:
+            # Sin memoria o sin respuesta. Lo que falta se queda donde lo puso la primera.
+            return False
+        tema,vistas=self.contestada(res)
+        seguro=res["seguro"]
+        # Mientras contestaba pudo llegar un ejemplo nuevo o una corrección.
+        dato=self.resultado(g)
+        if clara and not vistas:
+            # La tarjeta no ha podido con la más precisa. La otra no mejora estas.
+            return False
+        if vistas:
+            tema,seguro=asistente.juntar(primera,vistas,self.negados(g),v.get("varios") is True)
+            if seguro<asistente.FIRME:
+                # Se queda en la más probable hasta la segunda vuelta.
+                dato["vistas"]=vistas
+        tema=asistente.decidir(probables,valor,tema,"fuerte" if vistas else "ligera",dato.get("pantalla") is True)
+        if "vistas" in dato or not vistas and valor<ACEPTA and tema!=(probables or [0])[0] and seguro<.8:
+            dato["probable"]=True
+        self.asignar(g,dato,tema)
+        yield
+        return True
+
+    def rematar(self,g):
+        """Otra mirada a una difícil: solo el centro y con las carpetas en otro orden. Entre todas se decide."""
+        dato,v=yield from self.para_mirar(g)
+        if v is None:
+            yield
+            return True
+        res=yield from self.mirar_con_segunda(v,centro=True,clase="otra",**({"varios":True} if v.get("varios") else {}))
+        if res is None:
+            return False
+        _,nuevas=self.contestada(res)
+        if not nuevas:
+            return False
+        dato=self.resultado(g)
+        probables,valor=self.probables(g,dato)
+        vistas=dato.pop("vistas",None)
+        if vistas:
+            tema,seguro=asistente.juntar(self.primera(dato),[vistas[0],vistas[-1],*nuevas],self.negados(g),v.get("varios") is True)
+            if seguro>=.8:
+                dato.pop("probable",None)
+            self.asignar(g,dato,asistente.decidir(probables,valor,tema,"fuerte",dato.get("pantalla") is True))
+        yield
+        return True
 
     def antes_charla(self,antes):
         """Solo la petición anterior y su orden, con los campos conocidos."""

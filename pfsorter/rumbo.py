@@ -3,9 +3,13 @@ import os
 
 # Partes de un análisis y segundos por elemento mientras este equipo no da los suyos.
 RITMOS=dict(leer=.02,aux=.01,mirar=.6,juntar=.002,parecer=.002,caras=.15,reunir=.001,cotejar=.0005,dudar=max(1.5,24/max(1,os.cpu_count()/2)))
+# Las que la segunda IA mira otra vez, y lo que tarda con ellas frente a la primera vez.
+OTRA,RITMO_OTRA=.17,.85
+RITMOS["otra"]=RITMOS["dudar"]*RITMO_OTRA
 PARTES={"Firmas, SHA-256 y bytes":"leer","Auxiliares":"aux","Clasificando por temas":"mirar","Muestra visual":"mirar",
         "Relacionando archivos que van juntos":"juntar","Buscando caras":"caras","Juntando las caras iguales":"reunir","Similares y personas":"parecer",
-        "Comprobando el inventario de origen":"cotejar","La segunda IA repasa las fotos":"dudar"}
+        "Comprobando el inventario de origen":"cotejar","La segunda IA repasa las fotos":"dudar",
+        "La segunda IA mira otra vez las más difíciles":"otra"}
 # Comienzo y anchura de cada fase en las demás tareas.
 TRAMOS={"exportacion":{"Comprobando el inventario de origen":(0,.08),"Copias y verificación":(.08,.8),"Comprobación final de las rutas":(.88,.12)},
         "agrupar":{"Buscando caras":(0,.95),"Juntando las caras iguales":(.95,.05)},
@@ -19,11 +23,11 @@ class Rumbo:
     Each part costs its items times the seconds per item measured here. Until
     a part has run, a saved or a rough pace stands in for it. The bar never
     goes back, and no time is given before the classifier has a real pace."""
-    def __init__(self,operacion,ritmos,caras=False,conocidas=0):
+    def __init__(self,operacion,ritmos,caras=False,conocidas=0,otra=False):
         self.operacion=operacion
         self.medidos=set(ritmos)&set(RITMOS)
         self.ritmos={**RITMOS,**{k:float(ritmos[k]) for k in self.medidos}}
-        self.partes=["dudar"] if operacion=="repaso" else ["leer","aux","mirar","juntar",*["caras","reunir"]*caras,"parecer","cotejar"]
+        self.partes=["dudar",*["otra"]*otra] if operacion=="repaso" else ["leer","aux","mirar","juntar",*["caras","reunir"]*caras,"parecer","cotejar"]
         self.n={}
         self.conocidas=conocidas
         self.parte=""
@@ -31,7 +35,8 @@ class Rumbo:
 
     def fase(self,nombre,total):
         k=PARTES.get(nombre)
-        if k in self.partes and total:
+        # Que no haya difíciles también cuenta: ya no falta nada.
+        if k in self.partes and (total or k=="otra"):
             self.parte=k
             self.n[k]=total
 
@@ -51,6 +56,9 @@ class Rumbo:
         return max(0,total-self.conocidas)
 
     def cuantos(self,k,a):
+        if k=="otra":
+            # Hasta que se sabe, las que suelen ser.
+            return self.n.get(k,round(OTRA*self.n.get("dudar",0)))
         fotos=self.n.get("mirar",self.n.get("leer",0))
         return self.n.get(k,self.n.get("leer",0) if k=="cotejar" else fotos if k in ("mirar","juntar","caras","parecer") else 0)
 
@@ -74,9 +82,11 @@ class Rumbo:
         if PARTES.get(a["fase"])==k and dt>6 and reales>=8:
             self.ritmos[k]=dt/reales
             self.medidos.add(k)
+            if k=="dudar" and "otra" not in self.medidos:
+                self.ritmos["otra"]=self.ritmos[k]*RITMO_OTRA
         queda=sum(self.faltan(p,a)*self.ritmos[p] for p in self.partes)
         todo=sum(self.cuantos(p,a)*self.ritmos[p] for p in self.partes)
         if todo:
             self.fraccion=max(self.fraccion,1-queda/max(todo,queda))
-        seguro=k in self.medidos if k=="dudar" else "mirar" in self.medidos or not self.faltan("mirar",a)
+        seguro=bool(self.medidos&{k,"dudar"}) if k in ("dudar","otra") else "mirar" in self.medidos or not self.faltan("mirar",a)
         return self.fraccion,int(queda) if seguro else None

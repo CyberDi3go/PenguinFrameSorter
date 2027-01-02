@@ -83,11 +83,11 @@ for lengua,esperada in (("en","Aug 9, 2024, 10:11"),("es","9 ago 2024, 10:11")):
 assert [idioma.fecha_legible(x) for x in ("","2024-00-01","sin fecha")]==["","2024-00-01","sin fecha"]
 # El avance es el del trabajo entero, nunca retrocede y el tiempo se acerca al real.
 from rumbo import Rumbo,RITMOS
-def simular(conocidas,ritmos,reales,repaso=False):
-    r=Rumbo("repaso" if repaso else "analisis",ritmos,conocidas=conocidas)
+def simular(conocidas,ritmos,reales,repaso=False,otra=-1):
+    r=Rumbo("repaso" if repaso else "analisis",ritmos,conocidas=conocidas,otra=otra>=0)
     reloj=anterior=0.
     vistos=[]
-    for fase,parte,n in (("La segunda IA repasa las fotos","dudar",400),) if repaso else (("Inventario","",0),("Firmas, SHA-256 y bytes","leer",2000),("Auxiliares","aux",0),("Comprobando motores locales","",0),
+    for fase,parte,n in (("La segunda IA repasa las fotos","dudar",400),*[("La segunda IA mira otra vez las más difíciles","otra",otra)]*(otra>=0)) if repaso else (("Inventario","",0),("Firmas, SHA-256 y bytes","leer",2000),("Auxiliares","aux",0),("Comprobando motores locales","",0),
             ("Clasificando por temas","mirar",2000),("Relacionando archivos que van juntos","juntar",2000),("Similares y personas","parecer",2000),
             ("Comprobando el inventario de origen","cotejar",2000)):
         r.fase(fase,n)
@@ -110,6 +110,13 @@ for repaso in (False,True):
     for fase,h,hecha,queda,t in vistos:
         if fase=="Clasificando por temas" and h>200 or repaso and h>8:
             assert abs(queda-(fin-t))<fin*.05 and abs(hecha-t/fin)<.05,(fase,h,hecha,queda,fin-t)
+# Con la IA más precisa hay una segunda vuelta con las difíciles. El tiempo la cuenta desde el principio, haya más o menos.
+for otra in (0,40,68,110):
+    vistos,fin=simular(0,{},dict(reales,otra=1.6),True,otra)
+    for fase,h,hecha,queda,t in vistos:
+        if h>20 or fase.endswith("difíciles"):
+            # En la primera vuelta aún no se sabe cuántas saldrán difíciles. En la segunda el tiempo ya es exacto.
+            assert abs(queda-(fin-t))<fin*(.02 if fase.endswith("difíciles") else .16) and abs(hecha-t/fin)<.16,(otra,fase,h,hecha,queda,fin-t)
 # Al retomar un análisis a medias, lo ya hecho cuenta.
 vistos,_=simular(1000,{"mirar":.3},reales)
 assert next(v for v in vistos if v[:2]==("Clasificando por temas",1000))[2]>.45
