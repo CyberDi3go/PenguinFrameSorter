@@ -29,6 +29,12 @@ SEGURA,PROBABLE=.075,.060
 # Si la frase nombra un tema, su carpeta acierta más que el parecido. Entonces
 # de las demás carpetas solo entra lo que se ve con claridad.
 CON_CARPETA,DESDE_FUERA=.050,.085
+# Con la segunda IA en la tarjeta se enseña al momento lo que pasa de CLARA. Lo que
+# está entre CABE y CLARA lo mira ella, y solo sale si confirma que se ve. En el
+# procesador mira pocas, así que lo que pasa de SEGURA sale sin esperar.
+CLARA,CABE=.085,.045
+# Fotos que se comprueban en cada búsqueda, con la tarjeta y con el procesador.
+COTEJA,COTEJA_LENTO=400,40
 # Entre dos fotos. Con 1 500 fotos públicas, desde COMO el tema coincide en el 96 %
 # y desde IGUAL en el 99 %. Por debajo solo se enseñan si se pide ver más.
 COMO,IGUAL,COMO_AMPLIO=.75,.81,.68
@@ -43,7 +49,7 @@ CAMPOS=("frase","sin","texto","desde","hasta","como","cara")
 def comprobar_pedidos(pedidos):
     comprobar(type(pedidos) is list and 1<=len(pedidos)<=4,"SELECCION")
     for p in pedidos:
-        comprobar(type(p) is dict and p.keys()<={*CAMPOS,"tope","amplio","temas","entero","exacto","entre"},"SELECCION")
+        comprobar(type(p) is dict and p.keys()<={*CAMPOS,"tope","amplio","temas","entero","exacto","entre","cotejo"},"SELECCION")
         entre=p.get("entre",[])
         comprobar(type(entre) is list and len(entre)<=VARIAS and all(type(g) is str and 0<len(g)<=200 for g in entre),"SELECCION")
         comprobar(type(p.get("temas",[])) is list and len(p.get("temas",[]))<=60 and
@@ -57,7 +63,7 @@ def comprobar_pedidos(pedidos):
         for k in ("desde","hasta"):
             comprobar(not p.get(k) or re.fullmatch(r"\d{4}-\d\d-\d\d",p[k]),"SELECCION")
         tope=p.get("tope",0)
-        comprobar(type(tope) is int and 0<=tope<=9999 and type(p.get("amplio",False)) is bool and
+        comprobar(type(tope) is int and 0<=tope<=9999 and type(p.get("amplio",False)) is bool and type(p.get("cotejo",0)) is int and 0<=p.get("cotejo",0)<=2 and
                   type(p.get("entero",False)) is bool and type(p.get("exacto",False)) is bool,"SELECCION")
 
 class Encargos:
@@ -66,6 +72,14 @@ class Encargos:
     fichero=None        # Vectores, fechas y huellas de la biblioteca, en memoria.
     frases=None
     atendidos=None
+    segunda=None        # Canal con la segunda IA. Se queda abierto mientras se usa.
+    segunda_en=False
+    mirando=False
+    debe=0              # Respuestas de preguntas que ya no interesan.
+    cotejo=None         # Búsqueda que la segunda IA está comprobando.
+    avance_cotejo=None
+    posibles=()
+    cotejadas_de=None   # Lo que ha contestado, por frase. Solo en memoria.
 
     # Lo que se ve, lo que pone y cuándo ------------------------------------
     def anotar_busca(self,g,res):
@@ -123,17 +137,28 @@ class Encargos:
             np.maximum.at(r,duenos[i:i+8192],(m[i:i+8192].astype("f")@v)/normas[i:i+8192])
         return r
 
+    @staticmethod
+    def pedido_cotejo(pedidos):
+        """El último que pide comprobar. Los de antes ya se comprobaron en su momento."""
+        return next((p for p in reversed(pedidos) if p.get("cotejo") and p.get("frase") and not p.get("amplio")),None)
+
     def atender_pedidos(self,pedidos):
         """Dejar en la tabla temporal lo que cumple todos los pedidos, en orden.
         Sin una frase, primero lo más reciente."""
         comprobar_pedidos(pedidos)
-        marca=(pedidos,self.version,self.cargar("epoca",0),self.escalar("SELECT max(lote) FROM historial"))
+        if self.cotejadas_de is None:
+            self.cotejadas_de={}
+        marca=(pedidos,self.version,self.cargar("epoca",0),self.escalar("SELECT max(lote) FROM historial"),
+               sum(map(len,self.cotejadas_de.values())))
         if self.atendidos==marca:
             return
         self.atendidos=None
         gids,_,_,_,fechas,textos=self.leer_fichero()
         vale=np.ones(len(gids),dtype=bool)
         orden=None
+        detras=np.zeros(len(gids),dtype=bool)
+        posibles=detras
+        ultima=self.pedido_cotejo(pedidos)
         for p in pedidos:
             if p.get("entre"):
                 entre=set(p["entre"])
@@ -157,18 +182,38 @@ class Encargos:
                     orden=r
             if p.get("frase"):
                 r=self.parecido(p["frase"])
-                bastan=r>=(DESDE_FUERA if p.get("temas") and not p.get("amplio") else minimo)
+                cotejo=0 if p.get("amplio") else p.get("cotejo",0)
+                bastan=r>=(CLARA if cotejo==2 else DESDE_FUERA if p.get("temas") and not p.get("amplio") else minimo)
                 if p.get("temas"):
                     de={g for g, in self.sql("SELECT gid FROM etiquetas WHERE aceptada=1 AND k IN ("+
                                              ",".join("?"*len(p["temas"]))+")",tuple(p["temas"]))}
-                    bastan|=(r>=(-1. if p.get("entero") else CON_CARPETA))&np.fromiter((g in de for g in gids),dtype=bool,count=len(gids))
-                vale&=bastan
+                    dentro=np.fromiter((g in de for g in gids),dtype=bool,count=len(gids))
+                    if p.get("entero") or cotejo<2:
+                        bastan|=(r>=(-1. if p.get("entero") else CON_CARPETA))&dentro
+                # Lo que la segunda IA ya ha mirado manda sobre el parecido.
+                dichas=self.cotejadas_de.get(p["frase"],{})
+                if dichas and not p.get("entero"):
+                    dice=np.fromiter((dichas.get(g,-1) for g in gids),dtype="i1",count=len(gids))
+                    bastan&=(dice!=0)|(r>=CLARA)
+                    detras=(dice==1)&~bastan
+                    bastan|=detras
+                if p is ultima:
+                    posibles=(r>=CABE)&~bastan
+                    if dichas:
+                        posibles&=dice<0
+                vale&=bastan|posibles if p is ultima else bastan
                 orden=r
+        posibles=posibles&vale
+        vale&=~posibles
+        self.posibles=[]
+        if posibles.any():
+            self.posibles=[gids[i] for i in np.flatnonzero(posibles)[np.argsort(-orden[posibles],kind="stable")]]
         elegidos=np.flatnonzero(vale)
         if orden is None:
             elegidos=np.array(sorted(elegidos.tolist(),key=lambda i:fechas[i],reverse=True),dtype="i8")
         else:
-            elegidos=elegidos[np.argsort(-orden[elegidos],kind="stable")]
+            # Las confirmadas van detrás, para que la lista crezca sin moverse.
+            elegidos=elegidos[np.lexsort((-orden[elegidos],detras[elegidos]))]
         self.lista_temporal([gids[i] for i in elegidos])
         self.atendidos=marca
 
@@ -316,6 +361,107 @@ class Encargos:
         """Lo que tarda este equipo, para calcular mejor el tiempo la próxima vez."""
         self.guardar("ritmos",{k:round(self.rumbo.ritmos[k],5) for k in self.rumbo.medidos})
 
+    def mirar_con_segunda(self,v,tarjeta=True,**q):
+        """Una pregunta sobre una foto. El repaso y una búsqueda pueden turnarse."""
+        while self.mirando:
+            yield
+        self.mirando=True
+        try:
+            for intento in range(2):
+                try:
+                    nueva=self.segunda is None
+                    if nueva:
+                        self.segunda_en=self.grafica and tarjeta
+                        self.segunda=ipc(pedir(self.medios,"repaso",grafica=self.segunda_en))
+                        self.debe=0
+                    enviar(self.segunda,dict(q,w=v["w"],h=v["h"]),bloque=bytes(v["_bin"]))
+                    self.debe+=1
+                    while True:
+                        while not select.select([self.segunda],[],[],.04)[0]:
+                            yield
+                        res=recibir(self.segunda)
+                        self.debe-=1
+                        if not self.debe:
+                            comprobar(not res.get("error"),res.get("error","CHARLA"))
+                            return res
+                except (Fallo,OSError) as e:
+                    self.cerrar_segunda()
+                    if codigo(e)=="PROTECCION":
+                        raise
+                    if nueva:
+                        # Recién abierta y ya no contesta. No hay memoria o falta el modelo.
+                        return None
+                    # Tras una pausa larga el proceso se ha cerrado solo. Se abre otro.
+            return None
+        finally:
+            self.mirando=False
+
+    def cerrar_segunda(self):
+        if self.segunda is not None:
+            self.segunda.close()
+            self.segunda=None
+        return {}
+
+    def empezar_cotejo(self,q):
+        """La segunda IA mira lo que una búsqueda no tiene claro. No cambia nada guardado."""
+        self.parar_cotejo()
+        pedidos=q.get("pedidos")
+        comprobar(self.cargar("listo",False) and self.medios and not self.memoria,"REVISION")
+        self.atendidos=None
+        self.atender_pedidos(pedidos)
+        p=self.pedido_cotejo(pedidos)
+        lista=self.posibles[:COTEJA] if p else []
+        if self.trabajo is None:
+            self.grafica=q.get("grafica") is True
+            if self.segunda_en!=self.grafica:
+                self.cerrar_segunda()
+        self.avance_cotejo=dict(total=len(lista),hechos=0,nuevas=0,acabado=not lista)
+        if lista:
+            self.cotejo=self.cotejar(p["frase"],lista)
+        return dict(self.avance_cotejo)
+
+    def cotejar(self,frase,lista):
+        a=self.avance_cotejo
+        if len(self.cotejadas_de)>12:
+            self.cotejadas_de.clear()
+        dichas=self.cotejadas_de.setdefault(frase,{})
+        for g in lista:
+            try:
+                v=self.vista(dict(u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)),revelar=True,lado=512))
+            except (Fallo,OSError) as e:
+                if codigo(e)=="PROTECCION":
+                    raise
+                a["hechos"]+=1
+                continue
+            res=yield from self.mirar_con_segunda(v,clase="cotejar",frase=frase)
+            if res is None:
+                break
+            dichas[g]=res.get("sale") is True
+            a["nuevas"]+=dichas[g]
+            a["hechos"]+=1
+            if res.get("grafica") in ("procesador","preparando") and a["hechos"]>=COTEJA_LENTO:
+                break
+            yield
+
+    def paso_cotejo(self):
+        try:
+            next(self.cotejo)
+        except StopIteration:
+            self.cotejo=None
+            self.avance_cotejo["acabado"]=True
+        except Exception as e:
+            detalle_prueba(e)
+            self.cotejo=None
+            self.avance_cotejo["acabado"]=True
+
+    def parar_cotejo(self):
+        if self.cotejo is not None:
+            self.cotejo.close()
+            self.cotejo=None
+        if self.avance_cotejo:
+            self.avance_cotejo["acabado"]=True
+        return {}
+
     def repasar(self):
         """La red del asistente mira cada dudosa sin saber qué creía la primera.
 
@@ -327,10 +473,6 @@ class Encargos:
         self.operacion="repaso"
         self.rumbo=Rumbo("repaso",self.cargar("ritmos",{}))
         self.fase("Una segunda IA mira las dudosas",len(lista))
-        # Con pocas dudas no compensa preparar la tarjeta.
-        abrir=lambda:ipc(pedir(self.medios,"repaso",grafica=self.grafica and len(lista)>=MINIMO_TARJETA))
-        canal=abrir()
-        respondidas=0
         try:
             for i,g in enumerate(lista):
                 if self.escalar("SELECT 1 FROM manual WHERE gid=? AND k>0",(g,)):
@@ -345,26 +487,12 @@ class Encargos:
                     self.avance["hechos"]+=1
                     yield
                     continue
-                res=None
-                while res is None:
-                    try:
-                        enviar(canal,dict(clase="elegir",w=v["w"],h=v["h"]),bloque=bytes(v["_bin"]))
-                        while not select.select([canal],[],[],.04)[0]:
-                            yield
-                        res=recibir(canal)
-                        tema=res["tema"]
-                        respondidas+=1
-                    except (Fallo,OSError,KeyError):
-                        if not respondidas:
-                            break
-                        # Tras una pausa larga el proceso se ha cerrado solo. Se abre otro.
-                        res=None
-                        respondidas=0
-                        canal.close()
-                        canal=abrir()
+                # Con pocas dudas no compensa preparar la tarjeta.
+                res=yield from self.mirar_con_segunda(v,len(lista)>=MINIMO_TARJETA,clase="elegir")
                 if res is None:
                     # Sin memoria o sin respuesta. Lo que falta sigue dudoso, sin perder nada.
                     break
+                tema=res.get("tema")
                 self.motor.update(grafica=res.get("grafica",""),codigo=res.get("codigo",0))
                 comprobar(type(tema) is int and (tema==0 or tema in self.umbrales),"CHARLA")
                 dato=self.resultado(g)
@@ -377,7 +505,6 @@ class Encargos:
                     self.confirmar()
                 yield
         finally:
-            canal.close()
             self.guardar_ritmos()
             self.resumen_actual=None
             self.guardar("epoca",self.cargar("epoca",0)+1)

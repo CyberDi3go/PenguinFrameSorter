@@ -70,6 +70,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Abrir lo ya analizado.** Una carpeta terminada se abre al momento. **Buscar fotos nuevas** analiza solo las que faltan y **Borrar…** en Opciones empieza de cero.
 - **Opciones.** Ordenadas en apariencia, inteligencia artificial y tus datos. **Abrir carpeta** funciona y la lista de modelos y formatos se ha rehecho.
 - **Asistente.** Ya no contesta que no sabe qué hacer con una palabra mal escrita. La conversación se puede borrar entera. La flecha de atrás vuelve al inicio y no a la búsqueda anterior. Las faltas corrientes se corrigen antes de buscar. Con 400 palabras estropeadas al azar arregló el 94 % y cambió mal una.
+- **Búsquedas comprobadas.** El asistente enseña al momento lo que se ve con claridad. Lo que no está claro lo mira la segunda IA, una foto detrás de otra, y solo añade al final lo que confirma. Con la tarjeta mira hasta 400 por búsqueda y con el procesador 40.
 
 ### Expectativas que han cambiado
 
@@ -164,6 +165,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Opening what was already analyzed.** A finished folder opens right away. **Look for new photos** analyzes only the missing ones and **Delete…** in Preferences starts from scratch.
 - **Preferences.** Grouped into appearance, artificial intelligence and your data. **Open folder** works and the list of models and formats was redone.
 - **Assistant.** It no longer answers that it does not know what to do with a misspelled word. The whole conversation can be deleted. The back arrow returns to the start and not to the previous search. Ordinary typos are corrected before searching. With 400 words spoiled at random it fixed 94% and got one wrong.
+- **Checked searches.** The assistant shows at once what is clearly there. The second AI looks at the unclear ones, one by one, and only adds at the end those it confirms. With the graphics card it checks up to 400 per search, and 40 with the processor.
 
 ### Expectations that changed
 

@@ -258,6 +258,51 @@ def caso(base,clave):
         print("Catálogo de la 1.0",("con" if clave else "sin"),"contraseña. Decisiones, nombres y huellas conservados. Corte y versión posterior comprobados.")
     os.close(s)
 
+def cotejo(m,vidas):
+    """Lo claro sale ya. Lo dudoso solo si la segunda IA lo confirma, y siempre detrás."""
+    import numpy as np
+    m.cerrar_segunda()
+    L=m.lote_prueba
+    previos=m.parecido,m.leer_fichero,m.medios,m.memoria
+    m.medios,m.memoria=True,False
+    m.parecido=lambda frase:np.array((.09,.07,.08,.06,.03,.05),dtype="f4")
+    m.leer_fichero=lambda:(L,None,None,None,[0]*6,[b""]*6)
+    lista=lambda p:(m.atender_pedidos([p]),[g for g, in m.sql("SELECT gid FROM como ORDER BY orden")])[1]
+    def seguir():
+        while m.cotejo:
+            m.paso_cotejo()
+        return m.avance_cotejo
+    try:
+        fuerte,suave,amplio=(dict(frase="algo",**k) for k in (dict(cotejo=2),dict(cotejo=1),dict(amplio=True)))
+        assert lista(fuerte)==[L[0]] and lista(suave)==[L[0],L[2]] and lista(dict(frase="algo"))==[L[0],L[2]]
+        # Se corta a mitad y sigue con las que faltaban, de más a menos parecida.
+        vidas[:]=[1,9]
+        assert m.empezar_cotejo(dict(pedidos=[fuerte]))=={"total":4,"hechos":0,"nuevas":0,"acabado":False}
+        assert seguir()=={"total":4,"hechos":4,"nuevas":3,"acabado":True} and not vidas
+        assert lista(fuerte)==[L[0],L[1],L[3],L[5]] and lista(suave)==lista(fuerte)
+        # Lo que ella niega no vuelve como dudoso, y no se pregunta dos veces.
+        assert L[2] not in lista(amplio) and m.empezar_cotejo(dict(pedidos=[fuerte]))["total"]==0
+        # Otra condición deja fuera las demás, también al mirar.
+        m.cotejadas_de=None
+        assert m.empezar_cotejo(dict(pedidos=[dict(entre=L[:2]),fuerte]))["total"]==1
+        m.parar_cotejo()
+        assert m.empezar_cotejo(dict(pedidos=[fuerte,dict(entre=L[:3])]))["total"]==2
+        # Dejarla a medias no estropea lo siguiente. La respuesta atrasada se descarta.
+        m.paso_cotejo()
+        m.parar_cotejo()
+        m.empezar_cotejo(dict(pedidos=[fuerte]))
+        assert seguir()["nuevas"]==3 and lista(fuerte)==[L[0],L[1],L[3],L[5]]
+        # Si no hay segunda IA, queda lo claro y nada se da por mirado.
+        m.cerrar_segunda()
+        m.cotejadas_de=None
+        vidas[:]=[0]
+        m.empezar_cotejo(dict(pedidos=[fuerte]))
+        assert seguir()["hechos"]==0 and lista(fuerte)==[L[0]]
+    finally:
+        m.parecido,m.leer_fichero,m.medios,m.memoria=previos
+        m.cerrar_segunda()
+    print("Cotejo de búsquedas. Lo confirmado entra detrás, lo negado no, y se puede cortar.")
+
 def segunda_mirada(m):
     """Las dudosas se cierran solo si las dos redes coinciden. Se puede cortar y seguir."""
     import encargos,socket
@@ -278,6 +323,7 @@ def segunda_mirada(m):
     assert estados(m,poco)=={12:0}
     m.sql("UPDATE resultados SET dato=? WHERE gid=?",(m.cod(r),poco))
     respuestas=(12,221,0,12,12,7)
+    m.lote_prueba=lote
     assert m.por_repasar()==lote
     def vista(q):
         g=m.por_uid(q["u"])["gid"]
@@ -290,6 +336,10 @@ def segunda_mirada(m):
             for _ in range(aguanta):
                 q=recibir(s)
                 # Solo píxeles. Ni rutas, ni nombres, ni lo que creía la primera red.
+                if q["clase"]=="cotejar":
+                    assert set(q)<={"clase","frase","w","h","_bin"} and q["frase"]=="algo"
+                    enviar(s,{"sale":q["_bin"][0]%2==1})
+                    continue
                 assert q["clase"]=="elegir" and set(q)<={"clase","w","h","_bin"} and len(q["_bin"])==1
                 enviar(s,{"tema":respuestas[q["_bin"][0]]})
         finally:
@@ -323,6 +373,7 @@ def segunda_mirada(m):
             next(paso)
         paso.close()
         assert m.por_repasar()==lote[4:]
+        m.cerrar_segunda()
         # Si solo se había cerrado, se abre otra y sigue sin saltarse ninguna.
         vidas[:]=[1,9]
         for _ in m.repasar():
@@ -337,6 +388,7 @@ def segunda_mirada(m):
         m.sql("DELETE FROM manual WHERE gid=? AND k=12",(lote[0],))
         for _ in m.repasar():
             raise AssertionError("Ya no queda nada que mirar")
+        cotejo(m,vidas)
     finally:
         encargos.pedir,encargos.ipc,m.vista=previos
         for h in hijos:

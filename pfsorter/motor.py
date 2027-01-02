@@ -173,6 +173,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
 
     def detener(self,err=None):
         self.buscador=None
+        self.parar_cotejo()
         if self.trabajo is not None:
             self.trabajo.close()
             self.trabajo=None
@@ -271,9 +272,16 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
             return self.asistir(q)
         if op=="charla_estado":
             return self.estado_charla()
+        if op=="cotejar":
+            return self.empezar_cotejo(q)
+        if op=="cotejo_estado":
+            return dict(self.avance_cotejo or dict(total=0,hechos=0,nuevas=0,acabado=True))
+        if op=="cotejo_fin":
+            return self.parar_cotejo()
         if op=="charla_fin":
             # Tampoco se queda en memoria lo último que se buscó.
-            self.frases=None
+            self.parar_cotejo()
+            self.frases=self.cotejadas_de=self.atendidos=None
             return self.cerrar_charla()
         if op=="adjunta":
             return self.adjuntar(q)
@@ -328,6 +336,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
                 validar_opciones(self.opciones,q.get("modo")=="busqueda")
                 # El análisis necesita la memoria que ocupa el asistente.
                 self.cerrar_charla()
+                self.cerrar_segunda()
                 self.soltar()
                 self.simulacion=self.informe=self.orden=None
                 if q.get("modo")=="busqueda":
@@ -386,10 +395,13 @@ def servidor(sock,fd,origen,clave):
                  "memoria":memoria,"cifrado":bool(m.cofre.k),"posicion":m.cargar("posicion",0)})
     try:
         while True:
-            if m.trabajo and not m.pausado:
+            if m.cotejo or m.trabajo and not m.pausado:
                 limite_t=time.monotonic()+.045
-                while m.trabajo and time.monotonic()<limite_t:
-                    m.paso()
+                while (m.cotejo or m.trabajo and not m.pausado) and time.monotonic()<limite_t:
+                    if m.cotejo:
+                        m.paso_cotejo()
+                    if m.trabajo and not m.pausado:
+                        m.paso()
                 if not select.select([sock],[],[],0)[0]:
                     continue
             q=recibir(sock)
@@ -407,6 +419,7 @@ def servidor(sock,fd,origen,clave):
     finally:
         m.detener()
         m.cerrar_charla()
+        m.cerrar_segunda()
         m.soltar()
         m.cerrar()
         if candado is not None:

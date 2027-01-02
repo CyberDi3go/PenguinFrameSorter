@@ -63,15 +63,14 @@ class Charla:
             self.fijo=(carpetas,gente,hoy)
             self.forma=asistente.gramatica(carpetas,gente)
 
-    def elegir(self,rgb,w,h):
-        """El nombre del tema de una foto dudosa según esta red, o «Ninguna»."""
-        fijo,forma=asistente.repaso()
-        if self.fijo!="repaso":
+    def mirar(self,base,texto,forma,rgb,w,h):
+        """Lo mismo que contesta la tarjeta, calculado en el procesador."""
+        if self.fijo!=base:
             self.fijo=None
-            comprobar(self.lib.charla_base(self.h,*partes(fijo))>0,"CHARLA")
-            self.fijo="repaso"
-        return self.turno([("<|im_start|>user\n",True),(rgb,w,h),
-            ("<|im_end|>\n<|im_start|>assistant\n",True)],forma,40).strip()
+            comprobar(self.lib.charla_base(self.h,*partes(asistente.miradas()[base][0]))>0,"CHARLA")
+            self.fijo=base
+        antes,luego=asistente.TURNO
+        return self.turno([(antes,True),(rgb,w,h),*([(texto,False)] if texto else []),(luego,True)],forma,40).strip()
 
     def turno(self,lista,forma,maximo):
         b=C.create_string_buffer(8192)
@@ -80,12 +79,15 @@ class Charla:
         return b.raw[:n].decode("utf-8","replace")
 
 def repasar(sock,hilos,peso,motores=()):
-    """Segunda IA para las dudosas. Con una tarjeta compatible, la hace la tarjeta."""
+    """Segunda IA. Mira las dudosas y comprueba lo que encuentra una búsqueda.
+
+    Con una tarjeta compatible, lo hace la tarjeta."""
     vigencia()
     limitar_mb(MB+peso*2)
     signal.signal(signal.SIGALRM,signal.SIG_DFL)
     signal.alarm(TURNO)
-    tarjeta=grafica.Segunda(motores,*asistente.repaso())
+    fijos=asistente.miradas()
+    tarjeta=grafica.Segunda(motores,fijos,asistente.TURNO,"elegir")
     c=Charla(hilos)
     while True:
         signal.alarm(0)
@@ -94,9 +96,14 @@ def repasar(sock,hilos,peso,motores=()):
         # Un relevo de la tarjeta al procesador puede sumar varias esperas.
         signal.alarm(TURNO*2)
         q=recibir(sock)
-        comprobar(q["clase"]=="elegir","SELECCION")
-        nombre=tarjeta.elegir(bytes(q["_bin"]),q["w"],q["h"],c.elegir)
-        enviar(sock,dict(tarjeta.estado(),tema=asistente.ELEGIBLES.get(nombre,0)))
+        clase=q["clase"]
+        comprobar(clase in fijos,"SELECCION")
+        texto=""
+        if clase=="cotejar":
+            comprobar(type(q["frase"]) is str and 0<len(q["frase"])<=200 and q["frase"].isprintable(),"FRASE")
+            texto="\nSe busca: "+q["frase"]
+        r=tarjeta.responder(clase,texto,fijos[clase][1],bytes(q["_bin"]),q["w"],q["h"],c.mirar)
+        enviar(sock,dict(tarjeta.estado(),**({"tema":asistente.ELEGIBLES.get(r,0)} if clase=="elegir" else {"sale":r=="Sí"})))
 
 def conversar(sock,hilos,peso):
     vigencia()

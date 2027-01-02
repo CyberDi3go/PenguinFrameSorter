@@ -68,7 +68,9 @@ Pulsa **Asistente** o `Ctrl+K` para mostrarlo u ocultarlo. Escríbele como habla
 | Con una foto de ejemplo | «busca a esta persona», «búscame este ordenador exactamente». Con el clip puedes darle una foto que no esté en la biblioteca |
 | Ordenar y deshacer | «ordena mis fotos», «deshaz lo último» |
 
-Antes de cambiar algo te enseña las fotos y espera a que confirmes. No puede borrar fotos. Si te entiende mal, cancela y dilo de otra forma. **Borrar conversación** lo vacía y no queda nada de lo hablado.
+Al buscar, primero salen las que se ven claras. Después comprueba una a una las que podrían serlo y añade al final las que sí. Puedes seguir usando la aplicación mientras tanto.
+
+Las faltas de escritura corrientes se corrigen solas. Antes de cambiar algo te enseña las fotos y espera a que confirmes. No puede borrar fotos. Si te entiende mal, cancela y dilo de otra forma. **Borrar conversación** lo vacía y no queda nada de lo hablado.
 
 **Parecidas.** Son fotos casi iguales, no copias exactas. Nunca se apartan solas.
 
@@ -185,7 +187,9 @@ Press **Assistant** or `Ctrl+K` to show or hide it. Write to it as you would tal
 | With an example photo | "find this person", "find this exact computer". The clip button takes a photo that is not in the library |
 | Organize and undo | "organize my photos", "undo that" |
 
-Before changing anything it shows you the photos and waits for you to confirm. It cannot delete photos. If it misunderstands you, cancel and say it another way. **Delete conversation** empties it and nothing you said is kept.
+When searching, the clear matches come first. Then it checks the possible ones one by one and adds the right ones at the end. You can keep using the app meanwhile.
+
+Ordinary typos are corrected for you. Before changing anything it shows you the photos and waits for you to confirm. It cannot delete photos. If it misunderstands you, cancel and say it another way. **Delete conversation** empties it and nothing you said is kept.
 
 **Similar** photos are almost the same but not exact copies. They are never set aside automatically.
 

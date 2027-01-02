@@ -296,17 +296,23 @@ class Reparto:
         self.estado={"grafica":""}
 
 
-class Segunda:
-    """La segunda IA en la tarjeta, vista desde el proceso que repasa las dudosas.
+def _trozos(lista):
+    """Textos con su longitud delante, como los lee el motor."""
+    return b"".join(struct.pack("<2I",len(b),int(c))+b for b,c in ((t.encode("utf-8"),c) for t,c in lista))
 
-    Mientras el motor se prepara sigue el procesador, y esas mismas fotos sirven
-    para comparar los dos. Con demasiadas diferencias, o si el motor falla, todo
-    lo que queda lo hace el procesador. Solo salen píxeles ya reducidos."""
-    def __init__(self,motores,fijo,forma):
+
+class Segunda:
+    """La segunda IA en la tarjeta, vista desde el proceso que pregunta por las fotos.
+
+    Cada pregunta lleva unas instrucciones fijas, un texto corto y las respuestas
+    que valen. Mientras el motor se prepara sigue el procesador, y esas mismas fotos
+    sirven para comparar los dos. Con demasiadas diferencias, o si el motor falla,
+    todo lo que queda lo hace el procesador. Solo salen píxeles ya reducidos."""
+    def __init__(self,motores,fijos,turno,empieza):
         self.motores=list(motores)
-        self.mensaje=b"".join(struct.pack("<2I",len(t),c)+t for t,c in
-                              ((t.encode("utf-8"),int(c)) for t,c in (*fijo,(forma,False))))
-        self.partes=len(fijo)
+        self.fijos,self.empieza=fijos,empieza
+        lista,forma=fijos[empieza]
+        self.mensaje=_trozos([*lista,*((t,True) for t in turno),(forma,False)])
         self.casos=[]
         self.sock=None
         self.codigo=0
@@ -316,13 +322,14 @@ class Segunda:
         """El primer intento usa las matrices de la tarjeta. El segundo no."""
         self.soltar()
         self.lista=self.buena=False
+        self.base=self.empieza
         self.hechas=self.iguales=self.distintas=self.serie=0
         if self.motores:
             self.sock=self.motores.pop(0)
             self.sock.settimeout(PLAZOS[0])
             self.fin=time.monotonic()+PLAZOS[0]
             try:
-                self.sock.sendall(CABECERA.pack(CLAVE,0,self.partes,int(bool(self.motores)))+self.mensaje)
+                self.sock.sendall(CABECERA.pack(CLAVE,0,len(self.fijos[self.base][0]),int(bool(self.motores)))+self.mensaje)
             except OSError:
                 pass  # Ya terminó. Queda por leer el motivo.
 
@@ -348,14 +355,20 @@ class Segunda:
         self.tarjeta=limpio(nombre)
         self.lista=True
 
-    def preguntar(self,rgb,w,h):
-        comprobar(0<w<=self.lado and 0<h<=self.lado and len(rgb)==w*h*3)
+    def turno(self,w,h,cuerpo):
         self.serie+=1
         self.sock.settimeout(PLAZOS[2])
-        self.sock.sendall(CABECERA.pack(CLAVE,self.serie,w,h)+rgb)
+        self.sock.sendall(CABECERA.pack(CLAVE,self.serie,w,h)+cuerpo)
         clave,serie,n,_=CABECERA.unpack(bytes(_exacto(self.sock,16)))
         comprobar(clave==CLAVE and serie==self.serie and 0<n<=self.cabe)
         return bytes(_exacto(self.sock,n)).decode("utf-8","replace").strip()
+
+    def preguntar(self,base,texto,forma,rgb,w,h):
+        comprobar(0<w<=self.lado and 0<h<=self.lado and len(rgb)==w*h*3)
+        if base!=self.base:
+            self.turno(0,len(self.fijos[base][0]),_trozos(self.fijos[base][0]))
+            self.base=base
+        return self.turno(w,h,_trozos([(texto,False),(forma,False)])+rgb)
 
     def comparar(self,suya,propia):
         """Las dudosas son difíciles y alguna puede salir distinta. Más de una de cada cuatro, no."""
@@ -363,8 +376,9 @@ class Segunda:
         self.distintas+=suya!=propia
         comprobar(self.distintas*4<=max(COMPARA,self.iguales+self.distintas),"MODELO")
 
-    def elegir(self,rgb,w,h,propio):
-        """El nombre del tema. Propio lo calcula el procesador cuando hace falta."""
+    def responder(self,base,texto,forma,rgb,w,h,propio):
+        """La respuesta elegida. Propio la calcula el procesador cuando hace falta."""
+        caso=(base,texto,forma,rgb,w,h)
         while self.sock is not None:
             try:
                 if not self.lista:
@@ -375,20 +389,20 @@ class Segunda:
                 if not self.buena:
                     if len(self.casos)<COMPARA:
                         break
-                    for *foto,suyo in self.casos:
-                        self.comparar(self.preguntar(*foto),suyo)
+                    for otro,suyo in self.casos:
+                        self.comparar(self.preguntar(*otro),suyo)
                     self.buena=True
-                nombre=self.preguntar(rgb,w,h)
+                nombre=self.preguntar(*caso)
                 self.hechas+=1
                 if self.hechas%REPITE:
                     return nombre
-                mio=propio(rgb,w,h)
+                mio=propio(*caso)
                 self.comparar(nombre,mio)
                 return mio
             except (OSError,Fallo) as e:
                 detalle_prueba(e)
                 self.empezar()
-        mio=propio(rgb,w,h)
+        mio=propio(*caso)
         if self.sock is not None and len(self.casos)<COMPARA:
-            self.casos.append((rgb,w,h,mio))
+            self.casos.append((caso,mio))
         return mio

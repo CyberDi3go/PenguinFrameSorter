@@ -1580,6 +1580,22 @@ class Cliente:
         contar(["loros",loros,n])
         # Los tres que lo enseñan, y nada más. El vídeo también, aunque salga al final.
         assert set(loros)=={"guacamayo-0.png","guacamayo-1.png","final.mp4"} and n==3
+        # La segunda IA mira lo que no está claro y añade solo lo que confirma.
+        pedido=dict(frase="un loro",cotejo=1)
+        claras,_=buscar(pedido)
+        a=self.p("cotejar",pedidos=[pedido],grafica=False)
+        for _ in range(600):
+            if a["acabado"]:
+                break
+            time.sleep(.5)
+            a=self.p("cotejo_estado")
+        juntas,n=buscar(pedido)
+        contar(["cotejo",claras,juntas,a])
+        assert a["acabado"] and a["hechos"]==a["total"] and n==len(claras)+a["nuevas"]
+        assert juntas[:len(claras)]==claras and set(juntas)=={"guacamayo-0.png","guacamayo-1.png","final.mp4"}
+        assert self.p("cotejar",pedidos=[pedido],grafica=False)["total"]==0
+        self.rechazo("SELECCION","cotejar",pedidos=[dict(frase="un loro",cotejo=3)],grafica=False)
+        self.p("charla_fin")
         uno,n=buscar(dict(frase="un loro",tope=1))
         assert n==1 and uno==loros[:1]
         # Un vídeo sale por cualquiera de sus fotogramas.

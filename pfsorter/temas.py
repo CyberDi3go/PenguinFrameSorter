@@ -136,7 +136,7 @@ PALABRAS={
  5:"ordenador ordenadores computadora pc portatil portatiles monitor monitores servidor servidores rack setup computer computers laptop laptops monitors desktop server servers",
  251:"periferico perifericos teclado teclados raton ratones microfono microfonos auricular auriculares cascos altavoz altavoces webcam keyboard keyboards mouse microphone microphones headphones headset speaker speakers",
  255:"componente componentes grafica graficas disco discos ssd placa procesador ventilador component components gpu motherboard processor",
- 256:"impresion3d 3d filamento pieza piezas modelado printing filament printed render cad",
+ 256:"impresion3d 3d filamento pieza piezas modelado printing filament render cad",
  253:"aparato aparatos dispositivo dispositivos electronica movil telefono camara impresora television aire acondicionado electrodomestico device devices electronics phone camera printer appliance",
  254:"cable cables conector conectores enchufe cargador router wire wires connector connectors plug charger",
  6:"juego juegos videojuego videojuegos partida partidas ocio game games gaming gameplay videogame videogames",

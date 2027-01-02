@@ -79,7 +79,12 @@ class Conversacion(QFrame):
         self.timer=QTimer(self)
         self.timer.setInterval(PASO)
         self.timer.timeout.connect(self.mirar_estado)
-        self.preguntando=False
+        self.preguntando=self.preguntando_cotejo=False
+        # Búsqueda de la que la segunda IA mira ahora lo que no estaba claro.
+        self.cotejo=None
+        self.reloj_cotejo=QTimer(self)
+        self.reloj_cotejo.setInterval(700)
+        self.reloj_cotejo.timeout.connect(self.mirar_cotejo)
         self.cuerpo=QWidget()
         self.cuerpo.setLayout(caja([1],espacio=9))
         self.cuerpo.layout().setContentsMargins(14,6,14,10)
@@ -161,6 +166,7 @@ class Conversacion(QFrame):
         self.entrada.setFocus()
     def limpiar(self):
         """Olvidar lo hablado. No cambia nada de la biblioteca."""
+        self.dejar_cotejo(False)
         self.turno+=1
         self.tras_caras=self.falta=None
         self.anterior=[]
@@ -189,12 +195,17 @@ class Conversacion(QFrame):
         q=Dicho()
         q.setTextFormat(Qt.PlainText)
         q.setObjectName("dicho" if mia else "respuesta")
+        self.cuerpo.layout().addWidget(q,0,Qt.AlignRight if mia else Qt.AlignLeft)
+        return self.escribir(q,texto)
+    def escribir(self,q,texto):
         # Una palabra interminable también tiene que poder partirse.
         q.setText(re.sub(r"(\S{24})(?=\S)","\\1\u200b",texto))
-        self.cuerpo.layout().addWidget(q,0,Qt.AlignRight if mia else Qt.AlignLeft)
         # La letra definitiva llega con el estilo. Medir antes cortaría la frase.
         q.ensurePolished()
-        ancho=ANCHO-28-(44 if mia else 14)
+        ancho=ANCHO-28-(44 if q.objectName()=="dicho" else 14)
+        q.setWordWrap(False)
+        q.setMinimumWidth(0)
+        q.setMaximumWidth(16777215)
         natural=q.sizeHint().width()+2
         q.setWordWrap(True)
         q.setFixedWidth(min(ancho,natural))
@@ -332,6 +343,9 @@ class Conversacion(QFrame):
             return
         self.entrada.clear()
         self.ofrecer([])
+        if self.cotejo:
+            self.dejar_cotejo()
+            self.owner.bus.pedir("cotejo_fin",lambda r:None)
         self.decir(frase,True)
         if self.owner.trabajando or not self.owner.disponible:
             self.decir(tr("Ahora hay un trabajo en marcha. Podré ayudarte cuando termine.") if self.owner.trabajando
@@ -428,6 +442,9 @@ class Conversacion(QFrame):
         if p:
             if amplio:
                 p["amplio"]=True
+            elif p.get("frase") and o["orden"] in ("ver","contar") and not o["cuantas"] and self.owner.hay_segunda() and not self.owner.memoria:
+                # La segunda IA confirma lo que no está claro. Con la tarjeta mira más.
+                p["cotejo"]=2 if self.owner.usar_grafica() else 1
             filtros["pedidos"]=([*filtros.get("pedidos",[]),p])[-4:]
         return g.sitio(vista,k,estado,carpeta,filtros,frase)
     def describir(self,o,n=None):
@@ -499,21 +516,94 @@ class Conversacion(QFrame):
         n=self.contar(lugar)
         if n is None:
             return
-        mas=0
-        if o["busca"] and not o["cuantas"]:
-            mas=(self.contar(self.sitio(o,True)) or 0)-n
-        ampliar=[(tr("Ver también {0} dudosas",formato(mas)) if mas>1 else tr("Ver también 1 dudosa"),
-                  lambda:self.ensenar(self.sitio(o,True)),"")] if mas>0 else []
+        pedidos=dict(lugar[5]).get("pedidos",[])
+        if any(p.get("cotejo") for p in pedidos):
+            return self.comprobar(o,lugar,n,pedidos)
+        ampliar=self.ampliar(o,n)
         if not n:
-            self.decir(tr("No encuentro {0}.",self.describir(o)) if not mas else
+            self.decir(tr("No encuentro {0}.",self.describir(o)) if not ampliar else
                        tr("No hay nada claro de {0}, pero sí algo que podría serlo.",self.describir(o)))
             return self.ofrecer(ampliar)
+        self.presentar(o,lugar,n)
+        self.ofrecer(self.verlas(o,lugar)+ampliar)
+    def ampliar(self,o,n):
+        """Lo que se parece menos, solo si la persona lo pide."""
+        mas=(self.contar(self.sitio(o,True)) or 0)-n if o["busca"] and not o["cuantas"] else 0
+        return [(tr("Ver también {0} dudosas",formato(mas)) if mas>1 else tr("Ver también 1 dudosa"),
+                 lambda:self.ensenar(self.sitio(o,True)),"")] if mas>0 else []
+    def verlas(self,o,lugar):
+        return [(tr("Verlas"),lambda:self.ensenar(lugar),"")] if o["orden"]=="contar" else []
+    def presentar(self,o,lugar,n):
         if o["orden"]=="contar":
-            self.decir(tr("Hay {0}.",self.describir(o,n)))
-            return self.ofrecer([(tr("Verlas"),lambda:self.ensenar(lugar),""),*ampliar])
+            return self.decir(tr("Hay {0}.",self.describir(o,n)))
         self.ensenar(lugar)
         self.decir(tr("Aquí tienes {0}.",self.describir(o,n)))
-        self.ofrecer(ampliar)
+
+    # Comprobar lo que no está claro -------------------------------------------
+    def comprobar(self,o,lugar,n,pedidos):
+        """Lo claro se enseña ya. Lo demás lo mira la segunda IA y se añade si es."""
+        a=self.owner.peticion("cotejar",pedidos=pedidos,grafica=self.owner.usar_grafica())
+        if a is None:
+            return
+        if n:
+            self.presentar(o,lugar,n)
+        if a["acabado"]:
+            if not n:
+                self.decir(tr("No encuentro {0}.",self.describir(o)))
+            return self.ofrecer(self.verlas(o,lugar) if n else self.ampliar(o,n))
+        self.ofrecer(self.verlas(o,lugar) if n else [])
+        self.cotejo=dict(o=o,lugar=lugar,n=n,nuevas=0,turno=self.turno,
+                         dicho=self.decir(self.decir_cotejo(a)))
+        self.reloj_cotejo.start()
+    def decir_cotejo(self,a):
+        return tr("Miro una a una {0} que podrían serlo…",formato(a["total"])) if a["total"]>1 else tr("Miro otra que podría serlo…")
+    def dejar_cotejo(self,avisar=True):
+        """Otra petición ocupa su sitio. Lo que ya se ha confirmado se queda en la lista."""
+        c,self.cotejo=self.cotejo,None
+        self.reloj_cotejo.stop()
+        if c and avisar:
+            self.escribir(c["dicho"],tr("He dejado de mirar las que no estaban claras."))
+    def mirar_cotejo(self):
+        c=self.cotejo
+        if c is None or self.preguntando_cotejo:
+            return
+        self.preguntando_cotejo=True
+        def respuesta(a):
+            self.preguntando_cotejo=False
+            if c is not self.cotejo:
+                return
+            if a.get("error"):
+                return self.dejar_cotejo()
+            if a["nuevas"]!=c["nuevas"]:
+                c["nuevas"]=a["nuevas"]
+                if c["o"]["orden"]=="ver" and not c["n"]:
+                    # No había nada claro. La primera confirmada ya se enseña.
+                    c["n"]=-1
+                    self.ensenar(c["lugar"])
+                elif self.g.lugar==c["lugar"] and self.owner.stack.currentIndex()==2:
+                    self.g.crecer()
+            if a["acabado"]:
+                self.acabar_cotejo(c,a)
+        self.owner.bus.pedir("cotejo_estado",respuesta)
+    def acabar_cotejo(self,c,a):
+        self.dejar_cotejo(False)
+        o,k=c["o"],a["nuevas"]
+        n=self.contar(c["lugar"])
+        if n is None:
+            return
+        if not n:
+            texto=tr("No encuentro {0}.",self.describir(o))
+        elif o["orden"]=="contar" and k:
+            texto=tr("Comprobado. En total hay {0}.",self.describir(o,n))
+        elif not k:
+            texto=tr("Comprobado. No hay ninguna más.")
+        elif c["n"]==-1:
+            texto=tr("Comprobado. Aquí tienes {0}.",self.describir(o,n))
+        else:
+            texto=tr("Comprobado. He añadido {0} al final.",formato(k)) if k>1 else tr("Comprobado. He añadido 1 al final.")
+        self.escribir(c["dicho"],texto)
+        # Solo queda por ofrecer lo que no ha dado tiempo a mirar.
+        self.ofrecer((self.verlas(o,c["lugar"]) if n else [])+(self.ampliar(o,n) if a["hechos"]<a["total"] else []))
     def cambiar(self,o):
         g=self.g
         orden=o["orden"]

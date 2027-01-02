@@ -16,7 +16,7 @@ import guardar_txt
 import portal
 
 ACEPTADOS={"estado","pausa","cancelar","resumen","rejilla","consulta","valores","vista","detalle","componentes","accion","repasar","agrupar",
-           "incidencias","medicion","charla","charla_estado","charla_fin","soltar","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
+           "incidencias","medicion","charla","charla_estado","charla_fin","cotejar","cotejo_estado","cotejo_fin","soltar","posicion","categoria","cara","rostros","informe","atributos","prevision","exportar"}
 ORDENES=("prever_orden","aplicar_orden","deshacer_orden")
 BUSQUEDAS={"estado","pausa","cancelar","nueva_frase","pagina_ia","vista_ia"}
 NOMBRE_LANZADOR="org.pfsorter.Organizador.desktop"
@@ -613,7 +613,7 @@ class Control:
             for k in ("origen","trabajo","ruta","destino"):
                 if k in q:
                     q[k]=recinto.interna(q[k])
-        if op not in ("estado","charla","charla_estado","charla_fin","soltar","vista","vista_ia","detalle","consulta","pagina_ia","guardar_cifras"):
+        if op not in ("estado","charla","charla_estado","charla_fin","cotejo_estado","soltar","vista","vista_ia","detalle","consulta","pagina_ia","guardar_cifras"):
             self.previa=None
         if op=="inicio":
             if recinto.FLATPAK:
@@ -684,7 +684,7 @@ class Control:
             comprobar(op not in ("simular","exportar","informe","atributos","prevision","repasar","agrupar",*ORDENES),"SOLO_RAM")
         if op=="exportar":
             comprobar(self.salida,"SIN_PLAN")
-        if op in ("nueva_frase","vista_ia","vista","detalle","charla","repasar","agrupar","simular","exportar",*ORDENES):
+        if op in ("nueva_frase","vista_ia","vista","detalle","charla","cotejar","repasar","agrupar","simular","exportar",*ORDENES):
             # O_PATH checks only. Also verify the exclusions before a preview,
             # even if a different image from the same page was just shown.
             try:

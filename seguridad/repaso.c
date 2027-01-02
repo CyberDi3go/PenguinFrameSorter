@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * ES · Motor de la segunda IA en la tarjeta gráfica. Programa propio, sin Python
  * ni consola, con el mismo encierro que grafica.c. Recibe unas instrucciones fijas
- * y después fotos ya reducidas a píxeles. Devuelve el nombre de un tema por foto.
- * No conoce nombres, rutas, fotos completas, catálogo ni lo que escribe la persona.
+ * y después fotos ya reducidas a píxeles, con una pregunta corta y las respuestas
+ * que valen. Devuelve una de ellas. No conoce archivos, nombres de personas, rutas,
+ * fotos completas ni el catálogo. De una búsqueda solo ve qué cosa se busca.
  * EN · Second AI engine for the graphics card. Same confinement as grafica.c. It
- * takes fixed instructions and then reduced pixels, and returns one topic name per
- * photo. It never sees names, paths, full photos or what the person types.
+ * takes fixed instructions and then reduced pixels, with a short question and the
+ * allowed answers, and returns one of them. It never sees files, people's names,
+ * paths, full photos or the catalog. Of a search it only sees the thing searched.
  */
 #include "tarjeta.h"
 
@@ -50,18 +52,37 @@ static void comprobar(const char *ruta,const char *suma) {
     munmap(d,(size_t)t.st_size); close(fd);
 }
 /* Un texto con su longitud delante. Nunca más largo que lo que cabe. */
-static char *texto(uint32_t *n,uint32_t *control) {
+static char *texto(uint32_t *n,uint32_t *control,int vacio) {
     uint32_t c[2];
-    EXIGE(!recibe(c,sizeof(c)) && c[0]>0 && c[0]<=16384 && c[1]<2,62);
+    EXIGE(!recibe(c,sizeof(c)) && (c[0]>0 || vacio) && c[0]<=16384 && c[1]<2,62);
     char *t=calloc(1,(size_t)c[0]+1);
-    EXIGE(t && !recibe(t,c[0]) && !memchr(t,0,c[0]),62);
+    EXIGE(t && (!c[0] || (!recibe(t,c[0]) && !memchr(t,0,c[0]))),62);
     *n=c[0]; *control=c[1];
     return t;
 }
-static int mirar(void *ia,const uint8_t *rgb,uint32_t w,uint32_t h,const char *forma,char *salida) {
-    static const char antes[]="<|im_start|>user\n",luego[]="<|im_end|>\n<|im_start|>assistant\n";
-    struct parte p[3]={{antes,NULL,sizeof(antes)-1,0,0,1,0},{NULL,rgb,(uint64_t)w*h*3,w,h,0,0},{luego,NULL,sizeof(luego)-1,0,0,1,0}};
-    return charla_turno(ia,p,3,forma,40,salida,RESPUESTA,NULL);
+/* Lo que envuelve cada turno. Cambia con el modelo y llega con las instrucciones. */
+static struct parte antes,luego;
+static struct parte trozo(int vacio) {
+    uint32_t n,control; struct parte p={0};
+    p.texto=texto(&n,&control,vacio); p.largo=n; p.control=control;
+    return p;
+}
+static void olvida(struct parte *p) {
+    explicit_bzero((void *)(uintptr_t)p->texto,p->largo);
+    free((void *)(uintptr_t)p->texto);
+}
+static void base(void *ia,uint32_t n) {
+    struct parte p[8]={{0}};
+    EXIGE(n>=1 && n<=8,62);
+    for(uint32_t i=0;i<n;i++) p[i]=trozo(0);
+    EXIGE(charla_base(ia,p,n)>0,53);
+    for(uint32_t i=0;i<n;i++) olvida(p+i);
+}
+static int mirar(void *ia,const uint8_t *rgb,uint32_t w,uint32_t h,const struct parte *duda,const char *forma,char *salida) {
+    struct parte p[4]={antes,{NULL,rgb,(uint64_t)w*h*3,w,h,0,0}}; size_t n=2;
+    if(duda && duda->largo) p[n++]=*duda;
+    p[n++]=luego;
+    return charla_turno(ia,p,n,forma,40,salida,RESPUESTA,NULL);
 }
 
 int main(int argc,char **argv) {
@@ -74,9 +95,10 @@ int main(int argc,char **argv) {
     if(recibe(&c,sizeof(c))) _exit(0);
     EXIGE(c.clave==CLAVE && !c.serie && c.a>=1 && c.a<=8 && c.b<2,35);
     alarm(PLAZO_INICIO);
-    struct parte base[8]={{0}}; uint32_t n,control;
-    for(uint32_t i=0;i<c.a;i++) { base[i].texto=texto(&n,&control); base[i].largo=n; base[i].control=control; }
-    char *forma=texto(&n,&control);
+    struct parte fijo[8]={{0}};
+    for(uint32_t i=0;i<c.a;i++) fijo[i]=trozo(0);
+    antes=trozo(0); luego=trozo(0);
+    const struct parte forma=trozo(0);
     ambiente(icd,(int)c.b,&lab);
 
     /* Primero la tarjeta. Si no tiene sitio, no merece la pena leer el modelo. */
@@ -94,7 +116,7 @@ int main(int argc,char **argv) {
     comprobar(MODELOS "/" OJOS,"30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d");
     void *ia=charla_abrir(PROCESADOR,MODELOS "/" RED,MODELOS "/" OJOS,2,CONTEXTO,VULKAN);
     EXIGE(ia,52);
-    EXIGE(charla_base(ia,base,c.a)>0,53);
+    EXIGE(charla_base(ia,fijo,c.a)>0,53);
     uint8_t *u=malloc((size_t)LADO*LADO*3);
     EXIGE(u,54);
     /* Dibujos fijos de varias formas. Compilan los programas antes de cerrar los archivos. */
@@ -104,7 +126,7 @@ int main(int argc,char **argv) {
         const uint32_t w=FORMAS[k][0],h=FORMAS[k][1];
         for(uint32_t i=0;i<w*h*3;i++) u[i]=(uint8_t)(i*37+i/679);
         double t0=ahora();
-        EXIGE(mirar(ia,u,w,h,forma,y)>0,57);
+        EXIGE(mirar(ia,u,w,h,NULL,forma.texto,y)>0,57);
         una=ahora()-t0;
     }
     /* El modelo ya está en memoria. Ningún archivo queda abierto. */
@@ -122,19 +144,29 @@ int main(int argc,char **argv) {
 #endif
     for(uint32_t serie=1;;serie++) {
         if(recibe(&c,sizeof(c))) _exit(0);
-        EXIGE(c.clave==CLAVE && c.serie==serie && c.a>=1 && c.a<=LADO && c.b>=1 && c.b<=LADO,61);
+        EXIGE(c.clave==CLAVE && c.serie==serie && c.a<=LADO && c.b>=1 && c.b<=LADO,61);
         alarm(PLAZO);
+        if(!c.a) {
+            /* Otras instrucciones. El modelo sigue cargado. */
+            base(ia,c.b);
+            Cab z={CLAVE,serie,1,0};
+            envia(&z,sizeof(z)); envia("",1);
+            alarm(0);
+            continue;
+        }
+        struct parte duda=trozo(1),valen=trozo(0);
         const size_t pix=(size_t)c.a*c.b*3;
         EXIGE(!recibe(u,pix),62);
 #ifdef LABORATORIO
         if(lab.parar && ++turno>1) provocar(&lab);
 #endif
-        int k=mirar(ia,u,c.a,c.b,forma,y);
+        int k=mirar(ia,u,c.a,c.b,&duda,valen.texto,y);
         EXIGE(k>0 && k<=RESPUESTA,57);
         Cab z={CLAVE,serie,(uint32_t)k,0};
         envia(&z,sizeof(z)); envia(y,(size_t)k);
         /* No conservar nada de una foto en la memoria del proceso. */
         explicit_bzero(u,pix); explicit_bzero(y,sizeof(y));
+        olvida(&duda); olvida(&valen);
         alarm(0);
     }
 }

@@ -1036,6 +1036,21 @@ class Galeria(QWidget):
             QTimer.singleShot(0,self.al_bajar)
         self.owner.bus.pedir("consulta",recibir,filtro=dict(self.ultimo_filtro,pos=n,limite=cuantas_mas),
                              revelar=not self.owner.ocultar)
+    def crecer(self):
+        """Hay más al final de la lista. Nada de lo que se ve cambia de sitio."""
+        if self.por_paginas() or not self.filas:
+            return self.cargar()
+        n,rev=len(self.filas),self.revision
+        def recibir(d):
+            if "filas" not in d or rev!=self.revision or n!=len(self.filas):
+                return
+            self.total=d["total"]
+            self.agregar(d["filas"])
+            self.encabezar(self.titulo_lista(),cuantas(self.total))
+            self.seleccion()
+            QTimer.singleShot(0,self.al_bajar)
+        self.owner.bus.pedir("consulta",recibir,filtro=dict(self.ultimo_filtro,pos=n,limite=self.pag),
+                             revelar=not self.owner.ocultar)
     def llegan(self,d):
         if d["total"]!=self.total:
             # La lista ha cambiado por detrás. Se lee otra vez sin perder la selección ni el sitio.

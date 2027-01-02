@@ -190,11 +190,21 @@ _ACLARAN={4:"captura de pantalla de una aplicación, web, chat o escritorio",
  211:"varias personas juntas o un evento"}
 ELEGIBLES={t[1]:k for k,t in TEMAS.items() if t[3] not in ("ref","priv")}
 
+# Comprobar lo que encuentra una búsqueda. Ve la foto y contesta si sale lo buscado.
+COTEJO="""Compruebas resultados de un buscador de fotos. Te dicen qué se busca y ves una foto. Responde Sí solo si eso se ve de \
+verdad en la foto. Si es otra cosa parecida o no se ve, responde No."""
+SI_NO='root ::= "Sí" | "No"\n'
+TURNO=("<|im_start|>user\n","<|im_end|>\n<|im_start|>assistant\n")
+
 def repaso():
     """Instrucciones fijas y forma de la respuesta: el nombre de un tema o «Ninguna»."""
     lista="\n".join("- "+n+(": "+_ACLARAN[k] if k in _ACLARAN else "") for n,k in ELEGIBLES.items())
     return ([("<|im_start|>system\n",True),(REPASO+"\nCarpetas:\n"+lista,False),("<|im_end|>\n",True)],
             "root ::= "+" | ".join('"'+n+'"' for n in (*ELEGIBLES,"Ninguna"))+"\n")
+
+def miradas():
+    """Lo que se le puede preguntar a la segunda IA sobre una foto, con sus instrucciones."""
+    return {"elegir":repaso(),"cotejar":([("<|im_start|>system\n",True),(COTEJO,False),("<|im_end|>\n",True)],SI_NO)}
 
 def turno(caso,frase):
     return [("<|im_start|>user\n",True),((caso+"\n" if caso else "")+frase,False),

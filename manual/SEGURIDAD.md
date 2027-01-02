@@ -80,7 +80,7 @@ Con **contraseña** se cifran las rutas, los nombres, las huellas y los resultad
 
 Solo se usa con los controladores libres de AMD, Intel y NVIDIA (nouveau), y solo para la IA.
 
-- La manejan dos programas aparte, uno por cada IA. Reciben píxeles reducidos y devuelven números o el nombre de un tema de la lista. No ven archivos, nombres ni rutas, y no tienen red. Lo que escribes al asistente tampoco les llega.
+- La manejan dos programas aparte, uno por cada IA. Reciben píxeles reducidos y devuelven números o una respuesta de una lista cerrada. No ven archivos, nombres ni rutas, y no tienen red. Cuando buscas algo con el asistente, a la segunda IA le llega solo qué cosa buscas, por ejemplo «un perro», para comprobar si sale en la foto. El resto de lo que escribes no.
 - Cada controlador tiene su propia lista cerrada de órdenes. Lo demás se niega.
 - El controlador oficial de NVIDIA no se admite. Es cerrado, necesita abrir otros dispositivos y sus órdenes no se pueden filtrar una a una. Con él trabaja el procesador.
 - El resto de procesos pierde el acceso a la tarjeta antes de abrir tus fotos.
@@ -189,7 +189,7 @@ A **password** encrypts paths, names, fingerprints and results (libsodium Argon2
 
 It is only used with the free drivers for AMD, Intel and NVIDIA (nouveau), and only for the AI.
 
-- Two separate programs handle it, one for each AI. They receive reduced pixels and return numbers or the name of a topic from the list. They see no files, names or paths and have no network. What you write to the assistant never reaches them either.
+- Two separate programs handle it, one for each AI. They receive reduced pixels and return numbers or one answer from a closed list. They see no files, names or paths and have no network. When you search with the assistant, the second AI only gets the thing you are looking for, such as "a dog", to check whether it is in the photo. The rest of what you write never reaches it.
 - Each driver has its own closed list of commands. Anything else is refused.
 - NVIDIA's official driver is not supported. It is closed, needs other devices opened and its commands cannot be filtered one by one. With it the processor does the work.
 - Every other process loses access to the card before your photos are opened.

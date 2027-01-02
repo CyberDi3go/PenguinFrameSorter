@@ -267,9 +267,15 @@ def segundo(modo="bien",desde=0):
     try:
         clave,serie,partes,rapida=G.CABECERA.unpack(_exacto(b,16))
         assert (clave,serie)==(G.CLAVE,0) and partes==3 and rapida in (0,1)
-        for _ in range(partes+1):
+        def trozo(vacio=False):
             n,control=struct.unpack("<2I",_exacto(b,8))
-            assert 0<n<=16384 and control in (0,1) and b"/home" not in _exacto(b,n)
+            d=bytes(_exacto(b,n)) if n else b""
+            assert (n or vacio) and n<=16384 and control in (0,1) and b"/home" not in d
+            return d.decode("utf-8")
+        # Las instrucciones, lo que envuelve cada turno y la respuesta con la que se prepara.
+        fijas=[trozo() for _ in range(partes)]
+        for _ in range(3):
+            trozo()
         if type(modo) is int:
             b.sendall(G.CABECERA.pack(G.CLAVE,0xffffffff,modo,0))
             os._exit(0)
@@ -281,7 +287,13 @@ def segundo(modo="bien",desde=0):
         hechas=0
         while True:
             clave,serie,w,h=G.CABECERA.unpack(_exacto(b,16))
-            nombre=tema_de(bytes(_exacto(b,w*h*3)))
+            if not w:
+                fijas=[trozo() for _ in range(h)]
+                b.sendall(G.CABECERA.pack(G.CLAVE,serie,1,0)+b"\0")
+                continue
+            duda,valen=trozo(True),trozo()
+            assert ("buscador" in fijas[1])==("Se busca" in duda)==("Sí" in valen)
+            nombre=tema_de(bytes(_exacto(b,w*h*3)),duda)
             hechas+=1
             if hechas>desde:
                 if modo=="distinto":
@@ -305,24 +317,29 @@ def segundo(modo="bien",desde=0):
         os._exit(0)
 
 
-def tema_de(rgb):
+def tema_de(rgb,duda=""):
+    if duda:
+        return ("Sí","No")[(sum(rgb[:50])+len(duda))%2]
     return ("Animales","Comida","Ninguna","Música")[sum(rgb[:50])%4]
 
 
 def segunda_ia():
     import asistente
-    def probar(*modos,total=150,pausa=0.):
+    def probar(*modos,total=150,pausa=0.,mezcla=False):
         vivos=[segundo(**m) if type(m) is dict else segundo(m) for m in modos]
-        s=G.Segunda([a for a,_ in vivos],*asistente.repaso())
+        fijos=asistente.miradas()
+        s=G.Segunda([a for a,_ in vivos],fijos,asistente.TURNO,"elegir")
         propias=[0]
-        def propio(rgb,w,h):
+        def propio(base,texto,forma,rgb,w,h):
             propias[0]+=1
             time.sleep(pausa)
-            return tema_de(rgb)
+            return tema_de(rgb,texto)
         bien=0
         for i in range(total):
             f=np.random.default_rng(i).integers(0,256,(24,32,3),dtype="u1").tobytes()
-            bien+=s.elegir(f,32,24,propio)==tema_de(f)
+            # Entre las dudosas se cuela lo que alguien busca, y cambian las instrucciones.
+            base,texto=("cotejar","\nSe busca: "+"gato"*(i%3+1)) if mezcla and i%7>3 else ("elegir","")
+            bien+=s.responder(base,texto,fijos[base][1],f,32,24,propio)==tema_de(f,texto)
         estado=s.estado()
         s.soltar()
         for a in s.motores:
@@ -335,6 +352,10 @@ def segunda_ia():
     # Las doce primeras sirven para comparar y una de cada cien se repite.
     bien,propias,estado=probar("bien","bien",pausa=.01)
     assert bien==150 and 12<=propias<=40 and estado=={"grafica":"SEGUNDA"},(bien,propias,estado)
+    bien,propias,estado=probar("bien","bien",pausa=.01,mezcla=True)
+    assert bien==150 and 12<=propias<=40 and estado=={"grafica":"SEGUNDA"},(bien,propias,estado)
+    bien,propias,estado=probar("muere","bien",pausa=.01,mezcla=True)
+    assert bien==150 and estado=={"grafica":"SEGUNDA"},(bien,propias,estado)
     bien,propias,estado=probar("tarda",pausa=.03)
     assert bien==150 and 20<=propias<=90 and estado=={"grafica":"SEGUNDA"},(bien,propias,estado)
     # Alguna distinta no la descarta. Son fotos dudosas y el cálculo no es idéntico.
