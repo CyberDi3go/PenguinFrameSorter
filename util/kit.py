@@ -8,8 +8,8 @@ from procedencia import sha,base,datos,repos
 # Reviewed static SVG only. Recheck markup and paths before updating a digest.
 GRAFICOS={
     "assets/PenguinFrameSorter.svg":"6b6356e6d41429448e2a29422a524b3cfb3dce761145b5d5520858d9621cd8ba",
-    "assets/precision.en.svg":"a542a170020cb312e511697ee364d0e965e6f19c809cc5da6d949017e1eb134d",
-    "assets/precision.es.svg":"bde7958adf7e9de07176296835d91079f7a193bd63699adc12f0967370bff13b",
+    "assets/precision.en.svg":"3961b5169baba8ac67e13b5555649c45a760d894057057c708a5f58eba2d62bd",
+    "assets/precision.es.svg":"b40ae51f09ae0d7d7a47cdcdd6dca360adacd8d63cb7b4b1ea82affea31d665f",
 }
 for _linea in (base/"terceros/papirus.sha256").read_text(encoding="ascii").splitlines():
     _huella,_ruta=_linea.split("  ")

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="t d" font-family="Inter,'Adwaita Sans',Cantarell,'Segoe UI',Helvetica,Arial,sans-serif">
-<title id="t">Fotos en su carpeta correcta</title><desc id="d">En la 1.0, 37,5 % bien, 58,1 % sin clasificar y 4,4 % mal. En la 2.0, 99,1 % bien, nada sin clasificar y 0,9 % mal.</desc>
+<title id="t">Fotos en su carpeta correcta</title><desc id="d">En la 1.0, 37,5 % bien, 58,1 % sin clasificar y 4,4 % mal. En la 2.0, 97,7 % bien, nada sin clasificar y 2,3 % mal.</desc>
 <rect width="1200" height="400" rx="24" fill="#1e1e22"/>
 <text x="48" y="66" font-size="30" font-weight="700" fill="#fff">Fotos en su carpeta correcta</text>
 <rect x="32" y="104" width="1136" height="102" rx="18" fill="#2a2a2f"/>
@@ -13,10 +13,10 @@
 <text x="1142" y="170" text-anchor="end" font-size="34" font-weight="700" fill="#b9b9c0">37,5 %</text>
 <rect x="32" y="222" width="1136" height="102" rx="18" fill="#2a2a2f"/>
 <text x="60" y="270" font-size="28" font-weight="700" fill="#fff">2.0</text><text x="60" y="298" font-size="17" fill="#b9b9c0">Nueva</text>
-<rect x="210.0" y="244" width="740.9" height="26" rx="4" fill="#3987e5"/>
-<rect x="953.8" y="244" width="6.7" height="26" rx="4" fill="#d03b3b"/>
-<rect x="210" y="287" width="13" height="13" rx="3" fill="#3987e5"/><text x="232" y="299" font-size="17" fill="#d0d0d6">Bien colocadas <tspan font-weight="700" fill="#fff">99,1 %</tspan></text>
+<rect x="210.0" y="244" width="730.4" height="26" rx="4" fill="#3987e5"/>
+<rect x="943.3" y="244" width="17.2" height="26" rx="4" fill="#d03b3b"/>
+<rect x="210" y="287" width="13" height="13" rx="3" fill="#3987e5"/><text x="232" y="299" font-size="17" fill="#d0d0d6">Bien colocadas <tspan font-weight="700" fill="#fff">97,7 %</tspan></text>
 <rect x="475" y="287" width="13" height="13" rx="3" fill="#c98500"/><text x="497" y="299" font-size="17" fill="#d0d0d6">Sin clasificar <tspan font-weight="700" fill="#fff">0 %</tspan></text>
-<rect x="740" y="287" width="13" height="13" rx="3" fill="#d03b3b"/><text x="762" y="299" font-size="17" fill="#d0d0d6">Mal colocadas <tspan font-weight="700" fill="#fff">0,9 %</tspan></text>
-<text x="1142" y="288" text-anchor="end" font-size="40" font-weight="700" fill="#fff">99,1 %</text>
-<text x="48" y="366" font-size="17" fill="#a2a2aa">2.176 imágenes públicas que no se usaron para ajustar la aplicación. Con 299 fotos al azar, la 2.0 acierta el 94 %.</text></svg>
+<rect x="740" y="287" width="13" height="13" rx="3" fill="#d03b3b"/><text x="762" y="299" font-size="17" fill="#d0d0d6">Mal colocadas <tspan font-weight="700" fill="#fff">2,3 %</tspan></text>
+<text x="1142" y="288" text-anchor="end" font-size="40" font-weight="700" fill="#fff">97,7 %</text>
+<text x="48" y="356" font-size="17" fill="#a2a2aa">Según la etiqueta de 2.176 imágenes públicas que no se usaron para ajustar la aplicación.</text><text x="48" y="381" font-size="17" fill="#a2a2aa">Al mirar los fallos uno a uno, la 2.0 llega al 99,1 %. Con 299 fotos al azar, 94 % por etiqueta y 98 % al mirarlos.</text></svg>

@@ -37,7 +37,8 @@ Examen con **2.176 imágenes públicas** apartadas antes de ajustar nada. Las mi
 |---|---:|---:|---:|
 | IA de la 1.0 (CLIP ViT-B/32) | 37,5 % | 4,4 % | 58,1 % |
 | 2.0, solo la primera IA | 98,0 % | 2,0 % | 0 % |
-| **2.0, con las dos** | **99,1 %** | 0,9 % | 0 % |
+| **2.0, con las dos** | **97,7 %** | 2,3 % | 0 % |
+| 2.0, con las dos, tras mirar los fallos | 99,1 % | 0,9 % | 0 % |
 | 2.0, solo la primera, con fotos estropeadas | 97,2 % | 2,8 % | 0 % |
 
 **Con fotos al azar.** Trescientas fotos públicas de todo tipo, elegidas al azar y nunca usadas. Una por una se decidió a ciegas en qué carpetas encajaba cada una, antes de ver ninguna respuesta. En una no se distinguía nada, así que cuentan 299. Es la cifra que más se parece a lo que verás con tus fotos.
@@ -52,7 +53,7 @@ En 12 de los 17 la carpeta también valía para la foto, por ejemplo unos ciervo
 
 **Con vídeos al azar.** De 64 vídeos públicos nunca usados, 60 quedaron bien, el 94 %. En tres de los cuatro fallos salía una persona y se eligió lo que tenía detrás. Es una de las dos reglas corregidas después.
 
-- **Las dos IA.** La segunda es la precisa, Gemma 4. En las 50 fotos que no coincidían con su etiqueta se miró la imagen, y 30 estaban en una carpeta correcta. A 241 fotos que la primera tenía poco claras no se les pudo preguntar y cuentan con la respuesta de la primera. Este examen se hizo antes de los últimos ajustes. Con ellos, en las 125 fotos más difíciles la primera sola falla 34 y las dos juntas 12, según la etiqueta.
+- **Las dos IA.** La segunda es la precisa, Gemma 4. Según la etiqueta, en este examen fallan 50 y la primera sola falla 43. Se miraron las 50 y 30 estaban en una carpeta que también valía, de ahí el 99,1 %. Las 43 de la primera no se miraron, así que ese 99,1 % solo se puede comparar consigo mismo. A 241 fotos que la primera tenía poco claras no se les pudo preguntar y cuentan con la respuesta de la primera. Este examen se hizo antes de los últimos ajustes. Donde la segunda ayuda de verdad es en las fotos difíciles. En 125 fotos públicas de otra tanda, elegidas por ser las más dudosas, la primera sola falla 34 y las dos juntas 12.
 - Las **fotos estropeadas** son 1.774 del examen giradas, recortadas, borrosas, oscuras, muy comprimidas, con filtros o de poca resolución.
 - La 1.0 tenía 14 temas y la 2.0 tiene 40 en 12 carpetas. Contando solo los temas que ya existían, la 1.0 acertaba el 42,4 %.
 - **Asistente.** Seis listas de peticiones, en español y en inglés, con faltas y frases ambiguas. En la quinta, de 60 que nunca había visto, entendió 58 a la primera. En la sexta, de 38 hechas con otras fotos ya en pantalla, entendió 33. Después de corregir las reglas salen 344 de las 349 tal como se esperaba y las otras 5 con una lectura parecida, aunque esa cifra es optimista porque las reglas se ajustaron con ellas.
@@ -180,7 +181,8 @@ Exam with **2,176 public images** set aside before any fitting. The same images 
 |---|---:|---:|---:|
 | 1.0 AI (CLIP ViT-B/32) | 37.5% | 4.4% | 58.1% |
 | 2.0, first AI only | 98.0% | 2.0% | 0% |
-| **2.0, both** | **99.1%** | 0.9% | 0% |
+| **2.0, both** | **97.7%** | 2.3% | 0% |
+| 2.0, both, after looking at the failures | 99.1% | 0.9% | 0% |
 | 2.0, first AI only, degraded photos | 97.2% | 2.8% | 0% |
 
 **With random photos.** Three hundred public photos of every kind, picked at random and never used before. The folders each one fits were decided one by one, blind, before seeing any answer. In one of them nothing could be made out, so 299 count. This is the figure closest to what you will see with your own photos.
@@ -195,7 +197,7 @@ In 12 of the 17 the folder also suited the photo, such as deer in a forest filed
 
 **With random videos.** Out of 64 public videos never used before, 60 were filed correctly, 94%. In three of the four failures there was a person and what was behind them was chosen. That is one of the two rules corrected afterwards.
 
-- **Both AIs.** The second one is the accurate one, Gemma 4. The 50 photos that did not match their label were looked at, and 30 were in a correct folder. 241 photos the first one found unclear could not be asked about and count with the first one's answer. This exam was run before the last adjustments. With them, on the 125 hardest photos the first one alone misses 34 and both together 12, going by the label.
+- **Both AIs.** The second one is the accurate one, Gemma 4. Going by the label, 50 fail in this exam and the first one alone fails 43. The 50 were looked at and 30 were in a folder that also suited them, hence the 99.1%. The first one's 43 were not looked at, so that 99.1% can only be compared with itself. 241 photos the first one found unclear could not be asked about and count with the first one's answer. This exam was run before the last adjustments. Where the second one really helps is with hard photos. On 125 public photos from another batch, chosen because they were the most unclear, the first one alone misses 34 and both together 12.
 - The **degraded photos** are 1,774 from the exam, rotated, cropped, blurred, darkened, heavily compressed, filtered or in low resolution.
 - Version 1.0 had 14 topics and 2.0 has 40 in 12 folders. Counting only the topics that already existed, 1.0 scored 42.4%.
 - **Assistant.** Six lists of requests, in Spanish and English, with typos and ambiguous phrases. In the fifth one, with 60 it had never seen, it understood 58 at the first attempt. In the sixth, 38 requests made while other photos were on screen, it understood 33. After fixing the rules 344 of the 349 come out as expected and the other 5 with a similar reading, although that figure is optimistic because the rules were tuned with them.

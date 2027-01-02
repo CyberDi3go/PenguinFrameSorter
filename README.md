@@ -39,7 +39,7 @@ Con el asistente cerrado, también puedes seleccionar las fotos y pulsar **Mover
 
 ## Cuánto acierta
 
-<p align="center"><img src="assets/precision.es.svg" width="900" alt="En la versión 1.0, 37,5 % bien colocadas. En la 2.0, 99,1 % bien y 0,9 % mal"></p>
+<p align="center"><img src="assets/precision.es.svg" width="900" alt="En la versión 1.0, 37,5 % bien colocadas. En la 2.0, 97,7 % bien y 2,3 % mal"></p>
 
 Es un examen propio, con imágenes públicas que no se usaron para ajustar el programa. Algunos temas son más difíciles, como los dibujos o los videojuegos muy realistas. [Resultados de cada tema y cómo se midió](manual/MODELOS.md).
 

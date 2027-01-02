@@ -39,7 +39,7 @@ With the assistant closed, you can also select photos and press **Move to…**.
 
 ## How accurate it is
 
-<p align="center"><img src="assets/precision.en.svg" width="900" alt="In version 1.0, 37.5% filed correctly. In 2.0, 99.1% correct and 0.9% wrong"></p>
+<p align="center"><img src="assets/precision.en.svg" width="900" alt="In version 1.0, 37.5% filed correctly. In 2.0, 97.7% correct and 2.3% wrong"></p>
 
 This is the project's own exam, with public images that were not used to tune the app. Some topics are harder, such as drawings or very realistic video games. [Results for each topic and how it was measured](manual/MODELOS.md#english).
 
