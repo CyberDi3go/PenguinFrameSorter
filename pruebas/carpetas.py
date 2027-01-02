@@ -423,6 +423,8 @@ def segunda_mirada(m):
     # De un vídeo se avisa de que son varios momentos, en las dos preguntas y con los dos modelos.
     assert s("fuerte","entre","x","y",221,varios=True)[1]==2 and all(q[1].startswith(asistente.VARIOS) for q in hechas)
     assert s("ligera","entre","x","y",14,varios=True)[1]==1 and hechas==[("entre",asistente.VARIOS+"x","y")]
+    # Al buscar basta con que salga en uno de ellos.
+    assert all(s(x,"cotejar","x","y",0,varios=True)[1]==1 and hechas==[("cotejar",asistente.ALGUNO+"x","y")] for x in ("fuerte","ligera"))
     # Cada carpeta tiene un nombre propio en la pregunta.
     assert sorted(asistente._TEMA_DE.values())==sorted(asistente.ELEGIBLES.values())
     # Un ejemplo que ha puesto la persona pesa más que la segunda.

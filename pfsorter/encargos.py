@@ -542,14 +542,15 @@ class Encargos:
             self.cotejadas_de.clear()
         for g,preguntas in lista:
             try:
-                v=self.vista(dict(u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)),revelar=True,lado=1024))
+                u,tipo=self.sql("SELECT r.u,r.tipo FROM grupos g CROSS JOIN rutas r ON r.u=g.primero WHERE g.gid=?",(g,)).fetchone()
+                v=(yield from self.entero(u,self.resultado(g))) if tipo=="video" else self.vista(dict(u=u,revelar=True,lado=1024))
             except (Fallo,OSError) as e:
                 if codigo(e)=="PROTECCION":
                     raise
                 a["hechos"]+=1
                 continue
             for frase,bien,_ in preguntas:
-                res=yield from self.mirar_con_segunda(v,clase="cotejar",frase=frase)
+                res=yield from self.mirar_con_segunda(v,clase="cotejar",frase=frase,**({"varios":True} if v.get("varios") else {}))
                 if res is None:
                     return
                 sale=res.get("sale") is True

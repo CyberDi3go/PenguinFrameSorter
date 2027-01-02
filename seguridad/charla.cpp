@@ -92,6 +92,8 @@ PUBLICA void *charla_abrir(const char *motores, const char *red, const char *ojo
     o.warmup = o.print_timings = false;
     o.use_gpu = tarjeta != nullptr;
     o.n_threads = hilos;
+    /* Una foto pequeña se mira con tanto detalle como una grande. Si no, se inventa lo que no distingue. */
+    o.image_min_tokens = 320;
     o.image_max_tokens = 576;
     c->ojos = mtmd_init_from_file(ojos, c->red, o);
     if (!c->ojos || !mtmd_support_vision(c->ojos)) return nullptr;

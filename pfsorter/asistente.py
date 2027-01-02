@@ -213,6 +213,7 @@ borrosa, movida u oscura, decide por lo que se adivina."""
 DIRECTA="Responde solo con el nombre de la carpeta."
 # De un vídeo se enseñan varios momentos juntos.
 VARIOS="La imagen junta varios momentos de un mismo vídeo. Decide por el vídeo entero. "
+ALGUNO="La imagen junta varios momentos de un mismo vídeo. Basta con que se vea en uno. "
 # Si no lo tiene claro o no coincide con la primera, describe la foto antes de elegir. Así acierta más.
 DESPACIO="""Escribe primero en una frase corta qué es lo principal de la foto. Después, en otra línea, solo el nombre de la \
 carpeta."""
@@ -291,7 +292,7 @@ def mirar(modelo,base,texto,forma,cree,varios,segura,preguntar):
     Con «segura», la primera lo veía claro y basta con que las dos coincidan.
     Con «varios», la imagen junta momentos de un vídeo. La descripción no se guarda ni sale
     del proceso."""
-    aviso=VARIOS if varios else ""
+    aviso=(ALGUNO if base=="cotejar" else VARIOS) if varios else ""
     if modelo!="fuerte" or base=="cotejar":
         return preguntar(base,aviso+texto,forma)
     corta=miradas("fuerte")["elegir"][1]
