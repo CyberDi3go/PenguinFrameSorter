@@ -57,6 +57,7 @@ Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de proce
 - Ajusta con imágenes públicas de licencia abierta. Mide con otras distintas, separadas antes de empezar. Publica también los errores y las dudas.
 - Lo que más falla son objetos sueltos, fotos diminutas o muy borrosas y las que enseñan dos cosas a la vez, como una persona delante de un mural. Las cifras están en [MODELOS.md](manual/MODELOS.md).
 - Cuenta igual todas las versiones. Da siempre la cifra según la etiqueta y, aparte, la que sale de mirar los fallos uno a uno.
+- Una segunda red más grande no acertó más. Con las mismas reglas y 449 fotos públicas al azar, Gemma 4 26B acertó 424 según la etiqueta y la de 12B, 427. Esas fotos ya se habían usado para ajustar las reglas con la de 12B, así que es un empate. Ocupa el doble y va más lenta. Pedirle que razonara antes de contestar tampoco mejoró las dudosas. Casi todos los fallos que quedan son fotos que caben en dos carpetas.
 - Si el asistente entiende mal una frase, añádela primero a `pruebas/ordenes.py` con lo que contestó la red y lo que debía salir. Mide después con frases nuevas que no hayas usado para arreglarlo.
 
 ### Pendiente
@@ -123,6 +124,7 @@ Flatpak gives the card to the whole app or to nobody. So every other process los
 - Fit with openly licensed public images. Measure with different ones, set aside before starting. Publish errors and doubts too.
 - The weakest cases are single objects, tiny or very blurry photos and those showing two things at once, such as a person in front of a mural. Figures are in [MODELOS.md](manual/MODELOS.md#english).
 - Count every version the same way. Always give the figure going by the label and, separately, the one that comes from looking at each failure.
+- A larger second network was not more accurate. With the same rules and 449 random public photos, Gemma 4 26B got 424 right going by the label and the 12B one 427. Those photos had already been used to adjust the rules with the 12B one, so it is a tie. It takes twice the space and is slower. Asking it to reason before answering did not improve the doubtful ones either. Most of the remaining failures are photos that fit in two folders.
 - If the assistant misunderstands a phrase, first add it to `pruebas/ordenes.py` with the network's answer and the expected result. Then measure with new phrases you did not use to fix it.
 
 ### Open work
