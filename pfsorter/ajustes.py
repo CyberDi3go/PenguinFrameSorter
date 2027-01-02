@@ -1,4 +1,4 @@
-"""Opciones, modelos y acerca de, con la forma de las preferencias de GNOME.
+"""Preferencias, modelos, atajos y acerca de, con la forma de las preferencias de GNOME.
 
 Groups with a title, a card of rows in each one and the control on the right.
 Anything with more to read opens as a second page inside the same window.
@@ -11,19 +11,21 @@ CAMARAS="DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW"
 
 class Interruptor(QAbstractButton):
     """Encendido o apagado, para lo que se aplica al momento."""
-    def __init__(self,nombre,puesto,funcion):
+    def __init__(self,nombre,puesto=False,funcion=None):
         super().__init__()
         self.setCheckable(True)
         self.setChecked(puesto)
         self.setFixedSize(46,26)
         self.setAccessibleName(nombre)
-        self.toggled.connect(funcion)
+        if funcion:
+            self.toggled.connect(funcion)
     def enterEvent(self,ev):
         self.update()
     leaveEvent=enterEvent
     def paintEvent(self,ev):
         si=self.isChecked()
         p=QPainter(self)
+        p.setOpacity(1 if self.isEnabled() else .45)
         p.setRenderHint(QPainter.Antialiasing)
         p.setPen(Qt.NoPen)
         p.setBrush(tinta(("acento_encima" if self.underMouse() else "acento_fondo") if si else
@@ -57,13 +59,14 @@ def tramos(opciones,actual,funcion):
 
 class Paso(QPushButton):
     """Renglón entero que lleva a otra página."""
-    def __init__(self,titulo,detalle,funcion,izquierda=""):
+    def __init__(self,titulo,detalle,funcion,izquierda="",final="sigue"):
         super().__init__()
         self.setObjectName("paso")
         self.setAutoDefault(False)
         self.setAccessibleName(titulo)
         self.clicked.connect(lambda _:funcion())
-        w=renglon(titulo,detalle,Dibujo("sigue",16),izquierda)
+        self.flecha=Dibujo(final,16)
+        w=renglon(titulo,detalle,self.flecha,izquierda)
         for x in [w,*w.findChildren(QWidget)]:
             x.setAttribute(Qt.WA_TransparentForMouseEvents)
         self.setLayout(caja([w]))
@@ -74,6 +77,14 @@ class Paso(QPushButton):
         return True
     def heightForWidth(self,a):
         return self.layout().heightForWidth(a)
+
+class Plegable(Paso):
+    """Renglón entero que enseña o esconde lo que lleva debajo."""
+    def __init__(self,titulo,detalle,funcion,izquierda=""):
+        super().__init__(titulo,detalle,funcion,izquierda,"abajo")
+    def abrir(self,abierto):
+        self.flecha.vuelto=abierto
+        self.flecha.update()
 
 def grupo(titulo,*renglones,detalle=""):
     """Título, una frase si hace falta y la tarjeta con sus renglones."""
@@ -100,21 +111,11 @@ class Hoja(QDialog):
         self.setWindowTitle("Penguin Frame Sorter")
         self.pila=QStackedWidget()
         self.titulos=[]
-        self.titulo=etiqueta("","barra")
-        self.titulo.setAlignment(Qt.AlignCenter)
         self.atras=simbolo(boton("",self.volver,"plano"),"atras",tr("Atrás"))
-        self.cerrar=BotonVentana("cerrar",tr("Cerrar"),self.accept)
-        hueco=QWidget()
-        hueco.setLayout(caja([self.cerrar],True))
-        izquierda=QWidget()
-        izquierda.setLayout(caja([self.atras,1],True))
-        for w in (hueco,izquierda):
-            w.setFixedWidth(40)
-        cabecera=QWidget()
-        cabecera.setFixedHeight(48)
-        cabecera.setLayout(fila(izquierda,(self.titulo,1),hueco))
-        cabecera.layout().setContentsMargins(12,0,4,0)
-        self.setLayout(caja([cabecera,(self.pila,1)],espacio=0))
+        self.cerrar=cierre(self)
+        self.cabecera=Cabecera("",[self.atras],[self.cerrar])
+        self.titulo=self.cabecera.titulo
+        self.setLayout(caja([self.cabecera,(self.pila,1)],espacio=0))
         self.layout().setContentsMargins(1,1,1,1)
     def poner(self,titulo,*piezas):
         dentro=QWidget()
@@ -142,7 +143,7 @@ class Hoja(QDialog):
             self.titulos.pop()
             self.rotular()
     def rotular(self):
-        self.titulo.setText(self.titulos[-1])
+        self.cabecera.titular(self.titulos[-1])
         self.atras.setVisible(len(self.titulos)>1)
     def keyPressEvent(self,ev):
         if ev.key()==Qt.Key_Escape and len(self.titulos)>1:
@@ -156,7 +157,7 @@ class Hoja(QDialog):
             w.ensurePolished()
         dentro=self.pila.widget(0).widget()
         alto=dentro.layout().totalHeightForWidth(self.ANCHO-2)
-        alto=(alto if alto>0 else dentro.sizeHint().height())+50
+        alto=(alto if alto>0 else dentro.sizeHint().height())+self.cabecera.height()+2
         detras=self.parentWidget().window().height()-24 if self.parentWidget() else alto
         self.setFixedSize(self.ANCHO,max(360,min(alto,detras)))
         return self.exec_()
@@ -201,6 +202,47 @@ def acerca(padre,version):
             centro(tr("Ordena fotos y vídeos por temas en tu equipo, sin conexión y sin borrar nunca nada."),"texto"),
             centro(tr("Software libre con licencia GPL-3.0-or-later, sin ninguna garantía."),"menor")]
     d.poner(tr("Acerca de"),cabeza,*textos)
+    return d.mostrar()
+
+def guia_ui(padre,sin_guardar=False):
+    """Los pasos, de la carpeta a las fotos ordenadas, o los de buscar sin guardar nada."""
+    d=Hoja(padre)
+    if sin_guardar:
+        d.poner(tr("Buscar sin guardar nada"),lista(
+            renglon(tr("Escribe qué buscas"),tr("En español o en inglés, por ejemplo «playa al atardecer»."),None,"buscar"),
+            renglon(tr("Elige la carpeta"),tr("Solo se lee. En el paso siguiente puedes dejar carpetas fuera."),None,"foto"),
+            renglon(tr("Mira los resultados"),tr("Salen tapados. Pulsa «Mostrar las fotos» para verlos todos, o uno para abrirlo en grande."),None,"carpeta"),
+            renglon(tr("No queda nada"),tr("Al cerrar se pierden la búsqueda y los resultados."),None,"candado")))
+        return d.mostrar()
+    d.poner(tr("Guía rápida"),lista(
+        renglon(tr("Elige tu carpeta"),tr("La que tiene tus fotos y vídeos. Al analizarla solo se lee."),None,"foto"),
+        renglon(tr("Deja fuera lo que quieras"),tr("Marca las carpetas que no quieres tocar. La aplicación no las abre."),None,"filtro"),
+        renglon(tr("Mira tus carpetas"),tr("Cada foto está en la carpeta de su tema. Si una no encaja, elígela y pulsa «Cambiar de carpeta». Ctrl+Z deshace."),None,"carpeta"),
+        renglon(tr("Encuentra a las personas"),tr("En Personas están las fotos de cada una. Ponles nombre para buscarlas después."),None,"personas"),
+        renglon(tr("Ordena"),tr("Mueve cada foto a su carpeta ahí mismo, o crea copias ordenadas en otro sitio. Las repetidas van aparte, a «Repetidas apartadas». Nunca se borra nada y puedes deshacerlo."),None,"copias"),
+        renglon(tr("Cierra cuando quieras"),tr("Todo se va guardando. Al elegir la misma carpeta, sigue por donde iba."),None,"hecho")),
+        lista(Paso(tr("Atajos de teclado"),"",lambda:d.abrir(tr("Atajos de teclado"),*atajos()))))
+    return d.mostrar()
+
+def atajos():
+    def tecla(texto,*teclas):
+        return renglon(texto,"",fila(*[etiqueta(t,"tecla") for t in teclas],espacio=5))
+    mayus=tr("Mayús")
+    return (grupo(tr("En cualquier momento"),
+                tecla(tr("Menú principal"),"F10"),tecla(tr("Preferencias"),"Ctrl",","),tecla(tr("Guía rápida"),"F1"),
+                tecla(tr("Atajos de teclado"),"Ctrl","?"),
+                tecla(tr("Agrandar la interfaz"),"Ctrl","+"),tecla(tr("Reducir la interfaz"),"Ctrl","−"),tecla(tr("Tamaño normal"),"Ctrl","0")),
+            grupo(tr("En tus carpetas"),
+                tecla(tr("Buscar"),"Ctrl","F"),tecla(tr("Asistente"),"Ctrl","K"),tecla(tr("Barra lateral"),"F9"),
+                tecla(tr("Atrás"),"Alt","←"),tecla(tr("Informes"),"Ctrl","I")),
+            grupo(tr("Con las fotos"),
+                tecla(tr("Ver en grande"),tr("Espacio")),tecla(tr("Anterior o siguiente"),"←","→"),
+                tecla(tr("Elegir todas"),"Ctrl","A"),tecla(tr("Elegir varias seguidas"),mayus,tr("Clic")),
+                tecla(tr("Deshacer el último cambio"),"Ctrl","Z")))
+
+def atajos_ui(padre):
+    d=Hoja(padre)
+    d.poner(tr("Atajos de teclado"),*atajos())
     return d.mostrar()
 
 def opciones_ui(v):
@@ -276,5 +318,5 @@ def opciones_ui(v):
     if not info.get("carpetas_fp"):
         partes+=v.integracion(d)
     partes.append(etiqueta(tr("Todo se queda en tu equipo. La aplicación no tiene acceso a Internet, nunca borra ni cambia una foto y solo mueve archivos si tú lo confirmas."),"menor",True))
-    d.poner(tr("Opciones"),*partes)
+    d.poner(tr("Preferencias"),*partes)
     return d.mostrar()

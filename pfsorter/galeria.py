@@ -1,13 +1,13 @@
 """Carpetas por tema, mosaicos que se recorren con la rueda, filtros y correcciones por lote."""
 from estilo import *
 import asistente
-from carpetas import Cuadricula,Gente,Retratos,Suave
+from carpetas import CELDA,Cuadricula,Gente,Retratos,Suave
 from idioma import mes_legible,nombre_carpeta
 from nombres import arreglar
 from temas import TEMAS,CARPETAS
 
 VISTAS=["Biblioteca","Repetidas","Similares y ráfagas","No se pudo analizar","Revisión privada","Apartadas","Conservadas","Todas las rutas"]
-TITULOS={"Biblioteca":"Todas","Similares y ráfagas":"Parecidas",
+TITULOS={"Biblioteca":"Todas","Conservadas":"Favoritas","Similares y ráfagas":"Parecidas",
          "No se pudo analizar":"No se abrieron","Revisión privada":"Contenido sensible"}
 # Listas en las que importa dónde está cada archivo.
 CON_NOMBRE=("Repetidas","Todas las rutas","No se pudo analizar")
@@ -98,7 +98,7 @@ class Tarjeta(QStyledItemDelegate):
                 t=int(d.get("duracion") or 0)
                 placa(foto.x()+8,foto.bottom()-28,f"▶ {t//60}:{t%60:02d}" if t else "▶")
             if d["marca"]:
-                placa(foto.x()+8,foto.y()+34 if d["n"]>1 else foto.y()+8,tr("Apartada") if d["marca"]<0 else tr("Conservada"))
+                placa(foto.x()+8,foto.y()+34 if d["n"]>1 else foto.y()+8,tr("Apartada") if d["marca"]<0 else tr("Favorita"))
         if elegida or op.state & QStyle.State_MouseOver:
             c=self.circulo(QRectF(op.rect))
             p.setPen(QPen(QColor("#ffffff"),1.6))
@@ -159,10 +159,9 @@ class QuienEs(QDialog):
         self.caras=Retratos(g.owner)
         self.caras.abierta.connect(lambda d:self.usar(d["nombre"]))
         self.caras.setVisible(bool(filas))
-        self.setLayout(caja([etiqueta(tr("¿Quién es?"),"h2"),fila((self.escrito,1),self.guardar,espacio=8),
-            *([(self.caras,1)] if filas else []),
-            fila((etiqueta(tr("Pulsa una cara o escribe un nombre. Se puede deshacer.") if filas else tr("Se puede deshacer."),"menor",True),1),
-                 boton(tr("Cancelar"),self.reject))],margen=22,espacio=12))
+        montar(self,Cabecera(tr("¿Quién es?"),[boton(tr("Cancelar"),self.reject)],[self.guardar]),self.escrito,
+            etiqueta(tr("Pulsa una cara o escribe un nombre. Se puede deshacer.") if filas else tr("Se puede deshacer."),"menor",True),
+            *([(self.caras,1)] if filas else []),espacio=10)
         self.escrito.textChanged.connect(self.filtrar)
         self.escrito.returnPressed.connect(self.aceptar)
         sitio=g.owner.size()
@@ -196,11 +195,15 @@ class QueCara(QDialog):
         self.cara=""
         self.setWindowTitle(tr("¿Quién es?"))
         self.caras=Retratos(g.owner)
+        # Solo caras, sin nombre ni cuenta debajo.
+        self.caras.ALTO=146
         self.caras.abierta.connect(self.usar)
-        self.setLayout(caja([etiqueta(tr("¿Cuál es {0}?",nombre),"h2",True),(self.caras,1),
-            fila((etiqueta(tr("Pulsa su cara."),"menor"),1),boton(tr("Cancelar"),self.reject))],margen=22,espacio=12))
+        montar(self,Cabecera(tr("¿Cuál es {0}?",nombre),[boton(tr("Cancelar"),self.reject)],(),tr("Pulsa su cara.")),(self.caras,1))
         sitio=g.owner.size()
-        self.resize(min(620,max(420,sitio.width()-60)),min(430,max(380,sitio.height()-60)))
+        # Una fila de caras no necesita el alto de tres.
+        ancho=min(620,max(420,sitio.width()-60))
+        renglones=-(-len(caras)//max(1,(ancho-60)//CELDA.width()))
+        self.resize(ancho,min(92+self.caras.ALTO*min(3,renglones),max(260,sitio.height()-60)))
         self.caras.poner([dict(nombre="",detalle="",portada=c["id"],u=c["u"],caja=c["caja"]) for c in caras])
         self.caras.setFocus()
     def usar(self,d):
@@ -232,11 +235,15 @@ class MoverA(QDialog):
                 w.setFixedSize(60,46)
                 w.setPixmap(g.lista.itemDelegate().preparar(g.pix[d["u"]],QSizeF(60,46),self.devicePixelRatioF(),8))
                 muestra.append(w)
-        self.setLayout(caja([
-            fila(*muestra,(etiqueta(tr("¿A qué carpeta va?") if n==1 else tr("¿A qué carpeta van las {0}?",formato(n)),"h2"),1),espacio=8),
-            fila((self.filtro,1),self.nueva,espacio=8),(self.carpetas,1),
-            fila((etiqueta(tr("Pulsa una carpeta. Se puede deshacer."),"menor",True),1),boton(tr("Cancelar"),self.reject))],
-            margen=22,espacio=12))
+        # Sin ninguna con ese nombre, se ofrece crearla en el sitio donde estarían.
+        self.ninguna=etiqueta(tr("No hay ninguna carpeta con ese nombre."),"texto",True)
+        self.ninguna.setAlignment(Qt.AlignCenter)
+        self.nueva.setMinimumHeight(38)
+        self.hueco=QWidget()
+        self.hueco.setLayout(caja([2,(Dibujo("carpeta",64),0,Qt.AlignCenter),self.ninguna,3],espacio=12))
+        montar(self,Cabecera(tr("¿A qué carpeta va?") if n==1 else tr("¿A qué carpeta van las {0}?",formato(n)),
+                             [boton(tr("Cancelar"),self.reject)],(),tr("Pulsa una carpeta. Se puede deshacer.")),
+            fila(*muestra,(self.filtro,1),self.nueva,espacio=8),(self.carpetas,1),(self.hueco,1),espacio=12)
         self.filtro.textChanged.connect(self.filtrar)
         self.filtro.returnPressed.connect(self.primera)
         sitio=g.owner.size()
@@ -253,6 +260,8 @@ class MoverA(QDialog):
         self.carpetas.poner(self.visibles)
         self.nueva.setVisible(bool(s) and not any(simple(d["nombre"])==s for d in self.filas))
         self.nueva.setText(" "+tr("Crear «{0}»",escrito[:28]))
+        self.carpetas.setVisible(bool(self.visibles))
+        self.hueco.setVisible(not self.visibles)
     def primera(self):
         if self.visibles and self.filtro.text().strip():
             self.usar(self.visibles[0])
@@ -275,14 +284,17 @@ class MoverA(QDialog):
 
 class Cuentas(QStyledItemDelegate):
     """El nombre a la izquierda y cuántas fotos tiene a la derecha."""
+    ALTO=40
     def sizeHint(self,op,ix):
-        return QSize(100,40)
+        return QSize(100,self.ALTO)
     def paint(self,p,op,ix):
         o=QStyleOptionViewItem(op)
         self.initStyleOption(o,ix)
         o.text=""
         o.widget.style().drawControl(QStyle.CE_ItemViewItem,o,p,o.widget)
-        r=QRectF(op.rect).adjusted(14,0,-14,0)
+        if ix.row()+1<ix.model().rowCount():
+            p.fillRect(QRect(op.rect.left(),op.rect.bottom(),op.rect.width(),1),tinta("control"))
+        r=QRectF(op.rect).adjusted(14,0,-16,0)
         n=ix.data(Qt.UserRole)
         for lado,s,tono in ((Qt.AlignRight,n or "","tenue"),(Qt.AlignLeft,ix.data(),"texto")):
             p.setFont(tipografia(13,False))
@@ -290,6 +302,26 @@ class Cuentas(QStyledItemDelegate):
             m=p.fontMetrics()
             p.drawText(r,int(lado|Qt.AlignVCenter),m.elidedText(s,Qt.ElideMiddle,int(r.width())))
             r.setRight(r.right()-m.horizontalAdvance(s)-12)
+
+class Listado(Suave):
+    """Tarjeta con carpetas y sus cuentas. Solo para leer, tan alta como haga falta."""
+    def __init__(self,filas=(),tope=9):
+        super().__init__()
+        self.tope=tope
+        self.setObjectName("tarjeta")
+        self.setItemDelegate(Cuentas(self))
+        self.setSelectionMode(QAbstractItemView.NoSelection)
+        self.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        for nombre,n in filas:
+            q=QListWidgetItem(nombre.replace("/","  ›  "))
+            q.setData(Qt.UserRole,formato(n))
+            self.addItem(q)
+        self.setMaximumHeight(max(1,self.count())*Cuentas.ALTO+2)
+    def sizeHint(self):
+        return QSize(300,min(max(1,self.count()),self.tope)*Cuentas.ALTO+2)
+    def minimumSizeHint(self):
+        return QSize(100,min(max(1,self.count()),2)*Cuentas.ALTO+2)
 
 class Valores(QDialog):
     """Fechas, cámaras o carpetas que hay en la colección, con su cuenta."""
@@ -301,12 +333,13 @@ class Valores(QDialog):
         self.setWindowTitle(tr(self.TITULOS[clave]))
         self.resize(480,505)
         self.lista=Suave()
+        self.lista.setObjectName("tarjeta")
+        self.lista.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.lista.setItemDelegate(Cuentas(self.lista))
         self.lista.itemActivated.connect(lambda _:self.usar())
         self.elegir=boton(tr("Elegir"),self.usar,"primario")
         self.lista.verticalScrollBar().valueChanged.connect(self.al_bajar)
-        self.setLayout(caja([etiqueta(tr(self.TITULOS[clave]),"h2"),(self.lista,1),
-            fila(boton(tr("Cancelar"),self.reject),1,self.elegir)],margen=20,espacio=14))
+        montar(self,Cabecera(tr(self.TITULOS[clave]),[boton(tr("Cancelar"),self.reject)],[self.elegir]),(self.lista,1))
         self.filas=[]
         self.leidas=0
         self.mas=True
@@ -391,9 +424,11 @@ class Filtros(QDialog):
             self.campos[k]=w
             renglones.append(renglon(n,"",w))
         self.rotular()
-        self.setLayout(caja([etiqueta(tr("Filtros"),"h2"),lista(*renglones),
-            fila(boton(tr("Cancelar"),self.reject),1,boton(tr("Quitar todos"),self.limpiar,"plano"),boton(tr("Aplicar"),self.aplicar,"primario"))],
-            margen=20,espacio=18))
+        quitar=boton(tr("Quitar todos"),self.limpiar)
+        quitar.setMinimumHeight(38)
+        quitar.setVisible(any(self.valores.values()) or any(g.filtros.get(k) for k in self.campos))
+        montar(self,Cabecera(tr("Filtros"),[boton(tr("Cancelar"),self.reject)],[boton(tr("Aplicar"),self.aplicar,"primario")]),
+            lista(*renglones),quitar,espacio=18)
     def rotular(self):
         for k,v in self.valores.items():
             s=rotulo_valor(k,v) if v else tr("Cualquiera")
@@ -445,7 +480,7 @@ class Galeria(QWidget):
         self.trayendo=False
         self.revision=0
         self.cargando=False
-        self.buscar=campo(tr("Buscar en tus fotos"))
+        self.buscar=campo(tr("Buscar fotos"))
         self.buscar.setClearButtonEnabled(False)
         self.buscar.returnPressed.connect(self.buscar_todo)
         self.cuadricula=Cuadricula(owner)
@@ -500,8 +535,9 @@ class Galeria(QWidget):
         self.lista.verticalScrollBar().valueChanged.connect(self.al_bajar)
         self.lista.setObjectName("miniaturas")
         self.vacio=QWidget()
-        self.vacio.setLayout(caja([1,(Dibujo("foto"),0,Qt.AlignCenter),(etiqueta(tr("Aquí no hay nada"),"h2"),0,Qt.AlignCenter),
-            (etiqueta(tr("Prueba con otra palabra o quita los filtros."),"texto"),0,Qt.AlignCenter),2],espacio=12))
+        self.nada=etiqueta("","h2")
+        self.pista=etiqueta("","texto")
+        self.vacio.setLayout(caja([1,(Dibujo("foto"),0,Qt.AlignCenter),(self.nada,0,Qt.AlignCenter),(self.pista,0,Qt.AlignCenter),2],espacio=12))
         self.seleccionadas=etiqueta("","h3")
         self.mover=simbolo(boton(" "+tr("Cambiar de carpeta"),self.mover_a,nombre="moverA"),"carpeta")
         self.ajena=simbolo(boton(" "+tr("No es esta persona"),self.separar,nombre="otraPersona"),"cerrar")
@@ -931,11 +967,11 @@ class Galeria(QWidget):
             else:
                 texto,rotulo,accion=tr("¿Quién es? Si ya le pusiste nombre a otra cara suya, escribe el mismo y se juntan."),tr("Guardar"),self.nombrar
         elif self.filtros:
-            texto,rotulo,accion=tr("Lista filtrada."),tr("Quitar filtros"),self.quitar_filtros
+            texto,rotulo,accion=tr("Solo ves una parte de tus fotos."),tr("Quitar filtros"),self.quitar_filtros
         elif self.vista_actual=="Repetidas" and self.total:
-            texto=tr("Copias exactas de otra foto, comprobadas byte a byte. Ocupan {0}. Al ordenar, una de cada va a la carpeta de su tema y estas a «Repetidas apartadas».",bytes_humanos(self.datos["repetidas_bytes"]))
+            texto=tr("Copias exactas, iguales byte a byte. Ocupan {0}. Al ordenar van a «Repetidas apartadas».",bytes_humanos(self.datos["repetidas_bytes"]))
         elif self.vista_actual=="Similares y ráfagas":
-            texto=tr("Las que llevan el mismo código se parecen. No son copias exactas y nunca se apartan solas.")
+            texto=tr("Se parecen, pero no son copias exactas. Nunca se apartan solas.")
         self.mensaje.setText(texto)
         self.quien.setVisible(accion==self.nombrar)
         self.boton_banda.setText(rotulo)
@@ -969,6 +1005,11 @@ class Galeria(QWidget):
         self.avisar()
         self.separar_temas()
         self.aviso.clear()
+        recortada=bool(self.palabra() or any(self.filtros.values()))
+        sin=self.vista_actual=="Repetidas" and not recortada
+        self.nada.setText(tr("No hay repetidas") if sin else tr("Aquí no hay nada"))
+        self.pista.setText(tr("Ninguna de tus fotos está dos veces.") if sin else
+                           tr("Prueba con otra palabra o quita los filtros.") if recortada else tr("Esta carpeta no tiene fotos ni vídeos."))
         self.vacio.setVisible(not filas)
         self.lista.setVisible(bool(filas))
         self.agregar(filas)
@@ -1221,19 +1262,23 @@ class Galeria(QWidget):
             self.todos.setChecked(False)
             return False
         grupos=grupos if grupos is not None else [self.filas[i]["gid"] for i in self.indices()]
-        if todos and not confirmar(self,tr("Aplicar a todo"),tr("Cambiará la clasificación de {0} elementos, también los que no se ven ahora. Los originales no se tocan y puedes deshacerlo.",formato(self.total)),tr("Aplicar a todo")):
+        if todos and not confirmar(self,tr("¿Aplicar a todo?"),tr("Cambiará la clasificación de {0} elementos, también los que no se ven ahora. Los originales no se tocan y puedes deshacerlo.",formato(self.total)),tr("Aplicar a todo")):
             return False
         return self.aplicar(accion,valor,k,grupos,todos)
     def aplicar(self,accion,valor,k,grupos,todos):
         d=self.owner.peticion("accion",accion=accion,k=k,valor=valor,grupos=grupos,todos=todos,filtro=self.ultimo_filtro,
                                 independiente=False)
         if d is not None:
-            self.decir(tr("1 cambio guardado") if d["cambios"]==1 else tr("{0} cambios guardados",formato(d["cambios"])))
+            hecho=tr("1 cambio guardado") if d["cambios"]==1 else tr("{0} cambios guardados",formato(d["cambios"]))
+            if accion=="mover" and k in self.nombres:
+                hecho=(tr("1 foto en «{0}»",self.nombres[k]) if d["cambios"]==1 else
+                       tr("{0} fotos en «{1}»",formato(d["cambios"]),self.nombres[k]))
+            self.decir(hecho,bool(d["cambios"]))
             return True
         return False
-    def decir(self,texto):
+    def decir(self,texto,deshacer=False):
         self.ultimo_aviso=texto
-        self.owner.burbuja(texto)
+        self.owner.burbuja(texto,*([(tr("Deshacer"),self.volver_atras)] if deshacer else []))
     def corregir(self,accion,valor,k=None):
         if self.accion(accion,valor,self.k if k is None else k):
             self.owner.resultados()

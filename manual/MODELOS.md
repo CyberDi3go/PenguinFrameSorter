@@ -26,7 +26,7 @@ SigLIP 2 funciona en el procesador o en una tarjeta compatible, con los mismos r
 4. Toda foto acaba en una carpeta. Si ninguna sabe qué es, va a **Otros objetos**.
 5. Las fotos en las que no se distingue nada, como las del bolsillo, van a **Hechas sin querer**. Solo lo decide la segunda IA, la precisa, porque a la primera una foto a oscuras le parece el cielo de noche. Ninguna se borra.
 
-En los detalles de cada foto pone por qué está en su carpeta. La segunda IA se elige o se apaga en Opciones.
+En los detalles de cada foto pone por qué está en su carpeta. La segunda IA se elige o se apaga en Preferencias.
 
 Cuando corriges una foto, esa decisión manda siempre sobre la de la IA.
 

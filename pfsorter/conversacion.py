@@ -704,14 +704,14 @@ class Conversacion(QFrame):
         texto={"mover":tr("Voy a mover {0} a la carpeta nueva «{1}».",que,o["destino"]) if nueva else
                        tr("Voy a mover {0} a «{1}».",que,o["destino"]),
                "quitar":tr("Voy a sacar {0} de «{1}».",que,g.nombres.get(k,"")),
-               "apartar":tr("Voy a apartar {0}. No se borra ningún original.",que),
-               "conservar":tr("Voy a marcar como conservadas {0}.",que),
+               "apartar":tr("Voy a apartar {0}. Al ordenar irán a la carpeta «Apartadas». No se borra nada.",que),
+               "conservar":tr("Voy a marcar como favoritas {0}.",que),
                "desmarcar":tr("Voy a quitar la marca a {0}.",que)}[orden]
         if not elegidas:
             texto+=" "+(tr("Son las que están elegidas. Suelta las que no quieras.") if n<=len(g.filas) else
                         tr("Están en pantalla para que las revises."))
         self.decir(texto)
-        rotulo={"mover":tr("Mover"),"quitar":tr("Sacar"),"apartar":tr("Apartar"),"conservar":tr("Conservar"),"desmarcar":tr("Quitar marca")}[orden]
+        rotulo={"mover":tr("Mover"),"quitar":tr("Sacar"),"apartar":tr("Apartar"),"conservar":tr("Marcar"),"desmarcar":tr("Quitar marca")}[orden]
         marca=(g.revision,g.total)
         self.ofrecer([(rotulo,lambda:self.ejecutar(o,k,marca),"primario"),(tr("Cancelar"),self.cancelar,"")])
     def cancelar(self):
@@ -744,8 +744,8 @@ class Conversacion(QFrame):
         self.owner.resultados()
         que=tr("1 foto o vídeo") if n==1 else tr("{0} fotos y vídeos",formato(n))
         self.decir({"mover":tr("Hecho. {0} en «{1}».",que,o["destino"]),"quitar":tr("Hecho. {0} fuera de esa carpeta.",que),
-                    "apartar":tr("Hecho. {0} apartadas. Los originales siguen igual.",que),
-                    "conservar":tr("Hecho. {0} conservadas.",que),"desmarcar":tr("Hecho. {0} sin marca.",que)}[orden])
+                    "apartar":tr("Hecho. {0} apartadas.",que),
+                    "conservar":tr("Hecho. {0} entre tus favoritas.",que),"desmarcar":tr("Hecho. {0} sin marca.",que)}[orden])
         ver=[(tr("Abrir «{0}»",self.g.nombres.get(k,o["destino"])[:18]),lambda:self.ensenar(g.sitio(k=k,estado="aceptadas")),"")] if orden=="mover" else []
         self.ofrecer([*ver,(tr("Deshacer"),self.deshacer,"")])
     def deshacer(self):

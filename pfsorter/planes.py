@@ -59,6 +59,9 @@ class Planes:
                 cat="Not analyzed" if en else "Sin analizar"
             elif apartada:
                 cat="Private review" if en else "Revisión privada"
+            elif cabeza["marca"]<0:
+                # Lo que la persona aparta no vuelve a mezclarse con su tema.
+                cat="Set aside" if en else "Apartadas"
             elif categorias:
                 k=next((k for k in categorias if k!=11),categorias[0])
                 # A privacy flag controls the branch. In the opt-in topic
@@ -105,7 +108,7 @@ class Planes:
         # Bind the full folder vocabulary to the plan, even if an updated
         # default category currently has no files. Never resume an older
         # consent after a change to any of the built-in output names.
-        firma.update(serializar(["layout-v5",CARPETAS,sorted(TEMAS.items())]))
+        firma.update(serializar(["layout-v6",CARPETAS,sorted(TEMAS.items())]))
         # A previous consent must never carry over from another privacy
         # setting, even with no labeled private media in that particular plan.
         if temas:

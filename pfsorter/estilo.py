@@ -18,7 +18,7 @@ from PyQt5.QtWidgets import (QApplication,QWidget,QLabel,QLineEdit,QPushButton,Q
     QShortcut,QMenu,QAbstractButton,QPlainTextEdit,QLayout,QDialogButtonBox,QCompleter)
 from base import ERRORES,Fallo,codigo,mostrar,detalle_prueba,pedir
 from rutas import partes
-from idioma import tr,nombre_categoria,en_ingles,elegir_idioma,decimal
+from idioma import tr,nombre_categoria,en_ingles,elegir_idioma,decimal,porcentaje
 from paleta import color,tema,tema_claro,hoja,OSCURO,CLARO,NEGRO
 from simbolos import pintar,icono as dibujo_icono
 from emblema import TRAZOS
@@ -66,6 +66,7 @@ QPlainTextEdit#peticion { background:@control; border:2px solid transparent; bor
 QPlainTextEdit#peticion:focus { border-color:@foco; }
 QFrame#fichaFoto { background:@tarjeta; border-radius:12px; }
 QFrame#sugerencia { background:@banda_info; border-radius:12px; }
+QLabel#tecla { background:@control; border-bottom:2px solid @borde; border-radius:6px; padding:2px 8px; font-size:12px; font-weight:bold; }
 QFrame#linea { background:@borde; min-height:1px; max-height:1px; }
 QDialog QFrame#linea { background:@control; }
 QPushButton { background:@control; border:2px solid transparent; border-radius:9px;
@@ -136,11 +137,24 @@ QListView::item:hover, QTreeView::item:hover { background:@encima; }
 QTreeWidget#arbol::indicator { width:16px; height:16px; }
 QTreeView::item:selected, QTableView::item:selected, QListView::item:selected { background:@marcado; color:@texto; }
 QTableView { gridline-color:@borde; }
-QHeaderView { background:transparent; }
-QHeaderView::section { border:0; border-bottom:1px solid @borde; padding:8px; background:@vista; color:@tenue; font-weight:bold; font-size:12px; }
+QTableView#tarjeta { background:@tarjeta_dialogo; padding:0; }
+QTableView#tarjeta::item { padding:0 10px; border-bottom:1px solid @control; }
+QHeaderView { background:transparent; border:0; border-radius:0; padding:0; }
+QHeaderView::section { border:0; border-bottom:1px solid @borde; padding:8px 13px; background:transparent; color:@tenue; font-weight:bold; font-size:12px; }
 QTableCornerButton::section { background:@vista; border:0; }
 QListWidget#miniaturas, QListWidget#carpetas { background:transparent; border:0; padding:0; border-radius:0; }
 QListWidget#miniaturas::item, QListWidget#carpetas::item { background:transparent; padding:0; }
+QListWidget#tarjeta { background:@tarjeta; border:1px solid @borde; border-radius:12px; padding:0; }
+QDialog QListWidget#tarjeta { background:@tarjeta_dialogo; }
+QListWidget#tarjeta::item { background:transparent; border-radius:0; padding:0; }
+QListWidget#sueltas { background:@tarjeta_dialogo; padding:6px; }
+QListWidget#sueltas::item { padding:3px 8px; border-radius:8px; }
+QListWidget#tarjeta::item:hover { background:@encima; }
+QListWidget#tarjeta::item:selected { background:@marcado; }
+QFrame#tostada { background:@burbuja; border-radius:19px; }
+QFrame#tostada QLabel { color:@sobre_color; font-weight:bold; }
+QFrame#tostada QPushButton { background:@sobre_burbuja; color:@sobre_color; border-radius:13px; padding:1px 12px; }
+QFrame#tostada QPushButton:hover { background:@sobre_burbuja_encima; }
 QCheckBox { spacing:10px; padding:2px; }
 QCheckBox:disabled { color:@inactivo; }
 QCheckBox::indicator { width:16px; height:16px; border:2px solid @borde_control; border-radius:6px; }
@@ -157,9 +171,14 @@ QScrollArea { background:transparent; border:0; }
 QScrollArea#visor { background:@visor; border-radius:12px; }
 QScrollArea#visor QLabel { color:@sobre_color; }
 QScrollBar { background:transparent; border:0; }
-QScrollBar:vertical { width:12px; margin:2px; }
-QScrollBar:horizontal { height:12px; margin:2px; }
-QScrollBar::handle { background:@borde_control; border-radius:4px; min-width:36px; min-height:36px; }
+QScrollBar:vertical { width:12px; margin:0; }
+QScrollBar:horizontal { height:12px; margin:0; }
+QScrollBar::handle { background:@asa; border-radius:3px; }
+QScrollBar::handle:vertical { min-height:44px; margin:3px 3px 3px 3px; }
+QScrollBar::handle:horizontal { min-width:44px; margin:3px 3px 3px 3px; }
+QScrollBar::handle:hover, QScrollBar::handle:pressed { background:@asa_encima; border-radius:4px; }
+QScrollBar::handle:vertical:hover, QScrollBar::handle:vertical:pressed { margin:3px 2px; }
+QScrollBar::handle:horizontal:hover, QScrollBar::handle:horizontal:pressed { margin:2px 3px; }
 QScrollBar::add-line, QScrollBar::sub-line { width:0;height:0; }
 QScrollBar::add-page, QScrollBar::sub-page { background:transparent; }
 QToolButton { background:@tarjeta; border:1px solid @borde; border-radius:12px; padding:6px; }
@@ -336,6 +355,9 @@ class BotonVentana(QAbstractButton):
         p.setBrush(tinta("control_pulsado" if self.isDown() else "control_encima" if self.underMouse() else "control"))
         p.drawEllipse(self.rect())
         p.setBrush(Qt.NoBrush)
+        if self.hasFocus() and not self.property("raton"):
+            p.setPen(QPen(tinta("foco"),2))
+            p.drawEllipse(QRectF(self.rect()).adjusted(1,1,-1,-1))
         p.setPen(QPen(tinta("texto"),1.8,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
         if self.que=="cerrar":
             p.drawLine(QPointF(8.5,8.5),QPointF(15.5,15.5))
@@ -465,7 +487,7 @@ def caja(items=(),horizontal=False,margen=0,espacio=10):
         elif isinstance(i,QLayout):
             layout.addLayout(i)
         elif isinstance(i,tuple):
-            layout.addWidget(*i)
+            (layout.addLayout if isinstance(i[0],QLayout) else layout.addWidget)(*i)
         elif i is not None:
             layout.addWidget(i)
     return layout
@@ -542,6 +564,11 @@ def fila(*args,espacio=9):
 def columna(*args,espacio=10):
     return caja(args,espacio=espacio)
 
+def columna_en(*items,espacio=5):
+    w=QWidget()
+    w.setLayout(columna(*items,espacio=espacio))
+    return w
+
 def panel(*items,estilo="panel",margen=19,espacio=12):
     f=QFrame()
     f.setObjectName(estilo)
@@ -581,13 +608,13 @@ def ruta_valida(texto,raiz=False):
         return False
 
 def ayuda_ruta():
-    return tr("Usa una ruta local absoluta de menos de 4096 bytes, sin saltos de línea, controles, //, . ni .. como componentes.")
+    return tr("Escribe la ruta completa, desde la primera /. No puede llevar // ni .. dentro.")
 
 def opciones(textos):
     w=QComboBox()
     w.setMaxVisibleItems(16)
     w.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
-    w.setMinimumContentsLength(9)
+    w.setMinimumContentsLength(min(18,max([9]+[len(tr(str(i[0] if isinstance(i,(tuple,list)) else i))) for i in textos])))
     for item in textos:
         if isinstance(item,(tuple,list)):
             w.addItem(str(item[0]),item[1])
@@ -601,7 +628,56 @@ def deslizador(a,b,v):
     q.setValue(v)
     return q
 
-def aviso(padre,titulo,texto,botones=None,seguro=False):
+class Cabecera(QWidget):
+    """Como en los diálogos de GNOME: cancelar a un lado, el título en el centro y lo principal al otro."""
+    def __init__(self,titulo="",izquierda=(),derecha=(),detalle=""):
+        super().__init__()
+        self.entero=titulo
+        self.titulo=etiqueta(titulo,"barra")
+        self.detalle=etiqueta(detalle,"menor")
+        for w in (self.titulo,self.detalle):
+            w.setAlignment(Qt.AlignCenter)
+            w.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+        self.detalle.setVisible(bool(detalle))
+        self.lados=[QWidget(),QWidget()]
+        self.lados[0].setLayout(caja([*izquierda,1],True,espacio=8))
+        self.lados[1].setLayout(caja([1,*derecha],True,espacio=8))
+        self.setLayout(fila(self.lados[0],(caja([1,self.titulo,self.detalle,1],espacio=0),1),self.lados[1],espacio=10))
+        self.layout().setContentsMargins(10,0,10,0)
+        self.setFixedHeight(54)
+    def titular(self,titulo):
+        self.entero=titulo
+        self.repartir()
+    def event(self,ev):
+        r=super().event(ev)
+        if ev.type() in (QEvent.LayoutRequest,QEvent.Resize,QEvent.Show,QEvent.StyleChange):
+            self.repartir()
+        return r
+    def repartir(self):
+        """Los dos lados miden lo mismo, para que el centro sea el de la ventana. Si no cabe, cada uno lo suyo."""
+        a=[w.layout().sizeHint().width() for w in self.lados]
+        m=self.titulo.fontMetrics()
+        libre=self.width()-40
+        anchos=[max(a)]*2 if 2*max(a)+m.horizontalAdvance(self.entero)+2<=libre else a
+        for w,x in zip(self.lados,anchos):
+            if w.minimumWidth()!=x or w.maximumWidth()!=x:
+                w.setFixedWidth(x)
+        self.titulo.setText(m.elidedText(self.entero,Qt.ElideMiddle,max(0,libre-sum(anchos))))
+
+def montar(d,cabecera,*piezas,espacio=14,margen=24):
+    """El cuerpo de un diálogo debajo de su cabecera."""
+    dentro=caja(piezas,espacio=espacio)
+    dentro.setContentsMargins(margen,6,margen,margen)
+    d.setLayout(caja([cabecera,(dentro,1)],espacio=0))
+    d.layout().setContentsMargins(1,1,1,1)
+
+def cierre(d):
+    """La cruz redonda de las ventanas en las que no hay nada que aceptar."""
+    b=BotonVentana("cerrar",tr("Cerrar"),d.accept)
+    b.setFocusPolicy(Qt.TabFocus)
+    return b
+
+def aviso(padre,titulo,texto,botones=None,seguro=False,peligro=False):
     """Aviso corto, centrado y con los botones a todo lo ancho.
 
     Devuelve el número del botón pulsado, desde 1, o 0 si se cierra sin pulsar."""
@@ -611,7 +687,7 @@ def aviso(padre,titulo,texto,botones=None,seguro=False):
     d.setWindowTitle("Penguin Frame Sorter")
     b=[]
     for i,s in enumerate(botones):
-        b.append(boton(s,lambda i=i:d.done(i+1),"primario" if i==len(botones)-1 else ""))
+        b.append(boton(s,lambda i=i:d.done(i+1),("alerta" if peligro else "primario") if i==len(botones)-1 else ""))
         b[-1].setMinimumHeight(38)
     corto=len(texto)<=320
     t=etiqueta(texto,"texto",True)
@@ -629,12 +705,13 @@ def aviso(padre,titulo,texto,botones=None,seguro=False):
     b[0 if seguro else -1].setFocus()
     return d.exec_()
 
-def mensaje(padre,titulo,texto,botones=None,seguro=False):
+def mensaje(padre,titulo,texto,botones=None,seguro=False,peligro=False):
     """Verdadero solo si se pulsa el botón principal, que es el último."""
-    return aviso(padre,titulo,texto,botones,seguro)==len(botones or (0,))
+    return aviso(padre,titulo,texto,botones,seguro,peligro)==len(botones or (0,))
 
-def confirmar(padre,titulo,texto,si=None):
-    return mensaje(padre,titulo,texto,(tr("Volver"),si or tr("Continuar")),True)
+def confirmar(padre,titulo,texto,si=None,no=None,peligro=False):
+    """Pregunta antes de seguir. En rojo solo lo que no tiene vuelta atrás."""
+    return mensaje(padre,titulo,texto,(no or tr("Cancelar"),si or tr("Continuar")),True,peligro)
 
 def imagen_rgb(z):
     w,h=z["w"],z["h"]
@@ -698,9 +775,13 @@ class Dibujo(QWidget):
     def __init__(self,nombre,lado=80,tono="tenue"):
         super().__init__()
         self.nombre,self.tono=nombre,tono
+        self.vuelto=False
         self.setFixedSize(lado,lado)
     def paintEvent(self,e):
         p=QPainter(self)
+        if self.vuelto:
+            p.translate(self.width(),self.height())
+            p.rotate(180)
         pintar(p,self.nombre,self.rect(),tinta(self.tono))
         p.end()
 
@@ -724,6 +805,41 @@ def lista(*renglones,estilo="panel"):
         if r is not None:
             piezas+=[linea(),r] if piezas else [r]
     return panel(*piezas,estilo=estilo,margen=0,espacio=0)
+
+class Tostada(QFrame):
+    """Aviso breve sobre la ventana, con un botón si se puede hacer algo. Se va solo."""
+    def __init__(self,padre):
+        super().__init__(padre)
+        self.setObjectName("tostada")
+        self.texto=etiqueta("","aviso")
+        self.hacer=None
+        self.boton=boton("",self.pulsar)
+        self.boton.setFocusPolicy(Qt.NoFocus)
+        self.setLayout(fila(self.texto,self.boton,espacio=14))
+        self.apagar=QTimer(self)
+        self.apagar.setSingleShot(True)
+        self.apagar.timeout.connect(self.hide)
+        self.hide()
+    def pulsar(self):
+        hacer,self.hacer=self.hacer,None
+        self.hide()
+        if hacer:
+            hacer()
+    def decir(self,texto,accion=None):
+        """La acción es (rótulo, función)."""
+        self.hacer=accion[1] if accion else None
+        self.texto.setText(texto)
+        self.boton.setText(accion[0] if accion else "")
+        self.boton.setVisible(bool(accion))
+        self.layout().setContentsMargins(18,7,8 if accion else 18,7)
+        # Solo un botón se lleva el clic. Lo demás pasa a lo que hay debajo.
+        self.setAttribute(Qt.WA_TransparentForMouseEvents,not accion)
+        self.ensurePolished()
+        self.layout().activate()
+        self.resize(self.sizeHint().expandedTo(QSize(0,38)))
+        self.show()
+        self.raise_()
+        self.apagar.start(6500 if accion else 3200)
 
 def centrado(*items,ancho=600,espacio=15):
     """Columna estrecha en el centro de la página."""
@@ -1009,10 +1125,11 @@ class SinPortapapeles(QObject):
             if ev.type()!=QEvent.FocusIn:
                 self.raton=ev.type()==QEvent.MouseButtonPress
             w=obj if ev.type()!=QEvent.KeyPress else QApplication.focusWidget()
-            if isinstance(w,(QPushButton,QToolButton)) and bool(w.property("raton"))!=self.raton:
+            if isinstance(w,(QPushButton,QToolButton,BotonVentana)) and bool(w.property("raton"))!=self.raton:
                 w.setProperty("raton",self.raton)
                 w.style().unpolish(w)
                 w.style().polish(w)
+                w.update()
         if ev.type()==QEvent.Polish and obj.metaObject().className()=="QTipLabel":
             # Sin fondo propio, las esquinas redondas del letrero se ven limpias.
             obj.setAttribute(Qt.WA_TranslucentBackground)
@@ -1037,4 +1154,4 @@ class SinPortapapeles(QObject):
 
 def dialogo_error(padre,c):
     texto=tr(ERRORES.get(c,ERRORES["INTERNO"]))
-    mensaje(padre,tr("Operación detenida"),texto+tr("\n\nCódigo ")+c)
+    mensaje(padre,tr("No se ha podido terminar"),texto+tr("\n\nCódigo ")+c)

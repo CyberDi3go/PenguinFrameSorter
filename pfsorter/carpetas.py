@@ -15,7 +15,7 @@ class Dibujante(QStyledItemDelegate):
         super().__init__(vista)
         self.vista=vista
     def sizeHint(self,op,ix):
-        return CELDA
+        return self.vista.gridSize()
     def paint(self,p,op,ix):
         d=ix.data(Qt.UserRole)
         if not d:
@@ -23,7 +23,7 @@ class Dibujante(QStyledItemDelegate):
         p.save()
         p.setRenderHint(QPainter.Antialiasing)
         p.setRenderHint(QPainter.SmoothPixmapTransform)
-        r=QRectF(op.rect).adjusted(4,4,-4,-4)
+        r=self.vista.hueco(op.rect)
         encima=op.state & QStyle.State_MouseOver
         foco=op.state & QStyle.State_HasFocus and self.vista.con_teclado
         if encima or foco:
@@ -209,7 +209,7 @@ class Retratista(Dibujante):
         p.save()
         p.setRenderHint(QPainter.Antialiasing)
         p.setRenderHint(QPainter.SmoothPixmapTransform)
-        r=QRectF(op.rect).adjusted(4,4,-4,-4)
+        r=self.vista.hueco(op.rect)
         foco=op.state & QStyle.State_HasFocus and self.vista.con_teclado
         if op.state & QStyle.State_MouseOver or foco:
             p.setPen(QPen(tinta("foco"),2) if foco else Qt.NoPen)
@@ -240,6 +240,7 @@ class Retratista(Dibujante):
 class Cuadricula(Suave):
     abierta=pyqtSignal(object)
     LADO=320
+    ALTO=CELDA.height()
     def __init__(self,owner):
         super().__init__()
         self.owner=owner
@@ -273,6 +274,7 @@ class Cuadricula(Suave):
             q.setData(Qt.UserRole,d)
             q.setData(Qt.AccessibleTextRole,", ".join(d[c] for c in ("nombre","detalle") if d.get(c)))
             self.addItem(q)
+        self.repartir()
         self.pendientes=[i for i,d in enumerate(filas) if d.get("portada") and d["portada"] not in self.pix]
         self.setCurrentRow(0)
         QTimer.singleShot(0,self.siguiente)
@@ -328,7 +330,22 @@ class Cuadricula(Suave):
     def showEvent(self,ev):
         super().showEvent(ev)
         QTimer.singleShot(0,self.siguiente)
+    @staticmethod
+    def hueco(r):
+        """La carpeta mide siempre lo mismo. El sitio que sobra se reparte a los lados."""
+        r=QRectF(r).adjusted(4,4,-4,-4)
+        sobra=max(0,r.width()-CELDA.width()+8)/2
+        return r.adjusted(sobra,0,-sobra,0)
+    def repartir(self):
+        """Columnas del mismo ancho, de borde a borde. Así no queda un hueco a la derecha."""
+        ancho=self.width()-14
+        caben=max(1,ancho//CELDA.width())
+        # Con pocas carpetas no se separan: empiezan por la izquierda.
+        paso=QSize(ancho//caben if self.count()>=caben else CELDA.width(),self.ALTO)
+        if paso!=self.gridSize():
+            self.setGridSize(paso)
     def resizeEvent(self,ev):
+        self.repartir()
         super().resizeEvent(ev)
         QTimer.singleShot(0,self.siguiente)
 

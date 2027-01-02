@@ -71,7 +71,7 @@ Pulsa **Asistente** o `Ctrl+K` para mostrarlo u ocultarlo. Escríbele como habla
 
 Al buscar, primero salen las que se ven claras. Después comprueba una a una las que podrían serlo y añade al final las que sí. Puedes seguir usando la aplicación mientras tanto. Con la tarjeta gráfica hace esa misma comprobación antes de proponerte mover o apartar algo.
 
-Las faltas de escritura corrientes se corrigen solas. Antes de cambiar algo te enseña las fotos y espera a que confirmes. No puede borrar fotos. Si te entiende mal, cancela y dilo de otra forma. **Borrar conversación** lo vacía y no queda nada de lo hablado.
+Las faltas de escritura corrientes se corrigen solas. Antes de cambiar algo te enseña las fotos y espera a que confirmes. No puede borrar fotos. Lo que le pides apartar va a la carpeta **Apartadas** al ordenar. Si te entiende mal, cancela y dilo de otra forma. **Borrar conversación** lo vacía y no queda nada de lo hablado.
 
 **Parecidas.** Son fotos casi iguales, no copias exactas. Nunca se apartan solas.
 
@@ -81,11 +81,24 @@ El progreso se guarda cada 32 archivos en `~/.penguinFrameSorter`. Puedes cerrar
 
 Si ya estaba terminada, se abre directamente, sin volver a analizar las fotos. Cuando añadas más, pulsa **Buscar fotos nuevas** en el menú y solo se analizan esas.
 
-En **Opciones → Tus datos** puedes abrir la carpeta del progreso o pulsar **Borrar…** para empezar de cero. Se pierde la clasificación, no tus fotos.
+En **Preferencias → Tus datos** puedes abrir la carpeta del progreso o pulsar **Borrar…** para empezar de cero. Se pierde la clasificación, no tus fotos.
 
 ### Aspecto
 
 En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas OLED, idioma y tamaño. El 100 % es el tamaño propio de cada pantalla, según su resolución y la escala de tu escritorio, también si es personalizada. Con `Ctrl` `+` y `Ctrl` `−` la haces más grande o más pequeña, y con `Ctrl` `0` vuelve al 100 %. Todo se recuerda.
+
+### Atajos de teclado
+
+| Atajo | Qué hace |
+|---|---|
+| `F1` · `F10` | Guía rápida · menú principal |
+| `Ctrl` `,` · `Ctrl` `?` | Preferencias · lista de atajos |
+| `Ctrl` `F` · `Ctrl` `K` | Buscar · asistente |
+| `Ctrl` `I` · `F9` | Informes · encoger la barra lateral |
+| `Alt` `←` | Atrás |
+| `Espacio` · `←` `→` | Ver en grande · foto anterior o siguiente |
+| `Ctrl` `A` · `Mayús` y clic | Elegir todas · elegir varias seguidas |
+| `Ctrl` `Z` | Deshacer el último cambio |
 
 ### Opciones avanzadas
 
@@ -93,11 +106,11 @@ En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas O
 - **Contraseña.** Cifra rutas, nombres y resultados del progreso guardado. No se puede recuperar. No cifra las copias.
 - **No guardar nada en el disco.** Para una prueba. Al cerrar se pierde todo y no se pueden crear copias.
 - **Agrupar por personas.** Junta las fotos de cada persona en **Personas**. Solo tú pones nombres. Si no lo activas, puedes pedirlo después desde esa sección, sin repetir el análisis.
-- **Recorrer las fotos** (Opciones). Con la rueda, todas seguidas, o por páginas con botones.
-- **Ocultar lo sensible** (Opciones). Tapa documentos e imágenes delicadas hasta que pulses en ellas.
-- **Repasar con la segunda IA** (Opciones). Al terminar, una segunda IA decide dónde van las fotos menos claras. Con la tarjeta gráfica y la IA precisa comprueba después todas las demás, de menos a más seguras, y solo cambia una si lo ve clarísimo. No tienes que hacer nada. Trabaja mientras usas la aplicación. Si creas copias u ordenas, se para, y sigue al volver a abrir la carpeta.
-- **Segunda IA** (Opciones). **Automática** usa la más precisa que quepa en tu tarjeta. **Precisa** usa siempre la grande, también en el procesador, donde tarda mucho. **Ligera** es para tarjetas con menos memoria y acierta algo menos.
-- **Calcular con** (Opciones). Elige **Tarjeta gráfica** o **Procesador**. Viene la tarjeta. Sirve con AMD, con Intel y con NVIDIA si usa el controlador libre, y se comprueba en cada análisis. Un análisis en marcha termina con lo que empezó. Abajo a la izquierda pone **GPU** o **CPU**. Mientras trabaja, es quien calcula de verdad. Púlsalo para cambiarlo.
+- **Recorrer las fotos** (Preferencias). Con la rueda, todas seguidas, o por páginas con botones.
+- **Ocultar lo sensible** (Preferencias). Tapa documentos e imágenes delicadas hasta que pulses en ellas.
+- **Repasar con la segunda IA** (Preferencias). Al terminar, una segunda IA decide dónde van las fotos menos claras. Con la tarjeta gráfica y la IA precisa comprueba después todas las demás, de menos a más seguras, y solo cambia una si lo ve clarísimo. No tienes que hacer nada. Trabaja mientras usas la aplicación. Si creas copias u ordenas, se para, y sigue al volver a abrir la carpeta.
+- **Segunda IA** (Preferencias). **Automática** usa la más precisa que quepa en tu tarjeta. **Precisa** usa siempre la grande, también en el procesador, donde tarda mucho. **Ligera** es para tarjetas con menos memoria y acierta algo menos.
+- **Calcular con** (Preferencias). Elige **Tarjeta gráfica** o **Procesador**. Viene la tarjeta. Sirve con AMD, con Intel y con NVIDIA si usa el controlador libre, y se comprueba en cada análisis. Un análisis en marcha termina con lo que empezó. Abajo a la izquierda pone **GPU** o **CPU**. Mientras trabaja, es quien calcula de verdad. Púlsalo para cambiarlo.
 
 ### Si algo no va
 
@@ -192,7 +205,7 @@ Press **Assistant** or `Ctrl+K` to show or hide it. Write to it as you would tal
 
 When searching, the clear matches come first. Then it checks the possible ones one by one and adds the right ones at the end. You can keep using the app meanwhile. With the graphics card it does the same check before it offers to move or set aside anything.
 
-Ordinary typos are corrected for you. Before changing anything it shows you the photos and waits for you to confirm. It cannot delete photos. If it misunderstands you, cancel and say it another way. **Delete conversation** empties it and nothing you said is kept.
+Ordinary typos are corrected for you. Before changing anything it shows you the photos and waits for you to confirm. It cannot delete photos. What you ask it to set aside goes to the **Set aside** folder when organizing. If it misunderstands you, cancel and say it another way. **Delete conversation** empties it and nothing you said is kept.
 
 **Similar** photos are almost the same but not exact copies. They are never set aside automatically.
 
@@ -207,6 +220,19 @@ In **Preferences → Your data** you can open the progress folder or press **Del
 ### Appearance
 
 The main menu (`F10`) offers light, dark and OLED black themes, language and size. 100% is the right size for each screen, based on its resolution and your desktop scaling, custom scaling included. `Ctrl` `+` and `Ctrl` `−` make it bigger or smaller, and `Ctrl` `0` goes back to 100%. Everything is remembered.
+
+### Keyboard shortcuts
+
+| Shortcut | What it does |
+|---|---|
+| `F1` · `F10` | Quick guide · main menu |
+| `Ctrl` `,` · `Ctrl` `?` | Preferences · list of shortcuts |
+| `Ctrl` `F` · `Ctrl` `K` | Search · assistant |
+| `Ctrl` `I` · `F9` | Reports · shrink the sidebar |
+| `Alt` `←` | Back |
+| `Space` · `←` `→` | View large · previous or next photo |
+| `Ctrl` `A` · `Shift` and click | Select all · select several in a row |
+| `Ctrl` `Z` | Undo the last change |
 
 ### Advanced options
 

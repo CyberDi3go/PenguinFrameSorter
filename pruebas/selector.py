@@ -356,7 +356,7 @@ def navegar(idioma):
     owner.ocultar=False
     cabeceras=[]
     owner.encabezar=lambda *a:cabeceras.append(a)
-    owner.burbuja=lambda s:None
+    owner.burbuja=lambda s,accion=None:None
     owner.hay_segunda=lambda:False
     owner.detras=False
     owner.preferencias={}
@@ -655,7 +655,7 @@ def opciones(idioma):
         dichos=[q.text() for q in d.pila.currentWidget().findChildren(QLabel)]
         assert dichos.count(tr("Comprobado"))==5 and dichos.count(tr("Inactivo"))==1
         QTest.keyClick(d,Qt.Key_Escape)
-        assert d.isVisible() and d.atras.isHidden() and d.titulo.text()==tr("Opciones")
+        assert d.isVisible() and d.atras.isHidden() and d.titulo.text()==tr("Preferencias")
         por["olvidar"].click()
         assert not d.isVisible() and "olvidar" not in hechos
     QTimer.singleShot(50,lambda:con(None))

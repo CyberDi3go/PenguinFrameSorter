@@ -179,6 +179,24 @@ def cuadricula(m):
             raise AssertionError("Carpeta sin validar")
     print("Mover, deshacer y descartar. Un documento marcado a mano queda protegido aunque después cambie de tema.")
 
+def apartar(m):
+    """Lo que la persona aparta no vuelve a mezclarse con su tema al ordenar."""
+    g=m.sql("SELECT gid FROM grupos WHERE privado=0 AND estado='OK' AND gid IN (SELECT gid FROM etiquetas WHERE aceptada=1)").fetchone()[0]
+    fila=m.sql("SELECT r.* FROM rutas r JOIN grupos g ON g.primero=r.u WHERE g.gid=?",(g,)).fetchone()
+    sitio=lambda en=False,anio=False:m.sitio_final(fila,anio,en,False)[0]
+    antes=sitio(),sitio(True)
+    m.accion(dict(accion="marca",valor=1,grupos=[g]))
+    assert (sitio(),sitio(True))==antes
+    m.accion(dict(accion="marca",valor=-1,grupos=[g]))
+    assert (sitio(),sitio(True))==("Apartadas","Set aside") and sitio(anio=True).startswith("Apartadas/")
+    # Sin permiso para lo sensible, apartarlo no lo saca de su rama.
+    m.sql("UPDATE grupos SET privado=1 WHERE gid=?",(g,))
+    assert m.ubicacion(fila,False)["carpeta"].startswith("Privadas/") and "Apartadas" not in m.ubicacion(fila,False)["carpeta"]
+    m.sql("UPDATE grupos SET privado=0 WHERE gid=?",(g,))
+    m.accion(dict(accion="marca",valor=0,grupos=[g]))
+    assert (sitio(),sitio(True))==antes
+    print("Las apartadas van a su propia carpeta al ordenar, y al quitar la marca vuelven a su tema.")
+
 def migrar(clave):
     m=Motor(clave,["sintetico"])
     # Volver a escribir las categorías tal y como las creaba la 1.0.
@@ -255,6 +273,7 @@ def caso(base,clave):
         decidir(m)
         aprender(m)
         cuadricula(m)
+        apartar(m)
         segunda_mirada(m)
         m.cerrar()
     else:

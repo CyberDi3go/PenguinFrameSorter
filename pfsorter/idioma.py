@@ -66,5 +66,8 @@ def instante_legible(ns):
         return str(ns)
     return fecha_legible(d)+d[16:19]+decimal(f".{resto:09d}")
 
+def porcentaje(n):
+    return f"{n}%" if en_ingles() else f"{n} %"
+
 def decimal(s):
     return s if en_ingles() else s.replace(".",",")

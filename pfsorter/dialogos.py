@@ -2,47 +2,47 @@
 from estilo import *
 from idioma import instante_legible
 from conceptos import ramas_copias
-from galeria import cuantas
+from ajustes import Interruptor
+from galeria import cuantas,Listado
+
+def cifra(texto):
+    """Un dato a la derecha de su renglón."""
+    return etiqueta(texto,"texto")
 
 class Rendimiento(QDialog):
+    """Cuánto ha tardado el último análisis y en qué se ha ido el tiempo."""
     def __init__(self,owner,res):
         super().__init__(owner)
         self.setWindowTitle(tr("Coste del último análisis"))
-        self.resize(620,625 if res["rendimiento"].get("resto") else 550)
-        self.setMinimumWidth(590)
+        self.setMinimumWidth(560)
         t=res["rendimiento"]
         e=res.get("copia_anterior",{})
         tasa=t["bytes"]/max(.01,t["lectura"])
-        texto=(tr("Muestra · ") if t["muestra"] else tr("Selección completa · "))+tr(t["perfil"])+tr("  ·  Procesos simultáneos ≤ {0}",t['procesos'])
-        def renglon(a,b):
-            return fila(etiqueta(a),1,etiqueta(b,"h3"))
+        def dato(n,valor,detalle=""):
+            return renglon(n,detalle,cifra(valor))
         aux=[]
         if t["muestra"]:
-            d=t.get("diversidad")
-            if d:
-                aux.append(etiqueta(tr("Muestra de {0} candidatos en {1}. Selección con {2} dispositivos y {3} años identificados, {4} formatos y {5} patrones visuales.",d['candidatos'], tiempo(d['segundos']), d['dispositivos'], d['epocas'], d['formatos'], d['aspectos']),"menor",True))
-            for k,v in (("foto",tr("fotos")),("video",tr("vídeos"))):
-                n=t["resto"].get(k,0)
-                if n:
+            for k,n in (("foto",tr("Fotos que faltan")),("video",tr("Vídeos que faltan"))):
+                faltan=t["resto"].get(k,0)
+                if faltan:
                     estimado=t["estimacion"].get(k)
-                    aux.append(renglon(tr("Análisis de ")+formato(n)+" "+v+tr(" restantes"),
-                        tr("Faltan datos") if estimado is None else "≈ "+tiempo(estimado)))
-            if aux:
-                aux.append(etiqueta(tr("Orientación para el mismo perfil con al menos cinco mediciones nuevas por tipo. Puede variar mucho por duración o por reutilización. Hay que sumar la relectura y los índices."),"cuidado",True))
-        aux.append(renglon(tr("Última copia y verificación"),tiempo(e["segundos"]) if e else tr("Sin medición")))
-        self.setLayout(caja([etiqueta(tr("Rendimiento local"),"h2"),etiqueta(texto,"menor",True),
-            panel(renglon(tr("Inventario, SHA-256 y comparación"),tiempo(t["lectura"])),
-                  renglon(tr("Lectura para la integridad"),bytes_humanos(t["bytes"])+" · "+bytes_humanos(tasa)+"/s"),
-                  renglon(tr("Fase de análisis visual"),tiempo(t["visual"])),
-                  renglon(tr("Tiempo total sin pausas"),tiempo(t["segundos"])),margen=14,espacio=9),
-            etiqueta(tr("Los procesos pueden trabajar a la vez. Sus tiempos acumulados se solapan."),"menor",True),
-            renglon(tr("Fotos procesadas · ")+formato(t["n_foto"]),tiempo(t["ia"])),
-            renglon(tr("Vídeos procesados · ")+formato(t["n_video"]),tiempo(t["video"])),
-            renglon(tr("Fotogramas de secuencias"),formato(t["fotogramas"])),
-            renglon(tr("Resultados reutilizados"),formato(t["reusados"])),
-            renglon(tr("Contenidos con lectura parcial"),formato(t["parciales"])) if t.get("parciales") else None,
-            renglon(tr("Máximo de un proceso de análisis"),bytes_humanos(t["rss"]*1024) if t["rss"] else tr("Sin medición")),
-            linea(),*aux,fila(1,boton(tr("Volver"),self.accept,"primario"))],margen=20,espacio=10))
+                    aux.append(dato(n,formato(faltan),tr("Todavía no se puede calcular cuánto tardarán.") if estimado is None else
+                                    tr("Tardarían unos {0}. Es una orientación.",tiempo(estimado))))
+        montar(self,Cabecera(tr("Rendimiento"),(),[cierre(self)],
+                (tr("Solo una muestra") if t["muestra"] else tr("Toda la carpeta"))+"  ·  "+tr(t["perfil"])+"  ·  "+
+                (tr("1 proceso") if t["procesos"]==1 else tr("Hasta {0} procesos",t["procesos"]))),
+            lista(dato(tr("Tiempo total"),tiempo(t["segundos"]),tr("Sin contar las pausas.")),
+                  dato(tr("Leer los archivos y buscar repetidas"),tiempo(t["lectura"]),
+                       tr("{0} leídos, a {1} por segundo.",bytes_humanos(t["bytes"]),bytes_humanos(tasa))),
+                  dato(tr("Mirar las fotos y los vídeos"),tiempo(t["visual"])),
+                  dato(tr("Última copia"),tiempo(e["segundos"])) if e else None),
+            lista(renglon(tr("Fotos analizadas"),tr("Entre todos los procesos suman {0}.",tiempo(t["ia"])),cifra(formato(t["n_foto"]))),
+                  renglon(tr("Vídeos analizados"),tr("Entre todos los procesos suman {0}.",tiempo(t["video"])),cifra(formato(t["n_video"]))),
+                  dato(tr("Momentos de vídeo mirados"),formato(t["fotogramas"])),
+                  dato(tr("Ya estaban hechas de antes"),formato(t["reusados"])),
+                  dato(tr("Leídas solo en parte"),formato(t["parciales"])) if t.get("parciales") else None,
+                  dato(tr("Memoria del proceso más grande"),bytes_humanos(t["rss"]*1024)) if t["rss"] else None),
+            lista(*aux) if aux else None,espacio=16)
 
 class Ordenar(QDialog):
     """Dónde quedan las fotos ordenadas. En su propia carpeta o copiadas en otra."""
@@ -62,30 +62,27 @@ class Ordenar(QDialog):
             self.grupo.addButton(b)
         self.aqui.setEnabled(puede)
         (self.aqui if puede else self.fuera).setChecked(True)
-        self.sub=QCheckBox()
-        self.sub.setAccessibleName(tr("Usar subcarpetas"))
-        self.sub.setChecked(owner.preferencias.get("subcarpetas",True))
-        self.anio=QCheckBox()
-        self.anio.setAccessibleName(tr("Separar por año y mes"))
+        self.sub=Interruptor(tr("Usar subcarpetas"),owner.preferencias.get("subcarpetas",True))
+        self.anio=Interruptor(tr("Separar por año y mes"))
         self.otra=QCheckBox(tr("Tengo otra copia de estas fotos en otro sitio"))
         self.otra.setObjectName("otraCopia")
         self.ok=boton(tr("Siguiente"),self.seguir,"primario","seguirOrden")
-        self.detalles=columna(lista(
-            renglon(tr("Usar subcarpetas"),tr("Animales / Perros. Sin marcar, todos los animales van juntos en Animales."),self.sub),
-            renglon(tr("Separar por año y mes"),tr("Dentro de cada tema, según la fecha de la foto."),self.anio)),
-            etiqueta(tr("Recuerda tener otra copia en otro sitio, por seguridad. Se mueven tus archivos de verdad. No se borra ninguno y después puedes devolverlos a donde estaban."),"ambar",True),
-            self.otra,espacio=14)
         self.propio=QWidget()
-        self.propio.setLayout(self.detalles)
-        self.detalles.setContentsMargins(0,0,0,0)
+        self.propio.setLayout(columna(lista(
+            renglon(tr("Usar subcarpetas"),tr("Animales / Perros. Si se apaga, todos los animales van juntos en Animales."),self.sub),
+            renglon(tr("Separar por año y mes"),tr("Dentro de cada tema, según la fecha de la foto."),self.anio)),
+            lista(renglon(self.otra,etiqueta(tr("Se mueven tus archivos de verdad. No se borra ninguno y puedes deshacerlo, pero por seguridad ten otra copia."),"ambar",True))),
+            espacio=16))
+        self.propio.layout().setContentsMargins(0,0,0,0)
         n=owner.galeria.res.get("ordenadas",0)
-        self.vuelta=boton(tr("Deshacer la última ordenación"),self.volver,"plano","deshacerOrden")
-        self.vuelta.setVisible(bool(n) and puede)
-        self.setLayout(caja([etiqueta(tr("Ordenar en carpetas"),"h2"),
+        self.vuelta=boton(tr("Deshacer…"),self.volver,nombre="deshacerOrden")
+        deshacer=lista(renglon(tr("Deshacer la última ordenación"),tr("{0} archivos vuelven a la carpeta donde estaban.",formato(n)),self.vuelta))
+        deshacer.setVisible(bool(n) and puede)
+        montar(self,Cabecera(tr("Ordenar en carpetas"),[boton(tr("Cancelar"),self.reject)],[self.ok]),
             lista(renglon(tr("Ordenar esta misma carpeta"),tr("Mueve cada foto y cada vídeo a la carpeta de su tema. No ocupa más espacio.") if puede else
                           tr(ERRORES["ORDEN_SITIO"]),None,"",self.aqui),
                   renglon(tr("Crear copias ordenadas en otra carpeta"),tr("Tus fotos se quedan como están. Hace falta espacio libre."),None,"",self.fuera)),
-            self.propio,1,fila(boton(tr("Cancelar"),self.reject),self.vuelta,1,self.ok)],margen=24,espacio=16))
+            self.propio,deshacer,1,espacio=16)
         self.aqui.toggled.connect(self.refrescar)
         self.otra.toggled.connect(self.refrescar)
         self.refrescar()
@@ -114,7 +111,7 @@ class Mudanza(QDialog):
         self.owner=owner
         self.d=d
         self.setWindowTitle(tr("Revisar antes de mover"))
-        self.resize(620,620)
+        self.setMinimumWidth(620)
         c=d["cuentas"]
         notas=[]
         if c["sin"]:
@@ -128,17 +125,13 @@ class Mudanza(QDialog):
         if c["pendientes"]:
             notas.append(tr("{0} archivos se quedan donde están, porque no se pudieron leer o no son fotos ni vídeos.",formato(c["pendientes"])))
         notas.append(tr("Las carpetas que se queden vacías no se borran."))
-        carpetas=QListWidget()
-        for k,v in sorted(d["arbol"].items()):
-            carpetas.addItem(f"{k.replace('/',' / ')}   ·   {formato(v)}")
         self.ok=boton(tr("Mover {0} archivos",formato(c["mover"])) if c["mover"]!=1 else tr("Mover 1 archivo"),self.iniciar,"primario","moverYa")
         self.ok.setEnabled(c["mover"]>0)
-        self.setLayout(caja([etiqueta(tr("Así quedará tu carpeta"),"h2"),
+        montar(self,Cabecera(tr("Así quedará tu carpeta"),[boton(tr("Cancelar"),self.reject)],[self.ok]),
             etiqueta((tr("Todavía no se ha movido nada. {0} archivos ya están en su sitio.",formato(c["quietos"])) if c["quietos"]>1 else
                       tr("Todavía no se ha movido nada.")) if c["mover"] else
                      tr("Todo está ya en su sitio. No hay nada que mover."),"texto",True),
-            (carpetas,1),etiqueta("\n".join(notas),"menor",True),
-            fila(boton(tr("Cancelar"),self.reject),1,self.ok)],margen=24,espacio=14))
+            (Listado(sorted(d["arbol"].items())),1),etiqueta("\n".join(notas),"menor",True))
     def iniciar(self):
         self.accept()
         QTimer.singleShot(0,lambda:self.owner.ejecutar("aplicar_orden",id=self.d["id"],otra_copia=True))
@@ -157,23 +150,19 @@ class Copias(QDialog):
             self.autorizar()
             self.destino.setReadOnly(True)
             self.destino.setPlaceholderText(tr("Elige una carpeta vacía"))
-        self.sub=QCheckBox()
-        self.sub.setAccessibleName(tr("Usar subcarpetas"))
-        self.sub.setChecked(owner.preferencias.get("subcarpetas",True))
-        self.anio=QCheckBox()
-        self.anio.setAccessibleName(tr("Separar por año y mes"))
+        self.sub=Interruptor(tr("Usar subcarpetas"),owner.preferencias.get("subcarpetas",True))
+        self.anio=Interruptor(tr("Separar por año y mes"))
         self.ok=boton(tr("Siguiente"),self.simular,"primario")
         self.destino.textChanged.connect(self.validar_destino)
         self.validar_destino()
         r=owner.galeria.res
-        self.setLayout(caja([fila(etiqueta(tr("Crear copias ordenadas"),"h2"),1,etiqueta(tr("Paso 1 de 2"),"menor")),
-            etiqueta(tr("Se crea una carpeta nueva con tus fotos por temas. Los originales no se mueven, no se cambian y no se borran."),"texto",True),
-            lista(renglon(tr("Guardar en"),self.destino,boton(tr("Elegir…"),self.elegir,nombre="copias"),"carpeta"),
-                  renglon(tr("Usar subcarpetas"),tr("Animales / Perros. Sin marcar, todos los animales van juntos en Animales."),self.sub),
+        montar(self,Cabecera(tr("Crear copias ordenadas"),[boton(tr("Cancelar"),self.reject)],[self.ok],tr("Paso 1 de 2")),
+            etiqueta(tr("Se crea una carpeta nueva con tus fotos por temas. Las tuyas se quedan como están."),"texto",True),
+            lista(renglon(tr("Guardar en"),self.destino,boton(tr("Elegir…"),self.elegir,nombre="copias"),"carpeta")),
+            lista(renglon(tr("Usar subcarpetas"),tr("Animales / Perros. Si se apaga, todos los animales van juntos en Animales."),self.sub),
                   renglon(tr("Separar por año y mes"),tr("Dentro de cada tema, según la fecha de la foto."),self.anio)),
             etiqueta(tr("Las {0} copias repetidas irán a «{1}» y en cada tema quedará una sola. Si algún día quieres liberar espacio, bastará con borrar esa carpeta.",
-                formato(r["adicionales"]),ramas_copias(en_ingles())[2]),"texto",True) if r["adicionales"] else None,
-            1,fila(boton(tr("Cancelar"),self.reject),1,self.ok)],margen=24,espacio=16))
+                formato(r["adicionales"]),ramas_copias(en_ingles())[2]),"menor",True) if r["adicionales"] else None,1,espacio=16)
     def autorizar(self):
         info=self.owner.info
         self.ruta_autorizada=info["carpetas_fp"][2] if info["montadas_fp"][2] else ""
@@ -208,10 +197,11 @@ class Simulacion(QDialog):
         self.owner=owner
         self.d=d
         self.setWindowTitle(tr("Revisar las copias"))
-        self.resize(680,640)
+        self.setMinimumWidth(620)
         c=d["cuentas"]
         n=lambda k:formato(c.get(k,0))
-        resumen=tr("{0} en su tema   ·   {1} repetidas apartadas   ·   {2} archivos auxiliares",n("principales"),n("adicionales"),n("aux"))
+        resumen=tr("{0} en su tema",n("principales"))+("  ·  "+tr("{0} repetidas aparte",n("adicionales")) if c.get("adicionales") else "")
+        junto=tr("También {0} archivos que las acompañan, como los ajustes de edición.",n("aux")) if c.get("aux") else tr("Tus fotos se quedan como están.")
         notas=[]
         if c.get("pendientes"):
             notas.append(tr("{0} archivos no se copiarán porque no se pudieron leer o no son fotos ni vídeos. Están en Informes.",n("pendientes")))
@@ -223,34 +213,32 @@ class Simulacion(QDialog):
         self.continuar.toggled.connect(self.cambiar_ruta)
         self.ruta=etiqueta("","menor",True)
         self.privado=etiqueta("","ambar",True)
-        self.permiso=QCheckBox(tr("Copiar también los documentos y el contenido sensible · {0}",n("privadas")))
+        self.permiso=QCheckBox(tr("Copiar también los documentos y lo sensible · {0}",n("privadas")))
         self.permiso.setVisible(bool(d["privados"]))
         self.permiso.toggled.connect(self.refrescar)
-        self.lista=QListWidget()
-        self.lista.setMinimumHeight(96)
-        self.arbol=boton(tr("Ver todo"),self.abrir_arbol)
+        self.lista=Listado(sorted(d["arbol"].items()),6)
+        self.arbol=boton(tr("Ver archivo por archivo"),self.abrir_arbol,"liga")
         self.arbol.setEnabled(bool(d["arbol"]))
-        for k,v in sorted(d["arbol"].items()):
-            self.lista.addItem(f"{k}   ·   {formato(v)}")
         self.bytes=etiqueta("","h3",True)
         self.cabe=etiqueta("","verde")
         self.crear=boton(tr("Crear copias"),self.iniciar,"primario")
         self.sin=boton(tr("Seguir sin ellos"),self.excluir)
-        self.setLayout(caja([fila(etiqueta(tr("Revisar las copias"),"h2"),1,etiqueta(tr("Paso 2 de 2"),"menor")),
-             etiqueta(tr("Comprobado sin escribir nada."),"texto"),self.continuar,
+        sensibles=lista(renglon(columna_en(self.permiso,fila((etiqueta(tr("Márcalo para copiarlos con lo demás, o sigue sin ellos."),"menor",True),1),self.sin,espacio=12),espacio=6)))
+        sensibles.setVisible(bool(d["privados"]))
+        montar(self,Cabecera(tr("Revisar las copias"),[boton(tr("Cancelar"),self.reject)],[self.crear],tr("Paso 2 de 2")),
+             etiqueta(tr("Todavía no se ha copiado nada.")+" "+tr("Cada copia se compara byte a byte con su original."),"texto",True),self.continuar,
              lista(renglon(tr("Guardar en"),self.ruta,None,"carpeta"),
-                   renglon(resumen,tr("Cada copia se compara byte a byte con su original."),None,"copias"),
+                   renglon(resumen,junto,None,"copias"),
                    renglon(self.bytes,self.cabe,None,"hecho")),
              fila(etiqueta(tr("Carpetas que se crearán"),"h3"),1,self.arbol),(self.lista,1),
-             etiqueta("\n".join(notas),"ambar",True) if notas else None,self.privado,self.permiso,
-             fila(boton(tr("Cancelar"),self.reject),1,self.sin,self.crear)],margen=24,espacio=13))
+             etiqueta("\n".join(notas),"ambar",True) if notas else None,self.privado,sensibles,espacio=13)
         self.refrescar()
     def abrir_arbol(self):
         v=QDialog(self)
         v.setWindowTitle(tr("Carpetas que se crearán"))
-        v.resize(865,600)
+        v.resize(820,600)
         l=QTreeWidget()
-        l.setHeaderLabels([tr("Carpeta o identificador de ruta"),tr("Tipo"),tr("Tamaño")])
+        l.setHeaderLabels([tr("Carpeta"),tr("Tipo"),tr("Tamaño")])
         l.setColumnWidth(0,512)
         l.setColumnWidth(1,124)
         pos=0
@@ -278,9 +266,9 @@ class Simulacion(QDialog):
             sig.setEnabled(pos+len(r["filas"])<r["total"])
         ant=simbolo(boton("",lambda:ver(pos-120),"plano"),"atras",tr("Página anterior"))
         sig=simbolo(boton("",lambda:ver(pos+120),"plano"),"sigue",tr("Página siguiente"))
-        v.setLayout(caja([etiqueta(tr("Carpetas que se crearán"),"h2"),
-            etiqueta(tr("Los nombres se conservan al copiar. Aquí se muestra solo su identificador."),"menor",True),
-            l,fila(ant,cuenta,sig,1,boton(tr("Volver"),v.accept,"primario"))],margen=24))
+        montar(v,Cabecera(tr("Carpetas que se crearán"),(),[cierre(v)]),
+            etiqueta(tr("Aquí cada archivo se ve con un código en vez de su nombre. Las copias sí conservan el nombre."),"menor",True),
+            l,fila(ant,cuenta,sig,1))
         ver(0)
         v.exec_()
         v.deleteLater()
@@ -322,6 +310,9 @@ class Simulacion(QDialog):
             reanudar=continuar,confirmar_privado=permiso))
 
 class Informe(QDialog):
+    """Archivo por archivo: dónde quedó cada copia, o por qué no se abrió."""
+    ESTADOS={"VERIFICADA":"Copiada y comprobada","PENDIENTE":"Sin copiar","RESERVADA":"No incluida","CAMBIO":"Ha cambiado desde entonces"}
+    INTERNOS={"COINCIDEN":"Iguales","NO_INTERPRETABLE":"No se pueden comparar","AUXILIAR":"Acompaña a otra"}
     def __init__(self,owner,op):
         super().__init__(owner)
         self.owner=owner
@@ -329,52 +320,64 @@ class Informe(QDialog):
         self.pos=0
         self.nombres=owner.galeria.nombres
         self.setWindowTitle(tr("Informe con nombres"))
-        self.resize(1060,620)
+        self.resize(1040,640)
         self.tabla=QTableWidget()
-        self.tabla.setAlternatingRowColors(True)
+        self.tabla.setObjectName("tarjeta")
+        self.tabla.setShowGrid(False)
+        self.tabla.setWordWrap(False)
+        self.tabla.setTextElideMode(Qt.ElideMiddle)
         self.tabla.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.tabla.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.tabla.verticalHeader().hide()
-        self.tabla.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive)
-        self.anterior=boton(tr("Anterior"),lambda:self.cargar(-100))
-        self.siguiente=boton(tr("Siguiente"),lambda:self.cargar(100))
+        self.tabla.verticalHeader().setDefaultSectionSize(38)
+        self.tabla.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.tabla.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
+        cabecera=self.tabla.horizontalHeader()
+        cabecera.setSectionResizeMode(QHeaderView.Interactive)
+        cabecera.setDefaultAlignment(Qt.AlignLeft|Qt.AlignVCenter)
+        cabecera.setHighlightSections(False)
+        cabecera.setStretchLastSection(op!="informe")
+        self.anterior=simbolo(boton("",lambda:self.cargar(-100),"plano"),"atras",tr("Página anterior"))
+        self.siguiente=simbolo(boton("",lambda:self.cargar(100),"plano"),"sigue",tr("Página siguiente"))
         self.paginas=etiqueta("","menor")
         self.h=etiqueta("","texto",True)
         self.tabla.cellDoubleClicked.connect(self.ver)
-        self.setLayout(caja([etiqueta(tr("Correspondencia de rutas") if op=="informe" else tr("Incidencias y omisiones"),"h2"),self.h,
-            self.tabla,fila(self.paginas,1,self.anterior,self.siguiente,boton(tr("Cerrar"),self.accept))],margen=20))
+        montar(self,Cabecera(tr("Las últimas copias") if op=="informe" else tr("Lo que no se abrió"),(),[cierre(self)]),self.h,
+            (self.tabla,1),fila(1,self.anterior,self.paginas,self.siguiente,1))
         self.cargar(0)
     def cargar(self,delta):
         self.pos=max(0,self.pos+delta)
         r=self.owner.peticion(self.op,pos=self.pos,revelar=True)
         if r is None:
             return
-        self.h.setText((tr("Resultado de la última exportación. CAMBIO indica una ruta distinta en el último inventario. ")
-                        if self.op=="informe" else tr("Archivos que no se pudieron leer o que se dejaron fuera. "))+
-                       tr("Haz doble clic en una fila para leer los campos completos."))
-        self.paginas.setText(formato(self.pos+1 if r["total"] else 0)+" – "+formato(self.pos+len(r["filas"]))+tr(" de ")+formato(r["total"]))
+        self.h.setText((tr("De dónde salió cada archivo y dónde está su copia.") if self.op=="informe" else
+                        tr("Archivos que no se pudieron leer o que se dejaron fuera. Siguen en su sitio."))+" "+
+                       (tr("Haz doble clic en una fila para verla entera.") if r["total"] else tr("No hay ninguno.")))
+        self.paginas.setText(tr("{0} – {1} de {2}",formato(self.pos+1 if r["total"] else 0),formato(self.pos+len(r["filas"])),formato(r["total"])))
         self.anterior.setEnabled(self.pos>0)
         self.siguiente.setEnabled(self.pos+100<r["total"])
-        cab=([tr("Origen"),tr("Resultado"),tr("Destino"),tr("Campos"),tr("Atributos diferentes"),tr("Grupo"),tr("Etiquetas"),tr("Provisional"),tr("Código")]
-              if self.op=="informe" else [tr("Ruta"),tr("Código"),tr("Motivo")])
+        for w in (self.anterior,self.paginas,self.siguiente):
+            w.setVisible(r["total"]>100)
+        cab=([tr("Original"),tr("Resultado"),tr("Copia"),tr("Datos de la foto"),tr("Qué no coincide"),tr("Grupo"),tr("Temas"),tr("Copia a medias"),tr("Código")]
+              if self.op=="informe" else [tr("Archivo"),tr("Motivo"),tr("Código")])
         self.tabla.setColumnCount(len(cab))
         self.tabla.setRowCount(len(r["filas"]))
         self.tabla.setHorizontalHeaderLabels(cab)
         self.filas=r["filas"]
         for i,k in enumerate(r["filas"]):
             if self.op=="informe":
-                valores=[k["origen"],tr(k["estado"]),k["destino"],tr(k["internos"]),", ".join(tr(atributo) for atributo in k["diferencias"]),k["gid"],
+                valores=[k["origen"],tr(self.ESTADOS.get(k["estado"],k["estado"])),k["destino"],tr(self.INTERNOS.get(k["internos"],k["internos"])),", ".join(tr(atributo) for atributo in k["diferencias"]),k["gid"],
                   ", ".join(self.nombres.get(j,str(j)) for j in k["etiquetas"]),k["provisional"],k["error"]]
             else:
-                valores=[k["ruta"],k["codigo"],tr(ERRORES.get(k["codigo"],"Pendiente de revisar"))]
+                valores=[k["ruta"],tr(ERRORES.get(k["codigo"],"Pendiente de revisar")),k["codigo"]]
             for j,texto in enumerate(valores):
                 self.tabla.setItem(i,j,QTableWidgetItem(texto))
         for i in range(len(cab)):
-            self.tabla.setColumnWidth(i,300 if i in (0,2) else 156)
+            self.tabla.setColumnWidth(i,(330 if i in (0,2) else 230 if i==1 else 180) if self.op=="informe" else (400,420,120)[i])
     def ver(self,i,j):
         q=QDialog(self)
         q.setWindowTitle(tr("Detalles de la ruta"))
-        q.resize(600,415)
+        q.resize(600,440)
         t=QPlainTextEdit()
         t.setReadOnly(True)
         t.setTextInteractionFlags(Qt.NoTextInteraction)
@@ -405,10 +408,11 @@ class Informe(QDialog):
                         return instante_legible(v) if k in ("atime","mtime","ctime","nacimiento") else str(v)
                     lineas.append(rotulo+tr("\nOrigen     ")+texto(a["origen"][k])+tr("\nCopia       ")+texto(a["copia"][k]))
         t.setPlainText("\n\n".join(lineas))
-        q.setLayout(caja([t,fila(1,boton(tr("Volver"),q.accept))],margen=18))
+        montar(q,Cabecera(tr("Detalles"),(),[cierre(q)]),(t,1))
         q.exec_()
 
 class Etiquetas(QDialog):
+    """Cambiar el nombre de una carpeta o crear otra."""
     def __init__(self,owner):
         super().__init__(owner)
         self.owner=owner
@@ -419,9 +423,12 @@ class Etiquetas(QDialog):
         self.nuevo=campo(tr("Nombre de la carpeta"))
         self.lista.currentIndexChanged.connect(self.cargar)
         self.cargar()
-        self.setLayout(caja([etiqueta(tr("Gestionar carpetas"),"h2"),self.lista,self.nuevo,
-             etiqueta(tr("Las carpetas que crees tú se llenan cuando mueves fotos a ellas. La IA aprende de esos ejemplos en el siguiente análisis."),"cuidado",True),
-             fila(boton(tr("Cancelar"),self.reject),1,boton(tr("Guardar"),self.aplicar,"primario"))],margen=22,espacio=14))
+        for w,nombre in ((self.lista,tr("Carpeta")),(self.nuevo,tr("Nombre"))):
+            w.setFixedWidth(270)
+            w.setAccessibleName(nombre)
+        montar(self,Cabecera(tr("Gestionar carpetas"),[boton(tr("Cancelar"),self.reject)],[boton(tr("Guardar"),self.aplicar,"primario")]),
+             lista(renglon(tr("Carpeta"),"",self.lista),renglon(tr("Nombre"),"",self.nuevo)),
+             etiqueta(tr("Las carpetas que crees tú se llenan cuando mueves fotos a ellas. La IA aprende de esos ejemplos en el siguiente análisis."),"menor",True))
     def cargar(self):
         k=self.lista.currentData()
         self.nuevo.setText(nombre_categoria(k,self.d.get(k,"")))

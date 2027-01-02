@@ -99,7 +99,7 @@ flatpak install --user ./PenguinFrameSorter-2.0-x86_64.flatpak
 <details>
 <summary><strong>¿Necesito una tarjeta gráfica?</strong></summary>
 
-No. Funciona con cualquier procesador Intel o AMD de 64 bits. Si tu tarjeta sirve, va más deprisa y acierta más, porque puede usar la segunda IA grande. Puedes apagarla en **Opciones**.
+No. Funciona con cualquier procesador Intel o AMD de 64 bits. Si tu tarjeta sirve, va más deprisa y acierta más, porque puede usar la segunda IA grande. Puedes apagarla en **Preferencias**.
 
 | Tarjeta | Qué hace |
 |---|---|

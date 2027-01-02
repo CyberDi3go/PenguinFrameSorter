@@ -796,6 +796,7 @@ def muestra(w):
 def comprobar_exportacion(w,base):
     from dialogos import Ordenar,Copias,Simulacion,Informe
     from PyQt5.QtWidgets import QCheckBox,QTreeWidget,QPlainTextEdit
+    from ajustes import Interruptor
     hechos=[]
     descartada=[]
     def esperar():
@@ -819,7 +820,7 @@ def comprobar_exportacion(w,base):
         elif hechos==["elegir"]:
             assert isinstance(m,Copias)
             # Con subcarpetas y sin fechas mientras no se pidan. El permiso se pide solo en el resumen.
-            assert m.sub.isChecked() and not m.anio.isChecked() and len(m.findChildren(QCheckBox))==2
+            assert m.sub.isChecked() and not m.anio.isChecked() and m.findChildren(Interruptor)==[m.sub,m.anio] and not m.findChildren(QCheckBox)
             # La segunda vez recuerda la carpeta elegida.
             assert m.ok.isEnabled()==bool(descartada)
             m.destino.setText(base+"/copias")
@@ -1045,7 +1046,7 @@ def lotes(w):
         g.todos.click()
         assert g.todos.isChecked()
         elegido=al_abrir(tr("Cambiar de carpeta"),lambda d:d.usar(next(f for f in d.filas if f["destino"]==232)))
-        confirmado=al_abrir("Penguin Frame Sorter",lambda d:boton(d,"Aplicar a todo" if aceptar else "Volver").click())
+        confirmado=al_abrir("Penguin Frame Sorter",lambda d:boton(d,"Aplicar a todo" if aceptar else "Cancelar").click())
         g.mover.click()
         assert elegido and confirmado
     def juntas():

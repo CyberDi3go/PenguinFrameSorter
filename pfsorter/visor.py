@@ -52,7 +52,7 @@ def descripcion(m):
 class Comparar(QDialog):
     def __init__(self,g,indices):
         super().__init__(g)
-        self.setWindowTitle(tr("Comparación sin modificar los originales"))
+        self.setWindowTitle(tr("Comparar"))
         self.vigente=True
         self.resize(1240,780)
         h=fila()
@@ -77,9 +77,11 @@ class Comparar(QDialog):
                 QTimer.singleShot(0,self.reject)
                 return
             t=etiqueta(m["ruta"],"menor",True)
-            h.addWidget(panel(t,(im,1),etiqueta(descripcion(m),"texto",True),margen=14),1)
+            h.addWidget(panel((im,1),t,etiqueta(descripcion(m),"texto",True),margen=14),1)
             vistas.append((im,u))
-        self.setLayout(caja([fila(etiqueta(tr("Comparar"),"h2"),1,etiqueta(tr("Ampliación")),zoom,boton(tr("Cerrar"),self.accept)),h],margen=17))
+        zoom.setFixedWidth(150)
+        zoom.setAccessibleName(tr("Ampliación"))
+        montar(self,Cabecera(tr("Comparar"),[etiqueta(tr("Ampliación"),"menor"),zoom],[cierre(self)]),(h,1),margen=18)
         def aplicar(z,img):
             if not self.vigente:
                 return
@@ -118,7 +120,6 @@ class Visor(QDialog):
         self.pos=0
         self.reproducir=QTimer(self)
         self.reproducir.timeout.connect(self.cuadro)
-        self.titulo=etiqueta("","h2")
         self.posicion=etiqueta("","menor")
         self.info=etiqueta("","texto",True)
         self.categorias=etiqueta("","texto",True)
@@ -135,7 +136,7 @@ class Visor(QDialog):
         self.zoom.valueChanged.connect(self.im.cambiar)
         self.timeline=deslizador(0,1000,0)
         self.timeline.sliderReleased.connect(self.saltar)
-        self.peli=boton(tr("▶ Reproducir"),self.alternar)
+        self.peli=boton(tr("Reproducir"),self.alternar)
         self.momentos=opciones([])
         self.momentos.setMaximumWidth(360)
         self.momentos.activated.connect(self.momento)
@@ -150,11 +151,11 @@ class Visor(QDialog):
         scroll.setWidget(lateral)
         scroll.setWidgetResizable(True)
         scroll.setFixedWidth(292)
-        top=fila(self.anterior,self.posicion,self.siguiente,
-                 simbolo(boton("",self.deshacer,"plano"),"deshacer",tr("Deshacer el último cambio (Ctrl+Z)")),1,self.titulo,1,
-                 etiqueta("Zoom","menor"),self.zoom,boton(tr("Cerrar"),self.accept))
-        centro=fila((self.im,1),scroll)
-        self.setLayout(caja([top,centro,self.mini],margen=18,espacio=12))
+        self.zoom.setAccessibleName(tr("Ampliación"))
+        self.cabecera=Cabecera("",[self.anterior,self.posicion,self.siguiente,
+                 simbolo(boton("",self.deshacer,"plano"),"deshacer",tr("Deshacer el último cambio (Ctrl+Z)"))],
+                 [etiqueta(tr("Ampliación"),"menor"),self.zoom,cierre(self)])
+        montar(self,self.cabecera,(fila((self.im,1),scroll),1),self.mini,espacio=12,margen=18)
         for tecla,accion in (("Left",lambda:self.ir(-1)),("Right",lambda:self.ir(1))):
             QShortcut(QKeySequence(tecla),self,activated=accion).setAutoRepeat(False)
         QShortcut(QKeySequence("Ctrl+Z"),self,activated=self.deshacer)
@@ -203,14 +204,14 @@ class Visor(QDialog):
         self.mover.hide()
         self.preferir.hide()
         self.copias.hide()
-        self.titulo.setText(tr("Contenido oculto") if oculta else "")
+        self.cabecera.titular(tr("Contenido oculto") if oculta else "")
         self.alerta.clear()
         self.zoom.setValue(0)
         self.timeline.setValue(0)
         self.pos=0
-        self.peli.setText(tr("▶ Reproducir"))
+        self.peli.setText(tr("Reproducir"))
         if oculta:
-            self.info.setText(tr("Has elegido ocultar lo sensible en Opciones."))
+            self.info.setText(tr("Has elegido ocultar lo sensible en Preferencias."))
             self.im.limpiar(tr("Contenido oculto"))
         else:
             self.abrir_privada()
@@ -225,7 +226,7 @@ class Visor(QDialog):
         self.privada.hide()
         self.mover.show()
         m=d["meta"]
-        self.titulo.setText(QFontMetrics(tipografia(17,True)).elidedText(d["ruta"].rsplit("/",1)[-1],Qt.ElideMiddle,315))
+        self.cabecera.titular(d["ruta"].rsplit("/",1)[-1])
         self.info.setText(descripcion(d)+"\n"+bytes_humanos(d["tam"])+"  ·  "+d["formato"].upper()+("  ·  "+m["codec"].upper() if m.get("codec") else ""))
         self.categorias.setText("\n".join(self.g.nombres.get(k,"") for k,_,_,ok in d["etiquetas"][:4] if ok==1) or tr("No se abrió"))
         notas=[]
@@ -318,7 +319,7 @@ class Visor(QDialog):
             self.reproducir.start(145)
         else:
             self.reproducir.stop()
-        self.peli.setText(tr("Pausar") if self.activo else tr("▶ Reproducir"))
+        self.peli.setText(tr("Pausar") if self.activo else tr("Reproducir"))
     def ir(self,delta):
         nuevo=self.indice+delta
         if not 0<=nuevo<len(self.g.filas):
@@ -411,15 +412,14 @@ class Visor(QDialog):
             u,c=item.data(0,Qt.UserRole) if item else ("","")
             uno.setEnabled(bool(u))
             juntos.setEnabled(bool(c))
-        ant=boton("‹",lambda:ver(pos-40))
-        sig=boton("›",lambda:ver(pos+40))
+        ant=simbolo(boton("",lambda:ver(pos-40),"plano"),"atras",tr("Página anterior"))
+        sig=simbolo(boton("",lambda:ver(pos+40),"plano"),"sigue",tr("Página siguiente"))
         l.itemSelectionChanged.connect(actualizar)
         uno=boton(tr("Ver solo esta"),lambda:elegir("unica"))
         juntos=boton(tr("Ver las que van juntas"),lambda:elegir("conjunto"))
         todas=boton(tr("Ver todas las copias"),lambda:elegir("grupo"))
         nota=etiqueta("","menor",True)
-        v.setLayout(caja([etiqueta(tr("Dónde está"),"h2",True),nota,l,fila(ant,cuenta,sig,1),
-              fila(todas,juntos,uno,1,boton(tr("Cerrar"),v.reject,"primario"))],margen=20))
+        montar(v,Cabecera(tr("Dónde está"),(),[cierre(v)]),nota,(l,1),fila(ant,cuenta,sig,1),fila(1,todas,juntos,uno))
         ver(0)
         if v.exec_() and self.destino:
             self.accept()

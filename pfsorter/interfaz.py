@@ -11,8 +11,8 @@ from explorar import EntradaIA,ResultadosIA
 from galeria import Galeria,cuantas
 from conversacion import Conversacion
 from carpetas import Hueco,Telon
-from ajustes import acerca,grupo,opciones_ui
-from dialogos import Ordenar,Mudanza,Simulacion,Informe,Etiquetas,Rendimiento
+from ajustes import Hoja,Paso,acerca,atajos_ui,grupo,guia_ui,opciones_ui
+from dialogos import Ordenar,Mudanza,Simulacion,Informe,Etiquetas,Rendimiento,cifra
 
 VERSION="2.0"
 ANCHA,ESCASA=224,64      # Barra lateral con nombres y solo con iconos.
@@ -37,7 +37,7 @@ def plazo(s):
 def avance(a):
     """«43 %  ·  quedan unos 12 min», siempre del trabajo entero."""
     p=a["progreso"]
-    return f"{p['hecha']//100} %"+("  ·  "+plazo(p["queda"]) if p["queda"] is not None else
+    return porcentaje(p["hecha"]//100)+("  ·  "+plazo(p["queda"]) if p["queda"] is not None else
         "  ·  "+tr("calculando el tiempo") if a["trabajando"] and not a["pausa"] else "")
 
 class Anillo(QAbstractButton):
@@ -128,7 +128,7 @@ class Trabajo(QWidget):
         for v in self.datos.values():
             v.setText("—")
         self.nota.setText("" if self.owner.memoria else
-            tr("Todo se va guardando. Puedes cerrar la aplicación y seguir otro día por donde ibas."))
+            tr("Todo se va guardando. Puedes cerrar la aplicación y seguir otro día."))
         self.aviso(tr("Esta sesión está solo en memoria. No cierres la aplicación hasta terminar.") if self.owner.memoria else "")
     def cargar(self,a):
         p=a["progreso"]
@@ -157,12 +157,12 @@ class Trabajo(QWidget):
         self.datos["problemas"].setText(formato(p["incidencias"]))
         etiqueta_motor="CPU"
         if a["motor"] and not a["motor"].get("clip"):
-            etiqueta_motor=tr("Clasificación visual inactiva")
+            etiqueta_motor=tr("Sin inteligencia artificial")
         elif a["motor"]:
             etiqueta_motor=self.owner.poner_motor(a["motor"])
         self.datos["calcula"].setText({"CPU":tr("Procesador"),"GPU":tr("Tarjeta gráfica")}.get(etiqueta_motor,etiqueta_motor))
         if a["operacion"]=="exportacion":
-            self.nota.setText(tr("Una interrupción conserva las salidas verificadas. Los provisionales permanecen marcados como incompletos."))
+            self.nota.setText(tr("Cada copia se compara con su original. Si lo dejas a medias, lo ya copiado se queda."))
         if not a["trabajando"]:
             self.pausa.hide()
             self.cancelar.hide()
@@ -172,10 +172,10 @@ class Trabajo(QWidget):
         if a:
             self.cargar(a)
     def parar(self):
-        texto=(tr("El progreso de la sesión permanece en memoria hasta que cierres o cambies de origen.") if self.owner.memoria
-               else tr("Se conserva el progreso confirmado y todas las copias ya creadas."))
-        if self.aplazable or confirmar(self,tr("Cancelar operación"),texto,tr("Detener")):
-            self.fase.setText(tr("Deteniendo la operación y cerrando lectores…"))
+        texto=(tr("Lo que ya está hecho sigue disponible hasta que cierres la aplicación.") if self.owner.memoria
+               else tr("Lo que ya está hecho se guarda. Puedes seguir cuando quieras."))
+        if self.aplazable or confirmar(self,tr("¿Parar ahora?"),texto,tr("Parar"),tr("Seguir")):
+            self.fase.setText(tr("Parando…"))
             self.owner.peticion("cancelar")
     def regresar(self):
         if self.owner.disponible:
@@ -327,6 +327,11 @@ class Ventana(Marco,QMainWindow):
                 hoja_larga.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
                 hoja_larga.setWidget(v)
                 v=hoja_larga
+                if getattr(w,"pie",None):
+                    # El botón de empezar siempre a la vista, aunque la página sea larga.
+                    v=QWidget()
+                    v.setLayout(columna((hoja_larga,1),w.pie,espacio=0))
+                    v.layout().setContentsMargins(0,0,0,0)
             self.stack.addWidget(v)
         derecha=QWidget()
         derecha.setLayout(columna(banda,fila((self.stack,1),self.charla,espacio=0),espacio=0))
@@ -341,13 +346,7 @@ class Ventana(Marco,QMainWindow):
         for flotante in (self.menu_flotante,self.tarea_flotante):
             flotante.setParent(w)
             flotante.hide()
-        self.aviso_flotante=QLabel(w)
-        self.aviso_flotante.setStyleSheet("background:#3d3d42;color:#ffffff;border-radius:17px;padding:8px 18px;font-weight:bold;")
-        self.aviso_flotante.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.aviso_flotante.hide()
-        self.apagar=QTimer(self.aviso_flotante)
-        self.apagar.setSingleShot(True)
-        self.apagar.timeout.connect(self.aviso_flotante.hide)
+        self.aviso_flotante=Tostada(w)
         self.reajuste=QTimer(self)
         self.reajuste.setSingleShot(True)
         self.reajuste.setInterval(600)
@@ -384,17 +383,23 @@ class Ventana(Marco,QMainWindow):
         self.bts["Buscar con IA"]=entrada(tr("Buscar sin guardar nada…"),lambda:self.ir("Buscar con IA"))
         self.ajustes=entrada(tr("Gestionar carpetas…"),self.etiquetas)
         self.reportes=entrada(tr("Informes…"),self.informes,"informes")
-        self.configurar=entrada(tr("Opciones"),self.opciones)
+        self.configurar=entrada(tr("Preferencias"),self.opciones)
+        self.teclas=entrada(tr("Atajos de teclado"),lambda:atajos_ui(self))
         self.ayuda=entrada(tr("Guía rápida"),self.guia)
-        self.acerca=entrada(tr("Acerca de"),self.creditos)
-        QShortcut(QKeySequence("Ctrl+I"),self,activated=self.resumen_local).setAutoRepeat(False)
+        self.acerca=entrada(tr("Acerca de Penguin Frame Sorter"),self.creditos)
+        for tecla,b in (("Ctrl+I",self.reportes),("Ctrl+,",self.configurar),("Ctrl+?",self.teclas),("F1",self.ayuda)):
+            QShortcut(QKeySequence(tecla),self,activated=lambda b=b:self.con_tecla(b)).setAutoRepeat(False)
         self.rotular_tema()
         tamanos_menu=fila(etiqueta(tr("Tamaño"),""),1,self.menor,self.tam,self.mayor,espacio=2)
         tamanos_menu.setContentsMargins(12,0,4,0)
         m=panel(fila(1,*self.temas.values(),1,espacio=18),linea(),tamanos_menu,self.idioma,linea(),self.nuevas,self.bts["Selección"],self.bts["Buscar con IA"],self.ajustes,
-                self.reportes,linea(),self.configurar,self.ayuda,self.acerca,estilo="menu",margen=8,espacio=2)
+                self.reportes,linea(),self.configurar,self.teclas,self.ayuda,self.acerca,estilo="menu",margen=8,espacio=2)
         m.setFixedWidth(280)
         return self.sombrear(m)
+    def con_tecla(self,b):
+        """Lo mismo que pulsar en el menú, si ahora se puede."""
+        if b.isEnabled() and not b.isHidden() and not self.cerrando:
+            b.click()
     def sombrear(self,m):
         sombra=QGraphicsDropShadowEffect(m)
         sombra.setBlurRadius(28)
@@ -566,16 +571,12 @@ class Ventana(Marco,QMainWindow):
         self.plegar()
         if hasattr(self,"panel_abierto"):
             self.cerrar_menu()
-    def burbuja(self,texto):
-        """Aviso breve que desaparece solo."""
+    def burbuja(self,texto,accion=None):
+        """Aviso breve que desaparece solo. Con una acción, (rótulo, función), lleva su botón."""
         q=self.aviso_flotante
-        q.setText(texto)
-        q.adjustSize()
+        q.decir(texto,accion)
         q.move((self.centralWidget().width()+self.lateral.width()*self.lateral.isVisible()-q.width())//2,
-               self.centralWidget().height()-q.height()-64)
-        q.show()
-        q.raise_()
-        self.apagar.start(3200)
+               self.centralWidget().height()-q.height()-28)
 
     # Cabecera ------------------------------------------------------------
     def encabezar(self,titulo,detalle="",atras=False):
@@ -585,6 +586,8 @@ class Ventana(Marco,QMainWindow):
         self.volver.setVisible(atras)
     def pagina_actual(self,i):
         """Cambiar de página con su título. La galería pone el suyo."""
+        if i!=self.stack.currentIndex():
+            self.aviso_flotante.hide()
         self.stack.setCurrentIndex(i)
         carpeta=mostrar(self.origen.rsplit("/",1)[-1])
         if i!=2:
@@ -650,7 +653,7 @@ class Ventana(Marco,QMainWindow):
             return
         self.medida=(tamano(p),k,todos)
         self.marca.setPixmap(icono_pfsorter(32,p.devicePixelRatio()))
-        self.tam.setText(f"{k} %")
+        self.tam.setText(porcentaje(k))
         self.menor.setEnabled(k>todos[0])
         self.mayor.setEnabled(k<todos[-1])
 
@@ -833,11 +836,11 @@ class Ventana(Marco,QMainWindow):
 
     def nuevo(self,para_buscar=False):
         buscaba=self.buscar
-        if buscaba and self.trabajando and not confirmar(self,tr("Cerrar búsqueda"),
-                tr("Se detendrá la búsqueda y se descartarán los resultados en memoria."),tr("Cerrar")):
+        if buscaba and self.trabajando and not confirmar(self,tr("¿Dejar esta búsqueda?"),
+                tr("Se para y se pierden los resultados, porque no se guardan."),tr("Dejarla")):
             return False
-        if not buscaba and not para_buscar and self.memoria and not confirmar(self,tr("Cerrar la sesión en memoria"),
-                tr("Perderás el perfil, las decisiones y el progreso de esta sesión."),tr("Cambiar origen")):
+        if not buscaba and not para_buscar and self.memoria and not confirmar(self,tr("¿Cambiar de carpeta?"),
+                tr("Elegiste no guardar nada en el disco. Se pierden las carpetas, los nombres y los cambios de esta sesión."),tr("Cambiar"),peligro=True):
             return False
         self.turno+=1
         self.pidiendo=False
@@ -905,8 +908,9 @@ class Ventana(Marco,QMainWindow):
                 origen,ramas=self.origen,sorted(self.alcance.raices)
                 sello=self.alcance.ambito
                 cambio=self.alcance.cambio
-                if not confirmar(self,tr("Buscar sin guardar nada"),
-                    tr("Se cerrará la colección actual. Se conservarán el origen y las exclusiones para revisarlos. Las decisiones de una sesión solo en memoria se perderán."),
+                if not confirmar(self,tr("¿Buscar sin guardar nada?"),
+                    tr("Se cierra lo que tienes abierto y se busca en la misma carpeta, sin tocar lo que dejaste fuera.")+
+                    (" "+tr("Se pierden las carpetas, los nombres y los cambios de esta sesión.") if self.memoria else ""),
                     tr("Continuar")) or not self.nuevo(True):
                     return
                 self.entrada.origen.setText(origen)
@@ -938,6 +942,7 @@ class Ventana(Marco,QMainWindow):
 
     def ejecutar(self,op,**kw):
         self.resumen_listo=False
+        self.aviso_flotante.hide()
         self.quitar_tarea()
         self.trabajando=True
         self.turno+=1
@@ -1023,7 +1028,7 @@ class Ventana(Marco,QMainWindow):
             self.fallo(p["error_fase"])
             return
         if p["fase"]=="Cancelado" and a["operacion"]!="agrupar":
-            self.proceso.aviso(tr("Se conservó lo confirmado. Puedes retomar la tarea al volver al perfil."))
+            self.proceso.aviso(tr("Lo que ya estaba hecho se ha guardado. Puedes seguir cuando quieras."))
             return
         self.disponible=a["listo"]
         self.alcance.modo.model().item(2).setEnabled(True)
@@ -1046,7 +1051,7 @@ class Ventana(Marco,QMainWindow):
             r=a["informe"]
             lineas=[tr("Copiados y comprobados · {0}",cuantas(r["medios"])),tr("Carpeta · {0}",r["carpeta"])]
             if r["aux"]:
-                lineas.append(tr("Archivos auxiliares copiados · {0}",formato(r["aux"])))
+                lineas.append(tr("Archivos que las acompañan · {0}",formato(r["aux"])))
             if r["pendientes"]:
                 lineas.append(tr("Sin copiar · {0}. Repite la copia para terminar.",formato(r["pendientes"])))
             if r["provisionales"]:
@@ -1096,7 +1101,7 @@ class Ventana(Marco,QMainWindow):
             mensaje(self,tr("Solo en memoria"),tr(ERRORES["SOLO_RAM"]))
             return
         if self.galeria.res.get("muestra"):
-            mensaje(self,tr("Muestra parcial"),tr("Selecciona toda la colección y termina el análisis para simular una exportación completa."))
+            mensaje(self,tr("Solo has analizado una muestra"),tr("Para ordenar hace falta analizar la carpeta entera. Elígela otra vez y pulsa Empezar."))
             return
         Ordenar(self).exec_()
     def ordenable(self):
@@ -1104,7 +1109,7 @@ class Ventana(Marco,QMainWindow):
         return not self.memoria and self.info.get("ordenable",not self.info.get("carpetas_fp"))
     def devolver_orden(self,padre=None):
         n=self.galeria.res.get("ordenadas",0)
-        if not n or not confirmar(padre or self,tr("Deshacer la última ordenación"),
+        if not n or not confirmar(padre or self,tr("¿Deshacer la última ordenación?"),
                 tr("{0} archivos volverán a la carpeta donde estaban. Las carpetas creadas se quedan, aunque estén vacías.",formato(n)),tr("Devolver")):
             return False
         QTimer.singleShot(0,lambda:self.ejecutar("deshacer_orden",confirmar=True))
@@ -1123,24 +1128,24 @@ class Ventana(Marco,QMainWindow):
         d.resize(590,545)
         texto=etiqueta(a["texto"],"texto",True)
         texto.setTextInteractionFlags(Qt.NoTextInteraction)
-        texto.setMargin(14)
+        texto.setAlignment(Qt.AlignLeft|Qt.AlignTop)
         area=QScrollArea()
         area.setWidgetResizable(True)
-        area.setWidget(texto)
+        area.setWidget(panel(texto,margen=16))
         permiso=bool(recinto.FLATPAK and self.info.get("montadas_fp") and self.info["montadas_fp"][1])
         def guardar():
             d.accept()
             r=self.peticion("guardar_cifras")
             if r is not None:
-                mensaje(self,tr("Resumen guardado"),tr("Revisa el texto antes de compartirlo. Se ha creado un archivo nuevo.\n\n{0}",mostrar(self.info["carpetas_fp"][1])+"/Informes PenguinFrameSorter/"+r["archivo"]))
+                mensaje(self,tr("Resumen guardado"),tr("Léelo antes de compartirlo. Está en un archivo nuevo.\n\n{0}",mostrar(self.info["carpetas_fp"][1])+"/Informes PenguinFrameSorter/"+r["archivo"]))
         crear=boton(tr("Guardar .txt"),guardar,"primario","guardarResumen")
         crear.setEnabled(permiso)
         cerrar=boton(tr("Cerrar"),d.reject)
-        aviso=(tr("Se guardará solo este texto en la carpeta del catálogo. El archivo permanecerá al cerrar la aplicación.")
-               if permiso else tr("Solo vista previa. En esta sesión no se guarda nada en el disco."))
-        d.setLayout(caja([etiqueta(tr("Resumen local"),"h2"),
-            etiqueta(tr("Sin nombres, rutas, temas ni texto reconocido. Los intervalos revelan cifras aproximadas. El programa no envía el informe."),"texto",True),
-            (area,1),etiqueta(aviso,"menor",True),fila(1,cerrar,crear)],margen=19,espacio=12))
+        aviso=(tr("Se guarda solo este texto, en la carpeta del progreso.")
+               if permiso else tr("En esta sesión no se guarda nada en el disco, así que solo se puede leer."))
+        montar(d,Cabecera(tr("Resumen en texto"),[cerrar],[crear]),
+            etiqueta(tr("No lleva nombres, carpetas, temas ni texto de tus fotos, y las cifras son aproximadas. La aplicación no lo envía a ningún sitio."),"texto",True),
+            (area,1),etiqueta(aviso,"menor",True),espacio=12)
         cerrar.setFocus()
         d.exec_()
 
@@ -1149,21 +1154,27 @@ class Ventana(Marco,QMainWindow):
             self.resumen_local()
             return
         r=self.galeria.res
-        d=QDialog(self)
-        d.setWindowTitle(tr("Informes del catálogo"))
-        d.setMinimumWidth(490)
+        d=Hoja(self)
         def abrir(op):
-            if confirmar(self,tr("Informe con nombres"),tr("Se mostrarán los nombres y las carpetas de tus archivos. Comprueba que nadie más ve la pantalla."),tr("Ver informe")):
+            if confirmar(self,tr("¿Ver los nombres de tus archivos?"),tr("El informe enseña nombres y carpetas. Comprueba que nadie más ve la pantalla."),tr("Ver informe")):
                 Informe(self,op).exec_()
-        detalle_destino=boton(tr("Destino y verificación de cada ruta"),lambda:abrir("informe"))
-        detalle_destino.setVisible(not self.memoria)
-        d.setLayout(caja([etiqueta(tr("Recuento del perfil"),"h2"),
-             etiqueta(tr("{0} archivos encontrados · {1} fotos y vídeos\n{2} distintos · {3} copias repetidas\n{4} conjuntos · {5} etiquetas aceptadas\n{6} rutas con enlaces físicos\n{7} análisis fallidos o pendientes\n\nSuma de las rutas {8}\nPor inodo compartido {9}",r['totales'], r['rutas'], r['principales'], r['adicionales'], r['conjuntos'], r['etiquetas'], r['enlaces'], r['pendientes'], bytes_humanos(r['bytes']), bytes_humanos(r['ocupacion'])),"texto",True),
-              boton(tr("Rendimiento"),lambda:Rendimiento(self,r).exec_() if r.get("rendimiento") else None),
-              boton(tr("Resumen local (.txt)"),self.resumen_local,"primario","resumenLocal"),
-              boton(tr("Incidencias y omisiones"),lambda:abrir("incidencias")),
-              detalle_destino,fila(1,boton(tr("Cerrar"),d.accept))],margen=21,espacio=15))
-        d.exec_()
+        def dato(nombre,n,detalle=""):
+            return renglon(nombre,detalle,cifra(formato(n)))
+        d.poner(tr("Informes"),
+            grupo(tr("Tu carpeta"),
+                dato(tr("Fotos y vídeos"),r["rutas"],tr("Entre {0} archivos.",formato(r["totales"])) if r["totales"]>r["rutas"] else ""),
+                dato(tr("Distintos"),r["principales"]),
+                dato(tr("Copias repetidas"),r["adicionales"],tr("Exactamente iguales a otra.")) if r["adicionales"] else None,
+                dato(tr("Archivos que van juntos"),r["conjuntos"],tr("Como un RAW con su JPEG o una foto con su vídeo.")) if r["conjuntos"] else None,
+                dato(tr("No se abrieron"),r["pendientes"]) if r["pendientes"] else None,
+                renglon(tr("Espacio que ocupan"),tr("En el disco son {0}, porque algún archivo tiene dos nombres.",bytes_humanos(r["ocupacion"]))
+                        if r["enlaces"] and r["ocupacion"]!=r["bytes"] else "",cifra(bytes_humanos(r["bytes"])))),
+            grupo(tr("Ver más"),
+                Paso(tr("Rendimiento"),tr("Cuánto ha tardado y en qué."),lambda:Rendimiento(self,r).exec_()) if r.get("rendimiento") else None,
+                Paso(tr("Resumen en texto"),tr("Cifras aproximadas, sin nombres ni carpetas, por si quieres compartirlas."),self.resumen_local),
+                Paso(tr("Lo que no se abrió"),tr("Archivos con problemas y los que dejaste fuera."),lambda:abrir("incidencias")),
+                None if self.memoria else Paso(tr("Las últimas copias"),tr("Dónde está la copia de cada archivo."),lambda:abrir("informe"))))
+        d.mostrar()
 
     def creditos(self):
         acerca(self,VERSION)
@@ -1243,7 +1254,7 @@ class Ventana(Marco,QMainWindow):
                 (tr("Se borra lo que la aplicación sabe de 1 carpeta de fotos.") if n==1 else
                  tr("Se borra lo que la aplicación sabe de {0} carpetas de fotos.",formato(n)))+" "+
                 tr("También los temas y los nombres que hayas corregido.")+"\n\n"+
-                tr("Tus fotos y tus copias no se tocan. La próxima vez se analizan desde cero."),tr("Borrar")):
+                tr("Tus fotos y tus copias no se tocan. La próxima vez se analizan desde cero."),tr("Borrar"),peligro=True):
             return
         if self.origen and not self.nuevo():
             return
@@ -1265,13 +1276,13 @@ class Ventana(Marco,QMainWindow):
     def integracion(self,d):
         """Solo en la edición portable: acceso del menú y modelos de otra carpeta."""
         def menu(quitar):
-            if confirmar(self,tr("Integración voluntaria"),
-                (tr("Retira solamente el acceso creado por este lanzador. Conserva todos los datos.") if quitar else
-                 tr("Crea un acceso al lanzador en el menú de tu usuario. Conserva la carpeta portable en su ubicación."))+
+            if confirmar(self,tr("¿Quitar del menú?") if quitar else tr("¿Añadir al menú?"),
+                (tr("Solo se quita el acceso. La aplicación y tus datos se quedan.") if quitar else
+                 tr("La aplicación saldrá en tu menú. Después no muevas su carpeta de sitio."))+
                  "\n\n"+mostrar(self.info["menu"]), tr("Quitar acceso") if quitar else tr("Añadir al menú")):
                 v=self.peticion("menu",quitar=quitar)
                 if v is not None:
-                    mensaje(d,tr("Menú de aplicaciones"),tr("Acceso retirado.") if quitar else tr("Acceso creado para tu usuario."))
+                    mensaje(d,tr("Menú de aplicaciones"),tr("Ya no está en tu menú.") if quitar else tr("Ya está en tu menú."))
         instalar=boton(tr("Añadir al menú"),lambda:menu(False))
         quitar=boton(tr("Quitar acceso"),lambda:menu(True))
         importar=boton(tr("Elegir…"),self.importar_modelos)
@@ -1279,19 +1290,13 @@ class Ventana(Marco,QMainWindow):
             b.setEnabled(not self.menu_activo)
         return [grupo(tr("Edición portable"),
             renglon(tr("Modelos de otra carpeta"),tr("Se comprueban antes de usarlos."),importar),
-            renglon(tr("Acceso en el menú"),tr("Usa estas opciones antes de elegir una colección. Desinstalar el acceso no borra el catálogo ni las copias."),
+            renglon(tr("Acceso en el menú"),tr("Para abrir la aplicación desde tu menú. Hazlo antes de elegir una carpeta de fotos."),
                 fila(instalar,quitar,espacio=6)))]
     def guia(self):
         if self.buscar or self.stack.currentIndex()==4:
-            mensaje(self,tr("Buscar con IA"),tr("1. Describe lo que buscas y elige una copia local. Puedes escribir en español o en inglés.\n\n2. Revisa las exclusiones antes de empezar. Cada carpeta marcada queda fuera con todas sus subcarpetas.\n\n3. Se ordenan los resultados por parecido. Cambia el tema o incluye los parecidos débiles para ampliar la búsqueda.\n\n4. Pulsa Ver foto o Ver vídeo para abrir una muestra. Editar las exclusiones descarta los resultados. No se guarda el historial."))
+            guia_ui(self,True)
             return
-        mensaje(self,tr("Guía rápida"),
-            tr("1. Elige la carpeta donde están tus fotos y vídeos. Al analizarla solo se lee.\n\n"
-            "2. Si hay carpetas que no quieres tocar, márcalas. La aplicación no las abrirá. Después pulsa Empezar.\n\n"
-            "3. Al terminar, cada foto está en la carpeta de su tema. Si una no encaja, elígela y pulsa «Cambiar de carpeta». Ctrl+Z deshace.\n\n"
-            "4. En Personas están las fotos de cada persona.\n\n"
-            "5. Pulsa Ordenar para mover cada foto a su carpeta ahí mismo o para crear copias ordenadas en otro sitio. Las repetidas van aparte, a «Repetidas apartadas». Nunca se borra nada y puedes deshacerlo.\n\n"
-            "6. Puedes cerrar en cualquier momento. Al elegir la misma carpeta, sigue por donde iba."))
+        guia_ui(self)
     def detener(self):
         if not self.cerrando:
             self.cerrando=True
@@ -1308,10 +1313,10 @@ class Ventana(Marco,QMainWindow):
             # The desktop folder window is open on top. It has to close first.
             ev.ignore()
             return
-        texto=(tr("Se detendrá la búsqueda y se descartarán los resultados en memoria.") if self.buscar
-               else tr("El perfil, las decisiones y el progreso de esta sesión se perderán al cerrar.") if self.memoria
-               else tr("Se detendrá el trabajo y se conservará lo verificado."))
-        if (self.memoria or self.trabajando) and not confirmar(self,tr("Cerrar Penguin Frame Sorter"),texto,tr("Cerrar")):
+        texto=(tr("Se para y se pierden los resultados, porque no se guardan.") if self.buscar
+               else tr("Elegiste no guardar nada en el disco. Se pierden las carpetas, los nombres y los cambios de esta sesión.") if self.memoria
+               else tr("Lo que ya está hecho se guarda. Al volver a abrir la carpeta, sigue por donde iba."))
+        if (self.memoria or self.trabajando) and not confirmar(self,tr("¿Cerrar Penguin Frame Sorter?"),texto,tr("Cerrar"),peligro=self.memoria):
             ev.ignore()
             return
         self.detener()

@@ -28,6 +28,9 @@ class EntradaIA(QWidget):
         self.heredar=None
         self.origen=campo(tr("Carpeta con fotos y vídeos"))
         self.origen.setAccessibleName(tr("Carpeta de origen"))
+        self.lugar=etiqueta("","menor",True)
+        self.lugar.hide()
+        self.origen.textChanged.connect(self.nombrar)
         self.frase=entrada_tema()
         self.aviso=etiqueta("","menor",True)
         self.solo=QCheckBox(tr("Tengo otra copia de estas fotos"))
@@ -38,21 +41,28 @@ class EntradaIA(QWidget):
             w.textChanged.connect(self.validar)
             w.returnPressed.connect(self.continuar)
         self.solo.toggled.connect(self.validar)
-        lema=etiqueta(tr("Describe lo que buscas, por ejemplo «playa al atardecer». Se recorre la carpeta en memoria y al cerrar no queda nada."),"texto",True)
+        lema=etiqueta(tr("Escribe qué quieres encontrar. Al cerrar no queda nada guardado."),"texto",True)
         lema.setAlignment(Qt.AlignCenter)
         titulo=etiqueta(tr("Buscar sin guardar nada"),"h1",True)
         titulo.setAlignment(Qt.AlignCenter)
         self.aviso.setAlignment(Qt.AlignCenter)
         self.setLayout(caja([2,centrado(fila(1,Dibujo("buscar",64),1),titulo,lema,
-            lista(renglon(tr("Qué buscas"),self.frase,None,"buscar"),renglon(tr("Carpeta de fotos"),self.origen,self.elegir,"foto"),
+            lista(renglon(tr("Qué buscas"),self.frase,None,"buscar"),renglon(tr("Carpeta de fotos"),columna_en(self.origen,self.lugar),self.elegir,"foto"),
                   renglon(self.solo,"")),self.aviso,fila(1,self.avanzar,1),espacio=14),3]))
 
     def cargar(self,a):
         if a.get("carpetas_fp"):
             self.origen.setReadOnly(True)
-            self.origen.setPlaceholderText(tr("Pulsa Elegir para buscar tu carpeta"))
+            self.origen.hide()
+            self.lugar.show()
         self.origen.setText(a.get("carpetas_fp",[""])[0])
+        self.nombrar()
         self.validar()
+
+    def nombrar(self):
+        """El nombre de la carpeta elegida, sin la ruta interna de Flatpak."""
+        ruta=self.origen.text().rstrip("/")
+        self.lugar.setText(mostrar(ruta.rsplit("/",1)[-1]) if ruta else tr("Pulsa Elegir para buscar tu carpeta"))
 
     def vaciar(self):
         self.fijar(None)
@@ -78,7 +88,7 @@ class EntradaIA(QWidget):
             aviso=tr(ERRORES["RAM_NO_SEGURA"])
             valida=False
         elif not all(info["modelos"].get(k) for k in BUSQUEDA):
-            aviso=tr("La búsqueda necesita los modelos verificados que trae la aplicación.")
+            aviso=tr("Faltan los modelos de inteligencia artificial que trae la aplicación.")
             valida=False
         elif info.get("carpetas_fp") and (not info["montadas_fp"][0] or
                 self.origen.text()!=info["carpetas_fp"][0]):
@@ -87,13 +97,13 @@ class EntradaIA(QWidget):
         elif not valida and self.origen.text():
             aviso=ayuda_ruta()
         elif self.heredar:
-            aviso=tr("Revisa las {0} exclusiones de esta sesión antes de buscar.",len(self.heredar[1]))
+            aviso=tr("Lo que dejaste fuera sigue fuera. Puedes cambiarlo en el paso siguiente.")
         else:
-            aviso=tr("Podrás excluir varias carpetas y todas sus subcarpetas en el siguiente paso.")
+            aviso=tr("En el paso siguiente puedes dejar carpetas fuera.")
         if valida and not tema_valido(self.frase):
-            aviso=tr("Falta escribir el tema que quieres buscar.")
+            aviso=tr("Falta escribir qué buscas.")
         elif valida and not self.solo.isChecked():
-            aviso=tr("Falta marcar la casilla «{0}».",self.solo.text())
+            aviso=tr("Marca la casilla «{0}» para continuar.",self.solo.text())
         self.aviso.setText(aviso)
         self.avanzar.setEnabled(valida and self.solo.isChecked() and tema_valido(self.frase))
 
@@ -125,7 +135,8 @@ class ImagenIA(QDialog):
         self.pase=owner.pagina["pase"]
         self.pidiendo=False
         self.cerrada=False
-        self.titulo=etiqueta("","h2",True)
+        self.cabecera=Cabecera("",(),[boton(tr("Ocultar"),self.accept)])
+        self.titulo=self.cabecera.titulo
         self.imagen=etiqueta()
         self.imagen.setAlignment(Qt.AlignCenter)
         self.imagen.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
@@ -137,7 +148,7 @@ class ImagenIA(QDialog):
         self.ruta.setContextMenuPolicy(Qt.NoContextMenu)
         self.ruta.setAcceptDrops(False)
         self.ruta.setFixedHeight(58)
-        self.ruta.setAccessibleName(tr("Ruta dentro del origen"))
+        self.ruta.setAccessibleName(tr("Dónde está"))
         self.mejor=dato["mejor"]
         self.total=dato["muestras"]
         navegacion=None
@@ -154,8 +165,7 @@ class ImagenIA(QDialog):
                 atajo.setAutoRepeat(False)
                 atajo.activated.connect(b.click)
             navegacion=fila(self.anterior,self.posicion,self.siguiente,1,self.coincidencia)
-        self.setLayout(caja([fila((self.titulo,1),boton(tr("Ocultar"),self.accept)),
-            (self.imagen,1),navegacion,etiqueta(tr("Ruta dentro del origen"),"menor"),self.ruta],margen=16))
+        montar(self,self.cabecera,(self.imagen,1),navegacion,etiqueta(tr("Dónde está"),"menor"),self.ruta,espacio=10,margen=18)
         self.privada=QTimer(self)
         self.privada.setSingleShot(True)
         self.privada.timeout.connect(self.ocultar)
@@ -173,7 +183,7 @@ class ImagenIA(QDialog):
             texto+=tr("   ·   Muestra a los {0} s",decimal(f"{self.segundos:.2f}"))
         if dato["parcial"]:
             texto+=tr("   ·   Vista parcial")
-        self.titulo.setText(texto)
+        self.cabecera.titular(texto)
         if self.total>1:
             self.posicion.setText(tr("{0} de {1}",self.actual+1,self.total))
             self.anterior.setEnabled(self.actual>0)
@@ -205,7 +215,7 @@ class ImagenIA(QDialog):
         self.pidiendo=True
         for b in (self.anterior,self.siguiente,self.coincidencia):
             b.setEnabled(False)
-        self.titulo.setText(tr("Abriendo la muestra…"))
+        self.cabecera.titular(tr("Abriendo la muestra…"))
         self.imagen.clear()
         self.pix=QPixmap()
         def recibida(d):
@@ -238,7 +248,7 @@ class ImagenIA(QDialog):
         self.imagen.clear()
         self.pix=QPixmap()
         self.ruta.clear()
-        self.titulo.clear()
+        self.cabecera.titular("")
         self.pase=None
         super().done(resultado)
 
@@ -301,14 +311,12 @@ class ResultadosIA(QWidget):
         self.aviso=etiqueta("","menor",True)
         self.contador=etiqueta("","h3",True)
         self.progreso=etiqueta("","verde",True)
-        self.titulo=etiqueta(tr("Resultados"),"h2")
         self.pausa=boton(tr("Pausa"),self.pausar)
-        self.volver=boton(tr("Editar exclusiones"),self.editar)
-        self.salir=boton(tr("Cerrar búsqueda"),owner.nuevo)
-        self.revelar=boton(tr("Mostrar página"),self.mostrar,"alerta","revelarIA")
+        self.volver=boton(tr("Cambiar carpetas"),self.editar)
+        self.salir=boton(tr("Cerrar la búsqueda"),owner.nuevo)
+        self.revelar=boton(tr("Mostrar las fotos"),self.mostrar,"primario","revelarIA")
         self.actualizar=boton(tr("Actualizar"),self.refrescar)
-        self.ampliar=QCheckBox(tr("Incluir parecidos débiles"))
-        self.ampliar.setToolTip(tr("Incluye también los archivos con menor parecido, ordenados por similitud."))
+        self.ampliar=QCheckBox(tr("Ver también las que se parecen menos"))
         self.anterior=simbolo(boton("",lambda:self.avanzar(-12),"plano"),"atras")
         self.siguiente=simbolo(boton("",lambda:self.avanzar(12),"plano"),"sigue")
         self.anterior.setAccessibleName(tr("Página anterior"))
@@ -338,11 +346,11 @@ class ResultadosIA(QWidget):
         self.privada.setSingleShot(True)
         self.privada.timeout.connect(self.ocultar)
         QApplication.instance().applicationStateChanged.connect(self.activacion)
-        self.setLayout(columna(fila(self.titulo,1,self.pausa,self.volver,self.salir),
+        self.setLayout(columna(fila((self.progreso,1),self.pausa,self.volver,self.salir),
                fila((self.frase,1),self.tipo,self.buscar),
-               fila((self.progreso,1),self.ampliar,self.actualizar),self.aviso,(self.centro,1),
+               fila((self.aviso,1),self.ampliar,self.actualizar),(self.centro,1),
                fila((self.contador,1),self.revelar,self.anterior,self.siguiente),
-               etiqueta(tr("Orden por parecido visual. Puede haber resultados aunque el tema no aparezca. Los vídeos se revisan por muestras."),"menor",True)))
+               etiqueta(tr("Primero salen las que más se parecen, y alguna puede no encajar. De cada vídeo se miran unos cuantos momentos."),"menor",True)))
         self.ronda=0
         self.vaciar()
         self.frase.textChanged.connect(self.escribir)
@@ -358,7 +366,7 @@ class ResultadosIA(QWidget):
         self.ronda+=1
         self.privada.stop()
         self.visible=False
-        self.revelar.setText(tr("Mostrar página"))
+        self.revelar.setText(tr("Mostrar las fotos"))
         if isinstance(self.visor,ImagenIA):
             self.visor.ocultar()
         for b in self.tarjetas:
@@ -402,7 +410,7 @@ class ResultadosIA(QWidget):
         self.pendiente=True
         self.pos=0
         self.descartar()
-        self.vacio.setText(tr("Escribe un tema breve y pulsa Buscar."))
+        self.vacio.setText(tr("Escribe qué buscas y pulsa Buscar."))
         self.validar()
 
     def validar(self):
@@ -437,10 +445,9 @@ class ResultadosIA(QWidget):
         self.pausa.setEnabled(a["trabajando"] and not d["preparando"])
         fase=tr("En pausa") if a["pausa"] else tr(p["fase"])
         self.progreso.setText(tr("{0}   ·   {1} fotos   ·   {2} vídeos",fase,formato(p["n_foto"]),formato(p["n_video"])))
-        self.aviso.setText(tr("{0} rutas vistas   ·   {1} omitidas   ·   {2} incidencias   ·   {3} vistas parciales   ·   {4} en RAM",
-                     formato(p["rutas"]),formato(d["omitidas"]),formato(p["incidencias"]),formato(d["parciales"]),bytes_humanos(d["bytes"])))
+        self.aviso.setText(tr("{0} archivos vistos",formato(p["rutas"]))+(tr("   ·   {0} con problemas",formato(p["incidencias"])) if p["incidencias"] else ""))
         if not d["repetir"]:
-            self.aviso.setText(self.aviso.text()+tr("   ·   Para otro tema, vuelve a las exclusiones e inicia un nuevo recorrido."))
+            self.aviso.setText(self.aviso.text()+tr("   ·   Para buscar otra cosa, pulsa «Cambiar carpetas» y empieza otra vez."))
         if d["preparando"]:
             self.ordenando=True
             self.descartar()
@@ -497,14 +504,13 @@ class ResultadosIA(QWidget):
             b.rotular(s)
         if total:
             self.centro.setCurrentIndex(1)
-            self.contador.setText(tr("{0}–{1} de {2}   ·   Ocultos",formato(self.pos+1),formato(self.pos+len(p["filas"])),formato(total))+
-                   tr("   ·   {0} cercanos",formato(p["cercanos"])))
+            self.contador.setText(tr("{0}–{1} de {2}",formato(self.pos+1),formato(self.pos+len(p["filas"])),formato(total)))
             self.revelar.setEnabled(True)
         elif p["disponibles"]:
-            self.vacio.setText(tr("Sin coincidencias claras. Prueba otro tema o activa «Incluir parecidos débiles»."))
+            self.vacio.setText(tr("Ninguna encaja bien. Prueba con otras palabras o marca «Ver también las que se parecen menos»."))
         else:
-            self.vacio.setText(tr("Todavía no hay resultados para este filtro.") if self.datos["trabajando"] else
-                              tr("No hay resultados para este filtro. Comprueba el tipo de archivo y las exclusiones."))
+            self.vacio.setText(tr("Todavía no hay resultados.") if self.datos["trabajando"] else
+                              tr("No hay resultados. Comprueba el tipo de archivo y las carpetas que dejaste fuera."))
         self.anterior.setEnabled(self.pos>0)
         self.siguiente.setEnabled(self.pos+12<total)
 
@@ -518,8 +524,8 @@ class ResultadosIA(QWidget):
             return
         pase=self.pagina.get("pase")
         self.visible=True
-        if not confirmar(self,tr("Mostrar los resultados"),
-             tr("Se mostrarán hasta doce imágenes de esta página durante dos minutos. Comprueba que nadie más ve la pantalla."),tr("Mostrar")):
+        if not confirmar(self,tr("¿Mostrar los resultados?"),
+             tr("Se ven durante dos minutos y después se tapan solas. Comprueba que nadie más ve la pantalla."),tr("Mostrar")):
             self.ocultar()
             return
         if pase!=self.pagina.get("pase") or not self.visible:
@@ -568,7 +574,7 @@ class ResultadosIA(QWidget):
             self.visor=None
 
     def editar(self):
-        if self.owner.trabajando and not confirmar(self,tr("Editar exclusiones"),
-              tr("Se detendrá la búsqueda y se descartarán los resultados en memoria."),tr("Detener")):
+        if self.owner.trabajando and not confirmar(self,tr("¿Dejar esta búsqueda?"),
+              tr("Se para y se pierden los resultados, porque no se guardan."),tr("Cambiar carpetas")):
             return
         self.owner.editar_busqueda()

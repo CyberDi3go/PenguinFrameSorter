@@ -76,6 +76,11 @@ class Raton:
         self.t.XTestFakeButtonEvent(self.d,1,0,40)
         self.x.XSync(self.d,0)
 
+def tanto(n):
+    """En español el signo va separado de la cifra, y en inglés va junto."""
+    import estilo
+    return f"{n}%" if estilo.en_ingles() else f"{n} %"
+
 def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
     from PyQt5.QtCore import Qt,QBuffer,QIODevice
     from PyQt5.QtTest import QTest
@@ -111,7 +116,7 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
         assert real[0]<=ancho and real[1]<=alto and w.width()>=984 and w.height()>=665
         # La letra ocupa los píxeles esperados y la ventana entera se ha pintado.
         f=w.grab()
-        assert abs(f.width()-w.width()*pct/100)<=3 and w.tam.text()==f"{k} %",(k,w.tam.text())
+        assert abs(f.width()-w.width()*pct/100)<=3 and w.tam.text()==tanto(k),(k,w.tam.text())
         assert w.fontMetrics().height()==alturas.setdefault("letra",w.fontMetrics().height())
         assert w.marca.pixmap().width()==round(32*pct/100)
         visibles=[v for v in app.topLevelWindows() if v.isVisible()]
@@ -185,7 +190,7 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
     antes=actual()
     w.cambiar_idioma()
     reposo()
-    assert actual()==antes and w.tam.text()==f"{antes} %" and w.portada.origen.text()=="/Fotos de ejemplo"
+    assert actual()==antes and w.tam.text()==tanto(antes) and w.portada.origen.text()=="/Fotos de ejemplo"
     if gnome:
         # Si el escritorio cambia su escala en marcha, la ventana se adapta sola
         # y sigue llamando 100 % a su tamaño. Lo elegido por la persona se mantiene.
@@ -193,14 +198,14 @@ def recorrer(w,app,raton,salidas,ancho,alto,esperado,gnome):
         for elegido in (100,110):
             w.ampliar(0 if elegido==100 else 1)
             reposo()
-            assert actual()==elegido and w.tam.text()==f"{elegido} %"
+            assert actual()==elegido and w.tam.text()==tanto(elegido)
             for dpi in (nuevo,gnome):
                 raton.escritorio(dpi)
                 QTest.qWait(1500)
                 # Sin escala comunicada, una pantalla de 4K parte del 150 %.
                 base=round(100*dpi/96) if dpi!=96 else 150 if min(ancho,alto)>=1900 else 100
                 real=estilo.tamano(w.screen())
-                assert abs(real-base*elegido/100)<=1 and w.tam.text()==f"{elegido} %",(dpi,elegido,real,w.tam.text())
+                assert abs(real-base*elegido/100)<=1 and w.tam.text()==tanto(elegido),(dpi,elegido,real,w.tam.text())
         w.ampliar(0)
         reposo()
     # Un monitor que se apaga desaparece y Qt se inventa una pantalla. Mientras

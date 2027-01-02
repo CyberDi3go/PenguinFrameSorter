@@ -86,7 +86,7 @@ Solo se usa con los controladores libres de AMD, Intel y NVIDIA (nouveau), y sol
 - El resto de procesos pierde el acceso a la tarjeta antes de abrir tus fotos.
 - Sus respuestas se comparan con las del procesador. Si no coinciden, deja de usarse. La segunda IA ligera puede variar en alguna foto dudosa, y solo se descarta si difiere en más de una de cada cuatro. La grande no se repite en el procesador, porque tardaría demasiado. Antes de usarla, y cada 100 fotos, tiene que acertar con mucha seguridad lo que hay en unos dibujos de respuesta conocida.
 
-Se apaga en **Opciones → Calcular con → Procesador**. Para retirar también el permiso de Flatpak:
+Se apaga en **Preferencias → Calcular con → Procesador**. Para retirar también el permiso de Flatpak:
 
 ```sh
 flatpak override --user --nodevice=dri local.pfsorter.PenguinFrameSorter
