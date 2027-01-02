@@ -20,8 +20,8 @@ SigLIP 2 funciona en el procesador o en una tarjeta compatible, con los mismos r
 
 1. SigLIP 2 convierte cada foto en una lista de números que describe lo que se ve. En los vídeos lo hace con varios momentos.
 2. Una **capa de temas** propia compara esa lista con 205 descripciones y da un tema y una seguridad.
-3. La segunda IA comprueba las fotos en las que la primera no está muy segura, con 0,92 o menos.
-   - **La precisa** mira la foto con la lista de todas las carpetas delante. Cuanto más segura estaba la primera, más se le pide para cambiarla. Con menos de 0,68 manda la segunda. Entre 0,68 y 0,85 necesita una seguridad de 0,80, y por encima, de 0,99.
+3. La segunda IA comprueba el resultado. Con la tarjeta, la precisa mira todas las fotos, de menos a más seguras. En el procesador, solo las que tienen menos de 0,92.
+   - **La precisa** mira la foto con la lista de todas las carpetas delante. Si duda, o si no coincide con la primera, describe la foto en una frase y vuelve a elegir. Cuanto más segura estaba la primera, más se le pide para cambiarla. Con menos de 0,68 manda la segunda. Entre 0,68 y 0,85 necesita una seguridad de 0,80, y por encima, de 0,99.
    - **La ligera** solo decide entre los tres temas más probables, y solo si la primera estaba por debajo de 0,68. Por debajo de 0,35 elige sin pistas.
 4. Toda foto acaba en una carpeta. Si ninguna sabe qué es, va a **Otros objetos**.
 
@@ -152,8 +152,8 @@ SigLIP 2 runs on the processor or a supported card, with the same results. The s
 
 1. SigLIP 2 turns each photo into a list of numbers describing what is visible. Videos use several moments.
 2. Our own **topic layer** compares that list with 205 descriptions and returns a topic and a confidence.
-3. The second AI checks the photos the first one is not very sure about, at 0.92 or less.
-   - **The accurate one** looks at the photo with the list of every folder in front of it. The surer the first one was, the more it takes to change the photo. Below 0.68 the second one decides. Between 0.68 and 0.85 it needs a confidence of 0.80, and above that, 0.99.
+3. The second AI checks the result. With the card, the accurate one looks at every photo, from least to most certain. On the processor, only at those below 0.92.
+   - **The accurate one** looks at the photo with the list of every folder in front of it. If it is unsure, or does not agree with the first one, it describes the photo in a sentence and chooses again. The surer the first one was, the more it takes to change the photo. Below 0.68 the second one decides. Between 0.68 and 0.85 it needs a confidence of 0.80, and above that, 0.99.
    - **The light one** only chooses among the three most likely topics, and only if the first one was below 0.68. Below 0.35 it chooses without hints.
 4. Every photo ends up in a folder. If neither can tell what it is, it goes to **Other objects**.
 

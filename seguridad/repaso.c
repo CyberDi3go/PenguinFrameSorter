@@ -2,12 +2,14 @@
  * ES · Motor de la segunda IA en la tarjeta gráfica. Programa propio, sin Python
  * ni consola, con el mismo encierro que grafica.c. Recibe unas instrucciones fijas
  * y después fotos ya reducidas a píxeles, con una pregunta corta y las respuestas
- * que valen. Devuelve una de ellas y lo segura que está. No conoce archivos, nombres de personas, rutas,
- * fotos completas ni el catálogo. De una búsqueda solo ve qué cosa se busca.
+ * que valen. Devuelve una de ellas y lo segura que está. El modelo grande puede escribir
+ * antes una frase con lo que ve, que solo lee el proceso que pregunta. No conoce archivos,
+ * nombres de personas, rutas, fotos completas ni el catálogo. De una búsqueda solo ve qué cosa se busca.
  * EN · Second AI engine for the graphics card. Same confinement as grafica.c. It
  * takes fixed instructions and then reduced pixels, with a short question and the
- * allowed answers, and returns one of them with its confidence. It never sees files, people's names,
- * paths, full photos or the catalog. Of a search it only sees the thing searched.
+ * allowed answers, and returns one of them with its confidence. The large model may first
+ * write a sentence with what it sees, read only by the asking process. It never sees files,
+ * people's names, paths, full photos or the catalog. Of a search it only sees the thing searched.
  */
 #include "tarjeta.h"
 
@@ -17,7 +19,7 @@
 /* Suficiente para las instrucciones, una foto y su respuesta. */
 #define CONTEXTO 2048
 #define LADO 1024
-#define RESPUESTA 120
+#define RESPUESTA 768
 /* Los dos modelos. «memoria» es lo que ocupa en la tarjeta, en MiB. Con menos libre no
  * se abre. El grande va en partes y llama.cpp las encuentra desde la primera. */
 struct pieza { const char *ruta,*suma; };
@@ -89,7 +91,7 @@ static int mirar(void *ia,const uint8_t *rgb,uint32_t w,uint32_t h,const struct 
     struct parte p[4]={antes,{NULL,rgb,(uint64_t)w*h*3,w,h,0,0}}; size_t n=2;
     if(duda && duda->largo) p[n++]=*duda;
     p[n++]=luego;
-    return charla_turno(ia,p,n,forma,40,salida,RESPUESTA,seguro);
+    return charla_turno(ia,p,n,forma,100,salida,RESPUESTA,seguro);
 }
 
 int main(int argc,char **argv) {
@@ -128,7 +130,7 @@ int main(int argc,char **argv) {
     uint8_t *u=malloc((size_t)LADO*LADO*3);
     EXIGE(u,54);
     /* Dibujos fijos de varias formas. Compilan los programas antes de cerrar los archivos. */
-    static const uint32_t FORMAS[][2]={{512,512},{512,384},{288,512},{512,512}};
+    static const uint32_t FORMAS[][2]={{1024,1024},{1024,768},{576,1024},{1024,1024}};
     char y[RESPUESTA]; double una=0;
     for(size_t k=0;k<sizeof(FORMAS)/sizeof(*FORMAS);k++) {
         const uint32_t w=FORMAS[k][0],h=FORMAS[k][1];

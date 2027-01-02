@@ -66,15 +66,19 @@ class Charla:
             self.fijo=(carpetas,gente,hoy)
             self.forma=asistente.gramatica(carpetas,gente)
 
-    def mirar(self,base,texto,forma,rgb,w,h):
+    def mirar(self,base,texto,forma,rgb,w,h,cree=0):
         """Lo mismo que contesta la tarjeta, calculado en el procesador."""
-        base,texto,forma=asistente.segun(self.modelo,base,texto,forma)
+        if self.modelo!="fuerte":
+            rgb,w,h=grafica.mitad(rgb,w,h)
+        return asistente.mirar(self.modelo,base,texto,forma,cree,lambda *q:self.preguntar(*q,rgb,w,h))
+
+    def preguntar(self,base,texto,forma,rgb,w,h):
         if self.fijo!=base:
             self.fijo=None
             comprobar(self.lib.charla_base(self.h,*partes(asistente.miradas(self.modelo)[base][0]))>0,"CHARLA")
             self.fijo=base
         _,_,antes,luego=asistente.PLANTILLAS[self.modelo]
-        r=self.turno([(antes,True),(rgb,w,h),*([(texto,False)] if texto else []),(luego,True)],forma,40).strip()
+        r=self.turno([(antes,True),(rgb,w,h),*([(texto,False)] if texto else []),(luego,True)],forma,100).strip()
         return r,self.seguro.value
 
     def turno(self,lista,forma,maximo):
@@ -109,15 +113,16 @@ def repasar(sock,hilos,peso,potencia,propio,motores=()):
         q=recibir(sock)
         clase=q["clase"]
         comprobar(clase in fijos,"SELECCION")
-        texto,forma="",fijos[clase][1]
+        texto,forma,cree="",fijos[clase][1],0
         if clase=="entre":
             temas=q["temas"]
-            comprobar(type(temas) is list and 2<=len(temas)<=3 and all(type(k) is int and k in asistente.ELEGIBLES.values() for k in temas),"SELECCION")
+            comprobar(type(temas) is list and 1<=len(temas)<=3 and all(type(k) is int and k in asistente.ELEGIBLES.values() for k in temas),"SELECCION")
             texto,forma=asistente.entre(temas)
+            cree=temas[0]
         elif clase=="cotejar":
             comprobar(type(q["frase"]) is str and 0<len(q["frase"])<=200 and q["frase"].isprintable(),"FRASE")
             texto,forma=asistente.busca(q["frase"])
-        r,seguro=tarjeta.responder(clase,texto,forma,bytes(q["_bin"]),q["w"],q["h"],mirar)
+        r,seguro=tarjeta.responder(clase,texto,forma,bytes(q["_bin"]),q["w"],q["h"],mirar,cree)
         estado=tarjeta.estado()
         if estado["grafica"]=="procesador":
             estado["ia"]=propio

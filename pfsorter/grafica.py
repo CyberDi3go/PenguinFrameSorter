@@ -322,6 +322,14 @@ def _referencias():
             (triangulo,"un triángulo verde","Sí"),(triangulo,"rayas blancas y negras","No")]
 REFERENCIAS=_referencias()
 
+def mitad(rgb,w,h):
+    """La ligera mira a la mitad de puntos. Con todos tarda mucho y no acierta más."""
+    if max(w,h)<=512 or min(w,h)<2:
+        return rgb,w,h
+    a=np.frombuffer(rgb,dtype=np.uint8).reshape(h,w,3)[:h//2*2,:w//2*2].astype(np.uint16)
+    a=(a[::2,::2]+a[1::2,::2]+a[::2,1::2]+a[1::2,1::2]+2)//4
+    return a.astype(np.uint8).tobytes(),w//2,h//2
+
 class Segunda:
     """La segunda IA en la tarjeta, vista desde el proceso que pregunta por las fotos.
 
@@ -350,7 +358,8 @@ class Segunda:
         self.hechas=self.iguales=self.distintas=self.serie=0
         if self.motores and self.pasos:
             self.modelo,rapida=self.pasos.pop(0)
-            self.base,_,_=asistente.segun(self.modelo,self.base,"","")
+            if self.modelo=="fuerte":
+                self.base="elegir"
             lista,forma=self.fijos[self.modelo][self.base]
             turno=asistente.PLANTILLAS[self.modelo][2:]
             self.sock=self.motores.pop(0)
@@ -394,9 +403,13 @@ class Segunda:
         comprobar(clave==CLAVE and serie==self.serie and 0<n<=self.cabe and seguro<=1000000)
         return bytes(_exacto(self.sock,n)).decode("utf-8","replace").strip(),seguro/1e6
 
-    def preguntar(self,base,texto,forma,rgb,w,h):
+    def preguntar(self,base,texto,forma,rgb,w,h,cree=0):
         comprobar(0<w<=self.lado and 0<h<=self.lado and len(rgb)==w*h*3)
-        base,texto,forma=asistente.segun(self.modelo,base,texto,forma)
+        if self.modelo!="fuerte":
+            rgb,w,h=mitad(rgb,w,h)
+        return asistente.mirar(self.modelo,base,texto,forma,cree,lambda *q:self.una(*q,rgb,w,h))
+
+    def una(self,base,texto,forma,rgb,w,h):
         if base!=self.base:
             lista=self.fijos[self.modelo][base][0]
             self.turno(0,len(lista),_trozos(lista))
@@ -415,9 +428,9 @@ class Segunda:
         r,seguro=self.preguntar("cotejar",*asistente.busca(frase),rgb,DIBUJO,DIBUJO)
         comprobar(r==debe and seguro>=.9,"MODELO")
 
-    def responder(self,base,texto,forma,rgb,w,h,propio):
+    def responder(self,base,texto,forma,rgb,w,h,propio,cree=0):
         """La respuesta elegida y su seguridad. Propio la calcula el procesador cuando hace falta."""
-        caso=(base,texto,forma,rgb,w,h)
+        caso=(base,texto,forma,rgb,w,h,cree)
         while self.sock is not None:
             try:
                 if not self.lista:

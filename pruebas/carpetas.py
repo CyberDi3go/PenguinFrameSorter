@@ -318,8 +318,9 @@ def segunda_mirada(m):
     for g in m.por_comprobar():
         if g not in claras:
             # Las de otras pruebas quedan fuera de esta.
-            m.sql("UPDATE etiquetas SET valor=.97 WHERE gid=?",(g,))
-    assert m.por_comprobar()==[claras[1],claras[0]]
+            m.sql("UPDATE etiquetas SET razon=9 WHERE gid=?",(g,))
+    # Con la tarjeta las mira todas, y primero las menos seguras.
+    assert m.por_comprobar()==[claras[1],claras[0],claras[2]]
     for m.grafica,m.potencia,n in ((True,"ligera",0),(False,"auto",0),(False,"maxima",2)):
         assert len(m.por_comprobar())==n
     m.grafica,m.potencia=False,"auto"
@@ -333,9 +334,18 @@ def segunda_mirada(m):
     for ia in ("ligera","fuerte"):
         assert [d([12,221],.2,221,.5,ia),d([12,221],.2,7,1.,ia),d([12,221],.2,0,1.,ia),d([],0,0,1.,ia)]==[221,7,otros,otros]
     # A la más precisa se le enseñan siempre todas las carpetas.
-    s=asistente.segun
-    assert s("ligera","entre","x","y")==("entre","x","y") and s("fuerte","cotejar","x","y")==("cotejar","x","y")
-    assert s("fuerte","entre","x","y")==("elegir","",asistente.miradas("fuerte")["elegir"][1])
+    hechas=[]
+    def contesta(*q):
+        hechas.append(q)
+        return ("Aves",.95) if q[1]==asistente.DIRECTA else ("Un pájaro en una rama.\nAnimales",.8)
+    s=lambda *q:(hechas.clear(),asistente.mirar(*q,contesta),len(hechas))[1:]
+    assert s("ligera","entre","x","y",14)==(("Un pájaro en una rama.\nAnimales",.8),1) and hechas==[("entre","x","y")]
+    assert s("fuerte","cotejar","x","y",14)[1]==1 and hechas==[("cotejar","x","y")]
+    # Si coincide con la primera y está segura, basta con una pregunta. Si no, describe la foto y vuelve a elegir.
+    assert s("fuerte","entre","x","y",14)==(("Otras aves",.95),1) and hechas[0][0]=="elegir"
+    assert s("fuerte","entre","x","y",221)==s("fuerte","elegir","","",0)==(("Otros animales",.8),2)
+    # Cada carpeta tiene un nombre propio en la pregunta.
+    assert sorted(asistente._TEMA_DE.values())==sorted(asistente.ELEGIBLES.values())
     # Un ejemplo que ha puesto la persona pesa más que la segunda.
     r=dict(m.resultado(claras[0]),repaso=221)
     m.etiquetar(claras[0],r)
@@ -351,7 +361,7 @@ def segunda_mirada(m):
     assert m.por_repasar()==lote
     def vista(q):
         g=m.por_uid(q["u"])["gid"]
-        assert q["revelar"] is True and q["lado"]==512
+        assert q["revelar"] is True and q["lado"]==1024
         return {"w":1,"h":1,"_bin":bytes([todas.index(g)])}
     # Cuántas fotos contesta cada proceso que se abre, uno tras otro.
     vidas=[3,0]

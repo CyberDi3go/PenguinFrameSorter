@@ -135,9 +135,10 @@ PUBLICA int charla_base(void *q, const parte *p, size_t n) try {
 } catch (...) { return -1; }
 
 /* Siempre la palabra más probable entre las que deja la gramática. En «seguro» queda la
- * probabilidad de la respuesta entera frente a las demás que también valían.
- * Always the likeliest allowed token. «seguro» gets the probability of the whole
- * answer against the other allowed ones. */
+ * probabilidad de la respuesta frente a las demás que también valían. Si antes describe
+ * la foto, solo cuenta la última línea.
+ * Always the likeliest allowed token. «seguro» gets the probability of the answer
+ * against the other allowed ones, counting only its last line. */
 PUBLICA int charla_turno(void *q, const parte *p, size_t n, const char *gramatica, int maximo, char *salida, size_t cabe, double *seguro) try {
     auto c = static_cast<charla *>(q);
     if (!c || c->base <= 0 || !p || n < 1 || n > 64 || !gramatica || maximo < 1 || maximo > 600 || !salida) return -1;
@@ -174,6 +175,7 @@ PUBLICA int charla_turno(void *q, const parte *p, size_t n, const char *gramatic
         if (k < 0 || hecho + static_cast<size_t>(k) > cabe) return -5;
         memcpy(salida + hecho, trozo, static_cast<size_t>(k));
         hecho += static_cast<size_t>(k);
+        if (seguro && memchr(trozo, '\n', static_cast<size_t>(k))) *seguro = 1;
         int32_t uno = 1;
         llama_seq_id cero = 0, *sec = &cero;
         int8_t si = 1;

@@ -363,14 +363,15 @@ class Encargos:
                 if "repaso" not in self.resultado(g)]
 
     def por_comprobar(self):
-        """Fotos en las que la primera IA acierta casi siempre, pero sin una seguridad muy alta.
+        """Lo que la primera IA veía claro. Solo la más precisa acierta más que ella en estas.
 
-        Solo la IA más precisa acierta más que la primera en estas."""
+        Con la tarjeta las mira todas, de menos a más seguras. En el procesador tardaría
+        días, así que deja las que la primera tenía muy claras."""
         if self.potencia=="ligera" or not (self.grafica or self.potencia=="maxima"):
             return []
         return [g for g,in self.sql("""SELECT g.gid FROM grupos g CROSS JOIN etiquetas e ON e.gid=g.gid CROSS JOIN rutas r ON r.u=g.primero
             WHERE g.estado='OK' AND r.tipo='foto' AND e.aceptada=1 AND e.razon=1 AND e.valor>=? AND e.valor<?
-            AND e.k IN (%s) ORDER BY e.valor,g.rowid"""%",".join(map(str,asistente.ELEGIBLES.values())),(ACEPTA,MUY_SEGURA)).fetchall()]
+            AND e.k IN (%s) ORDER BY e.valor,g.rowid"""%",".join(map(str,asistente.ELEGIBLES.values())),(ACEPTA,2 if self.grafica else MUY_SEGURA)).fetchall()]
 
     def probables(self,g,dato):
         """Los temas que la primera IA ve más probables y la seguridad del primero."""
@@ -457,7 +458,7 @@ class Encargos:
         dichas=self.cotejadas_de.setdefault(frase,{})
         for g in lista:
             try:
-                v=self.vista(dict(u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)),revelar=True,lado=512))
+                v=self.vista(dict(u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)),revelar=True,lado=1024))
             except (Fallo,OSError) as e:
                 if codigo(e)=="PROTECCION":
                     raise
@@ -523,7 +524,7 @@ class Encargos:
                 u,tipo=self.sql("SELECT r.u,r.tipo FROM grupos g CROSS JOIN rutas r ON r.u=g.primero WHERE g.gid=?",(g,)).fetchone()
                 try:
                     # De un vídeo mira el momento en el que mejor se ve lo que creía la primera.
-                    v=self.vista(dict(u=u,revelar=True,lado=512,tema=probables[0] if probables and tipo=="video" else 0))
+                    v=self.vista(dict(u=u,revelar=True,lado=1024,tema=probables[0] if probables and tipo=="video" else 0))
                 except (Fallo,OSError) as e:
                     if codigo(e)=="PROTECCION":
                         raise
@@ -533,7 +534,7 @@ class Encargos:
                     continue
                 # Con pocas dudas no compensa preparar la tarjeta, salvo para usar la IA más precisa.
                 res=yield from self.mirar_con_segunda(v,self.potencia!="ligera" or len(lista)>=MINIMO_TARJETA,
-                    **(dict(clase="entre",temas=probables) if valor>=DUDA and len(probables)>1 else dict(clase="elegir")))
+                    **(dict(clase="entre",temas=probables) if valor>=DUDA and probables else dict(clase="elegir")))
                 if res is None:
                     # Sin memoria o sin respuesta. Lo que falta se queda donde lo puso la primera.
                     break

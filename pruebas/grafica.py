@@ -285,7 +285,7 @@ def segundo(modo="bien",desde=0,grande=False):
             time.sleep(1)
         if modo=="mudo":
             time.sleep(60)
-        b.sendall(G.CABECERA.pack(G.CLAVE,0,1024,120)+struct.pack("<64sQd",b"SEGUNDA\x1b",1,0.))
+        b.sendall(G.CABECERA.pack(G.CLAVE,0,1024,768)+struct.pack("<64sQd",b"SEGUNDA\x1b",1,0.))
         hechas=0
         while True:
             clave,serie,w,h=G.CABECERA.unpack(_exacto(b,16))
@@ -295,6 +295,8 @@ def segundo(modo="bien",desde=0,grande=False):
                 continue
             duda,valen=trozo(True),trozo()
             assert ("buscador" in fijas[1])==("Se busca" in duda)==("Sí" in valen)
+            # Al grande siempre se le pregunta algo. Al ligero, entre todas las carpetas, nada.
+            assert bool(duda)==(grande or "Se busca" in duda)
             rgb=bytes(_exacto(b,w*h*3))
             evidente=(rgb,duda) in evidentes
             nombre=evidentes[rgb,duda] if evidente else tema_de(rgb,duda)
@@ -313,6 +315,10 @@ def segundo(modo="bien",desde=0,grande=False):
                 elif modo=="largo":
                     b.sendall(G.CABECERA.pack(G.CLAVE,serie,5000,0)+b"x"*5000)
                     continue
+            if "frase corta" in duda:
+                # Describe la foto y elige en la última línea.
+                assert valen.startswith("root ::= [^")
+                nombre="Una cosa cualquiera.\n"+nombre
             d=nombre.encode("utf-8")
             b.sendall(G.CABECERA.pack(G.CLAVE,serie,len(d),950000 if evidente else 250000)+d)
     except (EOFError,OSError,Fallo):
@@ -322,9 +328,11 @@ def segundo(modo="bien",desde=0,grande=False):
 
 
 def tema_de(rgb,duda=""):
-    if duda:
+    if "Se busca" in duda:
         return ("Sí","No")[(sum(rgb[:50])+len(duda))%2]
-    return ("Animales","Comida","Ninguna","Música")[sum(rgb[:50])%4]
+    return ("Animales","Coches","Ninguna","Documentos")[sum(rgb[:50])%4]
+# El modelo grande lee nombres más literales. Fuera siempre se dice el de la carpeta.
+DE_CARPETA={"Animales":"Otros animales","Documentos":"Papeles"}
 
 
 def segunda_ia():
@@ -343,7 +351,8 @@ def segunda_ia():
             f=np.random.default_rng(i).integers(0,256,(24,32,3),dtype="u1").tobytes()
             # Entre las dudosas se cuela lo que alguien busca, y cambian las instrucciones.
             base,texto=("cotejar","\nSe busca: "+"gato"*(i%3+1)) if mezcla and i%7>3 else ("elegir","")
-            bien+=s.responder(base,texto,fijos[base][1],f,32,24,propio)==(tema_de(f,texto),.25)
+            r,debe=s.responder(base,texto,fijos[base][1],f,32,24,propio),tema_de(f,texto)
+            bien+=r==(DE_CARPETA.get(debe,debe) if s.buena and s.modelo=="fuerte" else debe,.25)
         estado=s.estado()
         s.soltar()
         for a in s.motores:
