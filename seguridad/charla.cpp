@@ -38,7 +38,8 @@ struct charla {
     llama_model *red = nullptr;
     llama_context *ctx = nullptr;
     mtmd_context *ojos = nullptr;
-    llama_pos base = 0;
+    /* Hasta dónde llegan las instrucciones y, si la hay, la foto de la que se pregunta. */
+    llama_pos base = 0, foto = 0;
     int contexto = 0;
     ~charla() {
         if (ojos) mtmd_free(ojos);
@@ -133,9 +134,22 @@ PUBLICA int charla_base(void *q, const parte *p, size_t n) try {
     auto c = static_cast<charla *>(q);
     if (!c || !p || n < 1 || n > 512) return -1;
     llama_memory_clear(llama_get_memory(c->ctx), true);
+    c->foto = 0;
     c->base = poner(c, p, n, 0, false);
     return c->base;
 } catch (...) { return -1; }
+
+/* Deja leída una foto para hacerle varias preguntas. Vale hasta la siguiente o hasta cambiar
+ * de instrucciones. / Reads a photo once, so it can be asked about more than once. */
+PUBLICA int charla_foto(void *q, const parte *p, size_t n) try {
+    auto c = static_cast<charla *>(q);
+    if (!c || c->base <= 0 || !p || n < 1 || n > 8) return -1;
+    c->foto = 0;
+    if (!llama_memory_seq_rm(llama_get_memory(c->ctx), 0, c->base, -1)) return -2;
+    const llama_pos pos = poner(c, p, n, c->base, false);
+    if (pos < 0) return -3;
+    return c->foto = pos;
+} catch (...) { return -8; }
 
 /* Deja en la lista las palabras que admite la gramática. Comprobarlas todas cuesta más que
  * calcularlas, así que con «cerca» se prueban antes las que casi igualan a la mejor. Si vale
@@ -166,8 +180,9 @@ static llama_token_data_array permitidas(llama_sampler *g, const float *puntos, 
 PUBLICA int charla_turno(void *q, const parte *p, size_t n, const char *gramatica, int maximo, char *salida, size_t cabe, double *seguro) try {
     auto c = static_cast<charla *>(q);
     if (!c || c->base <= 0 || !p || n < 1 || n > 64 || !gramatica || maximo < 1 || maximo > 600 || !salida) return -1;
-    if (!llama_memory_seq_rm(llama_get_memory(c->ctx), 0, c->base, -1)) return -2;
-    llama_pos pos = poner(c, p, n, c->base, true);
+    const llama_pos desde = c->foto ? c->foto : c->base;
+    if (!llama_memory_seq_rm(llama_get_memory(c->ctx), 0, desde, -1)) return -2;
+    llama_pos pos = poner(c, p, n, desde, true);
     if (pos < 0) return -3;
     auto v = llama_model_get_vocab(c->red);
     std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)> g(llama_sampler_init_grammar(v, gramatica, "root"), llama_sampler_free);

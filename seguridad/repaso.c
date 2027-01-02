@@ -43,6 +43,7 @@ static const struct modelo { uint64_t memoria; struct pieza red[5],ojos; } MODEL
 struct parte { const char *texto; const unsigned char *rgb; uint64_t largo; uint32_t w,h,control,reserva; };
 void *charla_abrir(const char *motores,const char *red,const char *ojos,int hilos,int contexto,const char *tarjeta);
 int charla_base(void *q,const struct parte *p,size_t n);
+int charla_foto(void *q,const struct parte *p,size_t n);
 int charla_turno(void *q,const struct parte *p,size_t n,const char *gramatica,int maximo,char *salida,size_t cabe,double *seguro);
 
 typedef struct { char tarjeta[64]; uint64_t memoria; double segundos; } Hola;
@@ -87,8 +88,13 @@ static void base(void *ia,uint32_t n) {
     EXIGE(charla_base(ia,p,n)>0,53);
     for(uint32_t i=0;i<n;i++) olvida(p+i);
 }
+/* Sin píxeles, otra pregunta sobre la misma foto, que ya está leída. */
 static int mirar(void *ia,const uint8_t *rgb,uint32_t w,uint32_t h,const struct parte *duda,const char *forma,char *salida,double *seguro) {
-    struct parte p[4]={antes,{NULL,rgb,(uint64_t)w*h*3,w,h,0,0}}; size_t n=2;
+    if(rgb) {
+        const struct parte foto[2]={antes,{NULL,rgb,(uint64_t)w*h*3,w,h,0,0}};
+        if(charla_foto(ia,foto,2)<=0) return -1;
+    }
+    struct parte p[2]; size_t n=0;
     if(duda && duda->largo) p[n++]=*duda;
     p[n++]=luego;
     return charla_turno(ia,p,n,forma,100,salida,RESPUESTA,seguro);
@@ -152,13 +158,16 @@ int main(int argc,char **argv) {
 #ifdef LABORATORIO
     int turno=0;
 #endif
+    int leida=0;
     for(uint32_t serie=1;;serie++) {
         if(recibe(&c,sizeof(c))) _exit(0);
-        EXIGE(c.clave==CLAVE && c.serie==serie && c.a<=LADO && c.b>=1 && c.b<=LADO,61);
+        /* Con ancho, una foto y su pregunta. Sin ancho, otras instrucciones. Sin ninguno
+         * de los dos, otra pregunta sobre la foto anterior. */
+        EXIGE(c.clave==CLAVE && c.serie==serie && c.a<=LADO && c.b<=LADO && (c.b || (!c.a && leida)),61);
         alarm(PLAZO);
-        if(!c.a) {
-            /* Otras instrucciones. El modelo sigue cargado. */
-            base(ia,c.b);
+        if(!c.a && c.b) {
+            /* El modelo sigue cargado. */
+            base(ia,c.b); leida=0;
             Cab z={CLAVE,serie,1,0};
             envia(&z,sizeof(z)); envia("",1);
             alarm(0);
@@ -166,13 +175,14 @@ int main(int argc,char **argv) {
         }
         struct parte duda=trozo(1),valen=trozo(0);
         const size_t pix=(size_t)c.a*c.b*3;
-        EXIGE(!recibe(u,pix),62);
+        EXIGE(!pix || !recibe(u,pix),62);
 #ifdef LABORATORIO
         if(lab.parar && ++turno>1) provocar(&lab);
 #endif
         double seguro=0;
-        int k=mirar(ia,u,c.a,c.b,&duda,valen.texto,y,&seguro);
+        int k=mirar(ia,pix?u:NULL,c.a,c.b,&duda,valen.texto,y,&seguro);
         EXIGE(k>0 && k<=RESPUESTA,57);
+        leida=1;
         /* La respuesta y, en millonésimas, lo segura que está frente a las otras que valían. */
         Cab z={CLAVE,serie,(uint32_t)k,seguro>0 && seguro<=1?(uint32_t)(seguro*1e6):0};
         envia(&z,sizeof(z)); envia(y,(size_t)k);

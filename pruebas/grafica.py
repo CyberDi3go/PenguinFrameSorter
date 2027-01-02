@@ -289,15 +289,18 @@ def segundo(modo="bien",desde=0,grande=False):
         hechas=0
         while True:
             clave,serie,w,h=G.CABECERA.unpack(_exacto(b,16))
-            if not w:
+            if not w and h:
                 fijas=[trozo() for _ in range(h)]
+                rgb=None
                 b.sendall(G.CABECERA.pack(G.CLAVE,serie,1,0)+b"\0")
                 continue
             duda,valen=trozo(True),trozo()
             assert ("buscador" in fijas[1])==("Se busca" in duda)==("Sí" in valen)
             # Al grande siempre se le pregunta algo. Al ligero, entre todas las carpetas, nada.
             assert bool(duda)==(grande or "Se busca" in duda)
-            rgb=bytes(_exacto(b,w*h*3))
+            # Sin medidas es otra pregunta sobre la misma foto, que ya no viaja otra vez.
+            assert w or rgb is not None and "frase corta" in duda
+            rgb=bytes(_exacto(b,w*h*3)) if w else rgb
             evidente=(rgb,duda) in evidentes
             nombre=evidentes[rgb,duda] if evidente else tema_de(rgb,duda)
             hechas+=1

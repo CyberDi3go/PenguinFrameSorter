@@ -407,14 +407,19 @@ class Segunda:
         comprobar(0<w<=self.lado and 0<h<=self.lado and len(rgb)==w*h*3)
         if self.modelo!="fuerte":
             rgb,w,h=mitad(rgb,w,h)
+        self.leida=False
         return asistente.mirar(self.modelo,base,texto,forma,cree,varios,segura,lambda *q:self.una(*q,rgb,w,h))
 
     def una(self,base,texto,forma,rgb,w,h):
         if base!=self.base:
             lista=self.fijos[self.modelo][base][0]
             self.turno(0,len(lista),_trozos(lista))
-            self.base=base
-        return self.turno(w,h,_trozos([(texto,False),(forma,False)])+rgb)
+            self.base,self.leida=base,False
+        # La foto va una vez. Si hay otra pregunta sobre ella, el motor ya la tiene leída.
+        w,h,rgb=(0,0,b"") if self.leida else (w,h,rgb)
+        r=self.turno(w,h,_trozos([(texto,False),(forma,False)])+rgb)
+        self.leida=True
+        return r
 
     def comparar(self,suya,propia):
         """Las dudosas son difíciles y alguna puede salir distinta. Más de una de cada cuatro, no."""

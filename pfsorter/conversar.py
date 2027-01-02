@@ -49,7 +49,7 @@ class Charla:
         self.lib=nativa("charla")
         self.lib.charla_abrir.restype=C.c_void_p
         self.lib.charla_abrir.argtypes=[C.c_char_p]*3+[C.c_int]*2+[C.c_char_p]
-        self.lib.charla_base.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t]
+        self.lib.charla_base.argtypes=self.lib.charla_foto.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t]
         self.lib.charla_turno.argtypes=[C.c_void_p,C.POINTER(Parte),C.c_size_t,C.c_char_p,C.c_int,C.c_char_p,C.c_size_t,C.POINTER(C.c_double)]
         modelos=os.environ.get("PFSORTER_MODELOS","/modelos")+"/"
         motores=os.environ.get("PFSORTER_NATIVE","/lib")+"/motores"
@@ -70,15 +70,20 @@ class Charla:
         """Lo mismo que contesta la tarjeta, calculado en el procesador."""
         if self.modelo!="fuerte":
             rgb,w,h=grafica.mitad(rgb,w,h)
+        self.leida=False
         return asistente.mirar(self.modelo,base,texto,forma,cree,varios,segura,lambda *q:self.preguntar(*q,rgb,w,h))
 
     def preguntar(self,base,texto,forma,rgb,w,h):
         if self.fijo!=base:
             self.fijo=None
             comprobar(self.lib.charla_base(self.h,*partes(asistente.miradas(self.modelo)[base][0]))>0,"CHARLA")
-            self.fijo=base
+            self.fijo,self.leida=base,False
         _,_,antes,luego=asistente.PLANTILLAS[self.modelo]
-        r=self.turno([(antes,True),(rgb,w,h),*([(texto,False)] if texto else []),(luego,True)],forma,100,C.byref(self.seguro)).strip()
+        if not self.leida:
+            # Se lee una vez aunque luego se pregunte más por ella.
+            comprobar(self.lib.charla_foto(self.h,*partes([(antes,True),(rgb,w,h)]))>0,"CHARLA")
+            self.leida=True
+        r=self.turno([*([(texto,False)] if texto else []),(luego,True)],forma,100,C.byref(self.seguro)).strip()
         return r,self.seguro.value
 
     def turno(self,lista,forma,maximo,seguro=None):
