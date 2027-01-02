@@ -24,7 +24,7 @@ El código propio es **GPL-3.0-or-later** y se ofrece sin garantía. Cada compon
 **Qué se comprueba**
 
 - **Paquetes de Debian.** Firma de `InRelease` con el llavero oficial y después tamaño y SHA-256 de cada archivo. No se ejecuta ningún guion de instalación.
-- **Modelos.** Revisión fija y SHA-256 del archivo oficial, conversión reproducible con [util/pesos.py](../util/pesos.py) cuando hace falta y SHA-256 del resultado en [modelos/manifest.json](../modelos/manifest.json). La aplicación repite esa comprobación al abrir.
+- **Modelos.** Revisión fija y SHA-256 del archivo oficial, conversión reproducible con [util/pesos.py](../util/pesos.py) cuando hace falta, reparto en partes sin cambiar pesos con [util/partir.py](../util/partir.py) y SHA-256 del resultado en [modelos/manifest.json](../modelos/manifest.json). La aplicación repite esa comprobación al abrir.
 - **Iconos.** Archivos sin cambios con sus sumas en `terceros/papirus.sha256`. [util/papirus.py](../util/papirus.py) los convierte en trazos.
 - **Paquete final.** [publicacion-2.0.sha256](../terceros/publicacion-2.0.sha256) fija el lanzador y los dos inventarios internos. El [inventario SPDX](../terceros/flatpak-2.0.spdx.json) relaciona 131 elementos.
 
@@ -41,7 +41,7 @@ Our own code is **GPL-3.0-or-later**, offered without warranty. Third-party comp
 **What is verified**
 
 - **Debian packages.** The `InRelease` signature against the official keyring, then size and SHA-256 of every file. No package install script ever runs.
-- **Models.** Pinned revision and SHA-256 of the official file, reproducible conversion with [util/pesos.py](../util/pesos.py) where needed and SHA-256 of the output in [modelos/manifest.json](../modelos/manifest.json). The app repeats the check on opening.
+- **Models.** Pinned revision and SHA-256 of the official file, reproducible conversion with [util/pesos.py](../util/pesos.py) where needed, splitting into parts with unchanged weights by [util/partir.py](../util/partir.py) and SHA-256 of the output in [modelos/manifest.json](../modelos/manifest.json). The app repeats the check on opening.
 - **Icons.** Unmodified files with checksums in `terceros/papirus.sha256`, converted to strokes by [util/papirus.py](../util/papirus.py).
 - **Final package.** [publicacion-2.0.sha256](../terceros/publicacion-2.0.sha256) pins the launcher and both internal inventories. The [SPDX inventory](../terceros/flatpak-2.0.spdx.json) lists 131 items.
 

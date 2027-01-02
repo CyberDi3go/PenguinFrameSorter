@@ -84,7 +84,7 @@ Solo se usa con los controladores libres de AMD, Intel y NVIDIA (nouveau), y sol
 - Cada controlador tiene su propia lista cerrada de órdenes. Lo demás se niega.
 - El controlador oficial de NVIDIA no se admite. Es cerrado, necesita abrir otros dispositivos y sus órdenes no se pueden filtrar una a una. Con él trabaja el procesador.
 - El resto de procesos pierde el acceso a la tarjeta antes de abrir tus fotos.
-- Sus respuestas se comparan con las del procesador. Si no coinciden, deja de usarse. La segunda IA puede variar en alguna foto dudosa, y solo se descarta si difiere en más de una de cada cuatro.
+- Sus respuestas se comparan con las del procesador. Si no coinciden, deja de usarse. La segunda IA ligera puede variar en alguna foto dudosa, y solo se descarta si difiere en más de una de cada cuatro. La grande no se repite en el procesador, porque tardaría demasiado. Antes de usarla, y cada 100 fotos, tiene que acertar con mucha seguridad lo que hay en unos dibujos de respuesta conocida.
 
 Se apaga en **Opciones → Calcular con → Procesador**. Para retirar también el permiso de Flatpak:
 
@@ -193,7 +193,7 @@ It is only used with the free drivers for AMD, Intel and NVIDIA (nouveau), and o
 - Each driver has its own closed list of commands. Anything else is refused.
 - NVIDIA's official driver is not supported. It is closed, needs other devices opened and its commands cannot be filtered one by one. With it the processor does the work.
 - Every other process loses access to the card before your photos are opened.
-- Its answers are compared with the processor's. If they differ it is no longer used. The second AI may vary on an unsure photo, and it is only dropped if more than one in four differ.
+- Its answers are compared with the processor's. If they differ it is no longer used. The light second AI may vary on an unsure photo, and it is only dropped if more than one in four differ. The large one is not repeated on the processor, because that would take too long. Before it is used, and every 100 photos, it has to tell with high confidence what some drawings with a known answer show.
 
 Turn it off in **Preferences → Compute with → Processor**. To remove the Flatpak permission as well:
 

@@ -33,9 +33,9 @@ printf '%s\n' '32ae7525e05498219ebb91b0a04b5b9a8b6a0410b62ba71051d35d38b4b0ea7b 
 cut -f2,3,4 build/plan.tsv
 ```
 
-**ES** Son 152 archivos, unos 7,7 GB. Casi todo son los dos modelos de IA. El resto son paquetes y fuentes de Debian, FFmpeg, OpenCV Zoo y Tesseract.
+**ES** Son 159 archivos, unos 15 GB. Casi todo son los tres modelos de IA. El resto son paquetes y fuentes de Debian, FFmpeg, OpenCV Zoo y Tesseract.
 
-**EN** 152 files, about 7.7 GB, mostly the two AI models. The rest are Debian packages and sources, FFmpeg, OpenCV Zoo and Tesseract.
+**EN** 159 files, about 15 GB, mostly the three AI models. The rest are Debian packages and sources, FFmpeg, OpenCV Zoo and Tesseract.
 
 ## B · Descarga / Download
 
@@ -59,7 +59,7 @@ while IFS=$'\t' read -r sha bytes url alternativa; do
             seguir=()
             case "$origen" in
                 -) break ;;
-                https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/*|https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/*)
+                https://huggingface.co/google/siglip2-so400m-patch14-384/resolve/*|https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/*|https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/*)
                     seguir=(--location --max-redirs 3 --proto-redir '=https') ;;
                 https://deb.debian.org/*|https://snapshot.debian.org/file/*|https://ffmpeg.org/releases/*|https://media.githubusercontent.com/media/opencv/*|https://raw.githubusercontent.com/tesseract-ocr/*) ;;
                 *) exit 1 ;;

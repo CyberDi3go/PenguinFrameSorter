@@ -19,6 +19,7 @@ assets/claro.en.webp
 assets/claro.es.webp
 assets/precision.en.svg
 assets/precision.es.svg
+licencias/Gemma4.txt
 licencias/ONNX.txt
 licencias/Palabras.txt
 licencias/Papirus.txt
@@ -314,6 +315,7 @@ util/manuales.py
 util/ocr.py
 util/papirus.py
 util/paquetes.py
+util/partir.py
 util/pesos.py
 util/portable.py
 util/procedencia.py

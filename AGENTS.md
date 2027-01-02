@@ -64,6 +64,7 @@ Los nombres internos están en español. Rutas relativas a `pfsorter/` salvo que
 | `util/insumos.py`, `reconstruir.py`, `portable.py`, `paquetes.py` | Preparar, compilar y empaquetar | Stage, build and package |
 | `util/charla.sh` | Compilar llama.cpp desde el código de Debian | Build llama.cpp from the Debian source |
 | `util/pesos.py`, `papirus.py`, `icono.py` | Convertir modelos, iconos y logotipo | Convert models, icons and logo |
+| `util/partir.py` | Repartir el modelo grande en partes, sin cambiar pesos | Split the large model into parts, weights unchanged |
 | `util/auditar.py`, `inventario.py`, `renovar.py`, `revisar_git.py` | Comprobar paquete, SPDX, sumas e historial | Check package, SPDX, checksums and history |
 
 ## Cómo trabajar / How to work
