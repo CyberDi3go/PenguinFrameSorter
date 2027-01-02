@@ -258,12 +258,13 @@ def caso(base,clave):
 
 def cotejo(m,vidas):
     """Lo claro sale ya. Lo dudoso solo si la segunda IA lo confirma, y siempre detrás."""
+    import encargos
     import numpy as np
     m.cerrar_segunda()
     L=m.lote_prueba
     previos=m.parecido,m.leer_fichero,m.medios,m.memoria
     m.medios,m.memoria=True,False
-    m.parecido=lambda frase:np.array({"algo":(.09,.07,.08,.06,.03,.05),"otra":(.01,.04,.02,.04,.01,.09)}.get(frase,[.01]*6),dtype="f4")
+    m.parecido=lambda frase:np.array({"algo":(.09,.07,.08,.06,.03,.05),"otra":(.01,.04,.01,.05,.01,.09)}.get(frase,[.01]*6),dtype="f4")
     m.leer_fichero=lambda:(L,None,None,None,[0]*6,[b""]*6)
     lista=lambda p:(m.atender_pedidos([p]),[g for g, in m.sql("SELECT gid FROM como ORDER BY orden")])[1]
     def seguir():
@@ -298,10 +299,17 @@ def cotejo(m,vidas):
         # Lo que no debe salir también lo comprueba ella cuando no está claro.
         m.cerrar_segunda()
         vidas[:]=[20]
-        sin=dict(sin="otra",cotejo=2)
-        assert lista(sin)==[L[0],L[2],L[4]] and lista(dict(sin,cotejo=1))==L[:5]==lista(dict(sin="otra"))
+        sin,previo=dict(sin="otra",cotejo=2),m.parecido
+        assert lista(sin)==[L[0],L[2],L[4]]==lista(dict(sin,cotejo=1))==lista(dict(sin="otra"))
         assert m.empezar_cotejo(dict(filtro=dict(pedidos=[sin])))["total"]==2 and seguir()["nuevas"]==1
         assert lista(sin)==[L[0],L[2],L[4],L[1]] and lista(dict(sin="otra"))==[L[0],L[1],L[2],L[4]]
+        # Si son demasiadas, mira las más dudosas y da por buenas las que apenas se parecen.
+        m.cotejadas_de=None
+        tope,encargos.COTEJA=encargos.COTEJA,2
+        m.parecido=lambda frase:np.array((.01,.03,.02,.05,.01,.09),dtype="f4")
+        assert lista(sin)==[L[0],L[4]] and m.empezar_cotejo(dict(filtro=dict(pedidos=[sin])))["total"]==2
+        assert m.cotejadas_de=={"otra":{L[2]:False}} and seguir()["nuevas"]==1 and lista(sin)==[L[0],L[4],L[1],L[2]]
+        encargos.COTEJA,m.parecido=tope,previo
         m.cotejadas_de=None
         ambas=dict(frase="algo",sin="otra",cotejo=2)
         assert lista(ambas)==[L[0]] and m.empezar_cotejo(dict(filtro=dict(pedidos=[ambas])))["total"]==3
