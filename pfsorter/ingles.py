@@ -728,6 +728,7 @@ INGLES = {
     "Corrección manual": "Manual correction",
     "Tratada como sensible por precaución": "Treated as sensitive to be safe",
     "Coincidencia probable con referencias": "Probable match with references",
+    "Lo ha confirmado la segunda IA": "Confirmed by the second AI",
     # Asistente
     "Pide lo que quieras de tus fotos": "Ask anything about your photos",
     "Enviar (Intro)": "Send (Enter)",
@@ -933,7 +934,7 @@ INGLES = {
     "Calcula": "Computed by",
     "Repaso terminado.": "Check finished.",
     "Repasar las dudosas": "Check the unsure ones",
-    "Al terminar, una segunda IA las mira. Solo coloca las que las dos ven igual.": "When done, a second AI looks at them. It only files those both see the same way.",
+    "Al terminar, una segunda IA las mira y coloca las que ve claras.": "When done, a second AI looks at them and files those it finds clear.",
     "No borro nada. Al ordenar en carpetas, una de cada se queda en su tema y las copias exactas van a «Repetidas apartadas». Estas son.": "I do not delete anything. When organizing into folders, one of each stays in its topic and the exact copies go to “Duplicates set aside”. Here they are.",
     "Hablas de {0}, pero hay {1} elegidas. Revisa cuáles son y pídemelo otra vez.": "You said {0}, but {1} are selected. Check which ones they are and ask me again.",
     "1 foto en «{0}».": "1 photo in “{0}”.",

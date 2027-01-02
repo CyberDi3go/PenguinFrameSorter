@@ -2,11 +2,11 @@
  * ES · Motor de la segunda IA en la tarjeta gráfica. Programa propio, sin Python
  * ni consola, con el mismo encierro que grafica.c. Recibe unas instrucciones fijas
  * y después fotos ya reducidas a píxeles, con una pregunta corta y las respuestas
- * que valen. Devuelve una de ellas. No conoce archivos, nombres de personas, rutas,
+ * que valen. Devuelve una de ellas y lo segura que está. No conoce archivos, nombres de personas, rutas,
  * fotos completas ni el catálogo. De una búsqueda solo ve qué cosa se busca.
  * EN · Second AI engine for the graphics card. Same confinement as grafica.c. It
  * takes fixed instructions and then reduced pixels, with a short question and the
- * allowed answers, and returns one of them. It never sees files, people's names,
+ * allowed answers, and returns one of them with its confidence. It never sees files, people's names,
  * paths, full photos or the catalog. Of a search it only sees the thing searched.
  */
 #include "tarjeta.h"
@@ -78,11 +78,11 @@ static void base(void *ia,uint32_t n) {
     EXIGE(charla_base(ia,p,n)>0,53);
     for(uint32_t i=0;i<n;i++) olvida(p+i);
 }
-static int mirar(void *ia,const uint8_t *rgb,uint32_t w,uint32_t h,const struct parte *duda,const char *forma,char *salida) {
+static int mirar(void *ia,const uint8_t *rgb,uint32_t w,uint32_t h,const struct parte *duda,const char *forma,char *salida,double *seguro) {
     struct parte p[4]={antes,{NULL,rgb,(uint64_t)w*h*3,w,h,0,0}}; size_t n=2;
     if(duda && duda->largo) p[n++]=*duda;
     p[n++]=luego;
-    return charla_turno(ia,p,n,forma,40,salida,RESPUESTA,NULL);
+    return charla_turno(ia,p,n,forma,40,salida,RESPUESTA,seguro);
 }
 
 int main(int argc,char **argv) {
@@ -126,7 +126,7 @@ int main(int argc,char **argv) {
         const uint32_t w=FORMAS[k][0],h=FORMAS[k][1];
         for(uint32_t i=0;i<w*h*3;i++) u[i]=(uint8_t)(i*37+i/679);
         double t0=ahora();
-        EXIGE(mirar(ia,u,w,h,NULL,forma.texto,y)>0,57);
+        EXIGE(mirar(ia,u,w,h,NULL,forma.texto,y,NULL)>0,57);
         una=ahora()-t0;
     }
     /* El modelo ya está en memoria. Ningún archivo queda abierto. */
@@ -160,9 +160,11 @@ int main(int argc,char **argv) {
 #ifdef LABORATORIO
         if(lab.parar && ++turno>1) provocar(&lab);
 #endif
-        int k=mirar(ia,u,c.a,c.b,&duda,valen.texto,y);
+        double seguro=0;
+        int k=mirar(ia,u,c.a,c.b,&duda,valen.texto,y,&seguro);
         EXIGE(k>0 && k<=RESPUESTA,57);
-        Cab z={CLAVE,serie,(uint32_t)k,0};
+        /* La respuesta y, en millonésimas, lo segura que está frente a las otras que valían. */
+        Cab z={CLAVE,serie,(uint32_t)k,seguro>0 && seguro<=1?(uint32_t)(seguro*1e6):0};
         envia(&z,sizeof(z)); envia(y,(size_t)k);
         /* No conservar nada de una foto en la memoria del proceso. */
         explicit_bzero(u,pix); explicit_bzero(y,sizeof(y));

@@ -94,7 +94,7 @@ En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas O
 - **Agrupar por personas.** Junta las fotos de cada persona en **Personas**. Solo tú pones nombres. Si no lo activas, puedes pedirlo después desde esa sección, sin repetir el análisis.
 - **Recorrer las fotos** (Opciones). Con la rueda, todas seguidas, o por páginas con botones.
 - **Ocultar lo sensible** (Opciones). Tapa documentos e imágenes delicadas hasta que pulses en ellas.
-- **Repasar las dudosas** (Opciones). Al terminar, una segunda IA mira las fotos dudosas y coloca solo las que las dos ven igual. Trabaja mientras usas la aplicación. Si creas copias u ordenas, se para y puedes seguirla desde **Por revisar**.
+- **Repasar las dudosas** (Opciones). Al terminar, una segunda IA mira las fotos dudosas y las que se quedaron sin tema, y coloca las que ve claras. Trabaja mientras usas la aplicación. Si creas copias u ordenas, se para y puedes seguirla desde **Por revisar**.
 - **Calcular con** (Opciones). Elige **Tarjeta gráfica** o **Procesador**. Viene la tarjeta. Sirve con AMD, con Intel y con NVIDIA si usa el controlador libre, y se comprueba en cada análisis. Un análisis en marcha termina con lo que empezó. Abajo a la izquierda pone **GPU** o **CPU**. Mientras trabaja, es quien calcula de verdad. Púlsalo para cambiarlo.
 
 ### Si algo no va
@@ -213,7 +213,7 @@ The main menu (`F10`) offers light, dark and OLED black themes, language and siz
 - **Group by people.** Gathers each person's photos in **People**. Only you provide names. If it is off, you can ask for it later from that section, without repeating the analysis.
 - **Browsing photos** (Preferences). By scrolling, all in a row, or by pages with buttons.
 - **Hide sensitive content** (Preferences). Covers documents and delicate images until you click them.
-- **Check the unsure ones** (Preferences). At the end, a second AI looks at the unsure photos and files only those both see the same way. It works while you use the app. If you create copies or organize, it stops and you can continue it from **To review**.
+- **Check the unsure ones** (Preferences). At the end, a second AI looks at the unsure photos and those left without a topic, and files the ones it finds clear. It works while you use the app. If you create copies or organize, it stops and you can continue it from **To review**.
 - **Compute with** (Preferences). Choose **Graphics card** or **Processor**. The card is the default. For AMD, Intel, and NVIDIA with the free driver, and checked on every analysis. A running analysis ends with what it started. The bottom left corner shows **GPU** or **CPU**. While it works, that is what really does the computing. Press it to change it.
 
 ### Troubleshooting

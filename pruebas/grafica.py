@@ -310,7 +310,7 @@ def segundo(modo="bien",desde=0):
                     b.sendall(G.CABECERA.pack(G.CLAVE,serie,5000,0)+b"x"*5000)
                     continue
             d=nombre.encode("utf-8")
-            b.sendall(G.CABECERA.pack(G.CLAVE,serie,len(d),0)+d)
+            b.sendall(G.CABECERA.pack(G.CLAVE,serie,len(d),250000)+d)
     except (EOFError,OSError,Fallo):
         pass
     finally:
@@ -328,18 +328,18 @@ def segunda_ia():
     def probar(*modos,total=150,pausa=0.,mezcla=False):
         vivos=[segundo(**m) if type(m) is dict else segundo(m) for m in modos]
         fijos=asistente.miradas()
-        s=G.Segunda([a for a,_ in vivos],fijos,asistente.TURNO,"elegir")
+        s=G.Segunda([a for a,_ in vivos],fijos,asistente.PLANTILLAS["qwen"][2:],"entre")
         propias=[0]
         def propio(base,texto,forma,rgb,w,h):
             propias[0]+=1
             time.sleep(pausa)
-            return tema_de(rgb,texto)
+            return tema_de(rgb,texto),.25
         bien=0
         for i in range(total):
             f=np.random.default_rng(i).integers(0,256,(24,32,3),dtype="u1").tobytes()
             # Entre las dudosas se cuela lo que alguien busca, y cambian las instrucciones.
             base,texto=("cotejar","\nSe busca: "+"gato"*(i%3+1)) if mezcla and i%7>3 else ("elegir","")
-            bien+=s.responder(base,texto,fijos[base][1],f,32,24,propio)==tema_de(f,texto)
+            bien+=s.responder(base,texto,fijos[base][1],f,32,24,propio)==(tema_de(f,texto),.25)
         estado=s.estado()
         s.soltar()
         for a in s.motores:

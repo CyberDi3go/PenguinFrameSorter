@@ -245,7 +245,7 @@ def opciones_ui(v):
         elegir.setEnabled(bool(info.get("grafica")))
         tarjeta=renglon(tr("Calcular con"),detalle,elegir)
     if v.hay_segunda():
-        segunda=renglon(tr("Repasar las dudosas"),tr("Al terminar, una segunda IA las mira. Solo coloca las que las dos ven igual."),
+        segunda=renglon(tr("Repasar las dudosas"),tr("Al terminar, una segunda IA las mira y coloca las que ve claras."),
             Interruptor(tr("Repasar las dudosas"),v.usar_repaso(),lambda x:v.recordar(repaso=x)))
     partes.append(grupo(tr("Inteligencia artificial"),tarjeta,segunda,
         Paso(tr("Modelos y formatos"),tr("Qué lleva la aplicación y qué archivos abre."),lambda:modelos(d,info)) if info else None))

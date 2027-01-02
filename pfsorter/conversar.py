@@ -69,8 +69,9 @@ class Charla:
             self.fijo=None
             comprobar(self.lib.charla_base(self.h,*partes(asistente.miradas()[base][0]))>0,"CHARLA")
             self.fijo=base
-        antes,luego=asistente.TURNO
-        return self.turno([(antes,True),(rgb,w,h),*([(texto,False)] if texto else []),(luego,True)],forma,40).strip()
+        _,_,antes,luego=asistente.PLANTILLAS["qwen"]
+        r=self.turno([(antes,True),(rgb,w,h),*([(texto,False)] if texto else []),(luego,True)],forma,40).strip()
+        return r,self.seguro.value
 
     def turno(self,lista,forma,maximo):
         b=C.create_string_buffer(8192)
@@ -87,7 +88,7 @@ def repasar(sock,hilos,peso,motores=()):
     signal.signal(signal.SIGALRM,signal.SIG_DFL)
     signal.alarm(TURNO)
     fijos=asistente.miradas()
-    tarjeta=grafica.Segunda(motores,fijos,asistente.TURNO,"elegir")
+    tarjeta=grafica.Segunda(motores,fijos,asistente.PLANTILLAS["qwen"][2:],"entre")
     c=Charla(hilos)
     while True:
         signal.alarm(0)
@@ -98,12 +99,17 @@ def repasar(sock,hilos,peso,motores=()):
         q=recibir(sock)
         clase=q["clase"]
         comprobar(clase in fijos,"SELECCION")
-        texto=""
-        if clase=="cotejar":
+        texto,forma="",fijos[clase][1]
+        if clase=="entre":
+            temas=q["temas"]
+            comprobar(type(temas) is list and 2<=len(temas)<=3 and all(type(k) is int and k in asistente.ELEGIBLES.values() for k in temas),"SELECCION")
+            texto,forma=asistente.entre(temas)
+        elif clase=="cotejar":
             comprobar(type(q["frase"]) is str and 0<len(q["frase"])<=200 and q["frase"].isprintable(),"FRASE")
             texto="\nSe busca: "+q["frase"]
-        r=tarjeta.responder(clase,texto,fijos[clase][1],bytes(q["_bin"]),q["w"],q["h"],c.mirar)
-        enviar(sock,dict(tarjeta.estado(),**({"tema":asistente.ELEGIBLES.get(r,0)} if clase=="elegir" else {"sale":r=="Sí"})))
+        r,seguro=tarjeta.responder(clase,texto,forma,bytes(q["_bin"]),q["w"],q["h"],c.mirar)
+        enviar(sock,dict(tarjeta.estado(),seguro=seguro,
+                         **({"sale":r=="Sí"} if clase=="cotejar" else {"tema":asistente.ELEGIBLES.get(r,0)})))
 
 def conversar(sock,hilos,peso):
     vigencia()

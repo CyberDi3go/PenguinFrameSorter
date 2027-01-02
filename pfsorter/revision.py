@@ -16,8 +16,6 @@ from temas import TEMAS,CARPETAS,DOCUMENTOS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CAR
 
 # Por debajo no se enseña ni como duda.
 DUDA=.35
-# Por debajo, ni el acuerdo de las dos redes basta para colocar una foto sola.
-ACUERDO=.385
 # Parecido entre vectores a partir del que un ejemplo corregido a mano cuenta.
 # Con este valor, el 98,5 % de las parejas
 # medidas con imágenes públicas compartía tema.
@@ -120,10 +118,12 @@ class Revision:
                     # Un texto de carné, cuenta o contraseña confirma que es un papel o una captura.
                     # Lo sensible nunca es un sitio aparte. La protección va en grupos.privado.
                     firme=sensible is not None and sensible[0]>=.68 and k in (4,*DOCUMENTOS)
-                    # Las dos redes, cada una por su lado, han visto lo mismo.
-                    if res.get("repaso")==k and ACUERDO<=-valor<self.umbrales[k]:
-                        firme,motivo=True,7
                     etiquetas[k]=(-valor,motivo,int(firme or -valor>=self.umbrales[k]))
+            # La primera no lo tenía claro y la segunda lo ha resuelto.
+            visto=res.get("repaso")
+            if visto in self.umbrales and visto not in manual and not any(a==1 for _,_,a in etiquetas.values()):
+                etiquetas={k:v for k,v in etiquetas.items() if k in manual}
+                etiquetas[visto]=(puntos.get(visto,[0])[0],9,1)
         self.sql("DELETE FROM etiquetas WHERE gid=?",(g,))
         for k,(valor,motivo,aceptada) in etiquetas.items():
             self.sql("INSERT INTO etiquetas VALUES(?,?,?,?,?)",(g,k,valor,motivo,aceptada))
@@ -892,7 +892,7 @@ class Revision:
         u=max(.32,min(.96,float(q["umbral"])))
         self.sql("INSERT OR REPLACE INTO categorias VALUES(?,?,?)",(k,self.cod(n),u))
         self.umbrales[k]=u
-        self.sql("""UPDATE etiquetas SET aceptada=(valor>=?) WHERE k=? AND razon NOT IN (6,7)""",(u,k))
+        self.sql("""UPDATE etiquetas SET aceptada=(valor>=?) WHERE k=? AND razon NOT IN (6,7,9)""",(u,k))
         self.guardar("epoca",1+self.cargar("epoca",0))
         self.confirmar()
         return {"k":k,"categorias":self.categorias()}

@@ -101,5 +101,11 @@ class Clasificador:
         valor=ACEPTA*x/u if x<u else ACEPTA+.30*(x-u)/(1-u)
         return k,round(min(.98,max(0.,valor)),3)
 
+    @staticmethod
+    def cerca(p,k):
+        """El tema elegido y los otros dos más probables, para la segunda mirada."""
+        orden=[CLAVES[i] for i in np.argsort(-p,kind="stable")[:3] if p[i]>=.002]
+        return [k,*(x for x in orden if x!=k)][:3]
+
 def parte(p,*claves):
     return float(sum(p[CLAVES.index(k)] for k in claves))

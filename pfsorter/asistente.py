@@ -194,17 +194,44 @@ ELEGIBLES={t[1]:k for k,t in TEMAS.items() if t[3] not in ("ref","priv")}
 COTEJO="""Compruebas resultados de un buscador de fotos. Te dicen qué se busca y ves una foto. Responde Sí solo si eso se ve de \
 verdad en la foto. Si es otra cosa parecida o no se ve, responde No."""
 SI_NO='root ::= "Sí" | "No"\n'
-TURNO=("<|im_start|>user\n","<|im_end|>\n<|im_start|>assistant\n")
+# Entre las pocas carpetas que la primera IA ve posibles.
+ENTRE="""Eres un archivero de fotos muy preciso. Ves una foto y unas pocas carpetas posibles. Fíjate en qué es lo principal \
+de la foto, lo que alguien diría que enseña, y elige la carpeta que mejor le va. Responde solo con el nombre de la carpeta."""
+# Cómo marca cada modelo las instrucciones y los turnos.
+PLANTILLAS={
+ "qwen":("<|im_start|>system\n","<|im_end|>\n","<|im_start|>user\n","<|im_end|>\n<|im_start|>assistant\n"),
+ "gemma":("<bos><|turn>system\n","<turn|>\n","<|turn>user\n","<turn|>\n<|turn>model\n<|channel>thought\n<channel|>"),
+}
+# Por debajo, lo que contesta entre varias carpetas solo vale si coincide con la primera IA.
+FIRME=.8
 
-def repaso():
-    """Instrucciones fijas y forma de la respuesta: el nombre de un tema o «Ninguna»."""
-    lista="\n".join("- "+n+(": "+_ACLARAN[k] if k in _ACLARAN else "") for n,k in ELEGIBLES.items())
-    return ([("<|im_start|>system\n",True),(REPASO+"\nCarpetas:\n"+lista,False),("<|im_end|>\n",True)],
-            "root ::= "+" | ".join('"'+n+'"' for n in (*ELEGIBLES,"Ninguna"))+"\n")
+def _renglones(temas):
+    return "\n".join("- "+TEMAS[k][1]+(": "+_ACLARAN[k] if k in _ACLARAN else "") for k in temas)
+def _forma(nombres):
+    return "root ::= "+" | ".join('"'+n+'"' for n in nombres)+"\n"
 
-def miradas():
-    """Lo que se le puede preguntar a la segunda IA sobre una foto, con sus instrucciones."""
-    return {"elegir":repaso(),"cotejar":([("<|im_start|>system\n",True),(COTEJO,False),("<|im_end|>\n",True)],SI_NO)}
+def miradas(plantilla="qwen"):
+    """Lo que se le puede preguntar a la segunda IA sobre una foto, con sus instrucciones
+    y la forma de la respuesta: el nombre de un tema o «Ninguna», uno de unos pocos, o sí o no."""
+    a,b,_,_=PLANTILLAS[plantilla]
+    return {k:([(a,True),(texto,False),(b,True)],forma) for k,(texto,forma) in dict(
+        elegir=(REPASO+"\nCarpetas:\n"+_renglones(ELEGIBLES.values()),_forma((*ELEGIBLES,"Ninguna"))),
+        entre=(ENTRE,_forma(ELEGIBLES)),
+        cotejar=(COTEJO,SI_NO)).items()}
+
+def entre(temas):
+    """Pregunta y respuestas posibles con las carpetas que la primera IA ve más probables."""
+    return "\nCarpetas posibles:\n"+_renglones(sorted(temas)),_forma(TEMAS[k][1] for k in temas)
+
+def decidir(probables,duda,tema,seguro):
+    """Tema que se da por bueno tras la segunda mirada, o 0 si sigue sin estar claro.
+
+    «probables» son los temas de la primera IA, del más al menos probable. Con una
+    duda, la segunda elige entre ellos. Si la primera no veía nada, la segunda mira
+    sin pistas y solo vale si acaba en uno de los que la primera tenía delante."""
+    if tema not in probables:
+        return 0
+    return tema if not duda or seguro>=FIRME or tema==probables[0] else 0
 
 def turno(caso,frase):
     return [("<|im_start|>user\n",True),((caso+"\n" if caso else "")+frase,False),

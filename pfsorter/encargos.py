@@ -16,7 +16,7 @@ import select
 import numpy as np
 from base import codigo,comprobar,enviar,ipc,pedir,recibir,Fallo
 import asistente
-from revision import VISTAS_REVISAR
+from revision import VISTAS_REVISAR,DUDA
 from rumbo import Rumbo
 from caras import LADO_CARAS
 from formatos import detectar
@@ -352,10 +352,16 @@ class Encargos:
         return {}
 
     def por_repasar(self):
-        """Fotos con un tema dudoso que la segunda IA no ha mirado todavía."""
+        """Fotos dudosas o sin tema que la segunda IA no ha mirado todavía."""
         return [g for g,in self.sql("""SELECT g.gid FROM grupos g CROSS JOIN rutas r ON r.u=g.primero
-            WHERE r.tipo='foto' AND """+VISTAS_REVISAR["Por revisar"]+" ORDER BY g.rowid").fetchall()
-                if "repaso" not in self.resultado(g)]
+            WHERE r.tipo='foto' AND ("""+VISTAS_REVISAR["Por revisar"]+" OR "+VISTAS_REVISAR["Sin clasificar"]+") ORDER BY g.rowid").fetchall()
+                if (r:=self.resultado(g)).get("cerca") and "repaso" not in r]
+
+    @staticmethod
+    def probables(dato):
+        """Los tres temas que la primera IA ve más probables, y si llega a ser una duda."""
+        cerca=[k for k in dato.get("cerca",[]) if k in asistente.ELEGIBLES.values()]
+        return cerca,bool(cerca) and dato["puntos"].get(str(cerca[0]),[0])[0]>=DUDA
 
     def guardar_ritmos(self):
         """Lo que tarda este equipo, para calcular mejor el tiempo la próxima vez."""
@@ -463,10 +469,10 @@ class Encargos:
         return {}
 
     def repasar(self):
-        """La red del asistente mira cada dudosa sin saber qué creía la primera.
+        """La segunda IA mira lo que la primera no tiene claro. asistente.decidir pone la regla.
 
-        A doubt is settled only when both agree, and nothing else changes. Each
-        answer is saved, so this can stop at any time and go on another day."""
+        Nothing already settled changes. Each answer is saved, so this can stop
+        at any time and go on another day."""
         lista=self.por_repasar()
         if not lista:
             return
@@ -479,24 +485,31 @@ class Encargos:
                     # Mientras tanto alguien la ha puesto en su sitio.
                     self.avance["hechos"]+=1
                     continue
+                dato=self.resultado(g)
+                probables,duda=self.probables(dato)
+                v=None
                 try:
-                    v=self.vista(dict(u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)),revelar=True,lado=512))
+                    if probables:
+                        v=self.vista(dict(u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)),revelar=True,lado=512))
                 except (Fallo,OSError) as e:
                     if codigo(e)=="PROTECCION":
                         raise
+                if v is None:
                     self.avance["hechos"]+=1
                     yield
                     continue
                 # Con pocas dudas no compensa preparar la tarjeta.
-                res=yield from self.mirar_con_segunda(v,len(lista)>=MINIMO_TARJETA,clase="elegir")
+                res=yield from self.mirar_con_segunda(v,len(lista)>=MINIMO_TARJETA,
+                    **(dict(clase="entre",temas=probables) if duda and len(probables)>1 else dict(clase="elegir")))
                 if res is None:
                     # Sin memoria o sin respuesta. Lo que falta sigue dudoso, sin perder nada.
                     break
-                tema=res.get("tema")
+                tema,seguro=res.get("tema"),res.get("seguro")
                 self.motor.update(grafica=res.get("grafica",""),codigo=res.get("codigo",0))
-                comprobar(type(tema) is int and (tema==0 or tema in self.umbrales),"CHARLA")
+                comprobar(type(tema) is int and (tema==0 or tema in self.umbrales) and type(seguro) is float and 0<=seguro<=1,"CHARLA")
+                # Mientras contestaba pudo llegar un ejemplo nuevo o una corrección.
                 dato=self.resultado(g)
-                dato["repaso"]=tema
+                dato["repaso"]=asistente.decidir(probables,duda,tema,seguro)
                 self.sql("UPDATE resultados SET dato=? WHERE gid=?",(self.cod(dato),g))
                 self.etiquetar(g,dato)
                 self.resumen_actual=None

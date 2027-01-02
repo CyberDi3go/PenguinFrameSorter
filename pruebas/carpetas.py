@@ -16,7 +16,7 @@ from motor import Motor
 def firma(i,n=1):
     return [1,1000+i,100+i,17*10**17,17*10**17,stat.S_IFREG|0o600,n]
 
-def alta(m,i,puntos,privado=0,estado="OK",tipo="foto",luz=100,nitidez=100,copias=1):
+def alta(m,i,puntos,privado=0,estado="OK",tipo="foto",luz=100,nitidez=100,copias=1,cerca=()):
     g=m.id("g"+str(i))
     for j in range(copias):
         ruta=f"Lote/{i}-{j}.jpg"
@@ -27,7 +27,7 @@ def alta(m,i,puntos,privado=0,estado="OK",tipo="foto",luz=100,nitidez=100,copias
             primero=u
     m.sql("INSERT INTO grupos(gid,primero,n,privado,estado,luz,nitidez) VALUES(?,?,?,?,?,?,?)",
           (g,primero,copias,privado,estado,luz,nitidez))
-    res={"estado":estado,"puntos":{str(k):v for k,v in puntos.items()},"meta":{}}
+    res={"estado":estado,"puntos":{str(k):v for k,v in puntos.items()},"cerca":list(cerca),"meta":{}}
     m.sql("INSERT INTO resultados VALUES(?,?,?)",(g,m.version,m.cod(res)))
     m.etiquetar(g,res)
     return g
@@ -305,24 +305,28 @@ def cotejo(m,vidas):
 
 def segunda_mirada(m):
     """Las dudosas se cierran solo si las dos redes coinciden. Se puede cortar y seguir."""
-    import encargos,socket
+    import asistente,encargos,socket
     from base import enviar,recibir
     base=[g for g in m.por_repasar()]
     for g in base:
         r=m.resultado(g)
         r["repaso"]=0
         m.sql("UPDATE resultados SET dato=? WHERE gid=?",(m.cod(r),g))
-    lote=[alta(m,900+i,{12:[.5,1],221:[.1,1]},privado=i%2) for i in range(6)]
+    # La última se queda sin tema. La primera IA no veía nada claro.
+    lote=[alta(m,900+i,{12:[.5 if i<5 else .2,1]},privado=i%2,cerca=[12,221,13]) for i in range(6)]
     alta(m,910,{12:[.5,1]},tipo="video")
-    alta(m,911,{12:[.9,1]})
-    # Con muy poca seguridad, el acuerdo no basta. Sigue pendiente de la persona.
-    poco=alta(m,912,{12:[.36,1]})
-    r=m.resultado(poco)
-    r["repaso"]=12
-    m.etiquetar(poco,r)
-    assert estados(m,poco)=={12:0}
-    m.sql("UPDATE resultados SET dato=? WHERE gid=?",(m.cod(r),poco))
-    respuestas=(12,221,0,12,12,7)
+    alta(m,911,{12:[.9,1]},cerca=[12])
+    # La regla. Con una duda elige entre las tres, si está segura o coincide con la primera.
+    d=asistente.decidir
+    assert [d([12,221],True,12,.4),d([12,221],True,221,.9),d([12,221],True,221,.5),d([12,221],True,7,1.),d([],True,7,1.)]==[12,221,0,0,0]
+    # Sin duda previa mira sin pistas. Solo vale si acaba en una de las tres.
+    assert [d([12,221],False,221,.5),d([12,221],False,7,1.),d([12,221],False,0,1.)]==[221,0,0]
+    # No pisa lo que la primera daba por bueno.
+    seguro=alta(m,912,{12:[.9,1]})
+    r=dict(m.resultado(seguro),repaso=221)
+    m.etiquetar(seguro,r)
+    assert estados(m,seguro)=={12:1}
+    respuestas=((12,.5),(221,.6),(0,.9),(221,.95),(12,.9),(13,.5))
     m.lote_prueba=lote
     assert m.por_repasar()==lote
     def vista(q):
@@ -340,8 +344,10 @@ def segunda_mirada(m):
                     assert set(q)<={"clase","frase","w","h","_bin"} and q["frase"]=="algo"
                     enviar(s,{"sale":q["_bin"][0]%2==1})
                     continue
-                assert q["clase"]=="elegir" and set(q)<={"clase","w","h","_bin"} and len(q["_bin"])==1
-                enviar(s,{"tema":respuestas[q["_bin"][0]]})
+                i=q["_bin"][0]
+                assert q["clase"]==("entre" if i<5 else "elegir") and q.get("temas")==([12,221,13] if i<5 else None)
+                assert set(q)<={"clase","temas","w","h","_bin"} and len(q["_bin"])==1
+                enviar(s,dict(zip(("tema","seguro"),respuestas[i])))
         finally:
             os._exit(0)
     hijos=[]
@@ -365,7 +371,7 @@ def segunda_mirada(m):
         for _ in m.repasar():
             pass
         assert m.por_repasar()==lote[3:] and m.cargar("epoca")==epoca+1 and m.cargar("listo")
-        assert [estados(m,g) for g in lote]==[{12:1}]+[{12:0}]*5
+        assert [estados(m,g) for g in lote]==[{12:1}]+[{12:0}]*4+[{}]
         assert not vidas
         vidas[:]=[9]
         paso=m.repasar()
@@ -379,8 +385,8 @@ def segunda_mirada(m):
         for _ in m.repasar():
             pass
         assert not vidas
-        assert not m.por_repasar() and [estados(m,g) for g in lote]==[{12:1},{12:0},{12:0},{12:1},{12:1},{12:0}]
-        assert m.escalar("SELECT razon FROM etiquetas WHERE gid=?",(lote[0],))==7
+        assert not m.por_repasar() and [estados(m,g) for g in lote]==[{12:1},{12:0},{12:0},{221:1},{12:1},{13:1}]
+        assert m.escalar("SELECT razon FROM etiquetas WHERE gid=?",(lote[0],))==9
         # Lo que dice la persona manda también sobre las dos redes juntas.
         m.sql("INSERT INTO manual VALUES(?,12,'-1')",(lote[0],))
         m.etiquetar(lote[0],m.resultado(lote[0]))
@@ -393,7 +399,7 @@ def segunda_mirada(m):
         encargos.pedir,encargos.ipc,m.vista=previos
         for h in hijos:
             os.waitpid(h,0)
-    print("Segunda mirada. Coincidir coloca, discrepar no cambia nada, se corta y sigue, y la persona manda.")
+    print("Segunda mirada. Coloca lo que ve claro, lo demás no cambia, se corta y sigue, y la persona manda.")
 
 if __name__=="__main__":
     assert __debug__ and os.getuid()!=0 and len(Path("/proc/net/dev").read_text().splitlines())==3

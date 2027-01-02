@@ -359,9 +359,9 @@ class Segunda:
         self.serie+=1
         self.sock.settimeout(PLAZOS[2])
         self.sock.sendall(CABECERA.pack(CLAVE,self.serie,w,h)+cuerpo)
-        clave,serie,n,_=CABECERA.unpack(bytes(_exacto(self.sock,16)))
-        comprobar(clave==CLAVE and serie==self.serie and 0<n<=self.cabe)
-        return bytes(_exacto(self.sock,n)).decode("utf-8","replace").strip()
+        clave,serie,n,seguro=CABECERA.unpack(bytes(_exacto(self.sock,16)))
+        comprobar(clave==CLAVE and serie==self.serie and 0<n<=self.cabe and seguro<=1000000)
+        return bytes(_exacto(self.sock,n)).decode("utf-8","replace").strip(),seguro/1e6
 
     def preguntar(self,base,texto,forma,rgb,w,h):
         comprobar(0<w<=self.lado and 0<h<=self.lado and len(rgb)==w*h*3)
@@ -372,12 +372,12 @@ class Segunda:
 
     def comparar(self,suya,propia):
         """Las dudosas son difíciles y alguna puede salir distinta. Más de una de cada cuatro, no."""
-        self.iguales+=suya==propia
-        self.distintas+=suya!=propia
+        self.iguales+=suya[0]==propia[0]
+        self.distintas+=suya[0]!=propia[0]
         comprobar(self.distintas*4<=max(COMPARA,self.iguales+self.distintas),"MODELO")
 
     def responder(self,base,texto,forma,rgb,w,h,propio):
-        """La respuesta elegida. Propio la calcula el procesador cuando hace falta."""
+        """La respuesta elegida y su seguridad. Propio la calcula el procesador cuando hace falta."""
         caso=(base,texto,forma,rgb,w,h)
         while self.sock is not None:
             try:
@@ -392,12 +392,12 @@ class Segunda:
                     for otro,suyo in self.casos:
                         self.comparar(self.preguntar(*otro),suyo)
                     self.buena=True
-                nombre=self.preguntar(*caso)
+                suya=self.preguntar(*caso)
                 self.hechas+=1
                 if self.hechas%REPITE:
-                    return nombre
+                    return suya
                 mio=propio(*caso)
-                self.comparar(nombre,mio)
+                self.comparar(suya,mio)
                 return mio
             except (OSError,Fallo) as e:
                 detalle_prueba(e)
