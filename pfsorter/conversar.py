@@ -78,12 +78,12 @@ class Charla:
             comprobar(self.lib.charla_base(self.h,*partes(asistente.miradas(self.modelo)[base][0]))>0,"CHARLA")
             self.fijo=base
         _,_,antes,luego=asistente.PLANTILLAS[self.modelo]
-        r=self.turno([(antes,True),(rgb,w,h),*([(texto,False)] if texto else []),(luego,True)],forma,100).strip()
+        r=self.turno([(antes,True),(rgb,w,h),*([(texto,False)] if texto else []),(luego,True)],forma,100,C.byref(self.seguro)).strip()
         return r,self.seguro.value
 
-    def turno(self,lista,forma,maximo):
+    def turno(self,lista,forma,maximo,seguro=None):
         b=C.create_string_buffer(8192)
-        n=self.lib.charla_turno(self.h,*partes(lista),forma.encode("utf-8"),maximo,b,len(b),C.byref(self.seguro))
+        n=self.lib.charla_turno(self.h,*partes(lista),forma.encode("utf-8"),maximo,b,len(b),seguro)
         comprobar(n>0,"CHARLA")
         return b.raw[:n].decode("utf-8","replace")
 

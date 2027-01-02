@@ -14,6 +14,7 @@
 #include "mtmd.h"
 #include "mtmd-helper.h"
 #include "ggml-backend.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -136,6 +137,27 @@ PUBLICA int charla_base(void *q, const parte *p, size_t n) try {
     return c->base;
 } catch (...) { return -1; }
 
+/* Deja en la lista las palabras que admite la gramática. Comprobarlas todas cuesta más que
+ * calcularlas, así que con «cerca» se prueban antes las que casi igualan a la mejor. Si vale
+ * alguna, la más probable está entre ellas y el resto no puede ganarle.
+ * Checking every token against the grammar is slower than computing them, so with «cerca»
+ * only those close to the best are tried first. If one is allowed, no other can beat it. */
+static llama_token_data_array permitidas(llama_sampler *g, const float *puntos, std::vector<llama_token_data> &lista, bool cerca) {
+    llama_token_data_array d = {lista.data(), 0, -1, false};
+    if (cerca) {
+        const float corte = *std::max_element(puntos, puntos + lista.size()) - 8;
+        for (size_t k = 0; k < lista.size(); k++)
+            if (puntos[k] >= corte) d.data[d.size++] = {static_cast<llama_token>(k), puntos[k], 0};
+        if (d.size) llama_sampler_apply(g, &d);
+        for (size_t k = 0; k < d.size; k++)
+            if (std::isfinite(d.data[k].logit)) return d;
+    }
+    for (size_t k = 0; k < lista.size(); k++) lista[k] = {static_cast<llama_token>(k), puntos[k], 0};
+    d = {lista.data(), lista.size(), -1, false};
+    llama_sampler_apply(g, &d);
+    return d;
+}
+
 /* Siempre la palabra más probable entre las que deja la gramática. En «seguro» queda la
  * probabilidad de la respuesta frente a las demás que también valían. Si antes describe
  * la foto, solo cuenta la última línea.
@@ -153,31 +175,34 @@ PUBLICA int charla_turno(void *q, const parte *p, size_t n, const char *gramatic
     const int n_vocab = llama_vocab_n_tokens(v);
     std::vector<llama_token_data> lista(static_cast<size_t>(n_vocab));
     if (seguro) *seguro = 1;
+    /* Lo que escribe antes del salto de línea no cuenta para «seguro». */
+    bool libre = !seguro || strstr(gramatica, "\"\\n\"");
     size_t hecho = 0;
     for (int i = 0; i < maximo; i++) {
         const float *puntos = llama_get_logits_ith(c->ctx, -1);
         if (!puntos) return -4;
-        for (llama_token k = 0; k < n_vocab; k++) lista[static_cast<size_t>(k)] = {k, puntos[k], 0};
-        llama_token_data_array d = {lista.data(), lista.size(), -1, false};
-        llama_sampler_apply(g.get(), &d);
+        const llama_token_data_array d = permitidas(g.get(), puntos, lista, libre);
         size_t mejor = 0;
         for (size_t k = 1; k < d.size; k++)
             if (d.data[k].logit > d.data[mejor].logit) mejor = k;
         if (!d.size || !std::isfinite(d.data[mejor].logit)) return -4;
         llama_token t = d.data[mejor].id;
-        if (seguro) {
+        if (!libre) {
             double suma = 0;
             for (size_t k = 0; k < d.size; k++) suma += std::exp(double(d.data[k].logit) - d.data[mejor].logit);
             *seguro /= suma;
         }
         llama_sampler_accept(g.get(), t);
-        if (llama_vocab_is_eog(v, t)) return static_cast<int>(hecho);
+        if (llama_vocab_is_eog(v, t)) {
+            if (seguro && libre) *seguro = 0;
+            return static_cast<int>(hecho);
+        }
         char trozo[256];
         int k = llama_token_to_piece(v, t, trozo, sizeof trozo, 0, false);
         if (k < 0 || hecho + static_cast<size_t>(k) > cabe) return -5;
         memcpy(salida + hecho, trozo, static_cast<size_t>(k));
         hecho += static_cast<size_t>(k);
-        if (seguro && memchr(trozo, '\n', static_cast<size_t>(k))) *seguro = 1;
+        if (seguro && memchr(trozo, '\n', static_cast<size_t>(k))) { *seguro = 1; libre = false; }
         int32_t uno = 1;
         llama_seq_id cero = 0, *sec = &cero;
         int8_t si = 1;
