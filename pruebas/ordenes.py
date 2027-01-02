@@ -14,6 +14,22 @@ CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Ast
 GENTE=["Ana","Abuelo","María José"]
 # La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
 SOLAS=(
+ (0,0,"quiero ver las de la nochevieja pasada","ver",dict(orden="ver",fotos="todas",desde="2026-12-31",hasta="2027-01-01")),
+ (0,0,"fotos de gatos de hace dos años","ver",dict(orden="ver",fotos="todas",busca="gatos",desde="2025-01-01",hasta="2025-12-31")),
+ (0,0,"las de la playa de los últimos 3 meses","ver",dict(orden="ver",fotos="todas",busca="playa",desde="2026-10-01",hasta="2027-01-01")),
+ (0,0,"fotos de los años 90","ver",dict(orden="ver",fotos="todas",desde="1990-01-01",hasta="1999-12-31")),
+ (0,0,"cats from last summer","ver",dict(orden="ver",fotos="todas",busca="cats",desde="2026-06-21",hasta="2026-09-22")),
+ (0,0,"put beach photos into Summer","mover",dict(orden="mover",fotos="todas",busca="beach",destino="Summer")),
+ (0,0,"ver solo las capturas de pantalla","ver",dict(orden="ver",fotos="todas",carpeta="Capturas")),
+ (0,0,"gatos que no sean negros","ver",dict(orden="ver",fotos="todas",busca="gatos",sin="negros")),
+ (0,0,"fotos que no sean oscuras","ver",dict(orden="ver",fotos="todas")),
+ (0,0,"busca la captura en la que sale la contraseña del wifi","ver",dict(orden="ver",fotos="todas",texto="contraseña del wifi")),
+ (0,0,"en cuántas sale Ana","ver",dict(orden="contar",fotos="todas",persona="Ana")),
+ (0,0,"quiero una carpeta que se llame Londres 2019 con las fotos de Londres","mover",dict(orden="mover",fotos="todas",busca="Londres",destino="Londres 2019")),
+ (30,0,"crea un álbum Navidad con todo esto","copiar",dict(orden="mover",fotos="estas",destino="Navidad")),
+ (30,4,"a la papelera","apartar",dict(orden="apartar",fotos="elegidas")),
+ (30,2,"estas son del Abuelo","mover",dict(orden="llamar",fotos="elegidas",destino="Abuelo")),
+ (30,1,"está mal colocada, es un loro","mover",dict(orden="mover",fotos="elegidas",destino="Loros")),
  (0,0,"quiero una carpeta Obras con las fotos de andamios y grúas","ver",dict(orden="mover",fotos="todas",busca="andamios y grúas",destino="Obras")),
  (30,0,"sin los vídeos","ver",dict(orden="ver",fotos="estas",tipo="foto")),
  (0,0,"todo lo de 2020 menos las fotos","ver",dict(orden="ver",fotos="todas",tipo="video",desde="2020-01-01",hasta="2020-12-31")),
