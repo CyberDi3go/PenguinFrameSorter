@@ -818,7 +818,7 @@ class Cliente:
         self.abrir()
         self.iniciar(opciones=dict(PERFIL,procesos=2,perfil="Equilibrado"))
         self.esperar()
-        temas=[(c["c"],c["n"],[(h["k"],h["n"],h["dudas"]) for h in c["hojas"]]) for c in self.p("rejilla")["carpetas"]]
+        temas=[(c["c"],c["n"],[(h["k"],h["n"]) for h in c["hojas"]]) for c in self.p("rejilla")["carpetas"]]
         assert temas and self.p("resumen")["caras"] is False
         self.rechazo("SELECCION","rostros")
         self.p("agrupar")
@@ -835,7 +835,7 @@ class Cliente:
         grupos=self.p("rostros")["filas"]
         assert e["listo"] and e["operacion"]=="agrupar" and n["caras"] and not e["progreso"]["incidencias"]
         assert grupos and grupos[0]["n"]>=3
-        assert temas==[(c["c"],c["n"],[(h["k"],h["n"],h["dudas"]) for h in c["hojas"]]) for c in self.p("rejilla")["carpetas"]]
+        assert temas==[(c["c"],c["n"],[(h["k"],h["n"]) for h in c["hojas"]]) for c in self.p("rejilla")["carpetas"]]
         # Encenderlo no obliga a repetir el análisis.
         self.iniciar(modo="reanudar",opciones=dict(PERFIL,procesos=2,perfil="Equilibrado",caras=True))
         e=self.esperar()

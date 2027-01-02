@@ -20,6 +20,7 @@ manual/START.md
 manual/STATUS.md
 manual/VERIFY.md
 pfsorter/gpu.py
+pfsorter/temas-preciso.i8
 pfsorter/temas-rapido.f16
 plataformas/flatpak/elegir-carpetas.sh
 pruebas/aceleracion.py
