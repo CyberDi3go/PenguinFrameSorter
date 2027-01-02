@@ -21,6 +21,7 @@ aplicar_tema("oscuro")
 class Falsa:
     """Lo que el panel usa de la galería."""
     sitio,temas_de=Galeria.sitio,Galeria.temas_de
+    decir_quien,nombre_bueno,separar,persona=Galeria.decir_quien,Galeria.nombre_bueno,Galeria.separar,Galeria.persona
     def __init__(self):
         self.nombres={k:t[1] for k,t in TEMAS.items()}
         self.res=dict(personas=[["p1","Marcos",9],["p2","",4],["p3","Ana",5]],caras=True)
@@ -58,6 +59,8 @@ class Dueno:
         self.info,self.disponible,self.trabajando,self.memoria,self.ocultar={},True,False,False,False
         self.tarjeta,self.hay,self.pasos,self.hechas=True,0,[],[]
         self.siguientes=[]
+        self.galeria.owner=self
+        self.salen=["p2"]
     def __getattr__(self,n):
         if n in ("plegar","marcar_seccion","pagina_actual","resultados","burbuja","recordar","exportar","ejecutar"):
             return lambda *a,**k:None
@@ -78,8 +81,9 @@ class Dueno:
         self.hechas.append((op,q))
         if op=="cotejar":
             return dict(total=self.por_mirar,hechos=0,nuevas=0,acabado=not self.por_mirar)
-        return {"consulta":dict(total=self.hay),"categoria":dict(k=900),"accion":dict(cambios=1),"cara":{},
-                "detalle":dict(personas=["p2"])}[op]
+        return {"consulta":dict(total=self.hay),"categoria":dict(k=900),"accion":dict(cambios=1),
+                "cara":dict(hechas=1,caras=[],dudosas=0,persona="p3") if q.get("accion")=="asignar" else {},
+                "detalle":dict(personas=self.salen)}[op]
 
 dueno=Dueno()
 c=Conversacion(dueno)
@@ -162,4 +166,13 @@ for dicho,puesto in (("Marcso","Marcos"),("Marta","Marta")):
     dueno.galeria.filas=[dict(gid="g0",u="u0",ruta="0.png")]
     pide("este es "+dicho,1,0,orden="llamar",fotos="elegidas",destino=dicho)
     assert dato("cara")==dict(persona="p2",accion="nombrar",nombre=puesto),dato("cara")
+# Si la cara ya era de otra persona, cambia solo esa foto y no el nombre de todas las demás.
+for salen in (["p1"],["p1","p2"]):
+    dueno.salen,dueno.galeria.elegidas=salen,[0]
+    pide("esta es Ana",1,0,orden="llamar",fotos="elegidas",destino="Ana")
+    assert dato("cara")==dict(accion="asignar",persona="",grupos=["g0"],nombre="Ana"),dato("cara")
+# «No es Ana» separa esas fotos de ella, sin moverlas de carpeta.
+dueno.galeria.elegidas=[0]
+assert pide("esta no es Ana",1,0,orden="quitar",fotos="elegidas",persona="Ana")==["cara"]
+assert dato("cara")==dict(accion="separar",persona="p3",grupos=["g0"]) and textos()[-1]=="Hecho. Ya no están con Ana."
 print("PANEL_OK")

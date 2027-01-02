@@ -410,6 +410,10 @@ class Filtros(QDialog):
         self.g.filtros={}
         self.accept()
     def aplicar(self):
+        # Lo que se elige aquí sustituye a lo que pidió el asistente sobre lo mismo.
+        sobra=("junto","alguien") if "persona" in self.campos and self.campos["persona"].currentData()!=self.g.filtros.get("persona","") else ()
+        for k in (*sobra,*(("sin_calidad",) if self.campos["calidad"].currentData() else ())):
+            self.g.filtros.pop(k,None)
         self.g.filtros.update({k:w.currentData() for k,w in self.campos.items() if k not in self.valores},**self.valores)
         self.g.filtros["carpeta_id"]=self.carpeta_id
         self.accept()
@@ -657,7 +661,7 @@ class Galeria(QWidget):
                 # Varias caras en una sola foto. Se señala cuál es.
                 d=QueCara(self,nombre,r["caras"])
                 if not d.exec_() or not d.cara:
-                    return
+                    return None
                 r=self.owner.peticion("cara",accion="asignar",persona=persona,grupos=grupos,nombre=nombre,cara=d.cara)
             if r is None:
                 return
@@ -670,7 +674,7 @@ class Galeria(QWidget):
                 (tr("En 1 salen varias caras y no está claro cuál es.") if dudosas==1 else
                  tr("En {0} salen varias caras y no está claro cuál es.",formato(dudosas))) if dudosas else "",
                 tr("No se ve bien ninguna cara.") if not n and not dudosas else "") if x))
-            return
+            return r
         r=self.owner.peticion("cara",accion="nombrar",persona=persona,nombre=nombre)
         if r is None:
             return
@@ -715,17 +719,19 @@ class Galeria(QWidget):
             self.ofrecer_personas(juntar,d["portada"])
             menu.addMenu(juntar)
         menu.popup(punto)
-    def separar(self):
+    def separar(self,persona="",grupos=None):
         """Lo elegido no es de esta persona. Pasa a otra, también sin nombre."""
-        grupos=[self.filas[i]["gid"] for i in self.indices()]
-        if not self.persona() or not grupos or self.todos.isChecked():
-            return
-        if self.owner.peticion("cara",accion="separar",persona=self.persona(),grupos=grupos) is None:
-            return
-        if len(grupos)>=self.total:
+        persona=persona or self.persona()
+        grupos=grupos or [self.filas[i]["gid"] for i in self.indices()]
+        if not persona or not grupos or self.todos.isChecked():
+            return False
+        if self.owner.peticion("cara",accion="separar",persona=persona,grupos=grupos) is None:
+            return False
+        if persona==self.persona() and len(grupos)>=self.total:
             self.atras()
         self.owner.resultados()
         self.owner.burbuja(tr("Ya no están con esta persona"))
+        return True
     def encabezar(self,titulo,detalle=""):
         self.owner.encabezar(titulo,detalle,bool(self.camino))
     def titulo_lista(self):

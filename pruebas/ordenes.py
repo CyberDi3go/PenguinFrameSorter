@@ -14,6 +14,19 @@ CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Ast
 GENTE=["Ana","Abuelo","María José"]
 # La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
 SOLAS=(
+ (0,0,"quiero una carpeta Obras con las fotos de andamios y grúas","ver",dict(orden="mover",fotos="todas",busca="andamios y grúas",destino="Obras")),
+ (30,0,"sin los vídeos","ver",dict(orden="ver",fotos="estas",tipo="foto")),
+ (0,0,"todo lo de 2020 menos las fotos","ver",dict(orden="ver",fotos="todas",tipo="video",desde="2020-01-01",hasta="2020-12-31")),
+ (30,3,"son capturas","quitar",dict(orden="mover",fotos="elegidas",destino="Capturas")),
+ (30,3,"esto es la playa","mirar",dict(orden="mover",fotos="elegidas",destino="Playa y mar")),
+ (30,3,"llévalas a la playa","mover",dict(orden="mover",fotos="elegidas",destino="Playa y mar")),
+ (30,1,"es el abuelo","mirar",dict(orden="llamar",fotos="elegidas",destino="Abuelo")),
+ (30,1,"esto no es un perro","quitar",dict(orden="quitar",fotos="elegidas")),
+ (30,2,"estas no son de Ana","quitar",dict(orden="quitar",fotos="elegidas",persona="Ana")),
+ (30,1,"esta no es Ana","llamar",dict(orden="quitar",fotos="elegidas",persona="Ana")),
+ (30,1,"no es Ana, es el abuelo","ver",dict(orden="llamar",fotos="elegidas",destino="Abuelo")),
+ (30,1,"no es Ana?","mirar",dict(orden="mirar",fotos="elegidas")),
+ (30,1,"es un gato?","mirar",dict(orden="mirar",fotos="elegidas")),
  (0,0,"fotos de gatos que no estén borrosas","ver",dict(orden="ver",fotos="todas",busca="gatos")),
  (0,0,"dame 5 fotos de gatos","ver",dict(orden="ver",fotos="todas",busca="gatos",cuantas=5)),
  (0,0,"enséñame las 20 últimas","ver",dict(orden="ver",fotos="todas",cuantas=20)),

@@ -389,6 +389,12 @@ def carpeta_de(texto,carpetas):
             return n
     return ""
 
+def carpeta_cerca(texto,carpetas):
+    """Como la anterior, y también «playa» para «Playa y mar» si ninguna otra la nombra."""
+    t=[_singular(p) for p in simple(texto).split() if p not in _RELLENO]
+    suyas=[n for n in carpetas if t and t in [[_singular(p) for p in simple(x).split() if p not in _RELLENO] for x in re.split(r",| y | e | and ",n)]]
+    return carpeta_de(texto,carpetas) or (suyas[0] if len(suyas)==1 else "")
+
 # Palabras de uso común para cada tema. Las primeras nombran el tema entero y las
 # segundas solo una parte, que además se tiene que ver en la foto.
 _CONCEPTOS={
@@ -771,7 +777,7 @@ def separar(frase):
 _Y_SIN=re.compile(r"^[¿¡\s]*(?:(?:y|pero|ahora|and|but|now)\s+)*(?=(?:sin|without|que\s+no|no\s+people)\b)",re.I)
 # «Dame cinco fotos de gatos».
 _TANTAS=re.compile(r"^((?:[\w¿¡]+\s+(?:me\s+)?)?)(?:unas\s+|otras\s+)?(\d{1,4}|\w+)\s+(?="+r"(?:fotos|v[ií]deos|im[aá]genes|capturas|photos|videos|pictures|pics)\b)",re.I)
-_CREA=re.compile(r"\b(?i:crea\w*|haz\w*|hacer?|make|create)\s+(?i:una|otra|la|a|another)\s+(?i:nueva\s+|new\s+)?(?i:carpeta|folder|[aá]lbum)\s+(?i:nueva\s+)?([A-ZÁÉÍÓÚÑ0-9][^,;]*?)(?=\s+(?i:con|para|with|for|y|and)\b|\s*[.!]*$)")
+_CREA=re.compile(r"\b(?i:crea\w*|haz\w*|hacer?|quiero|necesito|make|create|i want|i need)\s+(?i:una|otra|la|a|another)\s+(?i:nueva\s+|new\s+)?(?i:carpeta|folder|[aá]lbum)\s+(?i:nueva\s+)?([A-ZÁÉÍÓÚÑ0-9][^,;]*?)(?=\s+(?i:con|para|with|for|y|and)\b|\s*[.!]*$)")
 _CON_ESOS=re.compile(r"^(?:p[oó]n|m[eé]te|j[uú]nta|p[aá]sa|ll[eé]va|put|move)(?:l[ao]s?|\s+them|\s+it)\s+(?:con|junto\s+a|with)\s+(?:l[ao]s\s+|el\s+|the\s+)?(?:dem[aá]s\s+|otr[ao]s\s+|other\s+)?(?:fotos\s+de\s+)?(?:l[ao]s\s+)?(.+?)\s*[.!]*$",re.I)
 _CUENTA=re.compile(r"^(?:y\s+|and\s+|oye\s+|dime\s+|sabes\s+|tell me\s+)?(?:cuant[ao]s|how many)\b")
 _DESHAZ=re.compile(r"(?:^|\b(?:me he (?:liado|equivocado|confundido)|no|espera|wait|oops|ups)\s+)(?:deshaz\w*|deshacer|vuelve atras|undo)\b")
@@ -822,9 +828,12 @@ def cualquiera(frase,gente):
     return len(gente)>1 and bool(re.search(r"\b"+re.escape(simple(gente[-2]))+r"\s+(?:o|u|or)\s+(?:de\s+|of\s+)?"+re.escape(simple(gente[-1]))+r"\b"," ".join(simple(frase).split())))
 
 # «No son gatos, son perros» corrige lo elegido.
-_NO_ES=re.compile(r"^(?:no|not)\s+(?:es|son|is|are)\s+(?:una?s?\s+|a\s+)?[\w\s]{2,30}?\s*(?:,|\by\b|\bsino\b|\bbut\b)\s*(?:que\s+)?(?:es|son|is|are|it'?s|they'?re)?\s*(?:una?s?\s+|a\s+)?([\w' -]{2,40}?)\s*[.!]*$",re.I)
+_NO_ES=re.compile(r"^(?:no|not)\s+(?:es|son|is|are)\s+(?:una?s?\s+|a\s+)?[\w\s]{2,30}?\s*(?:,|\by\b|\bsino\b|\bbut\b)\s*(?:que\s+)?(?:es|son|is|are|it'?s|they'?re)?\s*(?:una?s?\s+|el\s+|l[ao]s?\s+|a\s+|the\s+)?([\w' -]{2,40}?)\s*[.!]*$",re.I)
 # «Estas dos son de Ana» dice quién sale, si Ana ya tiene nombre.
-_SON_SUYAS=re.compile(r"^(?:est[aeo]s?|es[aeo]s?|this|these|those)\b.*?\b(?:es|son|is|are)\s+(?:de\s+|of\s+)?(.+?)\s*[.!]*$",re.I)
+_SON_SUYAS=re.compile(r"^(?!.*\b(?:no|nunca|tampoco|not|never)\b|.*n't\b)(?:(?:est[aeo]s?|es[aeo]s?|this|these|those)\b.*?\b)?(?:es|son|is|are|it'?s|they'?re)\s+(?:de\s+|of\s+)?(?:(?:el|la|los|las|una?|the|a)\s+)?(.+?)\s*[.!]*$",re.I)
+_NO_SUYAS=re.compile(r"^(?:(?:est[aeo]s?|es[aeo]s?|[eé]l|ellas?|ellos|this|these|those|he|she)\b.*?\b)?(?:no\s+(?:es|son|sale|salen|est[aá]n?)|(?:is|are)(?:\s+not|n't)|not)\s+(?:de\s+|of\s+)?(?:(?:el|la|the)\s+)?(.+?)\s*[.!]*$",re.I)
+# «Sin los vídeos» deja las fotos, y al revés.
+_SIN_TIPO=re.compile(r"(?:\s*,)?\s*\b(?:(?:pero|y|but|and)\s+)?(?:sin|menos|excepto|salvo|que\s+no\s+sean|without|except(?:\s+for)?|but\s+not|not)\s+(?:las?\s+|los?\s+|the\s+)?(v[ií]deos?|videos?|clips?|fotos?|photos?|pictures)\s*[.!?]*$",re.I)
 _PONLE=re.compile(r"^(?:por favor\s+|please\s+)?(?:p[oó]nl[ea]s?\s+(?:de|el|como)\s+nombre(?:\s+de)?|ll[aá]mal[aeo]s?|(?:name|call)\s+(?:her|him|them|this(?:\s+person)?))\s+(.+?)\s*[.!]*$",re.I)
 _SOLO=re.compile(r"^(?:y\s+|pero\s+|ahora\s+|and\s+|now\s+)*(?:solo|solamente|only|just)\s+(?:l[ao]s\b|(?:fotos|videos)\b|the\b|photos\b|videos\b|en\b|de\b)|^(?:y\s+|and\s+)?(?:cuant[ao]s\s+(?:son|hay|ves|salen)|how many(?:\s+are (?:there|these|they))?)\s*$")
 
@@ -860,6 +869,7 @@ def rescatar(frase,r,carpetas,elegidas,gente=(),pantalla=0):
             r["orden"]="mover"
     if r["orden"] in ("quitar","mirar","hablar","ver","mover") and not r["destino"]:
         x=_SON_DE.search(frase)
+        x=x if x and not re.search(r"\b(?:no|not|tampoco)\s+$",frase[:x.start()],re.I) else None
         nombre=x[1].strip(" «»\"'") if x else ""
         suya=carpeta_de(nombre,carpetas)
         if nombre and (suya or nombre[:1].isupper()) and re.match(r"(?:est[aeo]s?|es[aeo]s?|ell[ao]s|no|these|those|this|that|they"+("|son|es|van?|deber\\w+|are|is" if elegidas else "")+r")\b",s) and "?" not in frase:
@@ -868,7 +878,7 @@ def rescatar(frase,r,carpetas,elegidas,gente=(),pantalla=0):
                 r["fotos"]="elegidas"
     if r["orden"]=="mover" and not r["destino"] and not nombre_nuevo(frase):
         x=_CREA.search(frase)
-        suya=carpeta_de(y[1],carpetas) if (y:=_CON_ESOS.match(frase)) else ""
+        suya=carpeta_cerca(y[1],carpetas) if (y:=_CON_ESOS.match(frase)) else ""
         r["destino"]=x[1].strip(" «»\"'")[:78] if x else suya
         if suya:
             r["fotos"]="elegidas" if elegidas else "estas" if pantalla else r["fotos"]
@@ -876,8 +886,9 @@ def rescatar(frase,r,carpetas,elegidas,gente=(),pantalla=0):
         # «Mete los vídeos de juegos en Gameplays».
         x=_ULTIMO.match(frase)
         nombre=x[1].strip(" «»\"'") if x else ""
-        if nombre and (carpeta_de(nombre,carpetas) or nombre[:1].isupper()) and len(nombre)<=78:
-            r["destino"]=carpeta_de(nombre,carpetas) or nombre
+        cerca=(carpeta_de if nombre[:1].isupper() else carpeta_cerca)(nombre,carpetas)
+        if nombre and (cerca or nombre[:1].isupper()) and len(nombre)<=78:
+            r["destino"]=cerca or nombre
             r["busca"]=sin_nombres(r["busca"],(nombre,))
     if elegidas and r["orden"] in ("ver","mirar","hablar","quitar") or r["orden"]=="llamar" and not r["destino"]:
         # «Este es Marcos» le pone nombre. En minúscula, solo si ya se conoce.
@@ -888,7 +899,24 @@ def rescatar(frase,r,carpetas,elegidas,gente=(),pantalla=0):
         suya=next((n for n in gente if x and simple(n)==simple(x[1])),"")
         if suya and "?" not in frase and "¿" not in frase:
             r["orden"],r["destino"]="llamar",suya
+    x=_SON_SUYAS.match(frase) if elegidas and r["orden"] in ("ver","mirar","hablar","quitar","mover") and not r["destino"] and "?" not in frase and "¿" not in frase else None
+    if x and carpeta_cerca(x[1],carpetas):
+        # «Son capturas» o «esto es la playa» dicen dónde van las elegidas.
+        r.update(VACIA,orden="mover",fotos="elegidas",destino=carpeta_cerca(x[1],carpetas))
+        return True
+    if r["orden"] in ("ver","hablar") and _CREA.search(frase) and _CON_LAS.search(frase):
+        r["orden"],r["destino"]="mover",_CREA.search(frase)[1].strip(" «»\"'")[:78]
+    x=_NO_SUYAS.match(frase) if elegidas and "?" not in frase and "¿" not in frase else None
+    suya=next((n for n in gente if x and simple(n)==simple(x[1])),"")
+    if suya:
+        # «Estas no son de Ana» las separa de ella.
+        r.update(VACIA,orden="quitar",fotos="elegidas",persona=suya)
+        return True
     x=_NO_ES.match(frase) if elegidas and "?" not in frase else None
+    suya=next((n for n in gente if x and simple(n)==simple(x[1])),"")
+    if suya:
+        r.update(VACIA,orden="llamar",fotos="elegidas",destino=suya)
+        return True
     if x and carpeta_de(x[1],carpetas):
         r.update(VACIA,orden="mover",fotos="elegidas",destino=carpeta_de(x[1],carpetas))
         return True
@@ -926,6 +954,15 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     entera=frase
     if sin_malas(frase)[0] and r["orden"] in ("ver","contar","mover","apartar","conservar"):
         frase,r["busca"],r["sin"],r["calidad"]=sin_malas(frase)[1],sin_malas(r["busca"])[1],"",""
+    x=_SIN_TIPO.search(frase) if r["orden"] in ("ver","contar","mover","apartar","conservar") else None
+    if x and (x.start() or pantalla):
+        r["tipo"]="foto" if simple(x[1]).startswith(("video","clip")) else "video"
+        frase,r["busca"],r["sin"]=frase[:x.start()] or "estas",_SIN_TIPO.sub("",r["busca"]),""
+        if not x.start():
+            r["fotos"]="elegidas" if elegidas>1 else "estas"
+    else:
+        x=None
+    otro_tipo=r["tipo"] if x else ""
     if r["orden"]=="apartar":
         frase=re.sub(r"\s+(?:aparte|a un lado|aside|apart)\s*[.!]*$","",frase,flags=re.I)
     if rescatar(frase,r,carpetas,elegidas,gente,pantalla):
@@ -959,6 +996,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         r["tipo"]=""
     elif r["tipo"] not in ("foto","video") or not juntas&_FOTO:
         r["tipo"]="" if juntas&_FOTO else "video"
+    r["tipo"]=otro_tipo or r["tipo"]
     # «Una carpeta Londres 2019» es un nombre, no una fecha.
     fuera=nombre_nuevo(frase) or (r["destino"] if r["orden"]=="mover" else "")
     sin_destino=sin_nombres(frase,(fuera,)) if fuera else frase
@@ -984,7 +1022,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         r["carpeta"]=""
     # Pedir que las enseñe no es moverlas, aunque empiece por «sácame».
     mueve=any(p.startswith(("muev","muevel","mover","pasa","pon","met","llev","cambi","guard","crea","haz","junt","agrup",
-                            "move","put","create","make")) for p in palabras)
+                            "move","put","create","make")) for p in palabras) or bool(_CREA.search(frase))
     if r["orden"] in ("mover","quitar") and palabras and palabras[0] in _PEDIR and not mueve:
         r["orden"]="ver"
     nueva=re.search(r"\b(?:carpeta nueva|nueva carpeta|new folder)\b",simple(frase))
@@ -1003,7 +1041,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         # «Una carpeta llamada Mis papeles» es nueva, aunque exista «Papeles».
         nuevo=nombre_nuevo(frase)
         r["destino"]=(next((n for n in carpetas if simple(n)==simple(nuevo)),nuevo) if nuevo else
-                      carpeta_de(r["destino"],carpetas) or r["destino"])
+                      (carpeta_de if r["destino"][:1].isupper() else carpeta_cerca)(r["destino"],carpetas) or r["destino"])
         if r["carpeta"]==r["destino"]:
             r["carpeta"]=""
     if r["orden"]=="conservar" and r["destino"] and _sitio(frase,r["destino"])=="a":
@@ -1067,7 +1105,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         r["carpeta"],r["busca"]=igual,""
     if r["carpeta"] and carpeta_de(r["busca"],[r["carpeta"]]):
         r["busca"]=""
-    if r["orden"]=="llamar" and set(simple(r["destino"]).split())<=_GENTE|_RELLENO:
+    if r["orden"]=="llamar" and set(simple(r["destino"]).split())<=_GENTE|_RELLENO and r["destino"] not in gente:
         # «¿Quién es esta mujer?» no dice ningún nombre.
         r["orden"]="misma_persona" if any(p.startswith(("busc","encuentr","mas","otras","find","more","other")) for p in palabras) else "mirar"
         r["destino"]=""

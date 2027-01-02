@@ -999,4 +999,5 @@ INGLES = {
     "{0} o {1}": "{0} or {1}",
     ", sin las oscuras": ", without the dark ones",
     ", sin las borrosas": ", without the blurry ones",
+    "Hecho. Ya no están con {0}.": "Done. They are no longer with {0}.",
 }

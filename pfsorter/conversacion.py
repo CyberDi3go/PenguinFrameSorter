@@ -647,6 +647,15 @@ class Conversacion(QFrame):
                 hojas=[g.nombres[i] for i,t in TEMAS.items() if nombre_carpeta(t[0])==o["destino"] and t[3] not in ("ref","priv") and i in g.nombres]
                 self.decir(tr("«{0}» tiene varias carpetas dentro. ¿A cuál las llevo?",o["destino"]))
                 return self.ofrecer([(n,lambda n=n:self.cambiar(dict(o,destino=n)),"ficha") for n in hojas],vertical=True)
+        elif orden=="quitar" and o["persona"] and not o["carpeta"] and o["fotos"]=="elegidas" and not self.foto:
+            # «Estas no son de Ana».
+            persona=next((p for p,n,_ in g.res.get("personas",[]) if n==o["persona"]),"")
+            grupos=[g.filas[i]["gid"] for i in g.indices()]
+            if not persona or not grupos or g.todos.isChecked():
+                return self.decir(tr("Elige primero las fotos con el círculo de su esquina."))
+            if g.separar(persona,grupos):
+                self.decir(tr("Hecho. Ya no están con {0}.",o["persona"]))
+            return
         elif orden=="quitar":
             d=self.sitios().get(o["carpeta"],{}) if o["carpeta"] else dict(k=g.k) if self.en_lista() else {}
             k=d.get("k",0)
@@ -835,6 +844,13 @@ class Conversacion(QFrame):
             return self.decir(tr("Dime cómo se llama, por ejemplo «esta es Ana»."))
         if not gente and not self.g.res.get("caras"):
             return self.pedir_caras(lambda:self.llamar(o,fotos))
+        nombres={p:n for p,n,_ in self.g.res.get("personas",[])}
+        if gente and (len(gente)>1 or nombres.get(gente[0]) and simple(nombres[gente[0]])!=simple(nombre)):
+            # Sale más de una persona, o esa cara ya era de otra. Cambian solo las fotos elegidas.
+            r=self.g.decir_quien(nombre,"",[d["gid"] for d in fotos])
+            if r:
+                self.decir(tr("Hecho. Ahora puedes pedirme «fotos de {0}».",nombre) if r["hechas"] else tr("Salen varias personas. Elige una foto en la que esté sola."))
+            return
         if len(gente)!=1:
             return self.decir(tr("Para ponerle nombre hace falta una foto en la que se vea bien la cara de esa persona, y mejor si sale sola.")
                               if not gente else tr("Salen varias personas. Elige una foto en la que esté sola."))
