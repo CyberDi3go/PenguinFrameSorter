@@ -263,7 +263,7 @@ def cotejo(m,vidas):
     L=m.lote_prueba
     previos=m.parecido,m.leer_fichero,m.medios,m.memoria
     m.medios,m.memoria=True,False
-    m.parecido=lambda frase:np.array((.09,.07,.08,.06,.03,.05),dtype="f4")
+    m.parecido=lambda frase:np.array({"algo":(.09,.07,.08,.06,.03,.05),"otra":(.01,.04,.02,.04,.01,.09)}.get(frase,[.01]*6),dtype="f4")
     m.leer_fichero=lambda:(L,None,None,None,[0]*6,[b""]*6)
     lista=lambda p:(m.atender_pedidos([p]),[g for g, in m.sql("SELECT gid FROM como ORDER BY orden")])[1]
     def seguir():
@@ -275,26 +275,47 @@ def cotejo(m,vidas):
         assert lista(fuerte)==[L[0]] and lista(suave)==[L[0],L[2]] and lista(dict(frase="algo"))==[L[0],L[2]]
         # Se corta a mitad y sigue con las que faltaban, de más a menos parecida.
         vidas[:]=[1,9]
-        assert m.empezar_cotejo(dict(pedidos=[fuerte]))=={"total":4,"hechos":0,"nuevas":0,"acabado":False}
+        assert m.empezar_cotejo(dict(filtro=dict(pedidos=[fuerte])))=={"total":4,"hechos":0,"nuevas":0,"acabado":False}
         assert seguir()=={"total":4,"hechos":4,"nuevas":3,"acabado":True} and not vidas
         assert lista(fuerte)==[L[0],L[1],L[3],L[5]] and lista(suave)==lista(fuerte)
         # Lo que ella niega no vuelve como dudoso, y no se pregunta dos veces.
-        assert L[2] not in lista(amplio) and m.empezar_cotejo(dict(pedidos=[fuerte]))["total"]==0
+        assert L[2] not in lista(amplio) and m.empezar_cotejo(dict(filtro=dict(pedidos=[fuerte])))["total"]==0
         # Otra condición deja fuera las demás, también al mirar.
         m.cotejadas_de=None
-        assert m.empezar_cotejo(dict(pedidos=[dict(entre=L[:2]),fuerte]))["total"]==1
+        assert m.empezar_cotejo(dict(filtro=dict(pedidos=[dict(entre=L[:2]),fuerte])))["total"]==1
         m.parar_cotejo()
-        assert m.empezar_cotejo(dict(pedidos=[fuerte,dict(entre=L[:3])]))["total"]==2
+        assert m.empezar_cotejo(dict(filtro=dict(pedidos=[fuerte,dict(entre=L[:3])])))["total"]==2
         # Dejarla a medias no estropea lo siguiente. La respuesta atrasada se descarta.
         m.paso_cotejo()
         m.parar_cotejo()
-        m.empezar_cotejo(dict(pedidos=[fuerte]))
+        m.empezar_cotejo(dict(filtro=dict(pedidos=[fuerte])))
         assert seguir()["nuevas"]==3 and lista(fuerte)==[L[0],L[1],L[3],L[5]]
+        # Solo mira lo que cabe en el resto del filtro: una carpeta, los vídeos, una persona…
+        m.cotejadas_de=None
+        cuantas=lambda **f:m.empezar_cotejo(dict(filtro=dict(f,pedidos=[fuerte],vista="Biblioteca",pos=0,limite=1)))["total"]
+        assert (cuantas(),cuantas(grupo=L[1]),cuantas(grupo=L[0]),cuantas(tipo="foto"),cuantas(tipo="video"))==(4,1,0,4,0)
+        m.parar_cotejo()
+        # Lo que no debe salir también lo comprueba ella cuando no está claro.
+        m.cerrar_segunda()
+        vidas[:]=[20]
+        sin=dict(sin="otra",cotejo=2)
+        assert lista(sin)==[L[0],L[2],L[4]] and lista(dict(sin,cotejo=1))==L[:5]==lista(dict(sin="otra"))
+        assert m.empezar_cotejo(dict(filtro=dict(pedidos=[sin])))["total"]==2 and seguir()["nuevas"]==1
+        assert lista(sin)==[L[0],L[2],L[4],L[1]] and lista(dict(sin="otra"))==[L[0],L[1],L[2],L[4]]
+        m.cotejadas_de=None
+        ambas=dict(frase="algo",sin="otra",cotejo=2)
+        assert lista(ambas)==[L[0]] and m.empezar_cotejo(dict(filtro=dict(pedidos=[ambas])))["total"]==3
+        assert seguir()=={"total":3,"hechos":3,"nuevas":1,"acabado":True} and lista(ambas)==[L[0],L[1]]
+        # La carpeta y las caras ya dicen que sale, aunque no se parezca.
+        assert lista(dict(sin="perros"))==[g for g in L if estados(m,g).get(12)!=1]==[L[0],L[1],L[3],L[5]]
+        m.sql("INSERT INTO rostros(id,gid,persona,region) VALUES('prueba',?,'','[]')",(L[4],))
+        assert lista(dict(sin="gente"))==L[:4]+L[5:]
+        m.sql("DELETE FROM rostros WHERE id='prueba'")
         # Si no hay segunda IA, queda lo claro y nada se da por mirado.
         m.cerrar_segunda()
         m.cotejadas_de=None
         vidas[:]=[0]
-        m.empezar_cotejo(dict(pedidos=[fuerte]))
+        m.empezar_cotejo(dict(filtro=dict(pedidos=[fuerte])))
         assert seguir()["hechos"]==0 and lista(fuerte)==[L[0]]
     finally:
         m.parecido,m.leer_fichero,m.medios,m.memoria=previos
@@ -409,8 +430,8 @@ def segunda_mirada(m):
                 q=recibir(s)
                 # Solo píxeles. Ni rutas, ni nombres, ni lo que creía la primera red.
                 if q["clase"]=="cotejar":
-                    assert set(q)<={"clase","frase","w","h","_bin"} and q["frase"]=="algo"
-                    enviar(s,{"sale":q["_bin"][0]%2==1})
+                    assert set(q)<={"clase","frase","w","h","_bin"}
+                    enviar(s,{"sale":q["_bin"][0]%{"algo":2,"otra":3}[q["frase"]]==(q["frase"]=="algo")})
                     continue
                 i=q["_bin"][0]
                 if i>=6:

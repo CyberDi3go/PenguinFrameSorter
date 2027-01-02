@@ -1579,7 +1579,7 @@ class Cliente:
         # La segunda IA mira lo que no está claro y añade solo lo que confirma.
         pedido=dict(frase="un loro",cotejo=1)
         claras,_=buscar(pedido)
-        a=self.p("cotejar",pedidos=[pedido],grafica=False)
+        a=self.p("cotejar",filtro=dict(pedidos=[pedido]),grafica=False)
         for _ in range(600):
             if a["acabado"]:
                 break
@@ -1589,8 +1589,8 @@ class Cliente:
         contar(["cotejo",claras,juntas,a])
         assert a["acabado"] and a["hechos"]==a["total"] and n==len(claras)+a["nuevas"]
         assert juntas[:len(claras)]==claras and set(juntas)=={"guacamayo-0.png","guacamayo-1.png","final.mp4"}
-        assert self.p("cotejar",pedidos=[pedido],grafica=False)["total"]==0
-        self.rechazo("SELECCION","cotejar",pedidos=[dict(frase="un loro",cotejo=3)],grafica=False)
+        assert self.p("cotejar",filtro=dict(pedidos=[pedido]),grafica=False)["total"]==0
+        self.rechazo("SELECCION","cotejar",filtro=dict(pedidos=[dict(frase="un loro",cotejo=3)]),grafica=False)
         self.p("charla_fin")
         uno,n=buscar(dict(frase="un loro",tope=1))
         assert n==1 and uno==loros[:1]

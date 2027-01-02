@@ -443,7 +443,7 @@ class Conversacion(QFrame):
         if p:
             if amplio:
                 p["amplio"]=True
-            elif p.get("frase") and o["orden"] in ("ver","contar") and not o["cuantas"] and self.owner.hay_segunda() and not self.owner.memoria:
+            elif (p.get("frase") or p.get("sin")) and o["orden"] in ("ver","contar") and not o["cuantas"] and self.owner.hay_segunda() and not self.owner.memoria:
                 # La segunda IA confirma lo que no está claro. Con la tarjeta mira más.
                 p["cotejo"]=2 if self.owner.usar_grafica() else 1
             filtros["pedidos"]=([*filtros.get("pedidos",[]),p])[-4:]
@@ -476,10 +476,12 @@ class Conversacion(QFrame):
         elif a or b:
             r+=tr(" desde el {0}",a) if a else tr(" hasta el {0}",b)
         return r
-    def contar(self,lugar):
+    @staticmethod
+    def filtro_de(lugar):
         _,vista,k,estado,carpeta,filtros,frase=lugar
-        d=self.owner.peticion("consulta",filtro=dict(dict(filtros),vista=vista,k=k,estado_tema=estado,carpeta_tema=carpeta,
-                              buscar=frase,pos=0,limite=1),revelar=False)
+        return dict(dict(filtros),vista=vista,k=k,estado_tema=estado,carpeta_tema=carpeta,buscar=frase,pos=0,limite=1)
+    def contar(self,lugar):
+        d=self.owner.peticion("consulta",filtro=self.filtro_de(lugar),revelar=False)
         return None if d is None else d["total"]
     def ensenar(self,lugar):
         self.owner.marcar_seccion("Biblioteca")
@@ -518,7 +520,7 @@ class Conversacion(QFrame):
             return
         pedidos=dict(lugar[5]).get("pedidos",[])
         if any(p.get("cotejo") for p in pedidos):
-            return self.comprobar(o,lugar,n,pedidos)
+            return self.comprobar(o,lugar,n)
         ampliar=self.ampliar(o,n)
         if not n:
             self.decir(tr("No encuentro {0}.",self.describir(o)) if not ampliar else
@@ -540,9 +542,9 @@ class Conversacion(QFrame):
         self.decir(tr("Aquí tienes {0}.",self.describir(o,n)))
 
     # Comprobar lo que no está claro -------------------------------------------
-    def comprobar(self,o,lugar,n,pedidos):
+    def comprobar(self,o,lugar,n):
         """Lo claro se enseña ya. Lo demás lo mira la segunda IA y se añade si es."""
-        a=self.owner.peticion("cotejar",pedidos=pedidos,**self.owner.calcular_con())
+        a=self.owner.peticion("cotejar",filtro=self.filtro_de(lugar),**self.owner.calcular_con())
         if a is None:
             return
         if n:

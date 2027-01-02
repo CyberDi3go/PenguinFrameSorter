@@ -35,6 +35,8 @@ CON_CARPETA,DESDE_FUERA=.050,.085
 # está entre CABE y CLARA lo mira ella, y solo sale si confirma que se ve. En el
 # procesador mira pocas, así que lo que pasa de SEGURA sale sin esperar.
 CLARA,CABE=.085,.045
+# Lo que no debe salir se nota menos. Desde aquí la segunda IA lo comprueba.
+SIN_CABE=.030
 # Fotos que se comprueban en cada búsqueda, con la tarjeta y con el procesador.
 COTEJA,COTEJA_LENTO=400,40
 # Entre dos fotos. Con 1 500 fotos públicas, desde COMO el tema coincide en el 96 %
@@ -44,6 +46,7 @@ COMO,IGUAL,COMO_AMPLIO=.75,.81,.68
 CARA=.45
 ADJUNTA="adjunta"
 MINIMO_TARJETA=24
+GENTE={1,211}
 # Fotos elegidas a mano: entre cuántas se busca y cuántas sirven de ejemplo a la vez.
 VARIAS,MODELOS=2000,12
 CAMPOS=("frase","sin","texto","desde","hasta","como","cara")
@@ -146,7 +149,32 @@ class Encargos:
     @staticmethod
     def pedido_cotejo(pedidos):
         """El último que pide comprobar. Los de antes ya se comprobaron en su momento."""
-        return next((p for p in reversed(pedidos) if p.get("cotejo") and p.get("frase") and not p.get("amplio")),None)
+        return next((p for p in reversed(pedidos) if p.get("cotejo") and (p.get("frase") or p.get("sin")) and not p.get("amplio")),None)
+
+    def dicho(self,frase,gids):
+        """Lo que la segunda IA ya ha contestado: 1 sale, 0 no sale y -1 sin mirar."""
+        dichas=self.cotejadas_de.get(frase,{})
+        return np.fromiter((dichas.get(g,-1) for g in gids),dtype="i1",count=len(gids))
+
+    def en_temas(self,temas,gids):
+        de={g for g, in self.sql("SELECT gid FROM etiquetas WHERE aceptada=1 AND k IN ("+",".join("?"*len(temas))+")",tuple(temas))}
+        return np.fromiter((g in de for g in gids),dtype=bool,count=len(gids))
+
+    def sin_lo_dicho(self,frase,gids,mirar):
+        """Cuáles no enseñan algo y cuáles hay que mirar para saberlo.
+
+        Su carpeta, las caras y el parecido claro ya dicen que sale. Con «mirar», lo
+        intermedio no vale hasta que la segunda IA diga que no está."""
+        r,dice=self.parecido(frase),self.dicho(frase,gids)
+        temas,entero=asistente.concepto(frase)
+        sale=r>=(CLARA if mirar else PROBABLE)
+        sale=np.where(dice<0,sale,dice==1)
+        if temas and entero:
+            sale|=self.en_temas(temas,gids)
+            if GENTE&set(temas):
+                con_cara={g for g, in self.sql("SELECT DISTINCT gid FROM rostros")}
+                sale|=np.fromiter((g in con_cara for g in gids),dtype=bool,count=len(gids))
+        return ~sale,(r>=SIN_CABE)&~sale&(dice<0) if mirar else np.zeros(len(gids),dtype=bool)
 
     def atender_pedidos(self,pedidos):
         """Dejar en la tabla temporal lo que cumple todos los pedidos, en orden.
@@ -163,7 +191,9 @@ class Encargos:
         vale=np.ones(len(gids),dtype=bool)
         orden=None
         detras=np.zeros(len(gids),dtype=bool)
+        # Las que aún hay que mirar, por lo que se busca y por lo que no debe salir.
         posibles=detras
+        revisar=detras
         ultima=self.pedido_cotejo(pedidos)
         for p in pedidos:
             if p.get("entre"):
@@ -179,7 +209,12 @@ class Encargos:
                                   dtype=bool,count=len(textos))
             minimo=PROBABLE if p.get("amplio") else SEGURA
             if p.get("sin"):
-                vale&=self.parecido(p["sin"])<PROBABLE
+                libres,por_mirar=self.sin_lo_dicho(p["sin"],gids,p is ultima and p["cotejo"]==2)
+                vale&=libres
+                if p is ultima:
+                    revisar=por_mirar
+                    # Las que ella ha mirado salen detrás de las que estaban claras.
+                    detras=(self.parecido(p["sin"])>=SIN_CABE)&(self.dicho(p["sin"],gids)==0)
             como=COMO_AMPLIO if p.get("amplio") else IGUAL if p.get("exacto") else COMO
             for campo,medir,corte in (("como",self.parecidas,como),("cara",self.caras_como,CARA)):
                 if p.get(campo):
@@ -191,35 +226,34 @@ class Encargos:
                 cotejo=0 if p.get("amplio") else p.get("cotejo",0)
                 bastan=r>=(CLARA if cotejo==2 else DESDE_FUERA if p.get("temas") and not p.get("amplio") else minimo)
                 if p.get("temas"):
-                    de={g for g, in self.sql("SELECT gid FROM etiquetas WHERE aceptada=1 AND k IN ("+
-                                             ",".join("?"*len(p["temas"]))+")",tuple(p["temas"]))}
-                    dentro=np.fromiter((g in de for g in gids),dtype=bool,count=len(gids))
+                    dentro=self.en_temas(p["temas"],gids)
                     if p.get("entero") or cotejo<2:
                         bastan|=(r>=(-1. if p.get("entero") else CON_CARPETA))&dentro
                 # Lo que la segunda IA ya ha mirado manda sobre el parecido.
-                dichas=self.cotejadas_de.get(p["frase"],{})
-                if dichas and not p.get("entero"):
-                    dice=np.fromiter((dichas.get(g,-1) for g in gids),dtype="i1",count=len(gids))
+                dice=self.dicho(p["frase"],gids)
+                if not p.get("entero"):
                     bastan&=(dice!=0)|(r>=CLARA)
-                    detras=(dice==1)&~bastan
-                    bastan|=detras
+                    tras=(dice==1)&~bastan
+                    detras=detras|tras if p is ultima else tras
+                    bastan|=tras
                 if p is ultima:
-                    posibles=(r>=CABE)&~bastan
-                    if dichas:
-                        posibles&=dice<0
+                    posibles=(r>=CABE)&~bastan&(dice<0)
                 vale&=bastan|posibles if p is ultima else bastan
                 orden=r
-        posibles=posibles&vale
-        vale&=~posibles
-        self.posibles=[]
-        if posibles.any():
-            self.posibles=[gids[i] for i in np.flatnonzero(posibles)[np.argsort(-orden[posibles],kind="stable")]]
-        elegidos=np.flatnonzero(vale)
+        faltan=(posibles|revisar)&vale
+        vale&=~faltan
         if orden is None:
-            elegidos=np.array(sorted(elegidos.tolist(),key=lambda i:fechas[i],reverse=True),dtype="i8")
+            # Sin una frase, primero lo más reciente.
+            turno=np.empty(len(gids),dtype="i8")
+            turno[np.array(sorted(range(len(gids)),key=lambda i:fechas[i] or "",reverse=True),dtype="i8")]=np.arange(len(gids))
         else:
-            # Las confirmadas van detrás, para que la lista crezca sin moverse.
-            elegidos=elegidos[np.lexsort((-orden[elegidos],detras[elegidos]))]
+            turno=-orden
+        en_orden=lambda cuales:(lambda x:x[np.argsort(turno[x],kind="stable")])(np.flatnonzero(cuales))
+        # De cada una, lo que queda por preguntar y la respuesta que la deja pasar.
+        self.posibles=[(gids[i],[(ultima[k],bien) for k,bien,cuales in (("frase",True,posibles),("sin",False,revisar)) if cuales[i]])
+                       for i in en_orden(faltan)]
+        # Las confirmadas van detrás, para que la lista crezca sin moverse.
+        elegidos=np.concatenate([en_orden(vale&~detras),en_orden(vale&detras)])
         self.lista_temporal([gids[i] for i in elegidos])
         self.atendidos=marca
 
@@ -466,25 +500,30 @@ class Encargos:
     def empezar_cotejo(self,q):
         """La segunda IA mira lo que una búsqueda no tiene claro. No cambia nada guardado."""
         self.parar_cotejo()
-        pedidos=q.get("pedidos")
-        comprobar(self.cargar("listo",False) and self.medios and not self.memoria,"REVISION")
+        filtro=q.get("filtro")
+        comprobar(type(filtro) is dict and self.cargar("listo",False) and self.medios and not self.memoria,"REVISION")
+        pedidos=filtro.get("pedidos")
         self.atendidos=None
         self.atender_pedidos(pedidos)
-        p=self.pedido_cotejo(pedidos)
-        lista=self.posibles[:COTEJA] if p else []
+        lista=self.posibles if self.pedido_cotejo(pedidos) else []
+        if lista and any(v for k,v in filtro.items() if k not in ("pedidos","pos","limite") and v!="Biblioteca"):
+            # Solo lo que cumple lo demás que se ha pedido: la carpeta, la persona, los vídeos…
+            inicio,args,_=self.predicado({k:v for k,v in filtro.items() if k!="pedidos"})
+            caben={g for g, in self.sql("SELECT DISTINCT g.gid"+inicio,args)}
+            lista=[x for x in lista if x[0] in caben]
+        lista=lista[:COTEJA]
         if self.trabajo is None:
             self.calcular_con(q)
         self.avance_cotejo=dict(total=len(lista),hechos=0,nuevas=0,acabado=not lista)
         if lista:
-            self.cotejo=self.cotejar(p["frase"],lista)
+            self.cotejo=self.cotejar(lista)
         return dict(self.avance_cotejo)
 
-    def cotejar(self,frase,lista):
+    def cotejar(self,lista):
         a=self.avance_cotejo
         if len(self.cotejadas_de)>12:
             self.cotejadas_de.clear()
-        dichas=self.cotejadas_de.setdefault(frase,{})
-        for g in lista:
+        for g,preguntas in lista:
             try:
                 v=self.vista(dict(u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)),revelar=True,lado=1024))
             except (Fallo,OSError) as e:
@@ -492,11 +531,16 @@ class Encargos:
                     raise
                 a["hechos"]+=1
                 continue
-            res=yield from self.mirar_con_segunda(v,clase="cotejar",frase=frase)
-            if res is None:
-                break
-            dichas[g]=res.get("sale") is True
-            a["nuevas"]+=dichas[g]
+            for frase,bien in preguntas:
+                res=yield from self.mirar_con_segunda(v,clase="cotejar",frase=frase)
+                if res is None:
+                    return
+                sale=res.get("sale") is True
+                self.cotejadas_de.setdefault(frase,{})[g]=sale
+                if sale!=bien:
+                    break
+            else:
+                a["nuevas"]+=1
             a["hechos"]+=1
             if res.get("grafica") in ("procesador","preparando") and a["hechos"]>=COTEJA_LENTO:
                 break
