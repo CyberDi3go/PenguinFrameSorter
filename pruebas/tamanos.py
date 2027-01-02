@@ -295,7 +295,7 @@ def probar(ancho,alto,dpi,esperado,gnome=None):
         def responder(q):
             if q["op"]=="inicio":
                 return dict(swap=False,gpu=[],ram=4096<<20,cpu=2,ocr=False,
-                    modelos={"preciso.onnx":True,"preciso-texto.onnx":True,"preciso-fichas.q8":True,"preciso-palabras.model":True,"charla.gguf":True,"charla-ojos.gguf":True,"yunet.onnx":False,"sface.onnx":False},inicio="/",menu="")
+                    modelos={"preciso.onnx":True,"preciso-texto.onnx":True,"preciso-fichas.q8":True,"preciso-palabras.model":True,"charla.gguf":True,"charla-ojos.gguf":True,**{k:True for k in ("fuerte-00001-of-00004.gguf","fuerte-00002-of-00004.gguf","fuerte-00003-of-00004.gguf","fuerte-00004-of-00004.gguf","fuerte-ojos.gguf")},"yunet.onnx":False,"sface.onnx":False},inicio="/",menu="")
             assert q=={"op":"fin"}
             return {}
         try:

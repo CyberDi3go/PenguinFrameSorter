@@ -87,7 +87,7 @@ def simular(conocidas,ritmos,reales,repaso=False):
     r=Rumbo("repaso" if repaso else "analisis",ritmos,conocidas=conocidas)
     reloj=anterior=0.
     vistos=[]
-    for fase,parte,n in (("Una segunda IA mira las dudosas","dudar",400),) if repaso else (("Inventario","",0),("Firmas, SHA-256 y bytes","leer",2000),("Auxiliares","aux",0),("Comprobando motores locales","",0),
+    for fase,parte,n in (("La segunda IA repasa las fotos","dudar",400),) if repaso else (("Inventario","",0),("Firmas, SHA-256 y bytes","leer",2000),("Auxiliares","aux",0),("Comprobando motores locales","",0),
             ("Clasificando por temas","mirar",2000),("Relacionando archivos que van juntos","juntar",2000),("Similares y personas","parecer",2000),
             ("Comprobando el inventario de origen","cotejar",2000)):
         r.fase(fase,n)

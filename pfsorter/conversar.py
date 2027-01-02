@@ -117,7 +117,10 @@ def repasar(sock,hilos,peso,potencia,propio,motores=()):
             comprobar(type(q["frase"]) is str and 0<len(q["frase"])<=200 and q["frase"].isprintable(),"FRASE")
             texto,forma=asistente.busca(q["frase"])
         r,seguro=tarjeta.responder(clase,texto,forma,bytes(q["_bin"]),q["w"],q["h"],mirar)
-        enviar(sock,dict(tarjeta.estado(),seguro=seguro,
+        estado=tarjeta.estado()
+        if estado["grafica"]=="procesador":
+            estado["ia"]=propio
+        enviar(sock,dict(estado,seguro=seguro,
                          **({"sale":r=="Sí"} if clase=="cotejar" else {"tema":asistente.ELEGIBLES.get(r,0)})))
 
 def conversar(sock,hilos,peso,modelo):

@@ -247,8 +247,8 @@ def opciones_ui(v):
         elegir.setEnabled(bool(info.get("grafica")))
         tarjeta=renglon(tr("Calcular con"),detalle,elegir)
     if v.hay_segunda():
-        segunda=renglon(tr("Repasar las dudosas"),tr("Al terminar, una segunda IA las mira y coloca las que ve claras."),
-            Interruptor(tr("Repasar las dudosas"),v.usar_repaso(),lambda x:v.recordar(repaso=x)))
+        segunda=renglon(tr("Repasar con la segunda IA"),tr("Coloca lo que la primera no tenía claro y corrige fallos."),
+            Interruptor(tr("Repasar con la segunda IA"),v.usar_repaso(),lambda x:v.recordar(repaso=x)))
         cual={"auto":tr("Usa la más precisa que quepa en tu tarjeta gráfica."),
               "maxima":tr("Siempre la más precisa. Pide unos 9 GB libres en la tarjeta. Con el procesador tarda mucho."),
               "ligera":tr("Acierta algo menos. Pide unos 5 GB libres en la tarjeta.")}

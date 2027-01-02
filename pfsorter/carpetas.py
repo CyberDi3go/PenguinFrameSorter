@@ -351,7 +351,9 @@ class PorRevisar(QWidget):
         self.setLayout(columna(arriba,(self.carpetas,1),espacio=10))
         self.repasables=0
     def poner(self,filas):
-        self.listo.setText(tr("La IA duda de estas. Abre una carpeta y di si están bien ahí.") if filas else tr("No queda nada por revisar. Todo está en su carpeta."))
+        self.listo.setText(tr("No queda nada por revisar. Todo está en su carpeta.") if not filas else
+            tr("La segunda IA las está colocando. No tienes que hacer nada.") if self.repasando() else
+            tr("La IA duda de estas. Abre una carpeta y di si están bien ahí."))
         self.carpetas.poner(filas)
     def vaciar(self):
         self.carpetas.vaciar()

@@ -16,7 +16,8 @@ import select
 import numpy as np
 from base import codigo,comprobar,enviar,ipc,pedir,recibir,Fallo
 import asistente
-from revision import VISTAS_REVISAR,DUDA
+from revision import VISTAS_REVISAR,DUDA,MUY_SEGURA
+from clasificador import ACEPTA
 from rumbo import Rumbo
 from caras import LADO_CARAS
 from formatos import detectar
@@ -356,16 +357,27 @@ class Encargos:
         return {}
 
     def por_repasar(self):
-        """Fotos dudosas o sin tema que la segunda IA no ha mirado todavía."""
+        """Lo que está sin carpeta y la segunda IA no ha mirado todavía."""
         return [g for g,in self.sql("""SELECT g.gid FROM grupos g CROSS JOIN rutas r ON r.u=g.primero
-            WHERE r.tipo='foto' AND ("""+VISTAS_REVISAR["Por revisar"]+" OR "+VISTAS_REVISAR["Sin clasificar"]+") ORDER BY g.rowid").fetchall()
-                if (r:=self.resultado(g)).get("cerca") and "repaso" not in r]
+            WHERE r.tipo IN ('foto','video') AND ("""+VISTAS_REVISAR["Por revisar"]+" OR "+VISTAS_REVISAR["Sin clasificar"]+") ORDER BY g.rowid").fetchall()
+                if "repaso" not in self.resultado(g)]
 
-    @staticmethod
-    def probables(dato):
-        """Los tres temas que la primera IA ve más probables, y si llega a ser una duda."""
-        cerca=[k for k in dato.get("cerca",[]) if k in asistente.ELEGIBLES.values()]
-        return cerca,bool(cerca) and dato["puntos"].get(str(cerca[0]),[0])[0]>=DUDA
+    def por_comprobar(self):
+        """Fotos ya colocadas por la primera IA, pero sin una seguridad muy alta.
+
+        Solo la IA más precisa acierta más que la primera en estas."""
+        if self.potencia=="ligera" or not (self.grafica or self.potencia=="maxima"):
+            return []
+        return [g for g,in self.sql("""SELECT g.gid FROM grupos g CROSS JOIN etiquetas e ON e.gid=g.gid CROSS JOIN rutas r ON r.u=g.primero
+            WHERE g.estado='OK' AND r.tipo='foto' AND e.aceptada=1 AND e.razon=1 AND e.valor>=? AND e.valor<?
+            AND e.k IN (%s) ORDER BY e.valor,g.rowid"""%",".join(map(str,asistente.ELEGIBLES.values())),(ACEPTA,MUY_SEGURA)).fetchall()]
+
+    def probables(self,g,dato):
+        """Los temas que la primera IA ve más probables, y si lo ve claro, duda o no ve nada."""
+        negados={k for k,in self.sql("SELECT k FROM manual WHERE gid=? AND v='-1'",(g,))}
+        cerca=[k for k in dato.get("cerca",[]) if k in asistente.ELEGIBLES.values() and k not in negados]
+        valor=dato["puntos"].get(str(cerca[0]),[0])[0] if cerca else 0
+        return cerca,"claro" if valor>=ACEPTA else "duda" if valor>=DUDA else "nada"
 
     def guardar_ritmos(self):
         """Lo que tarda este equipo, para calcular mejor el tiempo la próxima vez."""
@@ -481,16 +493,18 @@ class Encargos:
         return {}
 
     def repasar(self):
-        """La segunda IA mira lo que la primera no tiene claro. asistente.decidir pone la regla.
+        """La segunda IA coloca lo que falta y comprueba lo menos seguro. asistente.decidir pone la regla.
 
-        Nothing already settled changes. Each answer is saved, so this can stop
+        Nothing a person decided changes. Each answer is saved, so this can stop
         at any time and go on another day."""
         lista=self.por_repasar()
+        sueltas=len(lista)
+        lista+=self.por_comprobar()
         if not lista:
             return
         self.operacion="repaso"
         self.rumbo=Rumbo("repaso",self.cargar("ritmos",{}))
-        self.fase("Una segunda IA mira las dudosas",len(lista))
+        self.fase("La segunda IA repasa las fotos",len(lista))
         if self.grafica:
             self.motor.update(grafica="preparando",codigo=0)
         try:
@@ -500,11 +514,16 @@ class Encargos:
                     self.avance["hechos"]+=1
                     continue
                 dato=self.resultado(g)
-                probables,duda=self.probables(dato)
+                probables,visto=self.probables(g,dato)
+                if i>=sueltas and len(probables)<2:
+                    # Ya estaba colocada y no hay otra carpeta posible.
+                    self.avance["hechos"]+=1
+                    continue
                 v=None
+                u,tipo=self.sql("SELECT r.u,r.tipo FROM grupos g CROSS JOIN rutas r ON r.u=g.primero WHERE g.gid=?",(g,)).fetchone()
                 try:
-                    if probables:
-                        v=self.vista(dict(u=self.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)),revelar=True,lado=512))
+                    # De un vídeo mira el momento en el que mejor se ve lo que creía la primera.
+                    v=self.vista(dict(u=u,revelar=True,lado=512,tema=probables[0] if probables and tipo=="video" else 0))
                 except (Fallo,OSError) as e:
                     if codigo(e)=="PROTECCION":
                         raise
@@ -514,7 +533,7 @@ class Encargos:
                     continue
                 # Con pocas dudas no compensa preparar la tarjeta, salvo para usar la IA más precisa.
                 res=yield from self.mirar_con_segunda(v,self.potencia!="ligera" or len(lista)>=MINIMO_TARJETA,
-                    **(dict(clase="entre",temas=probables) if duda and len(probables)>1 else dict(clase="elegir")))
+                    **(dict(clase="entre",temas=probables) if visto!="nada" and len(probables)>1 else dict(clase="elegir")))
                 if res is None:
                     # Sin memoria o sin respuesta. Lo que falta sigue dudoso, sin perder nada.
                     break
@@ -523,7 +542,12 @@ class Encargos:
                 comprobar(type(tema) is int and (tema==0 or tema in self.umbrales) and type(seguro) is float and 0<=seguro<=1,"CHARLA")
                 # Mientras contestaba pudo llegar un ejemplo nuevo o una corrección.
                 dato=self.resultado(g)
-                dato["repaso"]=asistente.decidir(probables,duda,tema,seguro)
+                if i>=sueltas and res.get("ia")!="fuerte":
+                    # La tarjeta no ha podido con la más precisa. La otra no mejora estas.
+                    break
+                dato["repaso"]=asistente.decidir(probables,visto,tema,seguro)
+                if visto!="claro" and dato["repaso"]!=(probables or [0])[0] and seguro<.8:
+                    dato["probable"]=True
                 self.sql("UPDATE resultados SET dato=? WHERE gid=?",(self.cod(dato),g))
                 self.etiquetar(g,dato)
                 self.resumen_actual=None

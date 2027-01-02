@@ -1,4 +1,4 @@
-"""La segunda IA mira las dudosas dentro del programa, con las dos redes reales.
+"""La segunda IA coloca las dudosas dentro del programa, con las dos redes reales.
 
 Synthetic drawings only. A doubt is settled only when both networks agree.
 """

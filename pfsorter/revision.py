@@ -16,6 +16,8 @@ from temas import TEMAS,CARPETAS,DOCUMENTOS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CAR
 
 # Por debajo no se enseña ni como duda.
 DUDA=.35
+# Por encima, la segunda IA ya no mejora a la primera y no se le pregunta.
+MUY_SEGURA=.92
 # Parecido entre vectores a partir del que un ejemplo corregido a mano cuenta.
 # Con este valor, el 98,5 % de las parejas
 # medidas con imágenes públicas compartía tema.
@@ -119,11 +121,11 @@ class Revision:
                     # Lo sensible nunca es un sitio aparte. La protección va en grupos.privado.
                     firme=sensible is not None and sensible[0]>=.68 and k in (4,*DOCUMENTOS)
                     etiquetas[k]=(-valor,motivo,int(firme or -valor>=self.umbrales[k]))
-            # La primera no lo tenía claro y la segunda lo ha resuelto.
+            # Lo que ha dicho la segunda IA. Un ejemplo de la persona pesa más.
             visto=res.get("repaso")
-            if visto in self.umbrales and visto not in manual and not any(a==1 for _,_,a in etiquetas.values()):
+            if visto in self.umbrales and visto not in manual and not any(a==1 and m==5 for _,m,a in etiquetas.values()):
                 etiquetas={k:v for k,v in etiquetas.items() if k in manual}
-                etiquetas[visto]=(puntos.get(visto,[0])[0],9,1)
+                etiquetas[visto]=(puntos.get(visto,[0])[0],10 if res.get("probable") else 9,1)
         self.sql("DELETE FROM etiquetas WHERE gid=?",(g,))
         for k,(valor,motivo,aceptada) in etiquetas.items():
             self.sql("INSERT INTO etiquetas VALUES(?,?,?,?,?)",(g,k,valor,motivo,aceptada))

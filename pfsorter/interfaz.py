@@ -449,7 +449,7 @@ class Ventana(Marco,QMainWindow):
         self.tarea_quien=etiqueta("","menor",True)
         self.tarea_pausa=boton(tr("Pausar"),self.pausar_tarea)
         self.tarea_parar=boton(tr("Parar"),self.parar_tarea)
-        m=panel(etiqueta(tr("Repasando las dudosas"),"h3"),self.tarea_barra,self.tarea_texto,self.tarea_quien,
+        m=panel(etiqueta(tr("Repasando las fotos"),"h3"),self.tarea_barra,self.tarea_texto,self.tarea_quien,
                 fila((self.tarea_pausa,1),(self.tarea_parar,1),espacio=8),estilo="menu",margen=16,espacio=10)
         m.setFixedWidth(300)
         return self.sombrear(m)
@@ -460,7 +460,7 @@ class Ventana(Marco,QMainWindow):
         self.trabajando=False
         texto=avance(a)
         nombre=self.poner_motor(a["motor"]) if a["motor"] else "CPU"
-        self.anillo.poner(a["progreso"]["hecha"]/10000,a["pausa"],tr("Repasando las dudosas")+"  ·  "+texto)
+        self.anillo.poner(a["progreso"]["hecha"]/10000,a["pausa"],tr("Repasando las fotos")+"  ·  "+texto)
         self.tarea_barra.setValue(a["progreso"]["hecha"])
         self.tarea_texto.setText(tr("En pausa  ·  ")+texto if a["pausa"] else texto)
         self.tarea_quien.setText(tr("Lo hace tu tarjeta gráfica.") if nombre=="GPU" else tr("Lo hace el procesador."))
@@ -476,7 +476,7 @@ class Ventana(Marco,QMainWindow):
             if acababa:
                 QApplication.alert(self)
                 self.resultados("Biblioteca")
-                self.burbuja(tr("Tus carpetas están listas. Sigo mirando las dudosas."))
+                self.burbuja(tr("Tus carpetas están listas. Sigo repasando por detrás."))
     def quitar_tarea(self):
         self.detras=False
         if self.panel_abierto is self.tarea_flotante:
@@ -505,7 +505,7 @@ class Ventana(Marco,QMainWindow):
             self.resultados()
         else:
             self.contar()
-        self.burbuja(tr("Repaso parado. Puedes seguirlo en «Por revisar».") if p["fase"]=="Cancelado" else tr("Repaso terminado."))
+        self.burbuja(tr("Repaso parado. Seguirá al volver a abrir la carpeta.") if p["fase"]=="Cancelado" else tr("Repaso terminado."))
     def maximizar(self):
         self.showNormal() if self.isMaximized() else self.showMaximized()
     def mouseDoubleClickEvent(self,ev):

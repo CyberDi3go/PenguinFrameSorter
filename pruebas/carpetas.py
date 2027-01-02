@@ -304,7 +304,7 @@ def cotejo(m,vidas):
     print("Cotejo de búsquedas. Lo confirmado entra detrás, lo negado no, y se puede cortar.")
 
 def segunda_mirada(m):
-    """Las dudosas se cierran solo si las dos redes coinciden. Se puede cortar y seguir."""
+    """La segunda red coloca todo lo suelto y corrige lo menos seguro. Se puede cortar y seguir."""
     import asistente,encargos,socket
     from base import enviar,recibir
     base=[g for g in m.por_repasar()]
@@ -314,25 +314,41 @@ def segunda_mirada(m):
         m.sql("UPDATE resultados SET dato=? WHERE gid=?",(m.cod(r),g))
     # La última se queda sin tema. La primera IA no veía nada claro.
     lote=[alta(m,900+i,{12:[.5 if i<5 else .2,1]},privado=i%2,cerca=[12,221,13]) for i in range(6)]
-    alta(m,910,{12:[.5,1]},tipo="video")
-    alta(m,911,{12:[.9,1]},cerca=[12])
-    # La regla. Con una duda elige entre las tres, si está segura o coincide con la primera.
-    d=asistente.decidir
-    assert [d([12,221],True,12,.4),d([12,221],True,221,.9),d([12,221],True,221,.5),d([12,221],True,7,1.),d([],True,7,1.)]==[12,221,0,0,0]
-    # Sin duda previa mira sin pistas. Solo vale si acaba en una de las tres.
-    assert [d([12,221],False,221,.5),d([12,221],False,7,1.),d([12,221],False,0,1.)]==[221,0,0]
-    # No pisa lo que la primera daba por bueno.
-    seguro=alta(m,912,{12:[.9,1]})
-    r=dict(m.resultado(seguro),repaso=221)
-    m.etiquetar(seguro,r)
-    assert estados(m,seguro)=={12:1}
+    # Lo que la primera daba por bueno se comprueba aparte, y solo con la IA más precisa.
+    claras=[alta(m,911+i,{12:[v,1]},cerca=[12,221]) for i,v in enumerate((.9,.7,.95))]
+    m.grafica,m.potencia=True,"auto"
+    for g in m.por_comprobar():
+        if g not in claras:
+            # Las de otras pruebas quedan fuera de esta.
+            m.sql("UPDATE etiquetas SET valor=.97 WHERE gid=?",(g,))
+    assert m.por_comprobar()==[claras[1],claras[0]]
+    for m.grafica,m.potencia,n in ((True,"ligera",0),(False,"auto",0),(False,"maxima",2)):
+        assert len(m.por_comprobar())==n
+    m.grafica,m.potencia=False,"auto"
+    d,otros=asistente.decidir,asistente.ELEGIBLES["Otros objetos"]
+    # La regla. En una duda elige la segunda entre las tres.
+    assert [d([12,221],"duda",*x) for x in ((12,.4),(221,.9),(221,.5),(7,1.),(0,1.))]==[12,221,221,12,12]
+    # Lo claro solo cambia si está segurísima.
+    assert [d([12,221],"claro",*x) for x in ((221,.98),(221,.99),(7,1.),(12,.3))]==[12,221,12,12]
+    # Si la primera no veía nada, mira sin pistas. Nunca se queda sin sitio.
+    assert [d([12,221],"nada",221,.5),d([12,221],"nada",7,1.),d([12,221],"nada",0,1.),d([],"nada",0,1.)]==[221,7,otros,otros]
+    # Un ejemplo que ha puesto la persona pesa más que la segunda.
+    r=dict(m.resultado(claras[0]),repaso=221)
+    m.etiquetar(claras[0],r)
+    assert estados(m,claras[0])=={221:1}
+    r["puntos"]={"12":[.9,5]}
+    m.etiquetar(claras[0],r)
+    assert estados(m,claras[0])=={12:1}
+    m.etiquetar(claras[0],m.resultado(claras[0]))
+    todas=lote+claras
+    marca=["ligera"]
     respuestas=((12,.5),(221,.6),(0,.9),(221,.95),(12,.9),(13,.5))
     m.lote_prueba=lote
     assert m.por_repasar()==lote
     def vista(q):
         g=m.por_uid(q["u"])["gid"]
         assert q["revelar"] is True and q["lado"]==512
-        return {"w":1,"h":1,"_bin":bytes([lote.index(g)])}
+        return {"w":1,"h":1,"_bin":bytes([todas.index(g)])}
     # Cuántas fotos contesta cada proceso que se abre, uno tras otro.
     vidas=[3,0]
     def red(s,aguanta):
@@ -345,6 +361,10 @@ def segunda_mirada(m):
                     enviar(s,{"sale":q["_bin"][0]%2==1})
                     continue
                 i=q["_bin"][0]
+                if i>=6:
+                    assert q["clase"]=="entre" and q["temas"]==[12,221]
+                    enviar(s,dict(tema=221,seguro=.995 if i==7 else .9,ia=marca[0]))
+                    continue
                 assert q["clase"]==("entre" if i<5 else "elegir") and q.get("temas")==([12,221,13] if i<5 else None)
                 assert set(q)<={"clase","temas","w","h","_bin"} and len(q["_bin"])==1
                 enviar(s,dict(zip(("tema","seguro"),respuestas[i])))
@@ -366,12 +386,12 @@ def segunda_mirada(m):
     m.guardar("listo",True)
     try:
         # La red desaparece a mitad y tampoco vuelve al abrirla otra vez.
-        # Lo ya mirado queda y el resto sigue dudoso.
+        # Lo ya mirado queda colocado y el resto sigue dudoso.
         epoca=m.cargar("epoca",0)
         for _ in m.repasar():
             pass
         assert m.por_repasar()==lote[3:] and m.cargar("epoca")==epoca+1 and m.cargar("listo")
-        assert [estados(m,g) for g in lote]==[{12:1}]+[{12:0}]*4+[{}]
+        assert [estados(m,g) for g in lote]==[{12:1},{221:1},{12:1},{12:0},{12:0},{}]
         assert not vidas
         vidas[:]=[9]
         paso=m.repasar()
@@ -385,8 +405,9 @@ def segunda_mirada(m):
         for _ in m.repasar():
             pass
         assert not vidas
-        assert not m.por_repasar() and [estados(m,g) for g in lote]==[{12:1},{12:0},{12:0},{221:1},{12:1},{13:1}]
-        assert m.escalar("SELECT razon FROM etiquetas WHERE gid=?",(lote[0],))==9
+        assert not m.por_repasar() and [estados(m,g) for g in lote]==[{12:1},{221:1},{12:1},{221:1},{12:1},{13:1}]
+        # La que se coloca por ser la más probable lo dice en sus detalles.
+        assert [m.escalar("SELECT razon FROM etiquetas WHERE gid=?",(g,)) for g in lote]==[9,10,9,9,9,10]
         # Lo que dice la persona manda también sobre las dos redes juntas.
         m.sql("INSERT INTO manual VALUES(?,12,'-1')",(lote[0],))
         m.etiquetar(lote[0],m.resultado(lote[0]))
@@ -394,12 +415,29 @@ def segunda_mirada(m):
         m.sql("DELETE FROM manual WHERE gid=? AND k=12",(lote[0],))
         for _ in m.repasar():
             raise AssertionError("Ya no queda nada que mirar")
+        # Las claras se comprueban con la IA más precisa. Si la tarjeta se queda con la ligera, no se tocan.
+        m.cerrar_segunda()
+        m.grafica=True
+        vidas[:]=[9]
+        for _ in m.repasar():
+            pass
+        assert [estados(m,g) for g in claras]==[{12:1}]*3 and len(m.por_comprobar())==2
+        m.cerrar_segunda()
+        marca[:]=["fuerte"]
+        vidas[:]=[9]
+        for _ in m.repasar():
+            pass
+        # Solo cambia la que la segunda ve segurísima, y ninguna se vuelve a preguntar.
+        assert [estados(m,g) for g in claras]==[{12:1},{221:1},{12:1}] and not m.por_comprobar()
+        m.cerrar_segunda()
+        m.grafica=False
+        vidas.clear()
         cotejo(m,vidas)
     finally:
         encargos.pedir,encargos.ipc,m.vista=previos
         for h in hijos:
             os.waitpid(h,0)
-    print("Segunda mirada. Coloca lo que ve claro, lo demás no cambia, se corta y sigue, y la persona manda.")
+    print("Segunda mirada. Coloca todo lo suelto, corrige solo si está segurísima, se corta y sigue, y la persona manda.")
 
 if __name__=="__main__":
     assert __debug__ and os.getuid()!=0 and len(Path("/proc/net/dev").read_text().splitlines())==3

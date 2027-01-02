@@ -56,6 +56,11 @@ class Sonda(Inventario):
     def confirmar(self):
         pass
 
+    def sql(self,q):
+        # Lo ya comparado se recuerda antes de listar. Esta sonda no tiene catálogo.
+        assert not self.listado and q.startswith("SELECT u,gid FROM rutas")
+        return sqlite3.connect(":memory:").execute("SELECT 1 WHERE 0")
+
     def listar(self):
         self.listado=True
         yield

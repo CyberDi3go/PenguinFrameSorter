@@ -205,8 +205,8 @@ SI_NO='root ::= "Sí" | "No"\n'
 # Entre las pocas carpetas que la primera IA ve posibles.
 ENTRE="""Eres un archivero de fotos muy preciso. Ves una foto y unas pocas carpetas posibles. Fíjate en qué es lo principal \
 de la foto, lo que alguien diría que enseña, y elige la carpeta que mejor le va. Responde solo con el nombre de la carpeta."""
-# Por debajo, lo que contesta entre varias carpetas solo vale si coincide con la primera IA.
-FIRME=.8
+# Lo que la primera IA daba por bueno solo cambia si la segunda no tiene ninguna duda.
+FIRME=.99
 
 def _renglones(temas):
     return "\n".join("- "+TEMAS[k][1]+(": "+_ACLARAN[k] if k in _ACLARAN else "") for k in temas)
@@ -230,15 +230,16 @@ def busca(frase):
     """Pregunta y respuestas posibles para comprobar si en la foto sale lo que se busca."""
     return "\nSe busca: "+frase,SI_NO
 
-def decidir(probables,duda,tema,seguro):
-    """Tema que se da por bueno tras la segunda mirada, o 0 si sigue sin estar claro.
+def decidir(probables,visto,tema,seguro):
+    """Tema que se da por bueno tras la segunda mirada. Siempre hay uno.
 
-    «probables» son los temas de la primera IA, del más al menos probable. Con una
-    duda, la segunda elige entre ellos. Si la primera no veía nada, la segunda mira
-    sin pistas y solo vale si acaba en uno de los que la primera tenía delante."""
-    if tema not in probables:
-        return 0
-    return tema if not duda or seguro>=FIRME or tema==probables[0] else 0
+    «probables» son los temas de la primera IA, del más al menos probable, y «visto»
+    es lo que dijo la primera: «claro», «duda» o «nada». Lo claro solo cambia con una
+    respuesta muy segura. En una duda elige la segunda. Si la primera no veía nada,
+    vale lo que diga la segunda mirando sin pistas, y si tampoco, va a Otros objetos."""
+    if visto=="nada" or not probables:
+        return tema or ELEGIBLES["Otros objetos"]
+    return tema if tema in probables and (visto=="duda" or seguro>=FIRME) else probables[0]
 
 def turno(caso,frase,modelo="ligera"):
     _,_,antes,luego=PLANTILLAS[modelo]

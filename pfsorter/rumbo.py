@@ -5,7 +5,7 @@ import os
 RITMOS=dict(leer=.02,aux=.01,mirar=.6,juntar=.002,parecer=.002,caras=.15,reunir=.001,cotejar=.0005,dudar=max(1.5,24/max(1,os.cpu_count()/2)))
 PARTES={"Firmas, SHA-256 y bytes":"leer","Auxiliares":"aux","Clasificando por temas":"mirar","Muestra visual":"mirar",
         "Relacionando archivos que van juntos":"juntar","Buscando caras":"caras","Juntando las caras iguales":"reunir","Similares y personas":"parecer",
-        "Comprobando el inventario de origen":"cotejar","Una segunda IA mira las dudosas":"dudar"}
+        "Comprobando el inventario de origen":"cotejar","La segunda IA repasa las fotos":"dudar"}
 # Comienzo y anchura de cada fase en las demás tareas.
 TRAMOS={"exportacion":{"Comprobando el inventario de origen":(0,.08),"Copias y verificación":(.08,.8),"Comprobación final de las rutas":(.88,.12)},
         "agrupar":{"Buscando caras":(0,.95),"Juntando las caras iguales":(.95,.05)},

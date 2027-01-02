@@ -622,6 +622,7 @@ def opciones(idioma):
     v.estado_grafica=lambda:"Estado"
     v.rotular_calculo=v.repasar=lambda:None
     v.usar_grafica=lambda:v.preferencias.get("calculo","auto")=="auto"
+    v.potencia=lambda:v.preferencias.get("potencia","auto")
     v.hay_segunda=v.usar_repaso=lambda:True
     v.ampliar=lambda n:hechos.append(n)
     v.abrir_progreso=lambda:hechos.append("carpeta")
@@ -647,6 +648,9 @@ def opciones(idioma):
         ocultar,repaso=d.findChildren(Interruptor)
         ocultar.click()
         repaso.click()
+        por["potencia-maxima"].click()
+        por["potencia-maxima"].click()
+        assert hechos.pop()==dict(potencia="maxima") and v.potencia()=="maxima"
         next(b for b in d.findChildren(QPushButton) if b.text()==tr("Abrir carpeta")).click()
         assert hechos==[dict(paginas=True),dict(calculo="cpu"),dict(ocultar=True),dict(repaso=False),"carpeta"] and v.ocultar
         assert d.atras.isHidden()
@@ -654,7 +658,7 @@ def opciones(idioma):
         entera(d)
         assert d.atras.isVisible() and d.titulo.text()==tr("Modelos y formatos")
         dichos=[q.text() for q in d.pila.currentWidget().findChildren(QLabel)]
-        assert dichos.count(tr("Comprobado"))==4 and dichos.count(tr("Inactivo"))==1
+        assert dichos.count(tr("Comprobado"))==5 and dichos.count(tr("Inactivo"))==1
         QTest.keyClick(d,Qt.Key_Escape)
         assert d.isVisible() and d.atras.isHidden() and d.titulo.text()==tr("Opciones")
         por["olvidar"].click()

@@ -1560,11 +1560,12 @@ class Cliente:
             if r not in dudas:
                 assert despues[r]==e,r
                 continue
-            assert {k:v for k,(v,_) in despues[r].items()}=={k:v for k,(v,_) in e.items()},r
-            if despues[r]!=e:
-                (k,(v,a)),=despues[r].items()
-                assert a==1 and v>=.385
-                resueltas.append([r,k])
+            # Nada se queda suelto. Cada una acaba en una sola carpeta.
+            (k,(_,a)),=despues[r].items()
+            assert a==1,r
+            resueltas.append([r,k])
+        q=self.p("rejilla")["revisar"]
+        assert not q["dudosas"] and not q["sin_tema"],q
         contar(["colocadas",len(resueltas),resueltas])
         contar("REPASO_BIEN")
 
