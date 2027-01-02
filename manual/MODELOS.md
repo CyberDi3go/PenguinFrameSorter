@@ -100,7 +100,7 @@ Lo que más le cuesta son las cajas, los dibujos y los juegos que parecen una fo
 
 ### Material de ajuste y de examen
 
-La capa de temas se ajustó con imágenes públicas de licencia abierta. No se usó ninguna foto de usuarios. Las imágenes no se distribuyen con la aplicación ni con el código. También aprendió de 1.888 versiones estropeadas de esas mismas fotos de ajuste.
+La capa de temas se ajustó con imágenes públicas de licencia abierta. No se usó ninguna foto de usuarios. Las imágenes no se distribuyen con la aplicación ni con el código. También aprendió de 2.418 versiones estropeadas de esas mismas fotos de ajuste: movidas, desenfocadas, oscuras, diminutas y con otros cambios.
 
 | Conjunto | Licencia declarada | Uso |
 |---|---|---|
@@ -118,6 +118,7 @@ La capa de temas se ajustó con imágenes públicas de licencia abierta. No se u
 | Smithsonian Open Access, minerales, meteoritos y fósiles | CC0 | Ajuste y examen |
 | cmudrc/3d-printed-or-not | CC BY 4.0 | Ajuste y examen |
 | Cielos casi negros con un punto de luz, sintéticos propios | GPL-3.0 | Ajuste y examen |
+| Capturas de reloj, tableta, móvil y ordenador, sintéticas propias | GPL-3.0 | Ajuste |
 | NoTeS-Bank ICDAR 2025 | Apache-2.0 | Examen |
 | SassyRong/meme-imgflip | CC0 | Examen |
 | Voxel51/consolidated_receipt | CC BY 4.0 | Examen |

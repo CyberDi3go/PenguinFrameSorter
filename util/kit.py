@@ -20,7 +20,7 @@ for _linea in (base/"terceros/papirus.sha256").read_text(encoding="ascii").split
 # La capa de temas se ajustó para este proyecto. Es una tabla de números, no un
 # programa. Cada edición admitida se fija aquí, la vigente en primer lugar.
 TEMAS={
-    "pfsorter/temas-preciso.f16":("5d5e87c85353f8a1e648aef72d82ef99c264b971ac043a6fc30a558c1fe8bdcb",
+    "pfsorter/temas-preciso.f16":("4494c710ee371f354a8679edf6dc73234790e7c81c07adf39d3632eed4dea82d",
                   "acba1aa0c8239b4d96cbf982c02caa7176da61a310afcfcd2ba5f32e7aeb955d",
                   "4aaa0b220416ea1f5e3bfe0d0c83c47fbd65b5180c41b4f7fdaecea1833486ed",),
 }

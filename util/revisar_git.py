@@ -68,7 +68,8 @@ ANTERIORES={"assets/PenguinFrameSorter.svg":("3371fdf985566f3ae807e524deb9726d2a
 # ajustar con fotos estropeadas, con más temas y con ejemplos.
 BINARIOS_ANTERIORES={"pfsorter/temas-preciso.f16":("b7cdda8fbec9fe3d059013c41af8cbe061ad1f6d0e726c3604c1651d09a3dc2d",
                                                    "6d9a69e339161ecbe551d1543c5ac45157eb68c9c54fcdacfbb54c0a5f97562e",
-                                                   "2e18995df6119de2491358a8d6acb481bf31a9b2fe8da644f4a92d67aa18208e",),
+                                                   "2e18995df6119de2491358a8d6acb481bf31a9b2fe8da644f4a92d67aa18208e",
+                                                   "5d5e87c85353f8a1e648aef72d82ef99c264b971ac043a6fc30a558c1fe8bdcb",),
                      "pfsorter/temas-rapido.f16":("c4ad456975c22e85315d92d6d9d08da8c4601563bb9fcb09ef0e03bb9b6da714",)}
 # Archivos que existieron y ya no están en la versión actual. Solo se admiten en
 # commits anteriores y su contenido pasa la misma revisión.
