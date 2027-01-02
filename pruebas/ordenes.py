@@ -14,6 +14,16 @@ CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Ast
 GENTE=["Ana","Abuelo","María José"]
 # La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
 SOLAS=(
+ (30,3,"son capturas","copiar",dict(orden="mover",fotos="elegidas",destino="Capturas")),
+ (30,1,"who is this","llamar",dict(orden="mirar",fotos="elegidas")),
+ (30,1,"¿quién es?","llamar",dict(orden="mirar",fotos="elegidas")),
+ (0,0,"junio del año pasado","ver",dict(orden="ver",fotos="todas",desde="2026-06-01",hasta="2026-06-30")),
+ (0,0,"last year in june","ver",dict(orden="ver",fotos="todas",desde="2026-06-01",hasta="2026-06-30")),
+ (0,0,"algún mapa","hablar",dict(orden="ver",fotos="todas",busca="mapa")),
+ (0,0,"buenas noches","hablar",dict(orden="hablar",fotos="todas")),
+ (0,0,"lo último que he hecho","deshacer",dict(orden="ver",fotos="todas")),
+ (30,0,"deshaz lo último","deshacer",dict(orden="deshacer",fotos="todas")),
+ (0,0,"quiero que me organices todas las fotos","hablar",dict(orden="copiar",fotos="todas")),
  (30,0,"las borrosas fuera","apartar",dict(orden="apartar",fotos="todas",calidad="borrosa")),
  (30,0,"los memes fuera","apartar",dict(orden="apartar",fotos="todas",carpeta="Memes")),
  (30,0,"borra las que no sirvan","apartar",dict(orden="apartar",fotos="todas")),

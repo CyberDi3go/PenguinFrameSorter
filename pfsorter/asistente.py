@@ -647,6 +647,11 @@ def fechas(frase,hoy):
     mes={p:i%12+1 for nombres in _MESES for i,p in enumerate(nombres.split())}
     mes.update(setiembre=9,ene=1,feb=2,abr=4,jun=6,jul=7,ago=8,sep=9,sept=9,oct=10,nov=11,dic=12)
     texto=lambda a,b:(a.isoformat(),b.isoformat())
+    # «Junio del año pasado» y «el verano del año pasado» son de ese año, y no el año entero.
+    partes="|".join([*mes,"verano","summer","invierno","winter","primavera","spring","otono","autumn","navidad(?:es)?","christmas"])
+    if re.search(r" (?:"+partes+r") ",s):
+        for clave,a in (("(?:el )?ano pasado|last year",a0-1),("este ano|this year",a0)):
+            s=re.sub(r" (?:(?:del|de|of|from) )?(?:"+clave+r") (?:(?:en|in) ("+partes+r") )?",lambda x:" "+(x[1]+" " if x[1] else "")+"de "+str(a)+" ",s)
     for clave,n in ((" anteayer ",2),(" ayer ",1),(" yesterday ",1),(" hoy ",0),(" today ",0)):
         if clave in s:
             x=dia-datetime.timedelta(days=n)
@@ -973,7 +978,7 @@ _SOLO_FOTOS=re.compile(r"^\s*(?:(?:y|ahora|and|now)\s+)*(?:(?:dame|quiero|deja|e
 
 # Peticiones tan claras que no dependen de lo que entienda la red.
 _ORDENALO=re.compile(r"^(?:(?:por favor|oye|venga|vale|ahora|quiero que|necesito que|puedes|podrias|me|please|can you|now)\s+)*"
-                     r"(?:(?:orden|organiz|clasific|reorganiz)(?:a|e|ar|as|ame|amelo|amela|amelas|amelos|alo|ala|alas|alos|arme|arlas|arlos|arlo)|organi[sz]e|sort|tidy(?: up)?)\b"
+                     r"(?:(?:orden|organi[zc]|clasifi(?:c|qu)|reorgani[zc])(?:a|e|es|en|ar|as|ame|amelo|amela|amelas|amelos|alo|ala|alas|alos|arme|arlas|arlos|arlo)|organi[sz]e|sort|tidy(?: up)?)\b"
                      r"(?=.*\b(?:carpetas?|fotos?|videos?|imagenes|archivos|coleccion|biblioteca|galeria|todo|disco|folders?|photos?|pictures|files|library|everything)\b"
                      r"|[^ ]*$|.*(?:me|lo|la|las|los)$)(?!.*\bpor (?:fecha|tamano|nombre)\b)")
 _SON_DE=re.compile(r"\b(?:son|es|va|van|deber[ií]an? (?:ir|estar)|tendr[ií]an? que (?:ir|estar)|belongs?|should (?:go|be)|are|is)\s+"
@@ -1050,6 +1055,7 @@ _CREA=re.compile(r"\b(?i:crea\w*|haz\w*|hacer?|quiero|necesito|make|create|i wan
 _QUIERO_UNA=re.compile(r"\b(?:quiero|necesito|quisiera|want|need)\s+(?:una|otra|a|another)\s+(?:nueva\s+|new\s+)?(?:carpeta|folder)\b",re.I)
 _CON_ESOS=re.compile(r"^(?:(?:p[oó]n|m[eé]te|j[uú]nta|p[aá]sa|ll[eé]va|put|move)(?:l[ao]s?|\s+them|\s+it)|(?:(?:est[ao]s?|es[ao]s?|these|this)\s+)?(?:va|van|ir[ií]an?|deber[ií]an? ir|goes?|belongs?))\s+(?:con|junto\s+a|with)\s+(?:l[ao]s\s+|el\s+|the\s+)?(?:dem[aá]s\s+|otr[ao]s\s+|other\s+)?(?:fotos\s+de\s+)?(?:l[ao]s\s+)?(.+?)\s*[.!]*$",re.I)
 _CUENTA=re.compile(r"^(?:y\s+|and\s+|oye\s+|dime\s+|sabes\s+|tell me\s+)?(?:(?:en|de|con|in|of)\s+)?(?:cuant[ao]s|how many)\b")
+_ATRAS=re.compile(r"\b(?:des?hac|des?haz|desac|undo|revert|revier|vuelv|volver|volvamos|regres|atras|back|antes|estaba|equivo|liado|confund|pedi|asked|no era|no eran|no queria|cancel|anul|restaur|recuper|arrep|oops|ups|mistake|wrong|devuelv|devolv)")
 _LIBRARSE=re.compile(r"\b(?:deshaz(?:te|me|nos|erme|erse)?|deshacerme|deshacernos|librate|librame|get rid|dispose|lose)\s+(?:de|of)\b(?!\s+(?:l[oa]s?\s+)?(?:cambios?|ultimo|changes?))")
 _DESHAZ=re.compile(r"(?:^|\b(?:me he (?:liado|equivocado|confundido)|no|espera|wait|oops|ups)\s+)(?:deshaz\w*(?! de\b)|deshacer|vuelve atras|(?:vuelve a |vuelvelo a |puedes )?(?:dejar|deja|poner|pon)l[ao]s? (?:todo )?como (?:antes|estaban?)|undo|put (?:it|them) back)\b")
 _LLEVA=re.compile(r"^(?:(?:por favor|oye|venga|vale|ahora|y|please|can you|now|and)\s+)*(?:muev[ae]\w*|mover\w*|met[ae](?:l[ao]s?)?|pon(?:l[ao]s?)?|pas[ae](?:l[ao]s?)?|llev[ae](?:l[ao]s?)?|move|put)\b(?!\s+me\b)")
@@ -1068,6 +1074,9 @@ def por_fecha(frase):
     x=re.search(r"\b("+_FOTOS+r"|las|los)\s+(?:m[aá]s\s+)?recientes\b|\brecent\s+("+_FOTOS+r")\b",frase,re.I)
     if x and not re.search(r"\d|m[aá]s",x[0]) and (x[2] or x[1]):
         return 1,0," ".join((frase[:x.start()]+(x[1] or x[2])+frase[x.end():]).split())
+    x=re.search(r"\blo\s+(?:[uú]ltimo|m[aá]s\s+(?:reciente|nuevo))(?:\s+que\s+(?:he|hemos|hice|hicimos|saqu[eé]|grab[eé]|tom[eé]|sacamos|grabamos|tengo|hay)(?:\s+(?:hecho|sacado|grabado|tomado))?)?(?=\s*(?:[?.!]*$|de\b))",frase,re.I)
+    if x:
+        return 1,0," ".join((frase[:x.start()]+"fotos"+frase[x.end():]).split())
     x=_RECIENTES.search(frase)
     if x:
         n=simple(x["n"] or x["m"] or "")
@@ -1222,6 +1231,9 @@ def rescatar(frase,r,carpetas,elegidas,gente=(),pantalla=0):
     if _ESAS_NO.match(frase) and r["orden"] not in ("quitar","deshacer"):
         r.update(VACIA)
         return True
+    if r["orden"]=="deshacer" and not _ATRAS.search(s):
+        # Deshacer solo si se dice. «Lo último que he hecho» son fotos.
+        r["orden"]="ver"
     if r["orden"]=="deshacer" and _LIBRARSE.search(s):
         # «Deshazte de los tickets viejos» no deshace nada.
         r["orden"]="apartar"
@@ -1233,6 +1245,13 @@ def rescatar(frase,r,carpetas,elegidas,gente=(),pantalla=0):
             r.update(VACIA,orden="ver",persona=suyo)
         elif r["orden"]=="hablar" and not elegidas and carpeta_de(solo,carpetas):
             r.update(VACIA,orden="ver",carpeta=carpeta_de(solo,carpetas))
+        elif r["orden"]=="hablar" and solo and len(s.split())<5 and all(p in _CORTESIA or concepto(p)[0] for p in _raices(solo)) and any(concepto(p)[0] and p not in _CORTESIA for p in _raices(solo)):
+            # «Algún mapa» nombra algo que se ve.
+            r.update(VACIA,orden="ver",busca=solo)
+    if elegidas and re.match(r"(?:(?:y|oye|dime|sabes|and|tell me) )*(?:quien(?:es)? (?:es|son|sale|salen|esta|estan|sera)|who(?: is| are| s)|cual(?:es)? (?:es|son) (?:su|el) nombre|como se llama)\b(?!.*\b(?:busc|encuentr|localiz|ensen|find|search|show|mas fotos|otras fotos|more photos))",s):
+        # «¿Quién es?» pregunta. No pone nombre.
+        r.update(VACIA,orden="mirar",fotos="elegidas")
+        return True
     x=_PARIENTE.match(frase) if elegidas else None
     if x:
         r.update(VACIA,orden="llamar",fotos="elegidas",destino=next((n for n in gente if simple(n)==simple(x[1])),x[1].capitalize()))
@@ -1281,7 +1300,7 @@ def rescatar(frase,r,carpetas,elegidas,gente=(),pantalla=0):
         suya=next((n for n in gente if x and simple(n)==simple(x[1])),"")
         if suya and "?" not in frase and "¿" not in frase:
             r["orden"],r["destino"]="llamar",suya
-    x=_SON_SUYAS.match(frase) if elegidas and r["orden"] in ("ver","mirar","hablar","quitar","mover") and not r["destino"] and "?" not in frase and "¿" not in frase else None
+    x=_SON_SUYAS.match(frase) if elegidas and r["orden"] in ("ver","mirar","hablar","quitar","mover","copiar") and not r["destino"] and "?" not in frase and "¿" not in frase else None
     if x and carpeta_cerca(x[1],carpetas):
         # «Son capturas» o «esto es la playa» dicen dónde van las elegidas.
         r.update(VACIA,orden="mover",fotos="elegidas",destino=carpeta_cerca(x[1],carpetas))
