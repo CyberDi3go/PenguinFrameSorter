@@ -713,7 +713,7 @@ _EPOCAS=((r"nochevieja|noche vieja|fin de ano|new year ?s? eve|nye",(12,31),(1,1
 _N=r"(\d{1,3}|una?|one|an?|dos|two|tres|three|cuatro|four|cinco|five|seis|six|siete|seven|ocho|eight|nueve|nine|diez|ten)"
 _UNIDAD=r"(dias?|days?|semanas?|weeks?|mes(?:es)?|months?|anos?|years?)"
 _DIAS="lunes martes miercoles jueves viernes sabado domingo monday tuesday wednesday thursday friday saturday sunday".split()
-_ANTE=r"(?:(?:de|del|desde|en|durante|from|of|on|in|during|over) )?(?:(?:el|la|los|las|l|the) )?"
+_ANTE=r"\b(?:(?:de|del|desde|en|durante|from|of|on|in|during|over) )?(?:(?:el|la|los|las|l|the) )?"
 
 def _pascua(a):
     """Domingo de Pascua, con la cuenta de siempre para el calendario actual."""
@@ -744,9 +744,20 @@ def dicho_cuando(frase,hoy,nombres=()):
         if simple(n):
             s=re.sub(r"\b"+re.escape(simple(n))+r"\b",lambda x:"·"*len(x[0]),s)
     def da(a,b,*trozos):
-        a,b=min(a,dia),min(b,dia)
+        # «Desde el verano de 2020» no acaba con el verano, y «antes de Navidad de 2022» no empieza.
+        ini=min(t.start() for t in trozos if t)
+        x=re.search(r"\b(?:(a partir del?|desde|since|from(?= the summer| summer))|(hasta|until|till|up to)|((?:de )?antes(?: del?)?|before)|((?:de )?despues(?: del?)?|after))(?: (?:el|la|las|los|the))* ?$",s[:ini]) or \
+            re.match(r"(desde)\b",s[ini:])
+        modo=x.lastindex if x else 0
         fuera={sitio[i] for t in trozos if t for i in range(t.start(),t.end()) if i<len(s) and s[i]!=" "}
-        return a.isoformat(),b.isoformat()," ".join(p for i,p in enumerate(sueltas) if i not in fuera) or "fotos",{q for i in fuera for q in simple(sueltas[i]).split()}
+        if x and x.re.pattern[:1]!="(":
+            fuera|={sitio[i] for i in range(x.start(),ini) if s[i]!=" "}
+        if modo==4:
+            a=b+resta(days=1)
+        elif modo==3:
+            b=a-resta(days=1)
+        a,b=min(a,dia).isoformat() if modo not in (2,3) else "",min(b,dia).isoformat() if modo not in (1,4) else ""
+        return a,b," ".join(p for i,p in enumerate(sueltas) if i not in fuera) or "fotos",{q for i in fuera for q in simple(sueltas[i]).split()}
     num=lambda p:int(p) if p.isdigit() else 1 if p in ("a","an") else _NUMEROS.get(p,1)
     atras=lambda n,u:(dia-datetime.timedelta(days=n*(1 if u[0]=="d" else 7)) if u[0] in "dsw" else _menos_meses(dia,min(n,999)*(1 if u[0]=="m" else 12)))
     resta=datetime.timedelta
@@ -779,9 +790,19 @@ def dicho_cuando(frase,hoy,nombres=()):
     if x:
         a=1900+int(x[1] or x[2] or x[3])
         return da(datetime.date(a,1,1),datetime.date(a+9,12,31),x)
-    x=re.search(_ANTE+r"(?:ultim[oa]s|last|past) "+_N+" "+_UNIDAD+r"\b",s)
+    x=re.search(_ANTE+r"(?:ultim[oa]s|last|past) "+_N+" "+_UNIDAD+r"\b",s) or re.search(_ANTE+r"ultim[oa]()s? (semana|mes|ano)\b",s)
     if x:
-        return da(atras(num(x[1]),x[2]),dia,x)
+        return da(atras(num(x[1] or "1"),x[2]),dia,x)
+    x=re.search(r"(?:\bde )?\b(?:antes de ayer|anteayer|antier|the day before yesterday)\b",s)
+    if x:
+        return da(dia-resta(days=2),dia-resta(days=2),x)
+    x=re.search(r"\b(?:del|el|on the) (?:dia )(\d\d?)\b(?! de\b)|\bdia (\d\d?)(?= $)",s)
+    if x and 1<=(n:=int(x[1] or x[2]))<=31:
+        # El último día 5 que ya ha pasado.
+        for atras_ in range(13):
+            m=_menos_meses(dia.replace(day=1),atras_)
+            if n<=_ULTIMA(m.year,m.month) and m.replace(day=n)<=dia:
+                return da(m.replace(day=n),m.replace(day=n),x)
     if hace:
         n,u=num(hace[1] or hace[3]),hace[2] or hace[4]
         b=atras(n,u)
@@ -951,7 +972,7 @@ _DESHAZ=re.compile(r"(?:^|\b(?:me he (?:liado|equivocado|confundido)|no|espera|w
 _LLEVA=re.compile(r"^(?:(?:por favor|oye|venga|vale|ahora|y|please|can you|now|and)\s+)*(?:muev[ae]\w*|mover\w*|met[ae](?:l[ao]s?)?|pon(?:l[ao]s?)?|pas[ae](?:l[ao]s?)?|llev[ae](?:l[ao]s?)?|move|put)\b(?!\s+me\b)")
 _FOTOS=r"(?:fotos?|v[ií]deos?|im[aá]genes|photos?|pictures?|pics?)"
 # «Las 10 más recientes», «mis últimas fotos», «la foto más antigua» o «the first 5». «Coches más antiguos» habla de los coches.
-_RECIENTES=re.compile(r"\b(?:(?:(?:las?|los|mis?|the|my)\s+)?(?P<a>[uú]ltim[ao]s?|primer[ao]s?|last|latest|newest|first|oldest)(?:\s+(?P<n>\w+)\b(?:\s+"+_FOTOS+r")?|(?=\s*[?.!]*$))|"
+_RECIENTES=re.compile(r"\b(?:(?:(?:las?|los|mis?|the|my)\s+)?(?P<a>[uú]ltim[ao]s?|primer[ao]s?|last|latest|newest|first|oldest)(?!\s+\w+\s+(?:d[ií]as?|semanas?|mes(?:es)?|a[ñn]os?|days?|weeks?|months?|years?)\b)(?:\s+(?P<n>\w+)\b(?:\s+"+_FOTOS+r")?|(?=\s*[?.!]*$))|"
                       r"(?:(?P<la>la|el|las|los|mis?|the|my)\s+)?(?:(?P<m>\w+)\s+)?(?:(?P<f>"+_FOTOS+r")\s+)?(?:(?P<b>m[aá]s\s+(?:recientes?|nuev[ao]s?|antigu[ao]s?|viej[ao]s?)|most\s+recent|latest|newest|oldest|(?<=\d\s)(?:[uú]ltim|primer)[ao]s))\b)",re.I)
 def por_fecha(frase):
     """(1 recientes o -1 antiguas, cuántas o 0, la frase sin eso). (0, 0, frase) si no lo pide."""
@@ -1412,7 +1433,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         # «Aparta los vídeos» no nombra un tema. Puede ser de lo que se ve.
         if any(r[k] for k in partes[:4]):
             r["fotos"]="todas"
-    igual=carpeta_de(r["busca"],carpetas) if r["fotos"]=="todas" and not r["sin"] and not r["carpeta"] else ""
+    igual=carpeta_de(r["busca"],carpetas) if r["fotos"]=="todas" and not r["sin"] and not r["carpeta"] and _CAPTURAS.match(simple(r["busca"])) else ""
     if igual and igual!=r["destino"]:
         r["carpeta"],r["busca"]=igual,""
     concreta=any(r[k] for k in partes)
@@ -1487,7 +1508,8 @@ def conocidas():
                 *_CORTESIA,*_TIEMPO,*_ANTES,*_FOTO,*_VIDEO,*_RELLENO,*_PEDIR,*_CORTA,*_SALIR,*_GENTE,*_VARIOS,*(x for t in TEMAS.values() for x in t[1:3]),
                 *(x for c in CARPETAS for x in c[1:3]),*(w.replace("|"," ") for listas in _CONCEPTOS.values() for w in listas),
                 "repetida repetidas duplicada duplicadas parecida parecidas similares iguales borrosa borrosas oscura oscuras ordena ordenalas ordenar deshaz "
-                "deshacer muestramelas ensenamelas muevelas documento documentos carpetas personas quienes duplicates similar blurry dark organize sort undo folders people"]
+                "nochevieja nochebuena carnaval carnavales halloween reyes valentin finde principios finales mediados weekend valentine "
+                +" ".join(_DIAS)+" deshacer muestramelas ensenamelas muevelas documento documentos carpetas personas quienes duplicates similar blurry dark organize sort undo folders people"]
         s={p for t in textos for p in simple(t).split() if len(p)>3 and p.isalpha()}-{"qiero","kiero"}
         # Enteras, y no como quedan al quitarles el plural.
         s=(s-{"nombr","pued","siempr","solament","hazm"})|{"nombre","puede","siempre","solamente","hazme"}

@@ -14,6 +14,13 @@ CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Ast
 GENTE=["Ana","Abuelo","María José"]
 # La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
 SOLAS=(
+ (0,0,"fotos de antes de la navidad de 2022","ver",dict(orden="ver",fotos="todas",hasta="2022-12-19")),
+ (0,0,"desde el verano de 2020","ver",dict(orden="ver",fotos="todas",desde="2020-06-21")),
+ (0,0,"perros hasta finales de 2021","ver",dict(orden="ver",fotos="todas",busca="perros",hasta="2021-12-31")),
+ (0,0,"fotos del último mes","ver",dict(orden="ver",fotos="todas",desde="2026-12-01",hasta="2027-01-01")),
+ (0,0,"fotos de antes de ayer","ver",dict(orden="ver",fotos="todas",desde="2026-12-30",hasta="2026-12-30")),
+ (0,0,"fotos del día 5","ver",dict(orden="ver",fotos="todas",desde="2026-12-05",hasta="2026-12-05")),
+ (0,0,"fotos de la nochebieja de 2024","ver",dict(orden="ver",fotos="todas",desde="2024-12-31",hasta="2025-01-01")),
  (0,0,"quiero ver las de la nochevieja pasada","ver",dict(orden="ver",fotos="todas",desde="2026-12-31",hasta="2027-01-01")),
  (0,0,"fotos de gatos de hace dos años","ver",dict(orden="ver",fotos="todas",busca="gatos",desde="2025-01-01",hasta="2025-12-31")),
  (0,0,"las de la playa de los últimos 3 meses","ver",dict(orden="ver",fotos="todas",busca="playa",desde="2026-10-01",hasta="2027-01-01")),
