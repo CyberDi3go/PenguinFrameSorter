@@ -189,6 +189,9 @@ def run():
         assert a.sin_malas(frase)[0]==que,frase
     # El nombre de la carpeta nueva no es una persona más.
     assert a.gente_pedida("mete las de María José en una carpeta que se llame Cumple Ana",GENTE,"Cumple Ana")==["María José"]
+    # Un paisaje claro con gente al fondo sigue siendo un paisaje. Si la primera IA dudaba, manda la segunda.
+    for primera,valor,segunda,queda in ((234,.98,211,234),(232,.92,1,232),(241,.70,211,241),(232,.60,1,1),(232,.92,229,229),(1,.92,232,232)):
+        assert a.decidir([primera],valor,segunda,.99,"fuerte")==queda,(primera,valor,segunda)
     # Las palabras corrientes no se cambian por su raíz.
     assert all(sin_faltas(p,a.conocidas(),CARPETAS,GENTE)==p for p in ("nombre","puede","siempre","solamente","hazme"))
     assert a.asentar("fotos de gatos",dict(a.VACIA,orden="ver",busca="gatos",calidad="otra"),CARPETAS,GENTE)["calidad"]==""

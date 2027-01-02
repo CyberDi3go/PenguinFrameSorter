@@ -260,6 +260,9 @@ _LITERAL={
  281:("Objetos","ropa, joyas, relojes, muebles, instrumentos, juguetes, peluches, esculturas, señales, adornos y cualquier otra cosa")}
 # Seguridad que necesita la más precisa para cambiar una foto, según la que tenía la primera.
 PIDE=((.68,0.),(.9,.5),(2.,.8))
+# Si la primera ve claro un lugar, que al fondo haya gente no lo cambia.
+GENTE=(1,211)
+LUGARES=tuple(k for k,t in TEMAS.items() if t[0] in ("paisajes","ciudad"))
 # Con esta seguridad y el mismo tema que la primera IA no hace falta mirar más despacio.
 FIRME=.9
 _TEMA_DE={n:k for k,(n,_) in _LITERAL.items()}
@@ -318,6 +321,8 @@ def decidir(probables,valor,tema,seguro,ia="ligera"):
     if not probables:
         return tema
     if ia=="fuerte":
+        if valor>=ACEPTA and probables[0] in LUGARES and tema in GENTE:
+            return probables[0]
         return tema if seguro>=next((pide for tope,pide in PIDE if valor<tope),2) else probables[0]
     return tema if valor<DUDA or tema in probables and valor<ACEPTA else probables[0]
 
