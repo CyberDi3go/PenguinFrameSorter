@@ -658,7 +658,7 @@ def exacta(frase):
 _PRONOMBRES=set("el ella ellos ellas him her them lo la este esta persona".split())
 _NOMBRE=re.compile(r"(?:\bllamad[oa]s?|\bll[aá]mal[ao]s?|\bcall (?:it|them)|\bque se llamen?|\bcon (?:el )?nombre(?: de)?|\bde nombre|\bcalled|\bnamed)\s+(.+)$",re.I)
 _COLETA=re.compile(r"\s*(?:,|\by\b|\band\b)\s+(?:m[eé]te|p[oó]n|mu[eé]ve|p[aá]sa|gu[aá]rda|ll[eé]va|ll[aá]m[ae]|put|move|call).*$",re.I)
-_CON_ESTAS=re.compile(r"\s+(?:con|with)\s+(?:todas|todos|estas|estos|ellas|ellos|all|these|them)\b.*$",re.I)
+_CON_ESTAS=re.compile(r"\s+(?:con|with)\s+(?:(?:todas|todos|estas|estos|ellas|ellos|all|these|them)\b|(?:l[ao]s|the|my|mis)\s+(?:[\w'-]+\s+){0,3}(?:fotos?|v[ií]deos?|im[aá]genes|capturas|photos?|videos?|pictures|pics|images)\b).*$",re.I)
 _LLAMADA=re.compile(r"\s+(?:a|en|to|into|in)\s+(?:una?|otra|la|a|the|another)\s+(?:nueva\s+|new\s+)?(?:carpeta|folder)\b.*$",re.I)
 _ORDENAR=re.compile(r"\s+(?:(?:p[aá]s|mu[eé]v|m[eé]t|gu[aá]rd|ll[eé]v|ap[aá]rt)[ae]l[ao]s?|p[oó]nl[ao]s?|(?:muev|met|pon|guard|pas|apart)[ae]?|move|put)\b.*$",re.I)
 _DONDE=re.compile(r"\s+(?:en|in)\s+(?:un|una|el|la|alg[uú]n|alguna|a|the|some)\s+(?:documento|papel|cartel|texto|foto|captura|letrero|"
@@ -670,6 +670,7 @@ _HABLA=re.compile(r"\b(?:documentos?|papel(?:es)?|cartas?|apuntes|escaneos?|docu
                   r"contengan?|talk(?:ing|s)?|mention(?:ing|s)?)\b(?:\s+(?:de|del|sobre|acerca|about|un|una|el|la|los|las|a|an|the))*\s+(.+)$",re.I)
 _CON_LAS=re.compile(r"\b(?:con|with)\s+(?:tod[oa]s\s+|all\s+)?(?:l[ao]s\s+|the\s+)?(?:fotos?|v[ií]deos?|im[aá]genes|capturas|photos?|videos?|pictures?|images?)\s+"
                     r"(?:del?|donde|en (?:las|los) que|que|of|where|that)\s+(.+)$",re.I)
+_CON_THE=re.compile(r"\bwith\s+(?:all\s+)?(?:the|my)\s+(.+?)\s+(?:photos?|videos?|pictures|pics|images)\s*[.!]*$",re.I)
 # «Junta todo lo de mi moto en…» o «mete las de noche en…».
 _LO_DE=re.compile(r"\b(?:lo|las|los|the\s+ones)(?:\s+(?:fotos?|v[ií]deos?|im[aá]genes|photos?|videos?|pictures|pics))?\s+(?:del?|con|of|with|from)\s+(.+?)\s+(?:en|a|in|to|into)\s+\S",re.I)
 # «Mueve los faros a Faros»: el destino se llama igual que la cosa.
@@ -758,7 +759,7 @@ _MAS=re.compile(r"\b(?:busc\w*|encuentr\w*|otras?|mas|todas|donde|en que|cuales|
 
 # Lo que no debe salir: «perros sin gente», «playas donde no haya nadie», «dogs but not puppies».
 _SIN=re.compile(r"(?:\s*,)?\s*(?:\b(?:pero|y|but|and)\s+)?\b(?:(?:(?:en\s+)?(?:las?|los?)\s+|donde\s+|en\s+)?que\s+no\s+(?:se\s+)?(?:salgan?|aparezcan?|haya|hay|tengan?|sean?|vean?|lleven?)|"
-                r"donde\s+no\s+(?:se\s+)?(?:salgan?|aparezcan?|haya|hay|vean?)|sin\s+que\s+(?:se\s+)?(?:salgan?|aparezcan?|haya|vean?)|sin|excepto|salvo|(?<!\bal )(?<!\blo )(?<!\bo )menos(?!\s+(?:de|mal|que)\b)|(?:with|con)\s+no\b|ningun[oa]?\b|without|but\s+not?|pero\s+no(?!\s+(?:l[ao]s?|me|te|se|s[eé]|hay|tengo|tienes|quiero|pasa|en)\b)|except(?:\s+for)?)"
+                r"donde\s+no\s+(?:se\s+)?(?:salgan?|aparezcan?|haya|hay|vean?)|sin\s+que\s+(?:se\s+)?(?:salgan?|aparezcan?|haya|vean?)|sin|excepto|salvo|(?<!\bal )(?<!\blo )(?<!\bo )menos(?!\s+(?:de|mal|que)\b)|(?:that|which|who)\s+(?:(?:are|is|do|does)(?:\s+not|n['’]t)(?:\s+(?:have|show|contain))?)|(?:with|con)\s+no\b|ningun[oa]?\b|without|but\s+not?|pero\s+no(?!\s+(?:l[ao]s?|me|te|se|s[eé]|hay|tengo|tienes|quiero|pasa|en)\b)|except(?:\s+for)?)"
                 r"\s+(?:(?:ning[uú]n[ao]?s?|las?|los?|el|una?|de|any|the|a|an)\s+)*(?=\w)(.+)$",re.I)
 # «Sin tema» o «sin falta» no describen la foto.
 _SIN_MAS=re.compile(r"(?:tema|clasificar|carpeta|nombre|falta|prisa|duda|embargo|mas|problema|ordenar|topic|folder|name|doubt)\b")
@@ -812,7 +813,7 @@ _ESTADO=re.compile(r"\b(?:fotos?|videos?|imagenes|las|los|photos?|pictures|pics|
 _DE_ESAS=re.compile(r"\b(?:de|entre|from|of|among)\s+(?:todas\s+|all\s+)?(?:estas|esas|estos|esos|ellas|ellos|these|those|them)(?=\s+(?:las|los|que|solo|cual\w*|cuantas|cuantos|the|which|only|show|ensen\w*|dame|quit\w*|apart\w*|muev\w*|pas\w*|pon\w*)\b|\s*$)"
                     r"|\b(?:hay|tengo|salen|ves|are|shown)\s+(?:aqui|ahi|en pantalla|here|on (?:the )?screen)\b|^(?:y\s+)?ahora\s+sol(?:o|amente)\b|^(?:now\s+)?only\b")
 _ES_TAL=re.compile(r"^(?:(?:est[aeo]s?|es[aeo]s?|[eé]l|ella|ellos|ellas|this|that|these|those|he|she)(?:\s+(?:de la foto|de aqu[ií]|chic[oa]s?|niñ[oa]s?|señora?|hombre|mujer|persona|man|woman|boy|girl|person))?\s+)?"
-                   r"(?:es|son|se llaman?|is|are)\s+(?:mi\s+\w+\s+|my\s+\w+\s+)?([A-ZÁÉÍÓÚÑ][\w'-]+(?:\s+[A-ZÁÉÍÓÚÑ][\w'-]+){0,3})\s*(?:,\s*(?:mi|my|el|la|the)\s+[\w\s]{3,30})?[.!]*$",re.I)
+                   r"(?:es|son|se llaman?|is|are|(?:his|her|their|my \w+'s) names? (?:is|are))\s+(?:mi\s+\w+\s+|my\s+\w+\s+)?([A-ZÁÉÍÓÚÑ][\w'-]+(?:\s+[A-ZÁÉÍÓÚÑ][\w'-]+){0,3})\s*(?:,\s*(?:mi|my|el|la|the)\s+[\w\s]{3,30})?[.!]*$",re.I)
 
 _JUNTOS={"junta","juntas","junto","juntos","ambos","ambas","together","both"}
 def gente_en(frase,gente):
@@ -1140,7 +1141,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         r["cuantas"]=0
     if r["orden"]=="mover" and not any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad")):
         # «Crea Viajes con las fotos de trenes» dice cuáles, aunque la red lo olvide.
-        x=_CON_LAS.search(frase) or _LO_DE.search(frase) or _COSA_A.search(frase)
+        x=_CON_LAS.search(frase) or _CON_THE.search(frase) or _LO_DE.search(frase) or _COSA_A.search(frase)
         cosa=sin_relleno(_COLETA.sub("",x[1])) if x else ""
         if cosa and not set(simple(cosa).split())<=_NADA|_RELLENO|_ESTAS:
             r["busca"]=cosa
