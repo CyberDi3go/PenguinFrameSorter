@@ -262,6 +262,7 @@ _LITERAL={
 PIDE=((.68,0.),(.9,.5),(2.,.8))
 # Si la primera ve claro un lugar, que al fondo haya gente no lo cambia.
 GENTE=(1,211)
+PAPELES=tuple(k for k,t in TEMAS.items() if t[0] in ("pantalla","documentos"))+(6,)
 LUGARES=tuple(k for k,t in TEMAS.items() if t[0] in ("paisajes","ciudad"))
 # Con esta seguridad y el mismo tema que la primera IA no hace falta mirar más despacio.
 FIRME=.9
@@ -304,11 +305,13 @@ def mirar(modelo,base,texto,forma,cree,varios,segura,preguntar):
     r,seguro=preguntar("elegir",aviso+DIRECTA,corta)
     if _TEMA_DE.get(r)!=cree or seguro<FIRME and not segura:
         larga='root ::= [^\\n]{4,150} "\\n" tema\ntema'+corta[4:]
+        claro=_TEMA_DE.get(r) if seguro>=FIRME else 0
         r,seguro=preguntar("elegir",aviso+DESPACIO,larga)
         alguien=bool(_ALGUIEN.match(r))
         r=r.rsplit("\n",1)[-1].strip()
-        if cree in GENTE and alguien and r in _TEMA_DE and _TEMA_DE[r] not in GENTE:
-            # Las dos dicen que sale una persona. El mural o la sala que tiene detrás no mandan.
+        if cree in GENTE and alguien and r in _TEMA_DE and _TEMA_DE[r] not in GENTE and not (_TEMA_DE[r]==claro and claro in PAPELES):
+            # Las dos dicen que sale una persona. La sala que tiene detrás no manda. Un cartel o un
+            # juego con personas, si lo ha visto claro, sí.
             return TEMAS[cree][1],seguro
     return TEMAS[_TEMA_DE[r]][1] if r in _TEMA_DE else "Ninguna",seguro
 
