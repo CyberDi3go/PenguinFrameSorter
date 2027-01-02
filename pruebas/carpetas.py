@@ -437,6 +437,15 @@ def segunda_mirada(m):
             ("Dos personas con trajes antiguos","Documentos",.99,1,"Papeles"),("Dos personas con trajes antiguos","Documentos",.6,1,"Caras y retratos")):
         r=asistente.mirar("fuerte","elegir","","",cree,False,False,lambda *q:(tema,antes) if q[1]==asistente.DIRECTA else (dice+".\n"+tema,.95))
         assert r==(queda,.95),(dice,tema,cree,r)
+    # Lo que ve claro las dos veces manda aunque salga una persona, como quien conduce. Si al describir deja de verlo claro, vale lo primero.
+    for dice,primero,luego,cree,queda in (("Un hombre conduciendo una carretilla",("Coches",.99),("Coches",.99),1,("Coches",.99)),
+            ("Una persona con una cámara",("Máquinas y aparatos",.99),("Máquinas y aparatos",.7),1,("Caras y retratos",.7)),
+            ("Una casa con personas delante",("Personas",.98),("Bosque, campo y nieve",.43),235,("Caras y retratos",.98)),
+            ("Una casa con personas delante",("Personas",.98),("Bosque, campo y nieve",.6),235,("Naturaleza y viajes",.6)),
+            ("Personas con un caballo en el campo",("Personas",.52),("Bosque, campo y nieve",.68),221,("Caras y retratos",.68)),
+            ("Personas con un caballo en el campo",("Personas",.52),("Bosque, campo y nieve",.75),221,("Naturaleza y viajes",.75))):
+        r=asistente.mirar("fuerte","elegir","","",cree,False,False,lambda *q:primero if q[1]==asistente.DIRECTA else (dice+".\n"+luego[0],luego[1]))
+        assert r==queda,(dice,primero,luego,cree,r)
     # De un vídeo se avisa de que son varios momentos, en las dos preguntas y con los dos modelos.
     assert s("fuerte","entre","x","y",221,varios=True)[1]==2 and all(q[1].startswith(asistente.VARIOS) for q in hechas)
     assert s("ligera","entre","x","y",14,varios=True)[1]==1 and hechas==[("entre",asistente.VARIOS+"x","y")]

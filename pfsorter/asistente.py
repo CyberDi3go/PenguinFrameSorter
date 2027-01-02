@@ -307,14 +307,23 @@ def mirar(modelo,base,texto,forma,cree,varios,segura,preguntar):
     r,seguro=preguntar("elegir",aviso+DIRECTA,corta)
     if _TEMA_DE.get(r)!=cree or seguro<FIRME and not segura:
         larga='root ::= [^\\n]{4,150} "\\n" tema\ntema'+corta[4:]
-        claro=_TEMA_DE.get(r) if seguro>=FIRME else 0
+        directa,claro=_TEMA_DE.get(r,0),seguro>=FIRME
+        corto=r,seguro
         r,seguro=preguntar("elegir",aviso+DESPACIO,larga)
         alguien=bool(_ALGUIEN.match(r))
         r=r.rsplit("\n",1)[-1].strip()
-        if cree in GENTE and alguien and r in _TEMA_DE and _TEMA_DE[r] not in GENTE and not (_TEMA_DE[r]==claro and claro in PAPELES):
-            # Las dos dicen que sale una persona. La sala que tiene detrás no manda. Un cartel o un
-            # juego con personas, si lo ha visto claro, sí.
-            return TEMAS[cree][1],seguro
+        k=_TEMA_DE.get(r,0)
+        if directa and claro and seguro<.5:
+            # Lo tenía claro y al describir la foto deja de tenerlo. Vale lo primero.
+            (r,seguro),k=corto,directa
+        if k and k not in GENTE and alguien:
+            # Las dos IA dicen que sale una persona. La sala que tiene detrás no manda. Un cartel o un
+            # juego con personas, si lo ha visto claro, sí. Un coche o un animal, si lo ha visto claro las dos veces.
+            if cree in GENTE and not (k==directa and claro and (k in PAPELES or seguro>=FIRME and k not in LUGARES)):
+                return TEMAS[cree][1],seguro
+            # Gente en un lugar que no termina de ver como lo principal.
+            if directa in GENTE and k in LUGARES and seguro<.7:
+                return TEMAS[directa][1],seguro
     return TEMAS[_TEMA_DE[r]][1] if r in _TEMA_DE else "Ninguna",seguro
 
 def busca(frase):
@@ -334,7 +343,7 @@ def decidir(probables,valor,tema,seguro,ia="ligera",pantalla=False):
     if not probables:
         return tema
     if ia=="fuerte":
-        if valor>=ACEPTA and (probables[0] in LUGARES and tema in GENTE or pantalla and probables[0]==4 and tema in DE_CAPTURA):
+        if valor>=FIRME and probables[0] in LUGARES and tema in GENTE or valor>=ACEPTA and pantalla and probables[0]==4 and tema in DE_CAPTURA:
             return probables[0]
         return tema if seguro>=next((pide for tope,pide in PIDE if valor<tope),2) else probables[0]
     return tema if valor<DUDA or tema in probables and valor<ACEPTA else probables[0]
