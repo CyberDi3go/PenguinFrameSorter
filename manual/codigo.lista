@@ -169,6 +169,7 @@ pruebas/muestra.py
 pruebas/multipagina.py
 pruebas/ordenar.py
 pruebas/ordenes.py
+pruebas/panel.py
 pruebas/pantalla.py
 pruebas/paquetes_local.py
 pruebas/perfiles.py

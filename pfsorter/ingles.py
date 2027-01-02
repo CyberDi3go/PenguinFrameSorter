@@ -990,4 +990,7 @@ INGLES = {
     "En {0}": "In {0}",
     "Ver sus copias": "View its copies",
     "Ver lo que va con ella": "View what goes with it",
+    "Antes miro una a una {0} que podrían serlo…": "First I will check {0} that could match, one by one…",
+    "Antes miro otra que podría serlo…": "First I will check one more that could match…",
+    "Comprobado.": "Checked.",
 }

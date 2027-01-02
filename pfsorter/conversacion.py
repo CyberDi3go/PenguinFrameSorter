@@ -15,6 +15,7 @@ from temas import TEMAS,CARPETAS
 import asistente
 from asistente import simple
 from faltas import sin_faltas
+from nombres import arreglar
 
 # Fotos elegidas por las que se puede preguntar a la vez, y las que sirven de ejemplo.
 MIRADAS,MODELOS=6,12
@@ -443,8 +444,9 @@ class Conversacion(QFrame):
         if p:
             if amplio:
                 p["amplio"]=True
-            elif (p.get("frase") or p.get("sin")) and o["orden"] in ("ver","contar") and not o["cuantas"] and self.owner.hay_segunda() and not self.owner.memoria:
-                # La segunda IA confirma lo que no está claro. Con la tarjeta mira más.
+            elif (p.get("frase") or p.get("sin")) and not o["cuantas"] and self.owner.hay_segunda() and not self.owner.memoria and (
+                    o["orden"] in ("ver","contar") or self.owner.usar_grafica()):
+                # La segunda IA confirma lo que no está claro. Con la tarjeta mira más, y también antes de un cambio.
                 p["cotejo"]=2 if self.owner.usar_grafica() else 1
             filtros["pedidos"]=([*filtros.get("pedidos",[]),p])[-4:]
         return g.sitio(vista,k,estado,carpeta,filtros,frase)
@@ -589,6 +591,9 @@ class Conversacion(QFrame):
         self.owner.bus.pedir("cotejo_estado",respuesta)
     def acabar_cotejo(self,c,a):
         self.dejar_cotejo(False)
+        if c.get("seguir"):
+            self.escribir(c["dicho"],tr("Comprobado."))
+            return c["seguir"]()
         o,k=c["o"],a["nuevas"]
         n=self.contar(c["lugar"])
         if n is None:
@@ -606,7 +611,8 @@ class Conversacion(QFrame):
         self.escribir(c["dicho"],texto)
         # Solo queda por ofrecer lo que no ha dado tiempo a mirar.
         self.ofrecer((self.verlas(o,c["lugar"]) if n else [])+(self.ampliar(o,n) if a["hechos"]<a["total"] else []))
-    def cambiar(self,o):
+    def cambiar(self,o,mirado=False):
+        """Preparar un cambio y pedir que se confirme. Con «mirado», la segunda IA ya ha comprobado las fotos."""
         g=self.g
         orden=o["orden"]
         k=0
@@ -643,12 +649,22 @@ class Conversacion(QFrame):
                 return self.decir(tr("No queda nada por revisar. Todo está en su carpeta."))
             if o["fotos"]=="todas" and lugar==g.sitio():
                 return self.decir(tr("Dime cuáles. Por ejemplo, «las que salgan ordenadores»."))
+            if not mirado and any(p.get("cotejo") for p in dict(lugar[5]).get("pedidos",[])):
+                a=self.owner.peticion("cotejar",filtro=self.filtro_de(lugar),**self.owner.calcular_con())
+                if a is None:
+                    return
+                if not a["acabado"]:
+                    self.cotejo=dict(o=o,lugar=lugar,n=0,nuevas=0,turno=self.turno,seguir=lambda:self.cambiar(o,True),
+                                     dicho=self.decir(tr("Antes miro una a una {0} que podrían serlo…",formato(a["total"]))
+                                                      if a["total"]>1 else tr("Antes miro otra que podría serlo…")))
+                    self.reloj_cotejo.start()
+                    return
             n=self.contar(lugar)
             if n is None:
                 return
             if not n:
                 return self.decir(tr("No encuentro {0}. No he cambiado nada.",self.describir(o)))
-            if lugar!=g.lugar or not self.en_lista():
+            if lugar!=g.lugar or not self.en_lista() or n!=g.total:
                 self.ensenar(lugar)
             n=g.total
             # Con pocas quedan elegidas una a una, para poder soltar las que no sean.
@@ -804,6 +820,9 @@ class Conversacion(QFrame):
         if len(gente)!=1:
             return self.decir(tr("Para ponerle nombre hace falta una foto en la que se vea bien la cara de esa persona, y mejor si sale sola.")
                               if not gente else tr("Salen varias personas. Elige una foto en la que esté sola."))
+        # Un nombre casi igual a otro ya puesto es ese otro.
+        bueno,seguro=arreglar(nombre,[n for _,n,_ in self.g.res.get("personas",[]) if n])
+        nombre=bueno if bueno and seguro else nombre
         if self.owner.peticion("cara",persona=gente[0],accion="nombrar",nombre=nombre) is None:
             return
         self.owner.resultados()
