@@ -852,6 +852,8 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     if type(datos) is not dict or datos.get("orden") not in ORDENES:
         return r
     r.update({k:v for k,v in datos.items() if k in r and type(v) is type(r[k])})
+    if r["calidad"] not in CALIDADES:
+        r["calidad"]=""
     rescatar(frase,r,carpetas,elegidas,gente,pantalla)
     entera=frase
     if r["orden"] in ("ver","contar","mover","apartar","conservar") and not escrito(frase):

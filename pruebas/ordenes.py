@@ -138,6 +138,7 @@ def run():
         if r!=esperado:
             malas.append((frase,r,esperado))
     assert not malas,malas
+    assert a.asentar("fotos de gatos",dict(a.VACIA,orden="ver",busca="gatos",calidad="otra"),CARPETAS,GENTE)["calidad"]==""
     for frase,queda in (("las 10 fotos más recientes de mi perro",(1,10,"de mi perro")),("mis últimas fotos",(1,0,"")),("la última foto",(1,1,"")),("the oldest photo of Ana",(-1,1,"of Ana")),
                         ("primeras 3 fotos de la playa",(-1,3,"de la playa")),("las más viejas",(-1,0,"")),("la más nueva",(1,1,"")),*((f,(0,0,f)) for f in (
                         "el último verano","the last week","mi primer coche","las primeras nieves","fotos de los edificios más viejos","última semana","la primera vez en la nieve"))):
