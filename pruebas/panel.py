@@ -112,6 +112,9 @@ assert c.cotejo is None and textos()[-1]=="Comprobado. Aquí tienes 1 vídeo de 
 pide("perros sin gente",7,0,orden="ver",fotos="todas",carpeta="Perros",sin="gente")
 f=dato("cotejar")["filtro"]
 assert f["k"]==12 and f["pedidos"]==[dict(sin="gente",cotejo=2)] and textos()[-1]=="Aquí tienes 7 fotos y vídeos sin «gente» en «Perros»."
+# «Las más recientes» son por fecha. Con una cantidad no se sigue buscando.
+assert pide("las 3 fotos más recientes de gatos",3,0,orden="ver",fotos="todas",busca="gatos",cuantas=3)==["consulta"]
+assert {k:dato("consulta")["filtro"]["pedidos"][0][k] for k in ("tope","fecha")}==dict(tope=3,fecha=1) and "primero las más recientes" in textos()[-1]
 # Con el procesador se comprueba al buscar, pero no se hace esperar para un cambio.
 dueno.tarjeta=False
 pide("un faro",2,0,orden="ver",fotos="todas",busca="un faro")

@@ -441,6 +441,9 @@ class Conversacion(QFrame):
             p["exacto"]=asistente.exacta(self.frase)
         if o["cuantas"]:
             p["tope"]=o["cuantas"]
+        sentido=asistente.por_fecha(self.frase)[0] if o["orden"]!="misma_persona" else 0
+        if sentido:
+            p["fecha"]=sentido
         if p:
             if amplio:
                 p["amplio"]=True
@@ -468,6 +471,9 @@ class Conversacion(QFrame):
             r+=tr(" sin «{0}»",o["sin"])
         if o["persona"]:
             r+=tr(" con {0}",o["persona"])
+        sentido=asistente.por_fecha(self.frase)[0] if o["orden"]=="ver" and n!=1 else 0
+        if sentido:
+            r+=tr(", primero las más recientes") if sentido>0 else tr(", primero las más antiguas")
         if o["calidad"]:
             r+={"borrosa":tr(" con poca nitidez"),"oscura":tr(" muy oscuras"),"pequeña":tr(" de poca resolución"),"baja":tr(" con baja calidad")}[o["calidad"]]
         if o["carpeta"]:

@@ -16,12 +16,16 @@ GENTE=["Ana","Abuelo"]
 SOLAS=(
  (0,0,"perros pero que no salga gente","ver",dict(orden="ver",fotos="todas",busca="perros",sin="gente")),
  (0,0,"montañas nevadas sin esquiadores de 2019","ver",dict(orden="ver",fotos="todas",busca="montañas nevadas",sin="esquiadores",desde="2019-01-01",hasta="2019-12-31")),
- (0,0,"playas donde no haya nadie","ver",dict(orden="ver",fotos="todas",busca="playas",sin="nadie")),
+ (0,0,"playas donde no haya nadie","ver",dict(orden="ver",fotos="todas",busca="playas",sin="gente")),
  (0,0,"street photos without cars","ver",dict(orden="ver",fotos="todas",busca="street",sin="cars")),
  (0,0,"vídeos donde salgan delfines","ver",dict(orden="ver",fotos="todas",tipo="video",busca="delfines")),
  (0,0,"cuántos vídeos tengo","ver",dict(orden="contar",fotos="todas",tipo="video")),
  (0,0,"how many birds do I have","hablar",dict(orden="contar",fotos="todas",busca="birds")),
  (0,0,"las 10 fotos más recientes de mi perro","ver",dict(orden="ver",fotos="todas",busca="perro",cuantas=10)),
+ (0,0,"la foto más antigua de mi moto","ver",dict(orden="ver",fotos="todas",busca="moto",cuantas=1)),
+ (0,0,"my latest pics","ver",dict(orden="ver",fotos="todas")),
+ (0,0,"coches más antiguos","ver",dict(orden="ver",fotos="todas",busca="coches más antiguos")),
+ (0,0,"perros pero que no salga nadie","ver",dict(orden="ver",fotos="todas",busca="perros",sin="gente")),
  (0,0,"las últimas cinco de mi moto","ver",dict(orden="ver",fotos="todas",busca="moto",cuantas=5)),
  (0,0,"las que salieron movidas","ver",dict(orden="ver",fotos="todas",calidad="borrosa")),
  (0,0,"show me blurry videos from 2020","ver",dict(orden="ver",fotos="todas",tipo="video",calidad="borrosa",desde="2020-01-01",hasta="2020-12-31")),
@@ -134,6 +138,10 @@ def run():
         if r!=esperado:
             malas.append((frase,r,esperado))
     assert not malas,malas
+    for frase,queda in (("las 10 fotos más recientes de mi perro",(1,10,"de mi perro")),("mis últimas fotos",(1,0,"")),("la última foto",(1,1,"")),("the oldest photo of Ana",(-1,1,"of Ana")),
+                        ("primeras 3 fotos de la playa",(-1,3,"de la playa")),("las más viejas",(-1,0,"")),("la más nueva",(1,1,"")),*((f,(0,0,f)) for f in (
+                        "el último verano","the last week","mi primer coche","las primeras nieves","fotos de los edificios más viejos","última semana","la primera vez en la nieve"))):
+        assert a.por_fecha(frase)==queda,(frase,a.por_fecha(frase))
     for frase,queda in (("fotos sin tema",("fotos sin tema","")),("vídeos sin gente de 2020",("vídeos de 2020","gente")),
                         ("mueve los perros sin collar a Viajes",("mueve los perros a Viajes","collar")),("sin gente",("sin gente","")),("dogs but not puppies",("dogs","puppies"))):
         assert a.separar(frase)==queda,(frase,a.separar(frase))

@@ -769,7 +769,27 @@ def separar(frase):
 _CUENTA=re.compile(r"^(?:y\s+|and\s+|oye\s+|dime\s+|sabes\s+|tell me\s+)?(?:cuant[ao]s|how many)\b")
 _DESHAZ=re.compile(r"(?:^|\b(?:me he (?:liado|equivocado|confundido)|no|espera|wait|oops|ups)\s+)(?:deshaz\w*|deshacer|vuelve atras|undo)\b")
 _LLEVA=re.compile(r"^(?:(?:por favor|oye|venga|vale|ahora|y|please|can you|now|and)\s+)*(?:muev[ae]\w*|mover\w*|met[ae](?:l[ao]s?)?|pon(?:l[ao]s?)?|pas[ae](?:l[ao]s?)?|llev[ae](?:l[ao]s?)?|move|put)\b(?!\s+me\b)")
-_RECIENTES=re.compile(r"\b(?:(?:[uú]ltim[ao]s|last|latest|newest)\s+(\w+)|(\w+)\s+(?:(?:fotos?|v[ií]deos?|im[aá]genes|photos?|pictures|pics)\s+)?(?:m[aá]s\s+(?:recientes|nuevas|nuevos)|(?:most\s+recent|latest|newest)))\b",re.I)
+_FOTOS=r"(?:fotos?|v[ií]deos?|im[aá]genes|photos?|pictures?|pics?)"
+# «Las 10 más recientes», «mis últimas fotos», «la foto más antigua» o «the first 5». «Coches más antiguos» habla de los coches.
+_RECIENTES=re.compile(r"\b(?:(?:(?:las?|los|mis?|the|my)\s+)?(?P<a>[uú]ltim[ao]s?|primer[ao]s?|last|latest|newest|first|oldest)(?:\s+(?P<n>\w+)\b(?:\s+"+_FOTOS+r")?|(?=\s*$))|"
+                      r"(?:(?P<la>la|el|las|los|mis?|the|my)\s+)?(?:(?P<m>\w+)\s+)?(?:(?P<f>"+_FOTOS+r")\s+)?(?:(?P<b>m[aá]s\s+(?:recientes?|nuev[ao]s?|antigu[ao]s?|viej[ao]s?)|most\s+recent|latest|newest|oldest))\b)",re.I)
+def por_fecha(frase):
+    """(1 recientes o -1 antiguas, cuántas o 0, la frase sin eso). (0, 0, frase) si no lo pide."""
+    x=_RECIENTES.search(frase)
+    if x:
+        n=simple(x["n"] or x["m"] or "")
+        cuantas=int(n) if n.isdigit() and len(n)<5 else _NUMEROS.get(n,0)
+        # En «la foto más nueva» la primera palabra es la foto misma.
+        cosa=simple(x["f"] or x["n"] or x["m"] or "")
+        propia=cosa in _FOTO|_VIDEO or n in ("","la","el","las","los","mi","mis","the","my")
+        if cuantas or propia and (x["a"] or x["f"] or x["la"] or n):
+            clave=simple(x["a"] or x["b"])
+            antes=clave.startswith(("primer","first","oldest","mas antigu","mas viej"))
+            # «La foto más antigua» y «my latest photo» son una sola.
+            una=cosa in ("foto","video","imagen","photo","picture","pic") or not cosa and clave[-1:] in "aoe" and simple(x["la"] or n) in ("la","el")
+            return -1 if antes else 1,cuantas or int(una)," ".join((frase[:x.start()]+" "+frase[x.end():]).split())
+    return 0,0,frase
+
 # «Las que salieron movidas», «vídeos muy oscuros» o «blurry photos»: dicho de las fotos, no de lo que enseñan.
 _ESTADO=re.compile(r"\b(?:fotos?|videos?|imagenes|las|los|photos?|pictures|pics|the ones|ones)(?:\s+(?:que|that|which))?(?:\s+(?:me|se|te))?(?:\s+(?:estan?|esten|salieron|salen|salgan|han salido|quedaron|are|is|came out|look|turned out))?"
                    r"(?:\s+(?:muy|mas|demasiado|un poco|algo|very|too|a bit))?\s+(borros\w+|movid[oa]s?|desenfocad\w+|blurry|blurred|out of focus|oscur[oa]s?|dark)(?=\s*$|\s+(?:de|del|en|y|que|a|from|of|in|and|to)\b)"
@@ -814,10 +834,7 @@ def rescatar(frase,r,carpetas,elegidas,gente=(),pantalla=0):
         if x and not carpeta_de(x[1],carpetas) and (x[1][:1].isupper() or simple(x[1]) in map(simple,gente)):
             r["orden"],r["destino"]="llamar",x[1]
     if r["orden"] in ("ver","contar","mover","apartar","conservar"):
-        x=_RECIENTES.search(frase)
-        n=simple(x[1] or x[2]) if x else ""
-        if not r["cuantas"] and n:
-            r["cuantas"]=int(n) if n.isdigit() and len(n)<5 else _NUMEROS.get(n,0)
+        r["cuantas"]=por_fecha(frase)[1] or r["cuantas"]
         x=_ESTADO.search(s)
         if x and not r["calidad"]:
             r["calidad"]="oscura" if (x[1] or x[2]).startswith(("oscur","dark")) else "borrosa"
@@ -842,9 +859,10 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         if sobra:
             r["sin"]=r["sin"] or sobra
             r["busca"]=separar(r["busca"])[0]
-        if r["cuantas"] and _RECIENTES.search(frase):
-            # «Las 10 más recientes de mi perro» ya ha dicho cuántas.
-            frase,r["busca"]=(" ".join(_RECIENTES.sub(" ",t).split()) for t in (frase,r["busca"]))
+        # «Las 10 más recientes de mi perro» ya ha dicho cuáles y cuántas.
+        sentido,_,frase=por_fecha(frase)
+        if sentido:
+            r["busca"]=por_fecha(r["busca"])[2]
     frase=corregida(frase,r["busca"])
     palabras=simple(entera).split()
     juntas=set(palabras)
@@ -881,7 +899,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         r["calidad"]=""
     if r["calidad"] not in ("","baja") and not (any(p.startswith(tuple(_CALIDAD[r["calidad"]].split())) for p in palabras)):
         r["calidad"]=""
-    if r["cuantas"] and str(r["cuantas"]) not in palabras and r["cuantas"] not in [_NUMEROS.get(p) for p in palabras]:
+    if r["cuantas"] and r["cuantas"]!=por_fecha(entera)[1] and str(r["cuantas"]) not in palabras and r["cuantas"] not in [_NUMEROS.get(p) for p in palabras]:
         r["cuantas"]=0
     if r["carpeta"] not in carpetas or not nombrada(frase,r["carpeta"]):
         r["carpeta"]=""
@@ -956,6 +974,8 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     r["busca"]=" ".join(limpia)
     if r["sin"] and not any(p in _raices(entera) for p in _raices(r["sin"])):
         r["sin"]=""
+    if simple(r["sin"]) in ("nadie","nobody","no one","anyone","anybody"):
+        r["sin"]="gente" if simple(r["sin"])=="nadie" else "people"
     if elegidas>1 and r["orden"] not in CON_FOTOS and any(r[c] for c in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad")) and r["fotos"]!="elegidas" and re.search(
             r"\b(?:de|entre|from|of|among) (?:las? |the |todas )?(?:estas|estos|esas|esos|ellas|ellos|elegidas|seleccionadas|marcadas|these|those|them|selected)\b",
             simple(frase)):

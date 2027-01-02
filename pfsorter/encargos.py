@@ -55,7 +55,7 @@ CAMPOS=("frase","sin","texto","desde","hasta","como","cara")
 def comprobar_pedidos(pedidos):
     comprobar(type(pedidos) is list and 1<=len(pedidos)<=4,"SELECCION")
     for p in pedidos:
-        comprobar(type(p) is dict and p.keys()<={*CAMPOS,"tope","amplio","temas","entero","exacto","entre","cotejo"},"SELECCION")
+        comprobar(type(p) is dict and p.keys()<={*CAMPOS,"tope","fecha","amplio","temas","entero","exacto","entre","cotejo"},"SELECCION")
         entre=p.get("entre",[])
         comprobar(type(entre) is list and len(entre)<=VARIAS and all(type(g) is str and 0<len(g)<=200 for g in entre),"SELECCION")
         comprobar(type(p.get("temas",[])) is list and len(p.get("temas",[]))<=60 and
@@ -69,6 +69,7 @@ def comprobar_pedidos(pedidos):
         for k in ("desde","hasta"):
             comprobar(not p.get(k) or re.fullmatch(r"\d{4}-\d\d-\d\d",p[k]),"SELECCION")
         tope=p.get("tope",0)
+        comprobar(type(p.get("fecha",0)) is int and p.get("fecha",0) in (-1,0,1),"SELECCION")
         comprobar(type(tope) is int and 0<=tope<=9999 and type(p.get("amplio",False)) is bool and type(p.get("cotejo",0)) is int and 0<=p.get("cotejo",0)<=2 and
                   type(p.get("entero",False)) is bool and type(p.get("exacto",False)) is bool,"SELECCION")
 
@@ -249,10 +250,11 @@ class Encargos:
                 orden=r
         faltan=(posibles|revisar)&vale
         vale&=~faltan
-        if orden is None:
-            # Sin una frase, primero lo más reciente.
+        sentido=next((p["fecha"] for p in reversed(pedidos) if p.get("fecha")),0)
+        if orden is None or sentido:
+            # Sin una frase, primero lo más reciente. Lo que no tiene fecha va siempre al final.
             turno=np.empty(len(gids),dtype="i8")
-            turno[np.array(sorted(range(len(gids)),key=lambda i:fechas[i] or "",reverse=True),dtype="i8")]=np.arange(len(gids))
+            turno[np.array(sorted(range(len(gids)),key=lambda i:fechas[i] or ("9999" if sentido<0 else ""),reverse=sentido>=0),dtype="i8")]=np.arange(len(gids))
         else:
             turno=-orden
         en_orden=lambda cuales:(lambda x:x[np.argsort(turno[x],kind="stable")])(np.flatnonzero(cuales))

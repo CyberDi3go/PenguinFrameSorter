@@ -993,4 +993,6 @@ INGLES = {
     "Antes miro una a una {0} que podrían serlo…": "First I will check {0} that could match, one by one…",
     "Antes miro otra que podría serlo…": "First I will check one more that could match…",
     "Comprobado.": "Checked.",
+    ", primero las más recientes": ", newest first",
+    ", primero las más antiguas": ", oldest first",
 }

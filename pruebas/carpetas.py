@@ -286,6 +286,14 @@ def cotejo(m,vidas):
         assert m.empezar_cotejo(dict(filtro=dict(pedidos=[dict(entre=L[:2]),fuerte])))["total"]==1
         m.parar_cotejo()
         assert m.empezar_cotejo(dict(filtro=dict(pedidos=[fuerte,dict(entre=L[:3])])))["total"]==2
+        # «Las más recientes de…» van por fecha, y las que no tienen fecha al final.
+        fechas,m.leer_fichero=["2020-05-01","","2024-01-02","2022-03-03","",""],lambda:(L,None,None,None,fechas,[b""]*6)
+        m.atendidos=None
+        ambas=dict(frase="algo",amplio=True)
+        assert [lista(dict(ambas,fecha=x))[:2] for x in (1,-1)]==[[L[2],L[3]],[L[0],L[3]]] and lista(dict(ambas,fecha=1))[3:]!=[] and lista(ambas)[0]==L[0]
+        assert lista(dict(fecha=-1))[:3]==[L[0],L[3],L[2]]
+        m.leer_fichero=lambda:(L,None,None,None,[0]*6,[b""]*6)
+        m.atendidos=None
         # Dejarla a medias no estropea lo siguiente. La respuesta atrasada se descarta.
         m.paso_cotejo()
         m.parar_cotejo()
