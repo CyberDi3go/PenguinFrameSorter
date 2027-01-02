@@ -14,6 +14,26 @@ CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Ast
 GENTE=["Ana","Abuelo","María José"]
 # La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
 SOLAS=(
+ (30,3,"ponlas donde los perros","mover",dict(orden="mover",fotos="elegidas",destino="Perros")),
+ (30,3,"quiero que estén en Viajes","ver",dict(orden="mover",fotos="elegidas",destino="Viajes")),
+ (30,3,"tíralas","apartar",dict(orden="apartar",fotos="elegidas")),
+ (30,2,"es mi padre","mirar",dict(orden="llamar",fotos="elegidas",destino="Padre")),
+ (30,2,"these are photos of John","mirar",dict(orden="llamar",fotos="elegidas",destino="John")),
+ (30,0,"más antiguas primero","ver",dict(orden="ver",fotos="estas")),
+ (30,0,"solo fotos","ver",dict(orden="ver",fotos="estas",tipo="foto")),
+ (30,0,"vuelve a enseñármelas todas","ver",dict(orden="ver",fotos="todas")),
+ (30,0,"vuelve a dejarlo como antes","ver",dict(orden="deshacer",fotos="todas")),
+ (0,0,"fotos del iPhone","ver",dict(orden="ver",fotos="todas",busca="iPhone")),
+ # Un cambio nunca coge más de lo que dice la frase.
+ (0,0,"borra los vídeos de más de 2 años","apartar",dict(orden="apartar",fotos="todas",tipo="video",hasta="2025-01-01")),
+ (0,0,"borra los vídeos de más de 5 minutos","apartar",dict(orden="apartar",fotos="todas",tipo="video")),
+ (0,0,"photos older than 3 years","ver",dict(orden="ver",fotos="todas",hasta="2024-01-01")),
+ (0,0,"fotos de niños de más de 3 años","ver",dict(orden="ver",fotos="todas",busca="niños de más de 3 años")),
+ (0,0,"fotos donde no salga Ana","ver",dict(orden="ver",fotos="todas",sin="Ana")),
+ (0,0,"en la playa sin Ana ni el abuelo","ver",dict(orden="ver",fotos="todas",busca="playa",sin="Ana, Abuelo")),
+ (0,0,"fiestas sin gatos ni Ana","ver",dict(orden="ver",fotos="todas",busca="fiestas",sin="Ana, gatos")),
+ (0,0,"Ana sola en la playa","ver",dict(orden="ver",fotos="todas",persona="Ana",busca="playa")),
+ (0,0,"fotos verticales de flores","ver",dict(orden="ver",fotos="todas",busca="flores")),
  (0,0,"fotos de antes de la navidad de 2022","ver",dict(orden="ver",fotos="todas",hasta="2022-12-19")),
  (0,0,"desde el verano de 2020","ver",dict(orden="ver",fotos="todas",desde="2020-06-21")),
  (0,0,"perros hasta finales de 2021","ver",dict(orden="ver",fotos="todas",busca="perros",hasta="2021-12-31")),
@@ -216,6 +236,13 @@ def run():
         assert (q,a.cualquiera(frase,q))==(quienes,una),(frase,q)
     for frase,que in (("gatos que no estén borrosas","borrosa"),("todas menos las oscuras","oscura"),("cats that are not blurry","borrosa"),("fotos borrosas",""),("un gato negro","")):
         assert a.sin_malas(frase)[0]==que,frase
+    for frase,miden,resto in (("vídeos de más de 5 minutos",dict(duracion=[300,0]),"vídeos"),("los vídeos que duren menos de 10 segundos",dict(duracion=[0,10]),"los vídeos"),
+                              ("vídeos de 2 minutos o más en la nieve",dict(duracion=[120,0]),"vídeos en la nieve"),("short videos of dogs",dict(duracion=[0,15]),"videos of dogs"),
+                              ("archivos que pesen más de 20 megas",dict(peso=[20<<20,0]),"archivos"),("fotos en vertical de la playa",dict(forma="vertical"),"fotos de la playa"),
+                              *((x,{},x) for x in ("fotos de unos amigos","pelo largo","fotos de una mina","landscape photos","rayas horizontales","dame 5 fotos","niños de 3 años"))):
+        assert a.medidas(frase)==(miden,resto),(frase,a.medidas(frase))
+    for frase,solos in (("Ana sola en la playa",True),("Ana y el abuelo sin nadie más",True),("Ana en la playa",False),("sin nadie",False)):
+        assert a.a_solas(frase,GENTE)[1]==solos,frase
     # El nombre de la carpeta nueva no es una persona más.
     assert a.gente_pedida("mete las de María José en una carpeta que se llame Cumple Ana",GENTE,"Cumple Ana")==["María José"]
     # Un archivo que mide lo que una pantalla sigue en Capturas aunque enseñe un calendario o un reloj. Un paisaje a esa medida, no.
@@ -225,7 +252,7 @@ def run():
     assert all(sin_faltas(p,a.conocidas(),CARPETAS,GENTE)==p for p in ("nombre","puede","siempre","solamente","hazme"))
     assert a.asentar("fotos de gatos",dict(a.VACIA,orden="ver",busca="gatos",calidad="otra"),CARPETAS,GENTE)["calidad"]==""
     for frase,queda in (("las 10 fotos más recientes de mi perro",(1,10,"de mi perro")),("mis últimas fotos",(1,0,"")),("la última foto",(1,1,"")),("the oldest photo of Ana",(-1,1,"of Ana")),
-                        ("primeras 3 fotos de la playa",(-1,3,"de la playa")),("las más viejas",(-1,0,"")),("la más nueva",(1,1,"")),*((f,(0,0,f)) for f in (
+                        ("primeras 3 fotos de la playa",(-1,3,"de la playa")),("las más viejas",(-1,0,"")),("gatos, primero las más antiguas",(-1,0,"gatos")),("ordénalas por fecha",(1,0,"")),("dogs oldest first",(-1,0,"dogs")),("la más nueva",(1,1,"")),*((f,(0,0,f)) for f in (
                         "el último verano","the last week","mi primer coche","las primeras nieves","fotos de los edificios más viejos","última semana","la primera vez en la nieve"))):
         assert a.por_fecha(frase)==queda,(frase,a.por_fecha(frase))
     for frase,queda in (("fotos sin tema",("fotos sin tema","")),("vídeos sin gente de 2020",("vídeos de 2020","gente")),

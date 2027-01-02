@@ -31,6 +31,9 @@ LISTAS=("Biblioteca","Repetidas","Similares y ráfagas","No se pudo analizar","R
 # Lo que no se pudo abrir y nadie ha colocado a mano. Todo lo demás tiene su carpeta.
 SIN_ABRIR="g.estado NOT IN ('OK','PENDIENTE') AND NOT EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada=1)"
 
+# Formas que se pueden pedir. Lo casi cuadrado cuenta como cuadrado.
+FORMAS={"vertical":"g.h>g.w*1.05","horizontal":"g.w>g.h*1.05","cuadrada":"g.w<=g.h*1.05 AND g.h<=g.w*1.05","panoramica":"(g.w>=g.h*2 OR g.h>=g.w*2)"}
+
 def simple(s):
     return "".join(c for c in unicodedata.normalize("NFD",s.casefold()) if not unicodedata.combining(c))
 
@@ -682,6 +685,26 @@ class Revision:
             suyas="g.gid IN (SELECT gid FROM rostros WHERE persona=?)"
             c+=["+g.privado=0",*([" OR ".join([suyas]*len(quienes))] if f.get("alguien") is True else [suyas]*len(quienes))]
             args+=quienes
+            if f.get("solos") is True:
+                # Nadie más, ni con nombre ni sin él.
+                c+=["NOT EXISTS(SELECT 1 FROM rostros x WHERE x.gid=g.gid AND COALESCE(x.persona,'') NOT IN ("+",".join("?"*len(quienes))+"))"]
+                args+=quienes
+        if f.get("fuera"):
+            comprobar(type(f["fuera"]) is list and len(f["fuera"])<=4 and all(type(p) is str and 0<len(p)<=64 for p in f["fuera"]),"SELECCION")
+            c+=["g.gid NOT IN (SELECT gid FROM rostros WHERE persona IN ("+",".join("?"*len(f["fuera"]))+"))"]
+            args+=f["fuera"]
+        if f.get("medidas"):
+            m=f["medidas"]
+            comprobar(type(m) is dict and set(m)<={"duracion","peso","forma"},"SELECCION")
+            for k,campo in (("duracion","g.duracion"),("peso","r.tam")):
+                if k in m:
+                    comprobar(type(m[k]) is list and len(m[k])==2 and all(type(x) in (int,float) and 0<=x<=1e13 for x in m[k]),"SELECCION")
+                    # Cero es sin tope. Lo que no es un vídeo no dura nada.
+                    c+=[campo+">0",*([campo+">=?"] if m[k][0] else []),*([campo+"<=?"] if m[k][1] else [])]
+                    args+=[x for x in m[k] if x]
+            if "forma" in m:
+                comprobar(m["forma"] in FORMAS,"SELECCION")
+                c+=["g.w>0 AND g.h>0",FORMAS[m["forma"]]]
         if f.get("sin_calidad"):
             c+=[{"Oscuras":"g.luz>=48","Borrosa":"g.nitidez>=26"}[f["sin_calidad"]]]
         if f.get("calidad"):

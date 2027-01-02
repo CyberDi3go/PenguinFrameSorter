@@ -584,7 +584,7 @@ def sin_relleno(frase):
     t=re.findall(r"[\w'-]+",frase)
     while len(t)>1 and simple(t[-1]) in _TENGO:
         t.pop()
-    while len(t)>1 and simple(t[0]) in _RELLENO|_PEDIR|_SALIR|_ESTAS|{"with","solo","solamente","unicamente","only","just"}:
+    while len(t)>1 and simple(t[0]) in _RELLENO|_PEDIR|_SALIR|_ESTAS|{"with","solo","solamente","unicamente","only","just"}|_TENGO-{"i"}:
         t.pop(0)
     while t and simple(t[-1]) in _RELLENO:
         t.pop()
@@ -727,7 +727,8 @@ def _menos_meses(dia,n):
     a,m=divmod(dia.year*12+dia.month-1-n,12)
     return datetime.date(a,m+1,min(dia.day,_ULTIMA(a,m+1)))
 
-def dicho_cuando(frase,hoy,nombres=()):
+_CRIOS=set("ninos ninas bebes personas gente kids children people babies babys hombres mujeres perro gato".split())
+def dicho_cuando(frase,hoy,nombres=(),gente=()):
     """(desde, hasta, la frase sin eso, las palabras quitadas) si dice el cuándo con otras palabras:
     «la nochevieja pasada», «hace dos semanas», «los últimos 3 meses», «el sábado» o «los años 90».
 
@@ -803,10 +804,19 @@ def dicho_cuando(frase,hoy,nombres=()):
             m=_menos_meses(dia.replace(day=1),atras_)
             if n<=_ULTIMA(m.year,m.month) and m.replace(day=n)<=dia:
                 return da(m.replace(day=n),m.replace(day=n),x)
+    x=re.search(r"\b(?:de |desde )?hace (mas|menos) de "+_N+" "+_UNIDAD+r"\b|\b(?:that are |which are )?(older|newer|more recent) than "+_N+" "+_UNIDAD+r"\b(?: ago| old)?",s)
+    if not x and (y:=re.search(r"\b(\w+) (?:de|con) (mas|menos) de "+_N+r" (semanas?|mes(?:es)?|anos?)\b",s)) and y[1] not in _GENTE|_CRIOS and y[1] not in {p for n in gente for p in simple(n).split()}:
+        # «Vídeos de más de 2 años» habla de los vídeos. «Niños de más de 3 años», de los niños.
+        x=re.search(r"(?<="+re.escape(y[1])+r" )(?:de|con) (mas|menos) de "+_N+" "+_UNIDAD+r"\b()()()",s)
+    if x:
+        vieja=(x[1] or x[4]) in ("mas","older")
+        b=atras(num(x[2] or x[5]),x[3] or x[6])
+        ini,fin,_,fuera_=da(b,b,x)
+        return ("",fin,_,fuera_) if vieja else (ini,"",_,fuera_)
     if hace:
         n,u=num(hace[1] or hace[3]),hace[2] or hace[4]
         b=atras(n,u)
-        if s[max(0,hace.start()-12):hace.start()].endswith(("mas de ","more than ","antes de ")):
+        if s[max(0,hace.start()-12):hace.start()].endswith(("mas de ","more than ")):
             return nada
         if hace[0].startswith("desde "):
             return da(b,dia,hace)
@@ -929,6 +939,13 @@ def _fecha(s):
     except ValueError:
         return ""
 
+# «Quiero que estén en Viajes» y «ponlas donde los perros» llevan ahí lo elegido.
+_QUE_ESTEN=re.compile(r"^(?:quiero|quisiera|prefiero|necesito|i want|i'?d like)\s+(?:que\s+(?:est[aeo]s?\s+)?(?:est[eé]n?|vayan?|se\s+queden?)|(?:them|these|this|it)\s+to\s+(?:be|go))\s+(?:en|a|con|in|into|to)\s+(?:la\s+|el\s+|the\s+)?(?:carpeta\s+|folder\s+)?(?:de\s+)?(.+?)\s*[.!]*$",re.I)
+_DONDE_LOS=re.compile(r"\b((?:p[oó]n|m[eé]te|mu[eé]ve|p[aá]sa|ll[eé]va|gu[aá]rda|d[eé]ja)(?:l[ao]s?)?)\s+donde\s+(?:est[aá]n\s+|van\s+)?(l[ao]s?|el)\s+",re.I)
+
+_OTRA_VEZ=re.compile(r"^\s*(?:vu[eé]lve(?:me)?\s+a(?=\s+\w{5})|otra\s+vez|de\s+nuevo|again)\s+(?=\w)|\s+(?:otra\s+vez|de\s+nuevo|again)\s*[.!]*$",re.I)
+_SOLO_FOTOS=re.compile(r"^\s*(?:(?:y|ahora|and|now)\s+)*(?:(?:dame|quiero|deja|ens[eé][nñ]ame|show\s+me)\s+)?(?:solo|sólo|solamente|only|just)\s+(?:las\s+|the\s+)?(?:fotos|im[aá]genes|photos|pictures)\s*[.!]*$",re.I)
+
 # Peticiones tan claras que no dependen de lo que entienda la red.
 _ORDENALO=re.compile(r"^(?:(?:por favor|oye|venga|vale|ahora|quiero que|necesito que|puedes|podrias|me|please|can you|now)\s+)*"
                      r"(?:(?:orden|organiz|clasific|reorganiz)(?:a|e|ar|as|ame|amelo|amela|amelas|amelos|alo|ala|alas|alos|arme|arlas|arlos|arlo)|organi[sz]e|sort|tidy(?: up)?)\b"
@@ -941,6 +958,40 @@ _ESTE=re.compile(r"\b(?:est[ea]|es[ea]|aquel(?:la)?|this|that)(?:\s+mism[oa])?\s
 _NO_COSA=set("""foto fotos imagen carpeta video verano invierno otono primavera ano mes semana dia fin noche manana tarde vez navidad modo
    photo picture image folder year month week day weekend morning night summer winter time en de que con is was""".split())
 _MAS=re.compile(r"\b(?:busc\w*|encuentr\w*|otras?|mas|todas|donde|en que|cuales|find|other|more|all|where|every)\b")
+
+# Lo que mide el archivo: «vídeos de más de 5 minutos», «fotos verticales» o «las que pesan más de 20 megas».
+_MEDIDA=re.compile(r"\s*,?\s*\b(?:(?:que|that|which)\s+)?(?:(?:se\s+)?(?:duren?|duran|pesen?|pesan|ocupen?|ocupan|midan|last|are|weigh|take(?:\s+up)?)\s+)?(?:(?:de|con|with|of)\s+)?(?:(m[aá]s|menos|longer|shorter|more|less|over|under|bigger|larger|smaller)\s+(?:de\s+|than\s+)?)?"
+    r"(\d+(?:[.,]\d+)?\s*|(?:un[ao]?|an?|one|medi[oa]|half an?|dos|two|tres|three|cuatro|four|cinco|five|diez|ten|veinte|twenty|treinta|thirty)\s+)(segundos?|seg|s|minutos?|min|horas?|h|seconds?|secs?|minutes?|mins?|hours?|kb|mb|gb|megas?|megabytes?|gigas?|gigabytes?)\b(?:\s+(?:de\s+duraci[oó]n|long))?(?:\s+(?:o|or)\s+(m[aá]s|menos|more|less|longer|shorter))?",re.I)
+_UNIDADES=(("seg",1),("s",1),("sec",1),("min",60),("h",3600),("k",1<<10),("meg",1<<20),("mb",1<<20),("g",1<<30))
+_DURA=re.compile(r"\b((?:v[ií]deos?|clips?|grabaciones|videos?))\s+(?:(?:que\s+sean\s+|m[aá]s\s+|muy\s+)?(larg|cort)[oa]s?)\b|\b(long|short|longer|shorter)\s+(videos?|clips?)\b",re.I)
+_FORMA=re.compile(r"(\b(?:fotos?|v[ií]deos?|im[aá]genes|capturas|las|los|todas|todos|photos?|videos?|pictures?|ones)\b(?:\s+(?:que\s+(?:est[aá]n|sean)|that\s+are))?)\s+(?:(?:hech|tomad|grabad|sacad)[oa]s?\s+)?(?:en\s+|in\s+)?(vertical|horizontal|apaisad|panor[aá]mic|cuadrad|square|portrait(?=\s+(?:mode|orientation))|landscape(?=\s+(?:mode|orientation)))(?:es|[oa]s?)?\b(?:\s+(?:mode|orientation))?"
+    r"|\b(vertical|horizontal|square|panoramic)\s+(photos?|videos?|pictures?|ones)\b",re.I)
+def medidas(frase):
+    """(lo que tienen que medir, la frase sin eso). Duración en segundos, peso en bytes y forma."""
+    r={}
+    x=_MEDIDA.search(frase)
+    if x and (x[1] or x[4] or re.match(r"\W*(?:que|de|that|of)\b",x[0],re.I)):
+        n=simple(x[2]).replace(" ",".")
+        n=float(n) if n[:1].isdigit() else .5 if n.startswith(("medi","half")) else {"veinte":20,"twenty":20,"treinta":30,"thirty":30}.get(n,0) or _NUMEROS.get(n,1)
+        u=simple(x[3])
+        vale=next((v for p,v in sorted(_UNIDADES,key=lambda z:-len(z[0])) if u.startswith(p)),1)
+        clave="peso" if u[0] in "kg" or u.startswith("m") and not u.startswith("min") else "duracion"
+        modo=simple(x[1] or x[4] or "")
+        menos=modo in ("menos","less","shorter","under","smaller")
+        n=min(n*vale,1e13)
+        # «De 5 minutos», a secas, es más o menos eso.
+        r[clave]=[0,n] if menos else [n,0] if modo else [n*.75,n*1.25]
+        frase=frase[:x.start()]+frase[x.end():]
+    x=_DURA.search(frase)
+    if x and "duracion" not in r:
+        r["duracion"]=[180,0] if simple(x[2] or x[3]).startswith(("larg","long")) else [0,15]
+        frase=frase[:x.start()]+(x[1] or x[4])+frase[x.end():]
+    x=_FORMA.search(frase)
+    if x:
+        p=simple(x[2] or x[3])
+        r["forma"]={"apaisad":"horizontal","landscape":"horizontal","portrait":"vertical","cuadrad":"cuadrada","square":"cuadrada","panoramic":"panoramica"}.get(p,p)
+        frase=frase[:x.start()]+(x[1] or x[4])+frase[x.end():]
+    return r," ".join(frase.split())
 
 # Lo que no debe salir: «perros sin gente», «playas donde no haya nadie», «dogs but not puppies».
 _SIN=re.compile(r"(?:\s*,)?\s*(?:\b(?:pero|y|but|and)\s+)?\b(?:(?:(?:en\s+)?(?:las?|los?)\s+|donde\s+|en\s+)?que\s+no\s+(?:se\s+)?(?:salgan?|aparezcan?|haya|hay|tengan?|sean?|vean?|lleven?)|"
@@ -968,14 +1019,20 @@ _CREA=re.compile(r"\b(?i:crea\w*|haz\w*|hacer?|quiero|necesito|make|create|i wan
 _QUIERO_UNA=re.compile(r"\b(?:quiero|necesito|quisiera|want|need)\s+(?:una|otra|a|another)\s+(?:nueva\s+|new\s+)?(?:carpeta|folder)\b",re.I)
 _CON_ESOS=re.compile(r"^(?:(?:p[oó]n|m[eé]te|j[uú]nta|p[aá]sa|ll[eé]va|put|move)(?:l[ao]s?|\s+them|\s+it)|(?:(?:est[ao]s?|es[ao]s?|these|this)\s+)?(?:va|van|ir[ií]an?|deber[ií]an? ir|goes?|belongs?))\s+(?:con|junto\s+a|with)\s+(?:l[ao]s\s+|el\s+|the\s+)?(?:dem[aá]s\s+|otr[ao]s\s+|other\s+)?(?:fotos\s+de\s+)?(?:l[ao]s\s+)?(.+?)\s*[.!]*$",re.I)
 _CUENTA=re.compile(r"^(?:y\s+|and\s+|oye\s+|dime\s+|sabes\s+|tell me\s+)?(?:(?:en|de|con|in|of)\s+)?(?:cuant[ao]s|how many)\b")
-_DESHAZ=re.compile(r"(?:^|\b(?:me he (?:liado|equivocado|confundido)|no|espera|wait|oops|ups)\s+)(?:deshaz\w*|deshacer|vuelve atras|undo)\b")
+_DESHAZ=re.compile(r"(?:^|\b(?:me he (?:liado|equivocado|confundido)|no|espera|wait|oops|ups)\s+)(?:deshaz\w*|deshacer|vuelve atras|(?:vuelve a |vuelvelo a |puedes )?(?:dejar|deja|poner|pon)l[ao]s? (?:todo )?como (?:antes|estaban?)|undo|put (?:it|them) back)\b")
 _LLEVA=re.compile(r"^(?:(?:por favor|oye|venga|vale|ahora|y|please|can you|now|and)\s+)*(?:muev[ae]\w*|mover\w*|met[ae](?:l[ao]s?)?|pon(?:l[ao]s?)?|pas[ae](?:l[ao]s?)?|llev[ae](?:l[ao]s?)?|move|put)\b(?!\s+me\b)")
 _FOTOS=r"(?:fotos?|v[ií]deos?|im[aá]genes|photos?|pictures?|pics?)"
 # «Las 10 más recientes», «mis últimas fotos», «la foto más antigua» o «the first 5». «Coches más antiguos» habla de los coches.
 _RECIENTES=re.compile(r"\b(?:(?:(?:las?|los|mis?|the|my)\s+)?(?P<a>[uú]ltim[ao]s?|primer[ao]s?|last|latest|newest|first|oldest)(?!\s+\w+\s+(?:d[ií]as?|semanas?|mes(?:es)?|a[ñn]os?|days?|weeks?|months?|years?)\b)(?:\s+(?P<n>\w+)\b(?:\s+"+_FOTOS+r")?|(?=\s*[?.!]*$))|"
                       r"(?:(?P<la>la|el|las|los|mis?|the|my)\s+)?(?:(?P<m>\w+)\s+)?(?:(?P<f>"+_FOTOS+r")\s+)?(?:(?P<b>m[aá]s\s+(?:recientes?|nuev[ao]s?|antigu[ao]s?|viej[ao]s?)|most\s+recent|latest|newest|oldest|(?<=\d\s)(?:[uú]ltim|primer)[ao]s))\b)",re.I)
+_EN_ORDEN=re.compile(r"\s*,?\s*\b(?:(?:y\s+|and\s+)?(?:ord[eé]n|sort)\w*\s+(?:(?:them|these|estas|las\s+fotos|the\s+photos)\s+)?)?(?:(?:por|by|seg[uú]n(?:\s+la)?)\s+(?:fechas?|date|antig[uü]edad|orden\s+(?:de\s+fecha|cronol[oó]gico))|(?:en|in)\s+(?:orden\s+cronol[oó]gico|chronological\s+order))\b"
+    r"|\s*,?\s*\b(?:primero\s+l[ao]s\s+|(?:the\s+)?)m[aá]s\s+(?:antigu|viej|nuev|recient)(?:[ao]s|es)(?:\s+primero)?(?=\s*[.!]*$)|\s*,?\s*\b(?:newest|latest|oldest|most\s+recent)\s+first\b",re.I)
 def por_fecha(frase):
     """(1 recientes o -1 antiguas, cuántas o 0, la frase sin eso). (0, 0, frase) si no lo pide."""
+    x=_EN_ORDEN.search(frase)
+    if x and re.search(r"fecha|date|cronol|chron|antig[uü]edad|primer|first",x[0],re.I):
+        # «Ordénalas por fecha» no dice el sentido. La biblioteca empieza por lo más reciente.
+        return -1 if re.search(r"antigu[ao]|viej|oldest|cronol|chron",x[0]+frase[x.end():],re.I) else 1,0," ".join((frase[:x.start()]+" "+frase[x.end():]).split())
     x=_RECIENTES.search(frase)
     if x:
         n=simple(x["n"] or x["m"] or "")
@@ -999,7 +1056,7 @@ _ESTADO=re.compile(r"\b(?:fotos?|videos?|imagenes|las|los|photos?|pictures|pics|
 _DE_ESAS=re.compile(r"\b(?:de|entre|from|of|among)\s+(?:todas\s+|all\s+)?(?:estas|esas|estos|esos|ellas|ellos|these|those|them)(?=\s+(?:las|los|que|solo|cual\w*|cuantas|cuantos|the|which|only|show|ensen\w*|dame|quit\w*|apart\w*|muev\w*|pas\w*|pon\w*)\b|\s*$)"
                     r"|\b(?:hay|tengo|salen|ves|are|shown)\s+(?:aqui|ahi|en pantalla|here|on (?:the )?screen)\b|^(?:y\s+)?ahora\s+sol(?:o|amente)\b|^(?:now\s+)?only\b")
 _ES_TAL=re.compile(r"^(?:(?:est[aeo]s?|es[aeo]s?|[eé]l|ella|ellos|ellas|this|that|these|those|he|she)(?:\s+(?:de la foto|de aqu[ií]|chic[oa]s?|niñ[oa]s?|señora?|hombre|mujer|persona|man|woman|boy|girl|person))?\s+)?"
-                   r"(?:es|son|se llaman?|is|are|(?:his|her|their|my \w+'s) names? (?:is|are))\s+(?:mi\s+\w+\s+|my\s+\w+\s+)?([A-ZÁÉÍÓÚÑ][\w'-]+(?:\s+[A-ZÁÉÍÓÚÑ][\w'-]+){0,3})\s*(?:,\s*(?:mi|my|el|la|the)\s+[\w\s]{3,30})?[.!]*$",re.I)
+                   r"(?:es|son|se llaman?|is|are|(?:his|her|their|my \w+'s) names? (?:is|are))\s+(?:(?:todas\s+)?(?:fotos|photos|pictures|pics)\s+(?:de|of)\s+)?(?:mi\s+\w+\s+|my\s+\w+\s+)?([A-ZÁÉÍÓÚÑ][\w'-]+(?:\s+[A-ZÁÉÍÓÚÑ][\w'-]+){0,3})\s*(?:,\s*(?:mi|my|el|la|the)\s+[\w\s]{3,30})?[.!]*$",re.I)
 
 _JUNTOS={"junta","juntas","junto","juntos","ambos","ambas","together","both"}
 def gente_en(frase,gente):
@@ -1013,10 +1070,47 @@ def gente_en(frase,gente):
     return [n for _,n in sorted(r)]
 def gente_pedida(frase,gente,destino=""):
     """Las anteriores, sin contar la que da nombre a la carpeta de destino."""
+    frase=sin_gente(frase,gente)[0]
     return gente_en(sin_nombres(frase,(destino,)) if destino else frase,gente)
 def cualquiera(frase,gente):
     """«Ana o Luis» vale con que salga uno. «Ana y Luis», los dos."""
     return len(gente)>1 and bool(re.search(r"\b"+re.escape(simple(gente[-2]))+r"\s+(?:o|u|or)\s+(?:de\s+|of\s+)?"+re.escape(simple(gente[-1]))+r"\b"," ".join(simple(frase).split())))
+
+def sin_gente(frase,gente):
+    """(la frase sin eso, las personas que no deben salir): «en la playa sin Ana ni el abuelo»."""
+    x=_SIN.search(frase)
+    fuera=gente_en(x[1],gente) if x else []
+    if not fuera:
+        return frase,[]
+    suyas={p for n in fuera for p in simple(n).split()}
+    t=x[1].split()
+    i=next((i for i,p in enumerate(t) if not set(simple(p).split())<=suyas|{"y","ni","o","e","and","or","nor","el","la","mi","the","my","a","de"}),len(t))
+    if not any(set(simple(p).split())&suyas for p in t[:i]):
+        # «Sin gatos ni Ana»: lo demás sigue sin deber salir.
+        return re.sub(r"\s+(?:y|ni|o|and|or|nor)(?:\s+(?:el|la|the))?$",""," ".join(p for p in frase.split() if not set(simple(p).split())<=suyas or not simple(p))),fuera
+    resto=" ".join(t[i:])
+    return " ".join((frase[:x.start()].strip(" ,")+" "+("sin "+resto if resto and simple(t[i-1]) in ("y","ni","o","e","and","or","nor") else resto)).split()) or "fotos",fuera
+def sin_personas(texto,gente):
+    """Lo que no debe salir, sin los nombres de las personas, que van aparte."""
+    suyas={p for n in gente for p in simple(n).split()}
+    t=[p for p in texto.split() if not set(simple(p).split())<=suyas]
+    while t and simple(t[0]) in _ARTICULOS|{"ni"}: t.pop(0)
+    while t and simple(t[-1]) in _ARTICULOS|{"ni"}: t.pop()
+    return " ".join(t)
+_A_SOLAS=re.compile(r"\s*,?\s*\b(?:(?:y|and)\s+)?(?:sin\s+(?:nadie|ningun[oa]|otra\s+gente|otras\s+personas|m[aá]s\s+gente)(?:\s+m[aá]s)?|(?:with\s+)?(?:no\s?body|no\s+one)\s+else|a\s+solas|alone|by\s+(?:him|her|them)sel(?:f|ves))\b",re.I)
+def a_solas(frase,gente):
+    """(la frase sin eso, si pide que no salga nadie más que las personas que nombra)."""
+    if not gente_en(frase,gente):
+        return frase,False
+    x=_A_SOLAS.search(frase)
+    if x:
+        return " ".join((frase[:x.start()]+" "+frase[x.end():]).split()),True
+    for n in gente_en(frase,gente):
+        # «Ana sola en la playa».
+        x=re.search(r"\b"+r"\W+".join(map(re.escape,n.split()))+r"(\s+sol(?:[oa]s?|it[oa]s?))\b",frase,re.I)
+        if x:
+            return " ".join((frase[:x.start(1)]+frase[x.end(1):]).split()),True
+    return frase,False
 
 # «No son gatos, son perros» corrige lo elegido.
 _NO_ES=re.compile(r"^(?:no|not)\s+(?:es|son|is|are)\s+(?:una?s?\s+|a\s+)?[\w\s]{2,30}?\s*(?:,|\by\b|\bsino\b|\bbut\b)\s*(?:que\s+)?(?:es|son|is|are|it'?s|they'?re)?\s*(?:una?s?\s+|el\s+|l[ao]s?\s+|a\s+|the\s+)?([\w' -]{2,40}?)\s*[.!]*$",re.I)
@@ -1081,7 +1175,7 @@ def tantas(frase):
     return (n,frase[:x.end(1)]+frase[x.end():]) if 1<n<1900 and (not x[1] or simple(x[1]).split()[0] in _PEDIR|{"give","give me","pon","muestra","coge"}) else (0,frase)
 
 # «Estas cuatro son de mi abuela» le pone ese nombre a quien sale.
-_PARIENTE=re.compile(r"^(?:est[aeo]s?|es[aeo]s?|[eé]l|ella|this|that|these|those|he|she)\b(?:\s+(?:\w+|de la foto|de aqu[ií]))?\s+(?:es|son|is|are)\s+(?:(?:de\s+|of\s+)?(?:mi|my)|(?:de\s+la|del|el|la)(?=\s+(?:abuel|madre|mam|padre|pap|t[ií][oa]\b|prim)))\s+"
+_PARIENTE=re.compile(r"^(?:(?:est[aeo]s?|es[aeo]s?|[eé]l|ella|this|that|these|those|he|she)\b(?:\s+(?:\w+|de la foto|de aqu[ií]))?\s+)?(?:es|son|is|are)\s+(?:(?:de\s+|of\s+)?(?:mi|my)|(?:de\s+la|del|el|la)(?=\s+(?:abuel|madre|mam|padre|pap|t[ií][oa]\b|prim)))\s+"
     r"(abuel[oa]|madre|mam[aá]|padre|pap[aá]|herman[oa]|hij[oa]|t[ií][oa]|prim[oa]|sobrin[oa]|niet[oa]|suegr[oa]|cuñad[oa]|novi[oa]|mujer|marido|pareja|"
     r"grandma|grandpa|grandmother|grandfather|mother|mom|mum|father|dad|brother|sister|son|daughter|uncle|aunt|cousin|wife|husband|girlfriend|boyfriend|partner)\s*[.!]*$",re.I)
 # «No, esas no» rechaza lo que se ve. No es una búsqueda.
@@ -1193,15 +1287,32 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     r.update({k:v for k,v in datos.items() if k in r and type(v) is type(r[k])})
     if r["calidad"] not in CALIDADES:
         r["calidad"]=""
-    frase=del_derecho(carpeta_dicha(frase))
+    frase=_DONDE_LOS.sub(r"\1 en ",del_derecho(carpeta_dicha(frase)))
+    x=_QUE_ESTEN.match(frase) if elegidas or pantalla else None
+    if x and r["orden"] not in ("hablar","deshacer"):
+        r.update(VACIA,orden="mover",destino=x[1])
+        frase=("muévelas a " if frase[:1].lower() in "qpn" else "move them to ")+x[1]
     if elegidas:
         frase=sin_queja(frase)
     if r["orden"]=="apartar":
         frase,r["busca"]=_PAPELERA.sub("",frase).strip() or "estas",_PAPELERA_SOLA.sub("",r["busca"])
-    desde,hasta,frase,dichas_cuando=dicho_cuando(frase,hoy,(nombre_nuevo(frase),r["destino"],r["carpeta"],*((x[1],) if (x:=_CREA.search(frase)) else ()),*((x[1],) if r["orden"]=="mover" and (x:=_ULTIMO.search(frase)) and x[1][:1].isupper() else ()),*(n for n in carpetas if len(simple(n).split())>1)))
+    desde,hasta,frase,dichas_cuando=dicho_cuando(frase,hoy,(nombre_nuevo(frase),r["destino"],r["carpeta"],*((x[1],) if (x:=_CREA.search(frase)) else ()),*((x[1],) if r["orden"]=="mover" and (x:=_ULTIMO.search(frase)) and x[1][:1].isupper() else ()),*(n for n in carpetas if len(simple(n).split())>1)),gente)
     if dichas_cuando:
         r["busca"]=" ".join(p for p in r["busca"].split() if not set(simple(p).split())<=dichas_cuando)
         r["cuantas"]=0
+    fuera_de_foto,miden,en_orden=[],{},False
+    frase=_OTRA_VEZ.sub("",frase).strip() or frase
+    if _SOLO_FOTOS.match(frase) and r["orden"] in ("ver","contar"):
+        # «Solo fotos» quita los vídeos de lo que se ve.
+        r.update(VACIA,orden=r["orden"],tipo="foto",fotos="estas" if pantalla else "todas")
+        return r
+    if r["orden"] in ("ver","contar","mover","apartar","conservar"):
+        miden,frase=medidas(frase)
+        if miden:
+            r["busca"],r["cuantas"]=medidas(r["busca"])[1],0
+        frase,fuera_de_foto=sin_gente(frase,gente)
+        frase=a_solas(frase,gente)[0]
+        r["sin"]=sin_personas(a_solas(r["sin"]+" "+" ".join(gente[:1]),gente)[0],[*fuera_de_foto,*gente[:1]]) if r["sin"] else ""
     entera=frase
     if sin_malas(frase)[0] and r["orden"] in ("ver","contar","mover","apartar","conservar"):
         frase,r["busca"],r["sin"],r["calidad"]=sin_malas(frase)[1],sin_malas(r["busca"])[1],"",""
@@ -1230,6 +1341,8 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         sentido,_,frase=por_fecha(frase)
         if sentido:
             r["busca"]=por_fecha(r["busca"])[2]
+            # «Más antiguas primero» cambia el orden de lo que se ve.
+            en_orden=pantalla and not _ and not simple(frase)
         if r["orden"]=="ver":
             frase,r["busca"]=tantas(frase)[1],tantas(r["busca"])[1]
     frase=corregida(frase,r["busca"])
@@ -1393,7 +1506,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     if r["orden"] in ("ver","contar") and not any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad")):
         # La red dejó fuera lo que se pide. Se busca con las palabras de la persona.
         r["busca"]=sin_relleno(frase)
-        if set(simple(r["busca"]).split())<=_NADA|_RELLENO|_FOTO|_VIDEO|_PEDIR|_ESTAS:
+        if all(p in _NADA|_RELLENO|_FOTO|_VIDEO|_PEDIR|_ESTAS or _VERBO.match(p) for p in simple(r["busca"]).split()):
             r["busca"]=""
     elif r["orden"] in ("ver","contar") and not any(r[k] for k in ("busca","texto","carpeta")):
         # «Vídeos donde salgan delfines» no son todos los vídeos, ni «Ana en la playa» todas las de Ana.
@@ -1436,11 +1549,11 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     igual=carpeta_de(r["busca"],carpetas) if r["fotos"]=="todas" and not r["sin"] and not r["carpeta"] and _CAPTURAS.match(simple(r["busca"])) else ""
     if igual and igual!=r["destino"]:
         r["carpeta"],r["busca"]=igual,""
-    concreta=any(r[k] for k in partes)
+    concreta=any(r[k] for k in partes) or bool(miden) or bool(fuera_de_foto)
     if r["orden"] in CON_FOTOS:
         r["fotos"]="elegidas"
     elif r["orden"]=="ver" and not concreta and not r["sin"]:
-        r["fotos"]="todas"
+        r["fotos"]="estas" if en_orden else "todas"
     elif r["orden"] not in ("ver","contar","copiar","deshacer","hablar") and not concreta:
         # Sin nada que buscar, un cambio solo puede ser sobre lo que se ve o lo elegido.
         # Con fotos elegidas son ellas, que son menos, salvo que pida todas.
@@ -1451,6 +1564,8 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         r["fotos"]="todas"
     if r["fotos"]=="elegidas" and not elegidas and r["orden"] not in CON_FOTOS and pantalla:
         r["fotos"]="estas"
+    if fuera_de_foto and r["orden"] in ("ver","contar","mover","apartar","conservar"):
+        r["sin"]=", ".join([*fuera_de_foto,*([r["sin"]] if r["sin"] else [])])
     return r
 
 # Señalar lo que se ve o lo elegido: «estas», «muévelas», «de ahí», «solo las de noche», «las borrosas».
@@ -1487,7 +1602,7 @@ _CORTESIA={_singular(p) for p in """por favor porfa gracias oye vale venga bueno
    forever nothing love like likes perder perderla perderlas nunca jamas lose never salieron quedaron""".split()}
 
 _VERBO=re.compile(r"(?:abr|elimin|borr|quit|sac|muev|mov|pas|pon|met|llev|guard|junt|agrup|apart|separ|cambi|desh|busc|encuentr|ensen|mostr|muestr|conserv|"
-                  r"marc|desmarc|recog|cog|trae|cre|cont|cuent|filtr|list|ve|mir|dej|traslad|coloc|descart|recuper)(?:[aeiouy]r?|emos|amos)?n?(?:me|te|se|nos)?(?:l[aoe]s?)?$"
+                  r"marc|desmarc|recog|cog|trae|cre|cont|cuent|filtr|list|ve|mir|dej|traslad|coloc|descart|recuper|tir|ocult|escond|archiv|vuelv|volv)(?:[aeiouy]r?|emos|amos)?n?(?:me|te|se|nos)?(?:l[aoe]s?)?$"
                   r"|open(?:s|ed)?$|sav(?:e|ing)$|display$|list$")
 _DE_TEXTO=re.compile(r"(?:documento|papel|carta|cartel|texto|palabra|frase|letrero|captur|screenshot|habl|trat|mencion|pon|dig|dic|lea|leer|escrit|document|paper|letter|sign|say|word|text|writt|about|talk|mention|note)")
 

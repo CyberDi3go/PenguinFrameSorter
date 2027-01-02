@@ -446,7 +446,7 @@ class Filtros(QDialog):
         self.accept()
     def aplicar(self):
         # Lo que se elige aquí sustituye a lo que pidió el asistente sobre lo mismo.
-        sobra=("junto","alguien") if "persona" in self.campos and self.campos["persona"].currentData()!=self.g.filtros.get("persona","") else ()
+        sobra=("junto","alguien","solos") if "persona" in self.campos and self.campos["persona"].currentData()!=self.g.filtros.get("persona","") else ()
         for k in (*sobra,*(("sin_calidad",) if self.campos["calidad"].currentData() else ())):
             self.g.filtros.pop(k,None)
         self.g.filtros.update({k:w.currentData() for k,w in self.campos.items() if k not in self.valores},**self.valores)
@@ -984,7 +984,7 @@ class Galeria(QWidget):
         # Tras una corrección se vuelve a leer lo mismo que ya se había recorrido.
         quedan=self.pag if self.por_paginas() else max(self.pag,len(self.filas))
         self.vaciar()
-        activos=sum(bool(v) for k,v in self.filtros.items() if k not in ("pedidos","persona","junto","alguien","sin_calidad") or k=="persona" and not self.solo_persona())
+        activos=sum(bool(v) for k,v in self.filtros.items() if k not in ("pedidos","persona","junto","alguien","solos","fuera","medidas","sin_calidad") or k=="persona" and not self.solo_persona())
         self.bfiltros.setText(" "+(tr("Filtros · {0}",activos) if activos else tr("Filtros")))
         self.ultimo_filtro=self.filtro()
         filas=[]

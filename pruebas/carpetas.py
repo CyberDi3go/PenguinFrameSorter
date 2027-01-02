@@ -360,6 +360,24 @@ def cotejo(m,vidas):
             return {g for g, in m.sql("SELECT g.gid"+base,args)}
         salen=quienes(persona="ana"),quienes(persona="ana",junto=["luis"]),quienes(persona="ana",junto=["luis"],alguien=True)
         assert salen==({L[0],L[2]},{L[2]},{L[0],L[2],L[4]}),[sorted(map(L.index,x)) for x in salen]
+        # Sin una persona, y sin nadie más que las que se nombran, tengan nombre o no. L[4] tiene otra cara sin nombre.
+        salen=quienes(fuera=["ana"])&set(L),quienes(persona="ana",solos=True),quienes(persona="ana",junto=["luis"],solos=True),quienes(persona="luis",solos=True)
+        assert salen==(set(L)-{L[0],L[2]},{L[0]},{L[2]},set()),[sorted(map(L.index,x)) for x in salen]
+        # Lo que miden: forma, duración y peso.
+        medidas=m.sql("SELECT gid,w,h,duracion FROM grupos").fetchall()
+        for g,w,h,t in ((L[0],300,400,0),(L[1],400,300,0),(L[2],400,400,0),(L[3],1000,300,0),(L[4],1920,1080,400),(L[5],1080,1920,8)):
+            m.sql("UPDATE grupos SET w=?,h=?,duracion=? WHERE gid=?",(w,h,t,g))
+        mide=lambda **x:"".join(str(L.index(g)) for g in sorted(quienes(medidas=x)&set(L),key=L.index))
+        assert (mide(forma="vertical"),mide(forma="horizontal"),mide(forma="cuadrada"),mide(forma="panoramica"))==("05","134","2","3")
+        assert (mide(duracion=[300,0]),mide(duracion=[0,15]),mide(duracion=[5,500]),mide(peso=[1e12,0]),mide(peso=[0,1e12]))==("4","5","45","","012345")
+        for mala in (dict(forma="otra"),dict(peso=[1]),dict(duracion=["1 OR 1",0]),dict(otra=1)):
+            try:
+                quienes(medidas=mala)
+            except Exception:
+                continue
+            raise AssertionError(mala)
+        for g,w,h,t in medidas:
+            m.sql("UPDATE grupos SET w=?,h=?,duracion=? WHERE gid=?",(w,h,t,g))
         m.sql("DELETE FROM rostros WHERE id LIKE 'dos%'")
         assert lista(dict(sin="gente"))==L[:4]+L[5:]
         m.sql("DELETE FROM rostros WHERE id='prueba'")

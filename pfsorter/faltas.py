@@ -66,6 +66,9 @@ def sin_faltas(frase,conocidas,nombres=(),gente=()):
     fuera=[m.span() for m in _LITERAL.finditer(frase)]
     def una(m):
         p=plana(m[0])
+        if not m[0].isupper() and any(c.isupper() for c in m[0][1:]):
+            # Las marcas se escriben así: iPhone, GoPro, YouTube.
+            return m[0]
         # Una mayúscula en medio de la frase suele ser un nombre.
         if len(p)<4 or p in conocidas or p.rstrip("s") in conocidas or p in guardadas or p in REALES or any(a<=m.start()<b for a,b in fuera):
             return m[0]

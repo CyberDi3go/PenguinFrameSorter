@@ -426,6 +426,15 @@ class Conversacion(QFrame):
                 filtros["junto"]=[claves[n] for n in gente[1:4]]
                 if asistente.cualquiera(self.frase,gente):
                     filtros["alguien"]=True
+            if asistente.a_solas(self.frase,claves)[1]:
+                filtros["solos"]=True
+        fuera=self.sin_ellos(o)
+        if fuera:
+            claves={n:p for p,n,_ in g.res.get("personas",[]) if n}
+            filtros["fuera"]=[claves[n] for n in fuera]
+        miden=asistente.medidas(self.frase)[0] if o["orden"] in ("ver","contar","mover","apartar","conservar") else {}
+        if miden:
+            filtros["medidas"]=miden
         if o["tipo"]:
             filtros["tipo"]=o["tipo"]
         if o["calidad"]:
@@ -433,6 +442,10 @@ class Conversacion(QFrame):
         if asistente.sin_malas(self.frase)[0]:
             filtros["sin_calidad"]=asistente.CALIDADES[asistente.sin_malas(self.frase)[0]]
         p={a:o[b] for a,b in (("sin","sin"),("texto","texto"),("desde","desde"),("hasta","hasta")) if o[b]}
+        if fuera:
+            p["sin"]=asistente.sin_personas(o["sin"],fuera)
+            if not p["sin"]:
+                p.pop("sin")
         if o["carpeta"] and not especial and todo:
             # También las que lo enseñan con claridad desde otra carpeta.
             p.update(todo,frase=o["carpeta"])
@@ -460,6 +473,9 @@ class Conversacion(QFrame):
                 p["cotejo"]=2 if self.owner.usar_grafica() else 1
             filtros["pedidos"]=([*filtros.get("pedidos",[]),p])[-4:]
         return g.sitio(vista,k,estado,carpeta,filtros,frase)
+    def sin_ellos(self,o):
+        """Las personas que la petición deja fuera: «en la playa sin Ana»."""
+        return asistente.sin_gente(self.frase,[n for _,n,_ in self.g.res.get("personas",[]) if n])[1][:4] if o["sin"] else []
     def describir(self,o,n=None):
         """«34 vídeos de «perros» en «Capturas»». Solo repite lo que se ha entendido."""
         tipo=o["tipo"]
@@ -489,6 +505,15 @@ class Conversacion(QFrame):
             r+=tr(" del {0}",a) if a==b else tr(" entre el {0} y el {1}",a,b)
         elif a or b:
             r+=tr(" desde el {0}",a) if a else tr(" hasta el {0}",b)
+        if o["persona"] and asistente.a_solas(self.frase,[n for _,n,_ in self.g.res.get("personas",[]) if n])[1]:
+            r+=tr(", sin nadie más")
+        miden=asistente.medidas(self.frase)[0] if o["orden"] in ("ver","contar","mover","apartar","conservar") else {}
+        if "forma" in miden:
+            r+={"vertical":tr(" en vertical"),"horizontal":tr(" en horizontal"),"cuadrada":tr(" de forma cuadrada"),"panoramica":tr(" de forma panorámica")}[miden["forma"]]
+        for clave,dice in (("duracion",cuanto_dura),("peso",cuanto_pesa)):
+            if clave in miden:
+                a,b=miden[clave]
+                r+=tr(" de unos {0}",dice((a+b)/2)) if a and b else tr(" de más de {0}",dice(a)) if a else tr(" de menos de {0}",dice(b))
         malas=asistente.sin_malas(self.frase)[0]
         if malas:
             r+=tr(", sin las oscuras") if malas=="oscura" else tr(", sin las borrosas")
@@ -662,7 +687,7 @@ class Conversacion(QFrame):
             if not k:
                 return self.decir(tr("Abre la carpeta de la que quieres sacarlas, o dime a cuál las llevo."))
         # «De estas, aparta las borrosas» no es apartarlas todas.
-        concreta=any(o[c] for c in ("busca","sin","texto","persona","tipo","desde","hasta","calidad"))
+        concreta=any(o[c] for c in ("busca","sin","texto","persona","tipo","desde","hasta","calidad")) or bool(asistente.medidas(self.frase)[0])
         elegidas=o["fotos"]=="elegidas" and not self.foto and not concreta
         if o["fotos"]=="elegidas" and not self.foto and not self.cuantas_elegidas():
             return self.decir(tr("Elige primero las fotos con el círculo de su esquina."))
@@ -861,6 +886,17 @@ class Conversacion(QFrame):
             return
         self.owner.resultados()
         self.decir(tr("Hecho. Ahora puedes pedirme «fotos de {0}».",nombre))
+
+def cuanto_dura(t):
+    """90 como «1 min 30 s»."""
+    t=max(1,round(t))
+    partes=((t//3600,"h"),(t%3600//60,"min"),(t%60,"s"))
+    return " ".join(f"{n} {u}" for n,u in partes if n)
+
+def cuanto_pesa(n):
+    """Bytes como «20 MB», con las mismas palabras con las que se piden."""
+    n,u=next((n/v,u) for v,u in ((1<<30,"GB"),(1<<20,"MB"),(1,"B")) if n>=v or v==1)
+    return decimal(f"{n:.4g}")+" "+u
 
 def fecha_corta(s):
     """2024-07-01 como «1/7/2024», o a la inglesa si toca."""
