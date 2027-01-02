@@ -635,6 +635,10 @@ _ULTIMA=lambda a,m:calendar.monthrange(a,m)[1]
 
 def fechas(frase,hoy):
     """Las fechas que nombra la frase, sin pasar por la red. («», «») si no hay."""
+    frase=re.sub(r"\b((?:19|20)\d\d)([/.-])(\d{1,2})\2(\d{1,2})\b",r"\4/\3/\1",frase)
+    # «Del 5-10 de mayo» son varios días y «del 10-5», uno de mayo. «3-2», a secas, no es una fecha.
+    frase=re.sub(r"(?<![\d/.-])(\d{1,2})\s?[-–]\s?(\d{1,2})(?= (?:de |of )?(?:"+"|".join(" ".join(_MESES).split())+r")\b)",r"\1 al \2",frase,flags=re.I)
+    frase=re.sub(r"\b(del?l?|al|el|d[ií]a|on|the) (\d{1,2})[/-](\d{1,2})(?![\d/-]| al )",lambda x:x[1]+" "+x[2]+" "+_MESES[0].split()[int(x[3])-1] if x[1].lower()!="de" and 0<int(x[3])<13 and 0<int(x[2])<32 else x[0],frase,flags=re.I)
     s=" "+re.sub(r"\b(\d{1,2})(?:st|nd|rd|th|º|o|er)\b",r"\1",simple(frase))+" "
     # «Desde 2020 hasta hoy» no acaba nunca, y no es solo hoy.
     s,abierta=re.subn(r" (?:hasta|a|y|until|till|to|and) (?:hoy(?: en dia)?|ahora|el presente|la actualidad|today|now)(?= )","",s)
@@ -791,6 +795,23 @@ def dicho_cuando(frase,hoy,nombres=(),gente=()):
         a=int(parte[2])
         (m,d),(n,e)=((10,1),(12,31)) if parte[1][:3] in ("fin","lat","end") else ((5,1),(8,31)) if parte[1][:3]=="mid" or parte[1][:3]=="med" else ((1,1),(3,31))
         return da(datetime.date(a,m,d),datetime.date(a,n,e),parte)
+    # «La primera semana de agosto de 2022», «a mediados de junio» y «el primer trimestre de 2023».
+    meses={p:i%12+1 for nn in _MESES for i,p in enumerate(nn.split())}
+    parte=re.search(_ANTE+r"(?:a )?(principios?|comienzos?|inicios?|mediados?|finales?|early|mid|late|(?:primera|segunda|tercera|cuarta|ultima) (?:semana|quincena)|(?:first|second|third|last) week)(?: (?:de|del|of|in))?(?: mes de)? ("+"|".join(meses)+r")\b(?: (?:de |del |of )?((?:19|20)\d\d))?",s)
+    if parte:
+        m=meses[parte[2]]
+        a=int(parte[3]) if parte[3] else dia.year-(m>dia.month)
+        fin,p=_ULTIMA(a,m),parte[1]
+        d,e=((1,10) if p[:3] in ("pri","com","ini","ear") else (11,20) if p[:3]=="med" or p=="mid" else (21,fin)) if " " not in p else (
+            (1,15) if p.startswith("primera q") else (16,fin) if "quincena" in p else {"pri":(1,7),"fir":(1,7),"seg":(8,14),"sec":(8,14),"ter":(15,21),"thi":(15,21),"cua":(22,28)}.get(p[:3],(fin-6,fin)))
+        return da(datetime.date(a,m,d),datetime.date(a,m,e),parte)
+    parte=re.search(_ANTE+r"(primer|segundo|tercer|cuarto|ultimo|first|second|third|fourth|last) (trimestre|semestre|quarter|half)(?: (?:de|del|of))?(?: ano)? ((?:19|20)\d\d)\b",s)
+    if parte:
+        a,n=int(parte[3]),{"pri":0,"fir":0,"seg":1,"sec":1,"ter":2,"thi":2,"cua":3,"fou":3}.get(parte[1][:3],-1)
+        largo=3 if parte[2] in ("trimestre","quarter") else 6
+        m=(n if n>=0 else 12//largo-1)*largo+1
+        if m<=12:
+            return da(datetime.date(a,m,1),datetime.date(a,m+largo-1,_ULTIMA(a,m+largo-1)),parte)
     x=re.search(r"(?:\b(?:de|en|durante|from|in|during) )?(?:\b(?:los|la|the) )?(?:(?:anos|decada de los|decada de) (?:19)?([2-9]0)s?\b|\b(?:19)?([2-9]0)s\b|\b(?:de|en) los ([5-9]0)(?= $))",s)
     if x:
         a=1900+int(x[1] or x[2] or x[3])
@@ -947,7 +968,7 @@ def _fecha(s):
 _QUE_ESTEN=re.compile(r"^(?:quiero|quisiera|prefiero|necesito|i want|i'?d like)\s+(?:que\s+(?:est[aeo]s?\s+)?(?:est[eé]n?|vayan?|se\s+queden?)|(?:them|these|this|it)\s+to\s+(?:be|go))\s+(?:en|a|con|in|into|to)\s+(?:la\s+|el\s+|the\s+)?(?:carpeta\s+|folder\s+)?(?:de\s+)?(.+?)\s*[.!]*$",re.I)
 _DONDE_LOS=re.compile(r"\b((?:p[oó]n|m[eé]te|mu[eé]ve|p[aá]sa|ll[eé]va|gu[aá]rda|d[eé]ja)(?:l[ao]s?)?)\s+donde\s+(?:est[aá]n\s+|van\s+)?(l[ao]s?|el)\s+",re.I)
 
-_OTRA_VEZ=re.compile(r"^\s*(?:vu[eé]lve(?:me)?\s+a(?=\s+\w{5})|otra\s+vez|de\s+nuevo|again)\s+(?=\w)|\s+(?:otra\s+vez|de\s+nuevo|again)\s*[.!]*$",re.I)
+_OTRA_VEZ=re.compile(r"^\s*(?:(?:[eé]cha(?:me|le|r)?\s+un\s+(?:vistazo|ojo)\s+a|(?:take|have)\s+a\s+look\s+at)|vu[eé]lve(?:me)?\s+a(?=\s+\w{5})|otra\s+vez|de\s+nuevo|again)\s+(?=\w)|\s+(?:otra\s+vez|de\s+nuevo|again)\s*[.!]*$",re.I)
 _SOLO_FOTOS=re.compile(r"^\s*(?:(?:y|ahora|and|now)\s+)*(?:(?:dame|quiero|deja|ens[eé][nñ]ame|show\s+me)\s+)?(?:solo|sólo|solamente|only|just)\s+(?:las\s+|the\s+)?(?:fotos|im[aá]genes|photos|pictures)\s*[.!]*$",re.I)
 
 # Peticiones tan claras que no dependen de lo que entienda la red.
@@ -1038,6 +1059,9 @@ def por_fecha(frase):
     if x and re.search(r"fecha|date|cronol|chron|antig[uü]edad|primer|first",x[0],re.I):
         # «Ordénalas por fecha» no dice el sentido. La biblioteca empieza por lo más reciente.
         return -1 if re.search(r"antigu[ao]|viej|oldest|cronol|chron",x[0]+frase[x.end():],re.I) else 1,0," ".join((frase[:x.start()]+" "+frase[x.end():]).split())
+    x=re.search(r"\b("+_FOTOS+r"|las|los)\s+(?:m[aá]s\s+)?recientes\b|\brecent\s+("+_FOTOS+r")\b",frase,re.I)
+    if x and not re.search(r"\d|m[aá]s",x[0]) and (x[2] or x[1]):
+        return 1,0," ".join((frase[:x.start()]+(x[1] or x[2])+frase[x.end():]).split())
     x=_RECIENTES.search(frase)
     if x:
         n=simple(x["n"] or x["m"] or "")
@@ -1303,6 +1327,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     r.update({k:v for k,v in datos.items() if k in r and type(v) is type(r[k])})
     if r["calidad"] not in CALIDADES:
         r["calidad"]=""
+    frase=re.sub(r"^\s*(?:todas|todos|all)\s+(?:of\s+)?(?=(?:est[ao]s|es[ao]s|these|those)\b)","",frase,flags=re.I)
     frase=_DONDE_LOS.sub(r"\1 en ",del_derecho(carpeta_dicha(frase)))
     x=_QUE_ESTEN.match(frase) if elegidas or pantalla else None
     if x and r["orden"] not in ("hablar","deshacer"):
@@ -1528,7 +1553,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     if r["orden"] in ("ver","contar") and not any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad")):
         # La red dejó fuera lo que se pide. Se busca con las palabras de la persona.
         r["busca"]=sin_relleno(frase)
-        if all(p in _NADA|_RELLENO|_FOTO|_VIDEO|_PEDIR|_ESTAS or _VERBO.match(p) for p in simple(r["busca"]).split()):
+        if all(p in _NADA|_RELLENO|_FOTO|_VIDEO|_PEDIR|_ESTAS or _VERBO.match(p) and not re.search(r"\b(?:de|con|of|with) "+p+r"\b",simple(frase)) for p in simple(r["busca"]).split()):
             r["busca"]=""
     elif r["orden"] in ("ver","contar") and not any(r[k] for k in ("busca","texto","carpeta")):
         # «Vídeos donde salgan delfines» no son todos los vídeos, ni «Ana en la playa» todas las de Ana.
@@ -1626,7 +1651,7 @@ _CORTESIA={_singular(p) for p in """por favor porfa gracias oye vale venga bueno
    rid forever nothing love like likes perder perderla perderlas nunca jamas lose never salieron quedaron""".split()}
 
 _VERBO=re.compile(r"(?:abr|elimin|borr|quit|sac|muev|mov|pas|pon|met|llev|guard|junt|agrup|apart|separ|cambi|desh|busc|encuentr|ensen|mostr|muestr|conserv|"
-                  r"marc|desmarc|recog|cog|trae|cre|cont|cuent|filtr|list|ve|mir|dej|traslad|coloc|descart|recuper|tir|ocult|escond|archiv|vuelv|volv)(?:[aeiouy]r?|emos|amos)?n?(?:me|te|se|nos)?(?:l[aoe]s?)?$"
+                  r"marc|desmarc|recog|cog|trae|cre|cont|cuent|filtr|list|ve|mir|dej|traslad|coloc|descart|recuper|tir|ocult|escond|archiv|vuelv|volv|mand|envi|ech|retir|coloqu|pong|clasific|orden|regres|devuelv|junt|suelt|traslad)(?:[aeiouy]r?|emos|amos)?n?(?:me|te|se|nos)?(?:l[aoe]s?)?$"
                   r"|open(?:s|ed)?$|sav(?:e|ing)$|display$|list$")
 _DE_TEXTO=re.compile(r"(?:documento|papel|carta|cartel|texto|palabra|frase|letrero|captur|screenshot|habl|trat|mencion|pon|dig|dic|lea|leer|escrit|document|paper|letter|sign|say|word|text|writt|about|talk|mention|note)")
 

@@ -14,6 +14,16 @@ CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Ast
 GENTE=["Ana","Abuelo","María José"]
 # La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
 SOLAS=(
+ (30,4,"mándalas a Viajes","mover",dict(orden="mover",fotos="elegidas",destino="Viajes")),
+ (30,4,"todas estas son de Recibos","mover",dict(orden="mover",fotos="elegidas",destino="Recibos")),
+ (0,0,"fotos del 2023/05/10","ver",dict(orden="ver",fotos="todas",desde="2023-05-10",hasta="2023-05-10")),
+ (0,0,"fotos del 5-10 de mayo","ver",dict(orden="ver",fotos="todas",desde="2026-05-05",hasta="2026-05-10")),
+ (0,0,"fotos del 10-5","ver",dict(orden="ver",fotos="todas",desde="2026-05-10",hasta="2026-05-10")),
+ (0,0,"la primera semana de agosto de 2022","ver",dict(orden="ver",fotos="todas",desde="2022-08-01",hasta="2022-08-07")),
+ (0,0,"gatos a mediados de junio","ver",dict(orden="ver",fotos="todas",busca="gatos",desde="2026-06-11",hasta="2026-06-20")),
+ (0,0,"primer trimestre de 2023","ver",dict(orden="ver",fotos="todas",desde="2023-01-01",hasta="2023-03-31")),
+ (0,0,"fotos de mandalas","ver",dict(orden="ver",fotos="todas",busca="mandalas")),
+ (0,0,"echa un vistazo a los perros","ver",dict(orden="ver",fotos="todas",busca="perros")),
  (0,0,"fotos del 3 al 10 de julio de 2023","ver",dict(orden="ver",fotos="todas",desde="2023-07-03",hasta="2023-07-10")),
  (0,0,"photos from july 4th 2022","ver",dict(orden="ver",fotos="todas",desde="2022-07-04",hasta="2022-07-04")),
  (0,0,"de 2024 en adelante","ver",dict(orden="ver",fotos="todas",desde="2024-01-01")),
@@ -262,7 +272,7 @@ def run():
     assert all(sin_faltas(p,a.conocidas(),CARPETAS,GENTE)==p for p in ("nombre","puede","siempre","solamente","hazme"))
     assert a.asentar("fotos de gatos",dict(a.VACIA,orden="ver",busca="gatos",calidad="otra"),CARPETAS,GENTE)["calidad"]==""
     for frase,queda in (("las 10 fotos más recientes de mi perro",(1,10,"de mi perro")),("mis últimas fotos",(1,0,"")),("la última foto",(1,1,"")),("the oldest photo of Ana",(-1,1,"of Ana")),
-                        ("primeras 3 fotos de la playa",(-1,3,"de la playa")),("las más viejas",(-1,0,"")),("gatos, primero las más antiguas",(-1,0,"gatos")),("ordénalas por fecha",(1,0,"")),("dogs oldest first",(-1,0,"dogs")),("la más nueva",(1,1,"")),*((f,(0,0,f)) for f in (
+                        ("primeras 3 fotos de la playa",(-1,3,"de la playa")),("las más viejas",(-1,0,"")),("fotos recientes",(1,0,"fotos")),("gatos, primero las más antiguas",(-1,0,"gatos")),("ordénalas por fecha",(1,0,"")),("dogs oldest first",(-1,0,"dogs")),("la más nueva",(1,1,"")),*((f,(0,0,f)) for f in (
                         "el último verano","the last week","mi primer coche","las primeras nieves","fotos de los edificios más viejos","última semana","la primera vez en la nieve"))):
         assert a.por_fecha(frase)==queda,(frase,a.por_fecha(frase))
     for frase,queda in (("fotos sin tema",("fotos sin tema","")),("vídeos sin gente de 2020",("vídeos de 2020","gente")),
