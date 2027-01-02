@@ -55,7 +55,8 @@ Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de proce
 - Los temas y sus frases están en `pfsorter/temas.py` y `pfsorter/clases.py`. Los números de tema no cambian nunca de significado.
 - La capa propia es `pfsorter/temas-preciso.f16`. Si cambias los temas o el modelo, ajústala de nuevo, actualiza su suma en `util/kit.py` y sube `conceptos.VERSION` para que los catálogos se vuelvan a analizar.
 - Ajusta con imágenes públicas de licencia abierta. Mide con otras distintas, separadas antes de empezar. Publica también los errores y las dudas.
-- Lo que más falla son objetos sueltos, cajas, dibujos, fotos muy borrosas y juegos muy realistas.
+- Lo que más falla son objetos sueltos, fotos diminutas o muy borrosas y las que enseñan dos cosas a la vez, como una persona delante de un mural. Las cifras están en [MODELOS.md](manual/MODELOS.md).
+- Cuenta igual todas las versiones. Da siempre la cifra según la etiqueta y, aparte, la que sale de mirar los fallos uno a uno.
 - Si el asistente entiende mal una frase, añádela primero a `pruebas/ordenes.py` con lo que contestó la red y lo que debía salir. Mide después con frases nuevas que no hayas usado para arreglarlo.
 
 ### Pendiente
@@ -64,7 +65,6 @@ Flatpak da la tarjeta a toda la aplicación o a nadie. Por eso el resto de proce
 - Medir con fotos personales cedidas con permiso, más variadas que las públicas.
 - Revisar uno a uno los [avisos de dependencias](manual/AVISOS.md) y una auditoría independiente.
 - Probar el motor en tarjetas físicas de AMD, Intel y NVIDIA con nouveau.
-- Que `calidad` pase entera. Un dibujo de comida se queda en Dibujos y no enseña Comida como tema posible.
 - Ideas para acertar más, todas sin medir. Aprender mejor de las correcciones, revisar las dudosas por bloques parecidos, señalar las ya colocadas que no encajan en su carpeta y un modo lento en el que una IA mayor repase todas.
 - Windows. Lo de `plataformas/windows/` es solo un experimento y no abre fotos.
 
@@ -121,7 +121,8 @@ Flatpak gives the card to the whole app or to nobody. So every other process los
 - Topics and their phrases are in `pfsorter/temas.py` and `pfsorter/clases.py`. Topic numbers never change meaning.
 - Our own layer is `pfsorter/temas-preciso.f16`. If you change topics or the model, fit it again, update its checksum in `util/kit.py` and raise `conceptos.VERSION` so catalogs are analyzed again.
 - Fit with openly licensed public images. Measure with different ones, set aside before starting. Publish errors and doubts too.
-- The weakest cases are single objects, boxes, drawings, very blurry photos and very realistic games.
+- The weakest cases are single objects, tiny or very blurry photos and those showing two things at once, such as a person in front of a mural. Figures are in [MODELOS.md](manual/MODELOS.md#english).
+- Count every version the same way. Always give the figure going by the label and, separately, the one that comes from looking at each failure.
 - If the assistant misunderstands a phrase, first add it to `pruebas/ordenes.py` with the network's answer and the expected result. Then measure with new phrases you did not use to fix it.
 
 ### Open work
@@ -130,6 +131,5 @@ Flatpak gives the card to the whole app or to nobody. So every other process los
 - Measure with consented personal photos, more varied than the public ones.
 - Review [dependency advisories](manual/AVISOS.md) one by one and obtain an independent audit.
 - Test the engine on physical AMD and Intel cards, and NVIDIA with nouveau.
-- Make `calidad` pass completely. A drawing of food stays in Drawings and Food is not offered as a possible topic.
 - Ideas for better accuracy, none measured yet. Learn more from corrections, review doubtful photos in similar groups, point out filed photos that do not fit their folder, and a slow mode where a larger AI looks at every photo again.
 - Windows. `plataformas/windows/` is only an experiment and opens no photos.

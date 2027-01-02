@@ -60,6 +60,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Nada queda pendiente.** Al acabar el análisis entras en tus carpetas. La segunda IA coloca por detrás todo lo que la primera no tenía claro, y arriba hay un círculo con su avance. Al pulsarlo se ven el porcentaje, el tiempo y los botones de pausar y parar. Con la tarjeta gráfica y la IA precisa comprueba después todas las demás, de menos a más seguras. Crear copias u ordenar la detiene, y se retoma al volver a abrir la carpeta.
 - **Segunda IA más precisa.** Gemma 4 12B de Google, si la tarjeta tiene unos 9 GB libres. Con menos memoria se usa la ligera, Qwen3-VL 4B. Ve cada foto con más detalle que antes y con todas las carpetas delante. También comprueba los vídeos, con varios de sus momentos a la vez. Si duda, describe la foto en una frase y vuelve a elegir. Se elige en **Opciones → Segunda IA**.
 - **Fotos pequeñas y vídeos.** Una foto pequeña le llega a la segunda IA con unas cuatro veces más detalle, así que ya no se inventa lo que no distingue. En un vídeo no cuentan los títulos ni los créditos. Al buscar se miran hasta cuatro momentos de cada vídeo y no uno solo.
+- **Qué manda en cada foto.** Un paisaje claro con gente al fondo sigue en su paisaje. Si las dos IA ven a una persona, no cuenta lo que tiene detrás. Un archivo que mide lo que una pantalla sigue en Capturas aunque enseñe un calendario o un reloj.
 - **Segunda IA en la tarjeta.** Usa la tarjeta gráfica si tiene unos 6 GB de memoria propia. La lleva un segundo programa con las mismas barreras. Arrancó y respondió con una AMD simulada. Con las simuladas de Intel y nouveau no llegó a arrancar, y entonces trabaja el procesador.
 - **Tarjeta o procesador.** Se elige en Opciones. Abajo a la izquierda ya no pone «Sin conexión», solo **GPU** o **CPU**, y al pulsarlo se cambia.
 - **Memoria.** Se midió una caché mayor del catálogo y pedir los archivos por adelantado. Ninguna aceleró nada, porque Linux ya usa la RAM libre para eso. No se han incluido.
@@ -94,7 +95,7 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 
 - Un escritorio físico, Wayland sin XWayland y varios monitores físicos con escalas distintas.
 - Una colección real de decenas de miles de fotos distintas.
-- `calidad` no pasa entera. Un dibujo de comida se queda en Dibujos y la prueba espera ver también Comida entre los temas posibles. No se ha cambiado la prueba.
+- La importación de los modelos desde una carpeta, con el análisis de después. Guarda 11 GB en memoria y la máquina de pruebas no llega. La importación pasó y el análisis se quedó sin RAM.
 - Tarjetas gráficas físicas de AMD, Intel y NVIDIA. Si no pasa la comprobación en tu equipo, trabaja el procesador.
 - Los ensayos de la 1.0 en máquinas virtuales completas, los de Wayland y los de gráfica. Se han retirado porque dependían del modelo o de la interfaz anteriores. Siguen en el historial de Git.
 - Nadie ajeno al proyecto ha auditado el programa. Estas pruebas no demuestran que no tenga fallos.
@@ -159,6 +160,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **Nothing left to do.** When the analysis ends you go into your folders. The second AI files in the background everything the first one was unsure about, and a circle at the top shows its progress. Press it for the percentage, the time and the pause and stop buttons. With the graphics card and the accurate AI it then checks all the others, from least to most certain. Creating copies or organizing stops it, and it goes on when you open the folder again.
 - **More precise second AI.** Google's Gemma 4 12B, if the card has about 9 GB free. With less memory the light one is used, Qwen3-VL 4B. It sees each photo in more detail than before, with every folder in front of it. It also checks videos, with several of their moments at once. If unsure, it describes the photo in a sentence and chooses again. Choose it in **Preferences → Second AI**.
 - **Small photos and videos.** A small photo reaches the second AI with about four times more detail, so it no longer makes up what it cannot see. Titles and credits do not count in a video. When searching it looks at up to four moments of each video instead of one.
+- **What decides in each photo.** A clear landscape with people in the background stays a landscape. If both AIs see a person, what is behind them does not count. A file that measures what a screen does stays in Screenshots even if it shows a calendar or a watch.
 - **Second AI on the card.** It uses the graphics card if it has about 6 GB of its own memory. A second program with the same barriers runs it. It started and answered with a simulated AMD. With the simulated Intel and nouveau ones it did not start, and then the processor does the work.
 - **Card or processor.** Chosen in Preferences. The bottom left corner no longer says "Offline", only **GPU** or **CPU**, and pressing it lets you change it.
 - **Memory.** A larger catalog cache and requesting files ahead were measured. Neither sped anything up, because Linux already uses free RAM for that. They were left out.
@@ -193,7 +195,7 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 
 - A physical desktop, Wayland without XWayland, and several physical monitors with different scales.
 - A real collection with tens of thousands of different photos.
-- `calidad` does not pass completely. A drawing of food stays in Drawings and the test also expects Food among the possible topics. The test was not changed.
+- Importing the models from a folder followed by an analysis. It keeps 11 GB in memory and the test machine falls short. The import passed and the analysis ran out of RAM.
 - Physical AMD, Intel and NVIDIA graphics cards. If it does not pass the check on your computer, the processor does the work.
 - The 1.0 tests on full virtual machines, and the Wayland and graphics tests. They were removed because they depended on the earlier model or interface. They remain in the Git history.
 - Nobody outside the project has audited the program. These tests do not prove it is free of faults.
