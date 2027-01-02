@@ -942,7 +942,7 @@ class Galeria(QWidget):
         # Tras una corrección se vuelve a leer lo mismo que ya se había recorrido.
         quedan=self.pag if self.por_paginas() else max(self.pag,len(self.filas))
         self.vaciar()
-        activos=sum(bool(v) for k,v in self.filtros.items() if k not in ("pedidos","persona","junto","alguien") or k=="persona" and not self.solo_persona())
+        activos=sum(bool(v) for k,v in self.filtros.items() if k not in ("pedidos","persona","junto","alguien","sin_calidad") or k=="persona" and not self.solo_persona())
         self.bfiltros.setText(" "+(tr("Filtros · {0}",activos) if activos else tr("Filtros")))
         self.ultimo_filtro=self.filtro()
         filas=[]

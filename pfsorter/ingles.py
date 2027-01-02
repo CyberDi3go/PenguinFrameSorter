@@ -997,4 +997,6 @@ INGLES = {
     ", primero las más antiguas": ", oldest first",
     "{0} y {1}": "{0} and {1}",
     "{0} o {1}": "{0} or {1}",
+    ", sin las oscuras": ", without the dark ones",
+    ", sin las borrosas": ", without the blurry ones",
 }

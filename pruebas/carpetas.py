@@ -301,6 +301,8 @@ def cotejo(m,vidas):
         assert seguir()["nuevas"]==3 and lista(fuerte)==[L[0],L[1],L[3],L[5]]
         # Solo mira lo que cabe en el resto del filtro: una carpeta, los vídeos, una persona…
         m.cotejadas_de=None
+        bien,mal=m.predicado(dict(sin_calidad="Borrosa"),True),m.predicado(dict(calidad="Borrosa"),True)
+        assert sum(m.sql("SELECT count(*)"+x[0],x[1]).fetchone()[0] for x in (bien,mal))==m.sql("SELECT count(*)"+(x:=m.predicado({},True))[0],x[1]).fetchone()[0]
         cuantas=lambda **f:m.empezar_cotejo(dict(filtro=dict(f,pedidos=[fuerte],vista="Biblioteca",pos=0,limite=1)))["total"]
         assert (cuantas(),cuantas(grupo=L[1]),cuantas(grupo=L[0]),cuantas(tipo="foto"),cuantas(tipo="video"))==(4,1,0,4,0)
         m.parar_cotejo()

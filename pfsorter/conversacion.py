@@ -430,6 +430,8 @@ class Conversacion(QFrame):
             filtros["tipo"]=o["tipo"]
         if o["calidad"]:
             filtros["calidad"]=asistente.CALIDADES[o["calidad"]]
+        if asistente.sin_malas(self.frase)[0]:
+            filtros["sin_calidad"]=asistente.CALIDADES[asistente.sin_malas(self.frase)[0]]
         p={a:o[b] for a,b in (("sin","sin"),("texto","texto"),("desde","desde"),("hasta","hasta")) if o[b]}
         if o["carpeta"] and not especial and todo:
             # También las que lo enseñan con claridad desde otra carpeta.
@@ -478,9 +480,6 @@ class Conversacion(QFrame):
             gente=asistente.gente_en(self.frase,[n for _,n,_ in self.g.res.get("personas",[]) if n])[:4] or [o["persona"]]
             quienes,otra=", ".join(gente[:-1]),gente[-1]
             r+=tr(" con {0}",otra if not quienes else tr("{0} o {1}",quienes,otra) if asistente.cualquiera(self.frase,gente) else tr("{0} y {1}",quienes,otra))
-        sentido=asistente.por_fecha(self.frase)[0] if o["orden"]=="ver" and n!=1 else 0
-        if sentido:
-            r+=tr(", primero las más recientes") if sentido>0 else tr(", primero las más antiguas")
         if o["calidad"]:
             r+={"borrosa":tr(" con poca nitidez"),"oscura":tr(" muy oscuras"),"pequeña":tr(" de poca resolución"),"baja":tr(" con baja calidad")}[o["calidad"]]
         if o["carpeta"]:
@@ -490,6 +489,12 @@ class Conversacion(QFrame):
             r+=tr(" del {0}",a) if a==b else tr(" entre el {0} y el {1}",a,b)
         elif a or b:
             r+=tr(" desde el {0}",a) if a else tr(" hasta el {0}",b)
+        malas=asistente.sin_malas(self.frase)[0]
+        if malas:
+            r+=tr(", sin las oscuras") if malas=="oscura" else tr(", sin las borrosas")
+        sentido=asistente.por_fecha(self.frase)[0] if o["orden"]=="ver" and n!=1 else 0
+        if sentido:
+            r+=tr(", primero las más recientes") if sentido>0 else tr(", primero las más antiguas")
         return r
     @staticmethod
     def filtro_de(lugar):

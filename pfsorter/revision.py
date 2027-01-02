@@ -681,6 +681,8 @@ class Revision:
             suyas="g.gid IN (SELECT gid FROM rostros WHERE persona=?)"
             c+=["+g.privado=0",*([" OR ".join([suyas]*len(quienes))] if f.get("alguien") is True else [suyas]*len(quienes))]
             args+=quienes
+        if f.get("sin_calidad"):
+            c+=[{"Oscuras":"g.luz>=48","Borrosa":"g.nitidez>=26"}[f["sin_calidad"]]]
         if f.get("calidad"):
             c+=[{"Oscuras":"g.luz<48","Borrosa":"g.nitidez<26",
                  "Resolución baja":"g.w*g.h BETWEEN 1 AND 640000",

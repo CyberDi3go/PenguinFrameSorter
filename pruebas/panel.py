@@ -116,6 +116,10 @@ assert f["k"]==12 and f["pedidos"]==[dict(sin="gente",cotejo=2)] and textos()[-1
 assert pide("fotos de Marcos y Ana",4,0,orden="ver",fotos="todas",persona="Marcos")==["consulta"]
 f=dato("consulta")["filtro"]
 assert (f["persona"],f["junto"],f.get("alguien"))==("p1",["p3"],None) and textos()[-1]=="Aquí tienes 4 fotos y vídeos con Marcos y Ana.",textos()[-1]
+# «Que no estén borrosas» quita las borrosas. Antes las buscaba.
+pide("perros que no estén borrosos",4,0,orden="ver",fotos="todas",carpeta="Perros")
+f=dato("consulta")["filtro"]
+assert (f["sin_calidad"],f.get("calidad"))==("Borrosa",None) and textos()[-1]=="Aquí tienes 4 fotos y vídeos en «Perros», sin las borrosas.",(f,textos()[-1])
 # «Las más recientes» son por fecha. Con una cantidad no se sigue buscando.
 assert pide("las 3 fotos más recientes de gatos",3,0,orden="ver",fotos="todas",busca="gatos",cuantas=3)==["consulta"]
 assert {k:dato("consulta")["filtro"]["pedidos"][0][k] for k in ("tope","fecha")}==dict(tope=3,fecha=1) and "primero las más recientes" in textos()[-1]

@@ -14,6 +14,15 @@ CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Ast
 GENTE=["Ana","Abuelo","María José"]
 # La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
 SOLAS=(
+ (0,0,"fotos de gatos que no estén borrosas","ver",dict(orden="ver",fotos="todas",busca="gatos")),
+ (0,0,"dame 5 fotos de gatos","ver",dict(orden="ver",fotos="todas",busca="gatos",cuantas=5)),
+ (0,0,"enséñame las 20 últimas","ver",dict(orden="ver",fotos="todas",cuantas=20)),
+ (0,0,"aparta todas las capturas borrosas","apartar",dict(orden="apartar",fotos="todas",carpeta="Capturas",calidad="borrosa")),
+ (0,0,"find pictures with snow but no people","ver",dict(orden="ver",fotos="todas",busca="snow",sin="people")),
+ (30,0,"y sin gente?","ver",dict(orden="ver",fotos="estas",sin="gente")),
+ (30,4,"son de la montaña","ver",dict(orden="mover",fotos="elegidas",destino="Montaña")),
+ (30,4,"ponlas con los coches","mover",dict(orden="mover",fotos="elegidas",destino="Coches")),
+ (0,0,"haz una carpeta Setas con las fotos de setas","mover",dict(orden="mover",fotos="todas",busca="setas",destino="Setas")),
  (0,0,"fotos de Ana en la nieve","ver",dict(orden="ver",fotos="todas",persona="Ana",busca="nieve")),
  (0,0,"fotos de María José y Ana juntas","ver",dict(orden="ver",fotos="todas",persona="María José")),
  (0,0,"cuantas fotos hay en Perros","contar",dict(orden="contar",fotos="todas",carpeta="Perros")),
@@ -152,6 +161,8 @@ def run():
     for frase,quienes,una in (("Ana y María José",["Ana","María José"],False),("maría josé o ana",["María José","Ana"],True),("banana",[],False),("la mañana de Ana",["Ana"],False)):
         q=a.gente_en(frase,GENTE)
         assert (q,a.cualquiera(frase,q))==(quienes,una),(frase,q)
+    for frase,que in (("gatos que no estén borrosas","borrosa"),("todas menos las oscuras","oscura"),("cats that are not blurry","borrosa"),("fotos borrosas",""),("un gato negro","")):
+        assert a.sin_malas(frase)[0]==que,frase
     # Las palabras corrientes no se cambian por su raíz.
     assert all(sin_faltas(p,a.conocidas(),CARPETAS,GENTE)==p for p in ("nombre","puede","siempre","solamente","hazme"))
     assert a.asentar("fotos de gatos",dict(a.VACIA,orden="ver",busca="gatos",calidad="otra"),CARPETAS,GENTE)["calidad"]==""
