@@ -12,6 +12,34 @@ from faltas import sin_faltas
 
 CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Astrofotografía|Cohetes|Coches|Ordenadores y servidores|Componentes|Cables y conectores|Juegos|Capturas|Memes|Papeles|Recibos|Documentos sensibles|Otros objetos".split("|")
 GENTE=["Ana","Abuelo"]
+# La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
+SOLAS=(
+ (0,0,"perros pero que no salga gente","ver",dict(orden="ver",fotos="todas",busca="perros",sin="gente")),
+ (0,0,"montañas nevadas sin esquiadores de 2019","ver",dict(orden="ver",fotos="todas",busca="montañas nevadas",sin="esquiadores",desde="2019-01-01",hasta="2019-12-31")),
+ (0,0,"playas donde no haya nadie","ver",dict(orden="ver",fotos="todas",busca="playas",sin="nadie")),
+ (0,0,"street photos without cars","ver",dict(orden="ver",fotos="todas",busca="street",sin="cars")),
+ (0,0,"vídeos donde salgan delfines","ver",dict(orden="ver",fotos="todas",tipo="video",busca="delfines")),
+ (0,0,"cuántos vídeos tengo","ver",dict(orden="contar",fotos="todas",tipo="video")),
+ (0,0,"how many birds do I have","hablar",dict(orden="contar",fotos="todas",busca="birds")),
+ (0,0,"las 10 fotos más recientes de mi perro","ver",dict(orden="ver",fotos="todas",busca="perro",cuantas=10)),
+ (0,0,"las últimas cinco de mi moto","ver",dict(orden="ver",fotos="todas",busca="moto",cuantas=5)),
+ (0,0,"las que salieron movidas","ver",dict(orden="ver",fotos="todas",calidad="borrosa")),
+ (0,0,"show me blurry videos from 2020","ver",dict(orden="ver",fotos="todas",tipo="video",calidad="borrosa",desde="2020-01-01",hasta="2020-12-31")),
+ (0,0,"aparta las que están muy oscuras","apartar",dict(orden="apartar",fotos="todas",calidad="oscura")),
+ (0,0,"junta todo lo de mi moto en una carpeta que se llame Moto","mover",dict(orden="mover",fotos="todas",busca="moto",destino="Moto")),
+ (0,0,"quiero una carpeta nueva con las fotos de setas, llámala Jardín","ver",dict(orden="mover",fotos="todas",busca="setas",destino="Jardín")),
+ (0,0,"mueve los faros a Faros","ver",dict(orden="mover",fotos="todas",busca="faros",destino="Faros")),
+ (0,0,"put the sunset pics in a folder called Sunsets","mover",dict(orden="mover",fotos="todas",busca="sunset",destino="Sunsets")),
+ (40,0,"mete solo las de noche en Nocturnas","mover",dict(orden="mover",fotos="estas",busca="noche",destino="Nocturnas")),
+ (40,0,"mueve estas a Viajes","ver",dict(orden="mover",fotos="estas",destino="Viajes")),
+ (40,0,"de esas las que tengan agua","ver",dict(orden="ver",fotos="estas",busca="agua")),
+ (40,0,"cuántas hay aquí","contar",dict(orden="contar",fotos="estas")),
+ (40,1,"este es Marcos","mirar",dict(orden="llamar",fotos="elegidas",destino="Marcos")),
+ (40,1,"esta es ana","mirar",dict(orden="llamar",fotos="elegidas",destino="ana")),
+ (40,1,"no la quiero perder nunca","conservar",dict(orden="conservar",fotos="elegidas")),
+ (40,0,"me he equivocado, deshaz eso","hablar",dict(orden="deshacer",fotos="todas")),
+ (0,0,"ponme fotos de gatos","ver",dict(orden="ver",fotos="todas",busca="gatos")),
+)
 CASOS=(
  # Lo que nadie ha escrito se descarta.
  (0,0,"fotos de sombreros",dict(orden="ver",busca="sombreros",persona="Ana",desde="2020-01-01",tipo="video",calidad="oscura"),dict(orden="ver",fotos="todas",busca="sombreros")),
@@ -97,6 +125,18 @@ def run():
             assert not a.sin_atender(frase,dict(a.VACIA,**debe)),(frase,a.sin_atender(frase,dict(a.VACIA,**debe)))
     # Ninguna orden del programa borra, ni existe una que se llame así.
     assert not [o for o in a.ORDENES if any(x in o for x in ("borr","elimin","delete"))]
+    malas=[]
+    for pantalla,elegidas,frase,verbo,esperado in SOLAS:
+        r={k:v for k,v in a.asentar(sin_faltas(frase,a.conocidas(),CARPETAS,GENTE),dict(a.VACIA,orden=verbo),CARPETAS,GENTE,elegidas,pantalla,"2027-01-01").items() if v}
+        if "carpeta" in r and "busca" in esperado:
+            # Si la cosa es una carpeta entera, es lo mismo decirlo de una forma u otra.
+            r["busca"]=esperado["busca"] if a.carpeta_de(esperado["busca"],CARPETAS)==r.pop("carpeta") else "otra"
+        if r!=esperado:
+            malas.append((frase,r,esperado))
+    assert not malas,malas
+    for frase,queda in (("fotos sin tema",("fotos sin tema","")),("vídeos sin gente de 2020",("vídeos de 2020","gente")),
+                        ("mueve los perros sin collar a Viajes",("mueve los perros a Viajes","collar")),("sin gente",("sin gente","")),("dogs but not puppies",("dogs","puppies"))):
+        assert a.separar(frase)==queda,(frase,a.separar(frase))
     # Una respuesta que no es una orden conocida no hace nada.
     for malo in (None,[],"ver",dict(orden="borrar"),dict(orden="ver",fotos="otras"),dict(orden=3)):
         try:
@@ -132,7 +172,7 @@ def run():
         assert limpia(frase)==frase,(frase,limpia(frase))
     sobran=[(f,limpia(f)) for _,_,f,*_ in CASOS if limpia(f)!=f and "coxe" not in f]
     assert not sobran,sobran
-    print("ORDENES_OK ·",len(CASOS),"peticiones")
+    print("ORDENES_OK ·",len(CASOS)+len(SOLAS),"peticiones")
 
 if __name__=="__main__":
     run()
