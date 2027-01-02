@@ -301,6 +301,41 @@ def cotejo(m,vidas):
         m.cerrar_segunda()
     print("Cotejo de búsquedas. Lo confirmado entra detrás, lo negado no, y se puede cortar.")
 
+def tira(m):
+    """Un vídeo se mira entero, con momentos repartidos. Si alguno no se puede leer, con los demás."""
+    pedidas,malos=[],set()
+    def vista(q):
+        pedidas.append(q)
+        if q.get("t") in malos:
+            raise OSError
+        w,h=(40,30) if q["lado"]==512 else (80,60)
+        return dict(w=w,h=h,_bin=bytes([int(q.get("t",99))+1])*(w*h*3))
+    def entero(dato):
+        paso=m.entero("u",dato)
+        try:
+            while True:
+                next(paso)
+        except StopIteration as e:
+            return e.value
+    antes,m.vista=m.vista,vista
+    try:
+        # Los refinamientos llegan desordenados.
+        dato={"momentos":[[t,[]] for t in (0,10,20,30,40,5,25)]}
+        v=entero(dato)
+        assert [q["t"] for q in pedidas]==[0,10,25,40] and (v["w"],v["h"],v["varios"])==(80,60,True) and len(v["_bin"])==80*60*3
+        # En orden de lectura, de izquierda a derecha y de arriba abajo.
+        assert [v["_bin"][3*(80*y+x)] for y,x in ((0,0),(0,40),(30,0),(30,40))]==[1,11,26,41]
+        malos.update((10,40))
+        v=entero(dato)
+        assert (v["w"],v["h"])==(80,30) and v["varios"] and [v["_bin"][3*x] for x in (0,40)]==[1,26]
+        malos.update((0,))
+        for d in (dato,{"momentos":[[3,[]]]},{}):
+            pedidas.clear()
+            v=entero(d)
+            assert not v["varios"] and (v["w"],v["h"])==(80,60) and pedidas[-1]["lado"]==1024 and "t" not in pedidas[-1]
+    finally:
+        m.vista=antes
+
 def segunda_mirada(m):
     """La segunda red coloca todo lo suelto y corrige lo menos seguro. Se puede cortar y seguir."""
     import asistente,encargos,socket
@@ -337,13 +372,16 @@ def segunda_mirada(m):
     hechas=[]
     def contesta(*q):
         hechas.append(q)
-        return ("Aves",.95) if q[1]==asistente.DIRECTA else ("Un pájaro en una rama.\nAnimales",.8)
-    s=lambda *q:(hechas.clear(),asistente.mirar(*q,contesta),len(hechas))[1:]
+        return ("Aves",.95) if q[1].endswith(asistente.DIRECTA) else ("Un pájaro en una rama.\nAnimales",.8)
+    s=lambda *q,varios=False:(hechas.clear(),asistente.mirar(*q,varios,contesta),len(hechas))[1:]
     assert s("ligera","entre","x","y",14)==(("Un pájaro en una rama.\nAnimales",.8),1) and hechas==[("entre","x","y")]
     assert s("fuerte","cotejar","x","y",14)[1]==1 and hechas==[("cotejar","x","y")]
     # Si coincide con la primera y está segura, basta con una pregunta. Si no, describe la foto y vuelve a elegir.
     assert s("fuerte","entre","x","y",14)==(("Otras aves",.95),1) and hechas[0][0]=="elegir"
     assert s("fuerte","entre","x","y",221)==s("fuerte","elegir","","",0)==(("Otros animales",.8),2)
+    # De un vídeo se avisa de que son varios momentos, en las dos preguntas y con los dos modelos.
+    assert s("fuerte","entre","x","y",221,varios=True)[1]==2 and all(q[1].startswith(asistente.VARIOS) for q in hechas)
+    assert s("ligera","entre","x","y",14,varios=True)[1]==1 and hechas==[("entre",asistente.VARIOS+"x","y")]
     # Cada carpeta tiene un nombre propio en la pregunta.
     assert sorted(asistente._TEMA_DE.values())==sorted(asistente.ELEGIBLES.values())
     # Un ejemplo que ha puesto la persona pesa más que la segunda.
@@ -362,7 +400,7 @@ def segunda_mirada(m):
     def vista(q):
         g=m.por_uid(q["u"])["gid"]
         assert q["revelar"] is True and q["lado"]==1024
-        return {"w":1,"h":1,"_bin":bytes([todas.index(g)])}
+        return {"w":1,"h":1,"_bin":bytes([todas.index(g),200,200])}
     # Cuántas fotos contesta cada proceso que se abre, uno tras otro.
     vidas=[3,0]
     def red(s,aguanta):
@@ -380,7 +418,7 @@ def segunda_mirada(m):
                     enviar(s,dict(tema=221,seguro=.995 if i==7 else .9,ia=marca[0]))
                     continue
                 assert q["clase"]==("entre" if i<5 else "elegir") and q.get("temas")==([12,221,13] if i<5 else None)
-                assert set(q)<={"clase","temas","w","h","_bin"} and len(q["_bin"])==1
+                assert set(q)<={"clase","temas","w","h","_bin"} and len(q["_bin"])==3
                 enviar(s,dict(zip(("tema","seguro"),respuestas[i])))
         finally:
             os._exit(0)
@@ -396,6 +434,7 @@ def segunda_mirada(m):
         hijos.append(pid)
         return a
     previos=encargos.pedir,encargos.ipc,m.vista
+    tira(m)
     encargos.pedir,encargos.ipc,m.vista=(lambda *a,**k:None),abrir,vista
     m.guardar("listo",True)
     try:

@@ -208,8 +208,11 @@ de la foto, lo que alguien diría que enseña, y elige la carpeta que mejor le v
 # La más precisa ve todas las carpetas, con nombres que dicen sin rodeos qué va en cada una.
 PRECISO="""Eres un archivero de fotos muy preciso. Miras una foto y decides en qué carpeta la buscaría su dueño. Fíjate primero en \
 si es una foto, un videojuego, un dibujo, un papel o una captura de pantalla, y después en qué es lo principal. Una \
-persona o un animal que se ve bien manda sobre el lugar donde está. No te dejes llevar por cosas pequeñas o del fondo."""
+persona o un animal que se ve bien manda sobre el lugar donde está. No te dejes llevar por cosas pequeñas o del fondo. Si salió \
+borrosa, movida u oscura, decide por lo que se adivina."""
 DIRECTA="Responde solo con el nombre de la carpeta."
+# De un vídeo se enseñan varios momentos juntos.
+VARIOS="La imagen junta varios momentos de un mismo vídeo. Decide por el vídeo entero. "
 # Si no lo tiene claro o no coincide con la primera, describe la foto antes de elegir. Así acierta más.
 DESPACIO="""Escribe primero en una frase corta qué es lo principal de la foto. Después, en otra línea, solo el nombre de la \
 carpeta."""
@@ -218,42 +221,42 @@ _LITERAL={
  221:("Gatos",""),
  13:("Loros","loros, cacatúas y periquitos"),
  14:("Aves","cualquier otra ave"),
- 229:("Animales","mamíferos, peces, insectos, arañas y reptiles vivos, también telarañas y nidos"),
- 1:("Personas","una o pocas personas, de cerca o de cuerpo entero"),
- 211:("Grupos y fiestas","mucha gente, conciertos, deporte, bodas"),
- 232:("Montaña","montañas como tema principal"),
- 231:("Playa y mar","costa, playa, mar"),
- 234:("Cielo","cielo, nubes, puestas de sol"),
- 233:("Plantas","plantas o flores de cerca"),
- 8:("Bosque, campo y nieve","campo, bosque, ríos, nieve"),
+ 229:("Animales","mamíferos, peces, corales, insectos, arañas y reptiles, también telarañas y nidos"),
+ 1:("Personas","una o pocas personas, de cerca o de cuerpo entero, también manos, pies, tatuajes y ropa puesta"),
+ 211:("Grupos y fiestas","mucha gente, conciertos, teatro, deporte, bodas, desfiles, fuegos artificiales"),
+ 232:("Montaña","montañas y volcanes como tema principal"),
+ 231:("Playa y mar","costa, playa, mar, islas"),
+ 234:("Cielo","cielo, nubes, puestas de sol, arcoíris, rayos"),
+ 233:("Plantas","plantas, flores, hojas, setas y árboles de cerca"),
+ 8:("Bosque, campo y nieve","campo, bosque, jardines, ríos, lagos, cascadas, cuevas, desierto, nieve"),
  235:("Astronomía","luna, estrellas, galaxias, cielo negro con puntos de luz"),
  236:("Cohetes","cohetes, naves espaciales, astronautas"),
  237:("Telescopios","telescopios, observatorios, radiotelescopios"),
- 241:("Edificios, calles y puentes","edificios por fuera, ciudades, puentes, monumentos"),
+ 241:("Edificios, calles y puentes","edificios por fuera, ciudades, ruinas, puentes, monumentos, carreteras, paredes y puertas"),
  243:("Interiores","habitaciones y locales por dentro"),
- 261:("Coches","coches, camiones, autobuses y sus partes, también por dentro"),
+ 261:("Coches","coches, camiones, autobuses, tractores y sus partes, también por dentro"),
  262:("Motos y bicis","motos, bicicletas, patinetes"),
- 263:("Aviones","aviones y helicópteros"),
- 264:("Barcos y trenes","barcos, kayaks, góndolas, trenes, tranvías, también por dentro"),
+ 263:("Aviones","aviones, helicópteros y globos, también por dentro"),
+ 264:("Barcos y trenes","barcos, kayaks, góndolas, trenes, tranvías, también por dentro, y vías de tren"),
  5:("Ordenadores y servidores","ordenadores, portátiles, monitores y servidores enteros"),
  251:("Teclados y audio","teclados, ratones, auriculares, micrófonos, altavoces"),
  255:("Chips y placas","placas, tarjetas, discos, chips sueltos"),
- 254:("Cables y conectores","cables, enchufes, conexiones eléctricas"),
+ 254:("Cables y conectores","cables, enchufes, conexiones y postes eléctricos"),
  256:("Impresión 3D","piezas impresas en 3D, impresoras 3D, modelos en un programa 3D"),
  253:("Máquinas y aparatos","electrodomésticos, cámaras, teléfonos, televisores y máquinas, aunque su pantalla enseñe otra cosa"),
  6:("Videojuegos","imagen de dentro de un videojuego, aunque parezca una foto"),
  252:("Consolas y mandos","consolas, mandos, recreativas"),
- 4:("Capturas","captura de pantalla de una aplicación, web, chat, videollamada o escritorio"),
+ 4:("Capturas","captura de pantalla de un móvil, tableta, ordenador o reloj, de una web, chat o videollamada"),
  9:("Memes","imagen con texto de broma"),
- 271:("Dibujos","dibujos, pinturas, ilustraciones, carteles"),
- 7:("Documentos","documentos impresos, libros, gráficos, mapas"),
- 273:("Apuntes","notas escritas a mano"),
+ 271:("Dibujos","dibujos, pinturas, murales, grafitis, ilustraciones, logotipos"),
+ 7:("Documentos","documentos impresos, libros, revistas, gráficos, mapas"),
+ 273:("Apuntes","notas escritas a mano, pizarras"),
  272:("Recibos","tiques y facturas"),
- 10:("Comida y bebida","platos, fruta, bebidas"),
+ 10:("Comida y bebida","platos, fruta, verdura, bebidas, mesas puestas para comer"),
  282:("Herramientas","herramientas, tornillos y material de taller"),
  283:("Cajas y paquetes","cajas y embalajes"),
- 284:("Minerales y fósiles","piedras, minerales, meteoritos, fósiles"),
- 281:("Objetos","ropa, joyas, relojes, muebles, instrumentos, juguetes, esculturas, adornos y cualquier otra cosa")}
+ 284:("Minerales y fósiles","piedras sueltas, minerales, meteoritos, fósiles, esqueletos de dinosaurio"),
+ 281:("Objetos","ropa, joyas, relojes, muebles, instrumentos, juguetes, peluches, esculturas, señales, adornos y cualquier otra cosa")}
 # Seguridad que necesita la más precisa para cambiar una foto, según la que tenía la primera.
 PIDE=((.68,0.),(.85,.8),(1.,.99))
 # Con esta seguridad y el mismo tema que la primera IA no hace falta mirar más despacio.
@@ -271,7 +274,7 @@ def miradas(modelo="ligera"):
     a,b,_,_=PLANTILLAS[modelo]
     return {k:([(a,True),(texto,False),(b,True)],forma) for k,(texto,forma) in dict(
         elegir=(PRECISO+"\nCarpetas:\n"+"\n".join("- "+": ".join(filter(None,_LITERAL[k])) for k in ELEGIBLES.values()),
-                _forma((*_TEMA_DE,"Ninguna"))) if modelo=="fuerte" else
+                _forma(_TEMA_DE)) if modelo=="fuerte" else
                (REPASO+"\nCarpetas:\n"+_renglones(ELEGIBLES.values()),_forma((*ELEGIBLES,"Ninguna"))),
         entre=(ENTRE,_forma(ELEGIBLES)),
         cotejar=(COTEJO,SI_NO)).items()}
@@ -280,19 +283,21 @@ def entre(temas):
     """Pregunta y respuestas posibles con las carpetas que la primera IA ve más probables."""
     return "\nCarpetas posibles:\n"+_renglones(sorted(temas)),_forma(TEMAS[k][1] for k in temas)
 
-def mirar(modelo,base,texto,forma,cree,preguntar):
+def mirar(modelo,base,texto,forma,cree,varios,preguntar):
     """La respuesta de una segunda mirada y su seguridad. «preguntar(base,texto,forma)» la hace.
 
     La ligera acierta más con pocas carpetas. La más precisa elige siempre entre todas, y si
     duda o no coincide con «cree», el tema de la primera IA, describe la foto y elige otra vez.
-    La descripción no se guarda ni sale del proceso."""
+    Con «varios», la imagen junta momentos de un vídeo. La descripción no se guarda ni sale
+    del proceso."""
+    aviso=VARIOS if varios else ""
     if modelo!="fuerte" or base=="cotejar":
-        return preguntar(base,texto,forma)
+        return preguntar(base,aviso+texto,forma)
     corta=miradas("fuerte")["elegir"][1]
-    r,seguro=preguntar("elegir",DIRECTA,corta)
+    r,seguro=preguntar("elegir",aviso+DIRECTA,corta)
     if seguro<FIRME or _TEMA_DE.get(r)!=cree:
         larga='root ::= [^\\n]{4,150} "\\n" tema\ntema'+corta[4:]
-        r,seguro=preguntar("elegir",DESPACIO,larga)
+        r,seguro=preguntar("elegir",aviso+DESPACIO,larga)
         r=r.rsplit("\n",1)[-1].strip()
     return TEMAS[_TEMA_DE[r]][1] if r in _TEMA_DE else "Ninguna",seguro
 

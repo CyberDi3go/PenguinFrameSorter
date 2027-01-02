@@ -28,6 +28,9 @@ _PANTALLAS=frozenset({(768,1366),(800,1280),(900,1440),(900,1600),(1050,1680),(1
     *((720,h) for h in (1280,1440,1480,1520,1544,1560,1600,1612)),
     *((1080,h) for h in (2160,2220,2240,2280,2310,2316,2340,2376,2400,2408,2412,2460,2520)),
     *((1440,h) for h in (2880,2960,3040,3088,3120,3168,3200,3216))})
+# Relojes. Son medidas pequeñas que también tienen muchos iconos, así que pesan menos y solo en PNG.
+_RELOJES=frozenset({(272,340),(312,390),(324,394),(352,430),(368,448),(374,446),(396,484),(410,502),(416,496),(422,514),
+    (336,480),(402,476),*((n,n) for n in (320,360,384,390,396,400,416,432,438,450,454,456,466,480))})
 _DE_PANTALLA=np.array([TEMAS[k][1] in ("Juegos","Capturas") for k in CLAVES])
 
 def indicio(meta,exacto):
@@ -36,13 +39,28 @@ def indicio(meta,exacto):
     A camera writes its model, a screenshot has the exact size of a screen.
     Only tips the balance between two readings the network already finds
     possible. It never decides alone."""
-    justa=tuple(sorted((int(meta.get("w",0)),int(meta.get("h",0))))) in _PANTALLAS
+    medida=tuple(sorted((int(meta.get("w",0)),int(meta.get("h",0)))))
+    if exacto and medida in _RELOJES and not meta.get("exif") and not meta.get("dispositivo"):
+        return 4.
+    justa=medida in _PANTALLAS
     if meta.get("dispositivo"):
         # Algunos móviles también firman sus capturas. Esas miden lo que su pantalla.
         return 1. if justa else .1
     if meta.get("exif") or not justa:
         return 1.
     return 24. if exacto else 8.
+
+def aclarar(a):
+    """Una foto hecha casi a oscuras se aclara antes de que la mire una IA. El archivo no cambia.
+
+    Manda su trozo más claro. Si algún punto brilla, como una estrella o una farola, la
+    foto es de noche y se queda como está."""
+    n=max(1,max(a.shape[:2])//128)
+    h,w=(x//n*n for x in a.shape[:2])
+    if not h or not w or a.max()>=160:
+        return a
+    pico=float(a[:h,:w].max(axis=2).reshape(h//n,n,w//n,n).mean(axis=(1,3)).max())
+    return (a*np.float32(min(8.,235/max(pico,1.)))).clip(0,255).astype(np.uint8) if pico<110 else a
 
 def dibujo_prueba():
     """Dibujo fijo con el que se comprueba el cálculo en cada equipo."""

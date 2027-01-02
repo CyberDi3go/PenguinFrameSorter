@@ -70,10 +70,26 @@ def matriz(nombre):
         p[0]=x
         valores.append(m.decidir(p)[1])
     assert valores==sorted(valores) and valores[0]==0 and valores[-1]==.98
+    # Lo hecho a oscuras se aclara. De noche, con una luz o una sola estrella, se queda como está.
+    escena=np.random.default_rng(3).integers(0,256,(96,128,3),dtype="u1")
+    escena[:48]=230
+    oscura=(escena*.12).astype("u1")
+    clara=c.aclarar(oscura)
+    assert clara.dtype==np.uint8 and clara[:48].min()>200 and abs(clara.astype("f")-escena).mean()<14
+    assert c.aclarar(escena) is escena
+    cielo=oscura.copy()
+    cielo[3,5]=255
+    assert c.aclarar(cielo) is cielo
+    for forma in ((1,1,3),(96,1,3),(7,300,3),(0,4,3)):
+        assert c.aclarar(np.zeros(forma,dtype="u1")).shape==forma
+    assert not c.aclarar(np.zeros((40,40,3),dtype="u1")).any()
     # Una captura mide lo que una pantalla y no lleva cámara. El indicio solo desempata.
     pantalla=dict(w=1080,h=2400)
     assert c.indicio(pantalla,True)>c.indicio(pantalla,False)>1==c.indicio(dict(w=1081,h=2400),True)
     assert c.indicio(dict(w=4000,h=3000,dispositivo="Cámara",exif=True),False)<1
+    # Las de un reloj son pequeñas y también pueden ser un icono. Apoyan menos.
+    for w,h in ((396,484),(454,454)):
+        assert 1==c.indicio(dict(w=w,h=h),False)==c.indicio(dict(w=w,h=h,exif=True),True)<c.indicio(dict(w=w,h=h),True)<c.indicio(pantalla,False)
     assert c.indicio(dict(w=2400,h=1080,dispositivo="Móvil",exif=True),False)==1==c.indicio(dict(w=1920,h=1080,exif=True),False)
     captura,papel,calle=(next(i for i,k in enumerate(c.CLAVES) if TEMAS[k][1]==n) for n in ("Capturas","Papeles","Calles y edificios"))
     p=np.zeros(len(c.CLAVES),dtype="f")

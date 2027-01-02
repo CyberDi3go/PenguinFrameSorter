@@ -403,11 +403,11 @@ class Segunda:
         comprobar(clave==CLAVE and serie==self.serie and 0<n<=self.cabe and seguro<=1000000)
         return bytes(_exacto(self.sock,n)).decode("utf-8","replace").strip(),seguro/1e6
 
-    def preguntar(self,base,texto,forma,rgb,w,h,cree=0):
+    def preguntar(self,base,texto,forma,rgb,w,h,cree=0,varios=False):
         comprobar(0<w<=self.lado and 0<h<=self.lado and len(rgb)==w*h*3)
         if self.modelo!="fuerte":
             rgb,w,h=mitad(rgb,w,h)
-        return asistente.mirar(self.modelo,base,texto,forma,cree,lambda *q:self.una(*q,rgb,w,h))
+        return asistente.mirar(self.modelo,base,texto,forma,cree,varios,lambda *q:self.una(*q,rgb,w,h))
 
     def una(self,base,texto,forma,rgb,w,h):
         if base!=self.base:
@@ -428,9 +428,9 @@ class Segunda:
         r,seguro=self.preguntar("cotejar",*asistente.busca(frase),rgb,DIBUJO,DIBUJO)
         comprobar(r==debe and seguro>=.9,"MODELO")
 
-    def responder(self,base,texto,forma,rgb,w,h,propio,cree=0):
+    def responder(self,base,texto,forma,rgb,w,h,propio,cree=0,varios=False):
         """La respuesta elegida y su seguridad. Propio la calcula el procesador cuando hace falta."""
-        caso=(base,texto,forma,rgb,w,h,cree)
+        caso=(base,texto,forma,rgb,w,h,cree,varios)
         while self.sock is not None:
             try:
                 if not self.lista:

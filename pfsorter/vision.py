@@ -8,6 +8,7 @@ import struct
 import numpy as np
 from PIL import Image, ImageOps
 from conceptos import CHARLA,FUERTE,REDES
+from clasificador import aclarar
 from base import recinto,SOLO,NA,RUTA,Fallo,comprobar,estable,huella,cerrar
 
 MODELOS = {
@@ -211,7 +212,7 @@ class Codificador:
     def reducir(self,img):
         comprobar(self.parte=="imagen","MODELO")
         lado=self.red["lado"]
-        return np.asarray(img.convert("RGB").resize((lado,lado),Image.Resampling.BILINEAR))
+        return aclarar(np.asarray(img.convert("RGB").resize((lado,lado),Image.Resampling.BILINEAR)))
 
     def cuadrado(self,pixeles):
         lado=self.red["lado"]

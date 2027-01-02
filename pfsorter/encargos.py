@@ -18,6 +18,7 @@ from base import codigo,comprobar,enviar,ipc,pedir,recibir,Fallo
 import asistente
 from revision import MUY_SEGURA
 from temas import ACEPTA,DUDA
+from clasificador import aclarar
 from rumbo import Rumbo
 from caras import LADO_CARAS
 from formatos import detectar
@@ -66,6 +67,9 @@ def comprobar_pedidos(pedidos):
         tope=p.get("tope",0)
         comprobar(type(tope) is int and 0<=tope<=9999 and type(p.get("amplio",False)) is bool and type(p.get("cotejo",0)) is int and 0<=p.get("cotejo",0)<=2 and
                   type(p.get("entero",False)) is bool and type(p.get("exacto",False)) is bool,"SELECCION")
+
+def pixeles(v):
+    return np.frombuffer(v["_bin"],np.uint8).reshape(v["h"],v["w"],3)
 
 class Encargos:
     charla=None
@@ -370,7 +374,7 @@ class Encargos:
         if self.potencia=="ligera" or not (self.grafica or self.potencia=="maxima"):
             return []
         return [g for g,in self.sql("""SELECT g.gid FROM grupos g CROSS JOIN etiquetas e ON e.gid=g.gid CROSS JOIN rutas r ON r.u=g.primero
-            WHERE g.estado='OK' AND r.tipo='foto' AND e.aceptada=1 AND e.razon=1 AND e.valor>=? AND e.valor<?
+            WHERE g.estado='OK' AND r.tipo IN ('foto','video') AND e.aceptada=1 AND e.razon=1 AND e.valor>=? AND e.valor<?
             AND e.k IN (%s) ORDER BY e.valor,g.rowid"""%",".join(map(str,asistente.ELEGIBLES.values())),(ACEPTA,2 if self.grafica else MUY_SEGURA)).fetchall()]
 
     def probables(self,g,dato):
@@ -379,6 +383,30 @@ class Encargos:
         cerca=[k for k in dato.get("cerca",[]) if k in asistente.ELEGIBLES.values() and k not in negados]
         valor=dato["puntos"].get(str(cerca[0]),[0])[0] if cerca else 0
         return cerca,valor
+
+    def entero(self,u,dato):
+        """Un vídeo se mira entero: hasta cuatro momentos repartidos, juntos en una imagen."""
+        t=sorted({max(0.,float(t)) for t,_ in dato.get("momentos",[])})
+        t=sorted({t[round(i*(len(t)-1)/3)] for i in range(4)}) if t else []
+        cuadros=[]
+        for s in t if len(t)>1 else ():
+            try:
+                v=self.vista(dict(u=u,revelar=True,lado=512,t=s))
+            except (Fallo,OSError) as e:
+                if codigo(e)=="PROTECCION":
+                    raise
+                continue
+            cuadros.append(aclarar(pixeles(v)))
+            # Entre uno y otro se atiende a la ventana.
+            yield
+        if len(cuadros)<2:
+            return dict(self.vista(dict(u=u,revelar=True,lado=1024)),varios=False)
+        h,w=(max(c.shape[i] for c in cuadros) for i in (0,1))
+        hoja=np.zeros(((len(cuadros)+1)//2*h,2*w,3),np.uint8)
+        for i,c in enumerate(cuadros):
+            y,x=i//2*h+(h-c.shape[0])//2,i%2*w+(w-c.shape[1])//2
+            hoja[y:y+c.shape[0],x:x+c.shape[1]]=c
+        return dict(w=2*w,h=len(hoja),_bin=hoja.tobytes(),varios=True)
 
     def guardar_ritmos(self):
         """Lo que tarda este equipo, para calcular mejor el tiempo la próxima vez."""
@@ -407,7 +435,7 @@ class Encargos:
                         self.segunda_en=self.segunda_con(tarjeta)
                         self.segunda=ipc(pedir(self.medios,"repaso",**dict(zip(("grafica","potencia","propio"),self.segunda_en))))
                         self.debe=0
-                    enviar(self.segunda,dict(q,w=v["w"],h=v["h"]),bloque=bytes(v["_bin"]))
+                    enviar(self.segunda,dict(q,w=v["w"],h=v["h"]),bloque=aclarar(pixeles(v)).tobytes())
                     self.debe+=1
                     while True:
                         while not select.select([self.segunda],[],[],.04)[0]:
@@ -523,8 +551,7 @@ class Encargos:
                 v=None
                 u,tipo=self.sql("SELECT r.u,r.tipo FROM grupos g CROSS JOIN rutas r ON r.u=g.primero WHERE g.gid=?",(g,)).fetchone()
                 try:
-                    # De un vídeo mira el momento en el que mejor se ve lo que creía la primera.
-                    v=self.vista(dict(u=u,revelar=True,lado=1024,tema=probables[0] if probables and tipo=="video" else 0))
+                    v=(yield from self.entero(u,dato)) if tipo=="video" else self.vista(dict(u=u,revelar=True,lado=1024))
                 except (Fallo,OSError) as e:
                     if codigo(e)=="PROTECCION":
                         raise
@@ -534,7 +561,8 @@ class Encargos:
                     continue
                 # Con pocas dudas no compensa preparar la tarjeta, salvo para usar la IA más precisa.
                 res=yield from self.mirar_con_segunda(v,self.potencia!="ligera" or len(lista)>=MINIMO_TARJETA,
-                    **(dict(clase="entre",temas=probables) if valor>=DUDA and probables else dict(clase="elegir")))
+                    **(dict(clase="entre",temas=probables) if valor>=DUDA and probables else dict(clase="elegir")),
+                    **({"varios":True} if v.get("varios") else {}))
                 if res is None:
                     # Sin memoria o sin respuesta. Lo que falta se queda donde lo puso la primera.
                     break
