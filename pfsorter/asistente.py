@@ -212,7 +212,7 @@ persona o un animal que se ve bien manda sobre el lugar donde está. No te dejes
 borrosa, movida u oscura, decide por lo que se adivina."""
 DIRECTA="Responde solo con el nombre de la carpeta."
 # De un vídeo se enseñan varios momentos juntos.
-VARIOS="La imagen junta varios momentos de un mismo vídeo. Decide por el vídeo entero. "
+VARIOS="La imagen junta varios momentos de un mismo vídeo. Decide por el vídeo entero, sin contar los títulos y créditos. "
 ALGUNO="La imagen junta varios momentos de un mismo vídeo. Basta con que se vea en uno. "
 # Si no lo tiene claro o no coincide con la primera, describe la foto antes de elegir. Así acierta más.
 DESPACIO="""Escribe primero en una frase corta qué es lo principal de la foto. Después, en otra línea, solo el nombre de la \
