@@ -19,4 +19,4 @@
 <rect x="475" y="287" width="13" height="13" rx="3" fill="#c98500"/><text x="497" y="299" font-size="17" fill="#d0d0d6">Unfiled <tspan font-weight="700" fill="#fff">0%</tspan></text>
 <rect x="740" y="287" width="13" height="13" rx="3" fill="#d03b3b"/><text x="762" y="299" font-size="17" fill="#d0d0d6">Filed wrongly <tspan font-weight="700" fill="#fff">0.9%</tspan></text>
 <text x="1142" y="288" text-anchor="end" font-size="40" font-weight="700" fill="#fff">99.1%</text>
-<text x="48" y="366" font-size="17" fill="#a2a2aa">2,176 public images that were not used to tune the app. With 300 random photos, 2.0 gets 96% right.</text></svg>
+<text x="48" y="366" font-size="17" fill="#a2a2aa">2,176 public images that were not used to tune the app. With 299 random photos, 2.0 gets 94% right.</text></svg>

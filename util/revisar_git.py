@@ -60,9 +60,11 @@ ANTERIORES={"assets/PenguinFrameSorter.svg":("3371fdf985566f3ae807e524deb9726d2a
             "assets/workflow.en.svg":("1c9ae10be36b3449a4f34f1368470e41401a673d2d0a8f2cc6bd6a8488ebc364",),
             "assets/workflow.es.svg":("87bb57aaf20a46339076ef48a9b56887accc54765e0e1e726feffaf05a3645e3",),
             "assets/precision.en.svg":("4c8eab0fadad27cf3a23bef952a34df51c5d5fa67d5c676e91ef623c7fb3df58",
-                                       "60cf4828dac50214f2c89468184ae111f8b1e8f1272f1b96e0a3eebe2623459f",),
+                                       "60cf4828dac50214f2c89468184ae111f8b1e8f1272f1b96e0a3eebe2623459f",
+                                       "187c7e62b051294c9f75a702225748492e88cba94eb7405e2ee57f12d54bf247",),
             "assets/precision.es.svg":("69abf053035b67d1865acfbdbafb30c73ea169457aa4fa50a2506f6367df43df",
-                                       "62aa917e27d9a47e8e1c05fd3172bc305e51eb1c4fc2ea78eecffc54c82aa310",),
+                                       "62aa917e27d9a47e8e1c05fd3172bc305e51eb1c4fc2ea78eecffc54c82aa310",
+                                       "3e50a71db11e0b439e504dce02b559c7eaf38117bff10aa4db482692e6efa67d",),
             "terceros/papirus/escudo.svg":("2218ceac8b998b3924c604d29a7c776cd2297a9eeba3f1082668e0be3070a569",)}
 # La capa del modelo que se retiró antes de publicar la 2.0 y la que se volvió a
 # ajustar con fotos estropeadas, con más temas y con ejemplos.

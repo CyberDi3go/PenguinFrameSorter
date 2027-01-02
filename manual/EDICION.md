@@ -16,7 +16,7 @@ Con imágenes sintéticas o públicas. Nunca con una colección personal.
 
 | Comprobación | Resultado |
 |---|---|
-| Acierto de la IA | Examen de 2.176 imágenes públicas apartadas antes de ajustar y otras 300 al azar juzgadas a ciegas. Cifras en [MODELOS.md](MODELOS.md), también por tema y con fotos estropeadas. |
+| Acierto de la IA | Examen de 2.176 imágenes públicas apartadas antes de ajustar y otras 300 fotos y 64 vídeos al azar juzgados a ciegas. Cifras en [MODELOS.md](MODELOS.md), también por tema y con fotos estropeadas. |
 | Asistente | `ordenes` y `encargos`, y seis listas de peticiones escritas antes de ver ninguna respuesta. Cifras en [MODELOS.md](MODELOS.md). |
 | Ordenar en la misma carpeta | `mudanza` y `ordenar`. Mover nunca borra ni pisa, también si se corta a mitad, y se puede deshacer. |
 | Compilación | Desde un clon limpio, con las 152 entradas externas cotejadas por tamaño y SHA-256. |
@@ -115,7 +115,7 @@ With synthetic or public images. Never with a personal collection.
 
 | Check | Result |
 |---|---|
-| AI accuracy | Exam with 2,176 public images set aside before tuning, plus 300 random ones judged blind. Figures in [MODELOS.md](MODELOS.md#english), also per topic and with degraded photos. |
+| AI accuracy | Exam with 2,176 public images set aside before tuning, plus 300 random photos and 64 random videos judged blind. Figures in [MODELOS.md](MODELOS.md#english), also per topic and with degraded photos. |
 | Assistant | `ordenes` and `encargos`, and six lists of requests written before seeing any answer. Figures in [MODELOS.md](MODELOS.md#english). |
 | Organizing the same folder | `mudanza` and `ordenar`. Moving never deletes or overwrites, even if interrupted halfway, and can be undone. |
 | Build | From a clean clone, with all 152 external inputs matched by size and SHA-256. |
