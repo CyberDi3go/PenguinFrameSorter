@@ -355,7 +355,7 @@ class Segunda:
         self.soltar()
         self.lista=self.buena=False
         self.base=self.empieza
-        self.hechas=self.iguales=self.distintas=self.serie=0
+        self.hechas=self.iguales=self.distintas=self.serie=self.examinada=0
         if self.motores and self.pasos:
             self.modelo,rapida=self.pasos.pop(0)
             if self.modelo=="fuerte":
@@ -444,6 +444,7 @@ class Segunda:
                     if self.modelo=="fuerte":
                         for i in range(len(REFERENCIAS)):
                             self.examinar(i)
+                        self.examinada=self.serie
                     elif len(self.casos)<COMPARA:
                         break
                     else:
@@ -452,10 +453,13 @@ class Segunda:
                     self.buena=True
                 suya=self.preguntar(*caso)
                 self.hechas+=1
-                if self.hechas%REPITE:
-                    return suya
                 if self.modelo=="fuerte":
-                    self.examinar(self.hechas//REPITE)
+                    # Hace más de una pregunta en algunas fotos, así que se cuentan las preguntas.
+                    if self.serie-self.examinada>=REPITE:
+                        self.examinar(self.hechas)
+                        self.examinada=self.serie
+                    return suya
+                if self.hechas%REPITE:
                     return suya
                 mio=propio(*caso)
                 self.comparar(suya,mio)

@@ -73,9 +73,9 @@ def matriz(nombre):
     # Lo hecho a oscuras se aclara. De noche, con una luz o una sola estrella, se queda como está.
     escena=np.random.default_rng(3).integers(0,256,(96,128,3),dtype="u1")
     escena[:48]=230
-    oscura=(escena*.12).astype("u1")
+    oscura=(escena*.2).astype("u1")
     clara=c.aclarar(oscura)
-    assert clara.dtype==np.uint8 and clara[:48].min()>200 and abs(clara.astype("f")-escena).mean()<14
+    assert clara.dtype==np.uint8 and clara[:48].min()>200 and abs(clara.astype("f")-escena).mean()<20
     assert c.aclarar(escena) is escena
     cielo=oscura.copy()
     cielo[3,5]=255

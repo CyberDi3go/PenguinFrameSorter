@@ -309,7 +309,7 @@ def tira(m):
         if q.get("t") in malos:
             raise OSError
         w,h=(40,30) if q["lado"]==512 else (80,60)
-        return dict(w=w,h=h,_bin=bytes([int(q.get("t",99))+1])*(w*h*3))
+        return dict(w=w,h=h,_bin=bytes([int(q.get("t",99))+150])*(w*h*3))
     def entero(dato):
         paso=m.entero("u",dato)
         try:
@@ -324,10 +324,10 @@ def tira(m):
         v=entero(dato)
         assert [q["t"] for q in pedidas]==[0,10,25,40] and (v["w"],v["h"],v["varios"])==(80,60,True) and len(v["_bin"])==80*60*3
         # En orden de lectura, de izquierda a derecha y de arriba abajo.
-        assert [v["_bin"][3*(80*y+x)] for y,x in ((0,0),(0,40),(30,0),(30,40))]==[1,11,26,41]
+        assert [v["_bin"][3*(80*y+x)] for y,x in ((0,0),(0,40),(30,0),(30,40))]==[150,160,175,190]
         malos.update((10,40))
         v=entero(dato)
-        assert (v["w"],v["h"])==(80,30) and v["varios"] and [v["_bin"][3*x] for x in (0,40)]==[1,26]
+        assert (v["w"],v["h"])==(80,30) and v["varios"] and [v["_bin"][3*x] for x in (0,40)]==[150,175]
         malos.update((0,))
         for d in (dato,{"momentos":[[3,[]]]},{}):
             pedidas.clear()
@@ -364,7 +364,7 @@ def segunda_mirada(m):
     assert [d([12,221],.5,*x) for x in ((12,.4),(221,.9),(221,.5),(7,1.),(0,1.))]==[12,221,221,12,12]
     assert [d([12,221],.7,*x) for x in ((221,1.),(7,1.),(12,.3))]==[12,12,12]
     # La más precisa puede elegir cualquiera. Cuanto más segura la primera, más se le pide.
-    assert [d([12,221],v,7,s,"fuerte") for v,s in ((.5,.1),(.7,.79),(.7,.8),(.9,.98),(.9,.99))]==[7,12,7,12,7]
+    assert [d([12,221],v,7,s,"fuerte") for v,s in ((.5,.1),(.7,.49),(.7,.5),(.9,.79),(.9,.8),(1.,.8))]==[7,12,7,12,7,7]
     # Si la primera no veía nada, mira sin pistas. Nunca se queda sin sitio.
     for ia in ("ligera","fuerte"):
         assert [d([12,221],.2,221,.5,ia),d([12,221],.2,7,1.,ia),d([12,221],.2,0,1.,ia),d([],0,0,1.,ia)]==[221,7,otros,otros]
@@ -415,7 +415,7 @@ def segunda_mirada(m):
                 i=q["_bin"][0]
                 if i>=6:
                     assert q["clase"]=="entre" and q["temas"]==[12,221]
-                    enviar(s,dict(tema=221,seguro=.995 if i==7 else .9,ia=marca[0]))
+                    enviar(s,dict(tema=221,seguro=.8 if i==7 else .4,ia=marca[0]))
                     continue
                 assert q["clase"]==("entre" if i<5 else "elegir") and q.get("temas")==([12,221,13] if i<5 else None)
                 assert set(q)<={"clase","temas","w","h","_bin"} and len(q["_bin"])==3
@@ -474,23 +474,24 @@ def segunda_mirada(m):
         vidas[:]=[9]
         for _ in m.repasar():
             pass
-        assert [estados(m,g) for g in claras]==[{12:1}]*3 and len(m.por_comprobar())==2
+        assert [estados(m,g) for g in claras]==[{12:1}]*3 and len(m.por_comprobar())==3
         m.cerrar_segunda()
         marca[:]=["fuerte"]
         vidas[:]=[9]
         for _ in m.repasar():
             pass
-        # Solo cambia la que la segunda ve segurísima, y ninguna se vuelve a preguntar.
+        # Solo cambia la que la segunda ve segura, y ninguna se vuelve a preguntar.
         assert [estados(m,g) for g in claras]==[{12:1},{221:1},{12:1}] and not m.por_comprobar()
         m.cerrar_segunda()
         m.grafica=False
         vidas.clear()
         cotejo(m,vidas)
     finally:
+        m.cerrar_segunda()
         encargos.pedir,encargos.ipc,m.vista=previos
         for h in hijos:
             os.waitpid(h,0)
-    print("Segunda mirada. Coloca todo lo suelto, corrige solo si está segurísima, se corta y sigue, y la persona manda.")
+    print("Segunda mirada. Coloca todo lo suelto, corrige solo si está segura, se corta y sigue, y la persona manda.")
 
 if __name__=="__main__":
     assert __debug__ and os.getuid()!=0 and len(Path("/proc/net/dev").read_text().splitlines())==3

@@ -258,7 +258,7 @@ _LITERAL={
  284:("Minerales y fósiles","piedras sueltas, minerales, meteoritos, fósiles, esqueletos de dinosaurio"),
  281:("Objetos","ropa, joyas, relojes, muebles, instrumentos, juguetes, peluches, esculturas, señales, adornos y cualquier otra cosa")}
 # Seguridad que necesita la más precisa para cambiar una foto, según la que tenía la primera.
-PIDE=((.68,0.),(.85,.8),(1.,.99))
+PIDE=((.68,0.),(.9,.5),(2.,.8))
 # Con esta seguridad y el mismo tema que la primera IA no hace falta mirar más despacio.
 FIRME=.9
 _TEMA_DE={n:k for k,(n,_) in _LITERAL.items()}
