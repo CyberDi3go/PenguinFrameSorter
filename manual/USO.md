@@ -61,13 +61,14 @@ Pulsa **Asistente** o `Ctrl+K` para mostrarlo u ocultarlo. Escríbele como habla
 | Para | Ejemplos |
 |---|---|
 | Buscar | «fotos de astrofotografía con baja calidad», «vídeos donde salga un perro», «documentos que hablen de la garantía» |
-| Por fecha | «selfies de 2022», «la playa del verano pasado» |
+| Por fecha | «selfies de 2022», «la playa del verano pasado», «las 10 fotos más recientes de mi perro» |
+| Sin algo | «playas sin gente», «perros pero que no salga nadie» |
 | Mover | «pasa las fotos de ordenadores a Trabajo», «crea una carpeta Setup con estas» |
 | Con fotos elegidas | Elige una o varias y pide «de estas aparta las borrosas», «pásalas a Viajes», «¿qué pone aquí?» |
 | Con una foto de ejemplo | «busca a esta persona», «búscame este ordenador exactamente». Con el clip puedes darle una foto que no esté en la biblioteca |
 | Ordenar y deshacer | «ordena mis fotos», «deshaz lo último» |
 
-Al buscar, primero salen las que se ven claras. Después comprueba una a una las que podrían serlo y añade al final las que sí. Puedes seguir usando la aplicación mientras tanto.
+Al buscar, primero salen las que se ven claras. Después comprueba una a una las que podrían serlo y añade al final las que sí. Puedes seguir usando la aplicación mientras tanto. Con la tarjeta gráfica hace esa misma comprobación antes de proponerte mover o apartar algo.
 
 Las faltas de escritura corrientes se corrigen solas. Antes de cambiar algo te enseña las fotos y espera a que confirmes. No puede borrar fotos. Si te entiende mal, cancela y dilo de otra forma. **Borrar conversación** lo vacía y no queda nada de lo hablado.
 
@@ -180,13 +181,14 @@ Press **Assistant** or `Ctrl+K` to show or hide it. Write to it as you would tal
 | To | Examples |
 |---|---|
 | Search | "low quality astrophotography photos", "videos with a dog", "documents about the warranty" |
-| By date | "selfies from 2022", "the beach last summer" |
+| By date | "selfies from 2022", "the beach last summer", "the 10 most recent photos of my dog" |
+| Without something | "beaches without people", "dogs but not puppies" |
 | Move | "move the computer photos to Work", "create a Setup folder with these" |
 | With selected photos | Select one or more and ask "of these, set aside the blurry ones", "move them to Travel", "what does it say here?" |
 | With an example photo | "find this person", "find this exact computer". The clip button takes a photo that is not in the library |
 | Organize and undo | "organize my photos", "undo that" |
 
-When searching, the clear matches come first. Then it checks the possible ones one by one and adds the right ones at the end. You can keep using the app meanwhile.
+When searching, the clear matches come first. Then it checks the possible ones one by one and adds the right ones at the end. You can keep using the app meanwhile. With the graphics card it does the same check before it offers to move or set aside anything.
 
 Ordinary typos are corrected for you. Before changing anything it shows you the photos and waits for you to confirm. It cannot delete photos. If it misunderstands you, cancel and say it another way. **Delete conversation** empties it and nothing you said is kept.
 
