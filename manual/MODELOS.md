@@ -53,6 +53,10 @@ En 12 de los 17 la carpeta también valía para la foto, por ejemplo unos ciervo
 
 **Con vídeos al azar.** De 64 vídeos públicos nunca usados, 60 quedaron bien, el 94 %. En tres de los cuatro fallos salía una persona y se eligió lo que tenía detrás. Es una de las dos reglas corregidas después.
 
+**Con fotos estropeadas al azar.** 60 fotos públicas al azar, estropeadas a propósito: desenfocadas, movidas, casi a oscuras o reducidas a unos cien puntos de lado. Las originales ya se habían usado al ajustar las reglas, así que no es un examen a ciegas. La primera IA sola falla 10 y las dos juntas 5, un 91,7 % bien según la etiqueta. De esos 5, dos eran fuegos artificiales en Grupos y fiestas, que es su carpeta, y solo una estaba claramente mal.
+
+**Con capturas de reloj y tableta.** 18 dibujadas para la prueba. La primera acierta las 18 cuando cuenta con el tamaño del archivo. La segunda sacaba dos de Capturas, un reloj de agujas y un calendario, y ahora ya no puede cambiar eso si el archivo mide justo lo que una pantalla.
+
 - **Las dos IA.** La segunda es la precisa, Gemma 4. Según la etiqueta, en este examen fallan 50 y la primera sola falla 43. Se miraron las 50 y 30 estaban en una carpeta que también valía, de ahí el 99,1 %. Las 43 de la primera no se miraron, así que ese 99,1 % solo se puede comparar consigo mismo. A 241 fotos que la primera tenía poco claras no se les pudo preguntar y cuentan con la respuesta de la primera. Este examen se hizo antes de los últimos ajustes. Donde la segunda ayuda de verdad es en las fotos difíciles. En 125 fotos públicas de otra tanda, elegidas por ser las más dudosas, la primera sola falla 34 y las dos juntas 12.
 - Las **fotos estropeadas** son 1.774 del examen giradas, recortadas, borrosas, oscuras, muy comprimidas, con filtros o de poca resolución.
 - La 1.0 tenía 14 temas y la 2.0 tiene 40 en 12 carpetas. Contando solo los temas que ya existían, la 1.0 acertaba el 42,4 %.
@@ -196,6 +200,10 @@ Exam with **2,176 public images** set aside before any fitting. The same images 
 In 12 of the 17 the folder also suited the photo, such as deer in a forest filed under Other animals. That second count is the judgment of whoever ran the exam. Two rules were then corrected with what these failures taught, so any gain here does not count.
 
 **With random videos.** Out of 64 public videos never used before, 60 were filed correctly, 94%. In three of the four failures there was a person and what was behind them was chosen. That is one of the two rules corrected afterwards.
+
+**With random degraded photos.** 60 random public photos, degraded on purpose: out of focus, shaken, almost dark or reduced to about a hundred pixels a side. The originals had already been used while adjusting the rules, so this is not a blind exam. The first AI alone misses 10 and both together 5, 91.7% right going by the label. Of those 5, two were fireworks in Groups and parties, which is their folder, and only one was clearly wrong.
+
+**With watch and tablet screenshots.** 18 drawn for the test. The first one gets all 18 right when it takes the file size in pixels into account. The second one took two of them out of Screenshots, an analog watch and a calendar, and now it cannot change that when the file measures exactly what a screen does.
 
 - **Both AIs.** The second one is the accurate one, Gemma 4. Going by the label, 50 fail in this exam and the first one alone fails 43. The 50 were looked at and 30 were in a folder that also suited them, hence the 99.1%. The first one's 43 were not looked at, so that 99.1% can only be compared with itself. 241 photos the first one found unclear could not be asked about and count with the first one's answer. This exam was run before the last adjustments. Where the second one really helps is with hard photos. On 125 public photos from another batch, chosen because they were the most unclear, the first one alone misses 34 and both together 12.
 - The **degraded photos** are 1,774 from the exam, rotated, cropped, blurred, darkened, heavily compressed, filtered or in low resolution.

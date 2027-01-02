@@ -636,7 +636,7 @@ class Encargos:
                 if i>=sueltas and res.get("ia")!="fuerte":
                     # La tarjeta no ha podido con la más precisa. La otra no mejora estas.
                     break
-                dato["repaso"]=asistente.decidir(probables,valor,tema,seguro,res.get("ia"))
+                dato["repaso"]=asistente.decidir(probables,valor,tema,seguro,res.get("ia"),dato.get("pantalla") is True)
                 if valor<ACEPTA and dato["repaso"]!=(probables or [0])[0] and seguro<.8:
                     dato["probable"]=True
                 self.sql("UPDATE resultados SET dato=? WHERE gid=?",(self.cod(dato),g))

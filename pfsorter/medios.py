@@ -221,7 +221,8 @@ def combinar(modelos,src,q,control):
     return dict(meta=meta,privado=bool(privada),ocr=ocr,caras=caras,parcial=parcial,
                 estado="FALLO_IA" if modelos["red"] is None else "OK",
                 vector=codificar(norma(vector)) if vector is not None and not privada else "",
-                puntos=puntos,cerca=cerca,
+                # El archivo mide justo lo que una pantalla y no lo firma una cámara.
+                puntos=puntos,cerca=cerca,pantalla=peso>1,
                 # Para buscar después: un vector por fotograma y las huellas de las palabras.
                 busca=dict(v=base64.b64encode(b"".join(muestras)).decode("ascii"),
                            p=base64.b64encode(np.array(sorted(vistas)[:2400],dtype="<u4").tobytes()).decode("ascii")),

@@ -263,6 +263,8 @@ PIDE=((.68,0.),(.9,.5),(2.,.8))
 # Si la primera ve claro un lugar, que al fondo haya gente no lo cambia.
 GENTE=(1,211)
 PAPELES=tuple(k for k,t in TEMAS.items() if t[0] in ("pantalla","documentos"))+(6,)
+# Lo que se ve en una captura, si no se sabe que lo es.
+DE_CAPTURA=(*(k for k,t in TEMAS.items() if t[0]=="documentos"),281)
 LUGARES=tuple(k for k,t in TEMAS.items() if t[0] in ("paisajes","ciudad"))
 # Con esta seguridad y el mismo tema que la primera IA no hace falta mirar más despacio.
 FIRME=.9
@@ -319,18 +321,20 @@ def busca(frase):
     """Pregunta y respuestas posibles para comprobar si en la foto sale lo que se busca."""
     return "\nSe busca: "+frase,SI_NO
 
-def decidir(probables,valor,tema,seguro,ia="ligera"):
+def decidir(probables,valor,tema,seguro,ia="ligera",pantalla=False):
     """Tema que se da por bueno tras la segunda mirada. Siempre hay uno.
 
     «probables» son los temas de la primera IA, del más al menos probable, y «valor»
     la seguridad del primero. Cuanto más segura estaba la primera, más se le pide a la
     segunda para cambiarlo. La ligera solo decide entre los probables, y solo si la
-    primera dudaba. Si la primera no veía nada, vale lo que diga la segunda."""
+    primera dudaba. Si la primera no veía nada, vale lo que diga la segunda.
+    Con «pantalla», el archivo mide lo que una pantalla. La segunda no lo sabe, así que un
+    calendario o un reloj no sacan la foto de Capturas."""
     tema=tema or ELEGIBLES["Otros objetos"]
     if not probables:
         return tema
     if ia=="fuerte":
-        if valor>=ACEPTA and probables[0] in LUGARES and tema in GENTE:
+        if valor>=ACEPTA and (probables[0] in LUGARES and tema in GENTE or pantalla and probables[0]==4 and tema in DE_CAPTURA):
             return probables[0]
         return tema if seguro>=next((pide for tope,pide in PIDE if valor<tope),2) else probables[0]
     return tema if valor<DUDA or tema in probables and valor<ACEPTA else probables[0]
