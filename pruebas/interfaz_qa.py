@@ -133,7 +133,7 @@ def paso(w):
     # Al terminar se ven carpetas, no una lista ni un aviso que interpretar.
     g=w.galeria
     assert w.stack.currentIndex()==2 and w.lateral.isVisible() and g.interior.currentIndex()==0
-    assert len(w.nav.buttons())==4 and set(w.cuentas)=={"Biblioteca","Personas","Repetidas","Revisar"}
+    assert len(w.nav.buttons())==3 and set(w.cuentas)=={"Biblioteca","Personas","Repetidas"}
     filas=carpetas(w)
     assert filas[0]["nombre"]==tr("Todas") and g.datos["total"]==4
     captura(w,"carpetas")
@@ -227,10 +227,6 @@ def paso(w):
     g.quitar_filtros()
     assert g.total==7
     contar("LISTA_FILTROS_OK")
-    w.bts["Revisar"].click()
-    QTest.qWait(150)
-    assert g.interior.currentIndex()==2
-    captura(w,"por-revisar")
     g.buscar.setText("prueba de cambio")
     w.ir("Selección")
     a.aplicar(a.raices|{"Lote adicional"})
@@ -645,11 +641,10 @@ def muestra(w):
     assert len(filas)>3 and len({f["nombre"] for f in filas})==len(filas)
     captura(w,"biblioteca")
     contar(["carpetas",len(filas)])
-    contar(["cuentas",[c["n"] for c in g.datos["carpetas"]],[h["n"] for h in g.datos["propias"]],g.datos["total"],g.datos["revisar"]])
-    # Toda foto está en una carpeta y una sola vez. El repaso no deja ninguna suelta.
+    contar(["cuentas",[c["n"] for c in g.datos["carpetas"]],[h["n"] for h in g.datos["propias"]],g.datos["total"],g.datos["fallidas"]])
+    # Toda foto está en una carpeta y una sola vez.
     d=g.datos
-    assert not d["revisar"]["dudosas"] and not d["revisar"]["sin_tema"],d["revisar"]
-    assert d["total"]==sum(c["n"] for c in d["carpetas"])+sum(h["n"] for h in d["propias"])+d["revisar"]["dudosas"]+d["revisar"]["sin_tema"]+d["revisar"]["fallidas"]
+    assert d["total"]==sum(c["n"] for c in d["carpetas"])+sum(h["n"] for h in d["propias"])+d["fallidas"]
     grande=max(filas[1:],key=lambda f:len(f["destino"][4]))
     g.entrar(grande)
     QTest.qWait(300)
@@ -893,7 +888,7 @@ def comprobar_exportacion(w,base):
     contar("EXPORTACION_GUI_OK 28 medios y 2 auxiliares · árbol, autorización privada e informe")
 
 def lotes(w):
-    """Mover, confirmar, apartar y deshacer con los controles reales, sobre dibujos sintéticos."""
+    """Mover, apartar y deshacer con los controles reales, sobre dibujos sintéticos."""
     from PyQt5.QtCore import QRect
     from PyQt5.QtWidgets import QLabel
     from galeria import MoverA
@@ -1006,23 +1001,19 @@ def lotes(w):
     w.ir("Biblioteca")
     cuadro={f["nombre"]:f for f in carpetas(w)}
     assert nombre_carpeta("paisajes") in cuadro and nombre_carpeta("animales") in cuadro
-    # «Ninguna» la saca de la carpeta abierta sin llevarla a otra.
     g.ir_a(g.sitio(k=13,estado="aceptadas"))
     assert local[visita] in {r["gid"] for r in g.filas}
+    # Cada foto está en una carpeta. Ninguna se puede dejar suelta.
     seleccionar([visita])
-    assert g.mover.isVisible() and not g.confirmar.isVisible()
-    hecho=al_abrir(tr("Cambiar de carpeta"),lambda d:d.usar(d.filas[-1]))
+    hecho=al_abrir(tr("Cambiar de carpeta"),lambda d:(d.reject() if all(f["destino"]>0 for f in d.filas) else None))
     g.mover.click()
-    assert hecho
-    assert local[visita] not in {r["gid"] for r in g.filas} and 13 not in aceptadas(visita)
-    g.volver_atras()
-    assert aceptadas(visita)=={13}
+    assert hecho and aceptadas(visita)=={13}
     g.volver_atras()
     assert aceptadas(visita)==originales[visita]
     assert aceptadas(figura_a)=={232}
     g.volver_atras()
     assert all(aceptadas(x)==originales[x] for x in originales)
-    contar("LOTES_OK · 3 movidas, 1 cancelada, 1 rechazada, 3 deshacer, duplicado agrupado")
+    contar("LOTES_OK · 3 movidas, 1 cancelada, 2 deshacer, duplicado agrupado")
     # Una carpeta propia se crea al escribir su nombre.
     todas()
     seleccionar([figura_c])

@@ -56,23 +56,31 @@ def decidir(m):
     b=alta(m,2,{12:[.5,1],221:[.45,1]})
     c=alta(m,3,{12:[.3,1]})
     d=alta(m,4,{4:[.95,1],11:[.95,3]},privado=1)
-    assert estados(m,a)=={12:1} and estados(m,b)=={12:0} and estados(m,c)=={}
+    # Ninguna foto se queda sin carpeta, por poco clara que sea.
+    assert estados(m,a)==estados(m,b)==estados(m,c)=={12:1}
     # Cada foto en un solo sitio y nunca en uno aparte por ser sensible. La
-    # protección se conserva en el grupo. Un texto de carné o de cuenta confirma
-    # una captura o un papel dudosos, pero no decide que una cara sea un papel.
+    # protección se conserva en el grupo.
     assert estados(m,d)=={4:1} and m.escalar("SELECT privado FROM grupos WHERE gid=?",(d,))==1
     e=alta(m,6,{4:[.4,1],11:[.95,3]},privado=1)
     assert estados(m,e)=={4:1} and m.escalar("SELECT privado FROM grupos WHERE gid=?",(e,))==1
-    assert estados(m,alta(m,57,{1:[.5,1],11:[.95,3]},privado=1))=={1:0}
-    assert estados(m,alta(m,58,{11:[.95,3]},privado=1))=={}
+    assert estados(m,alta(m,57,{1:[.5,1],11:[.95,3]},privado=1))=={1:1}
+    assert estados(m,alta(m,58,{11:[.95,3]},privado=1))=={281:1}
+    # Si no se pudo analizar, no se inventa una carpeta.
+    assert estados(m,alta(m,59,{},privado=1,estado="ANALISIS"))=={}
+    # Si la persona dice que ahí no va, le toca la siguiente más probable.
+    f=alta(m,60,{12:[.9,1]},cerca=[12,221,13])
+    for k,queda in ((12,221),(221,13),(13,281),(281,1)):
+        m.sql("INSERT INTO manual VALUES(?,?,'-1')",(f,k))
+        m.etiquetar(f,m.resultado(f))
+        assert {x for x,a in estados(m,f).items() if a==1}=={queda}
     # Un tema de referencia nunca se asigna solo.
-    assert estados(m,alta(m,5,{2:[.9,1],3:[.9,1]}))=={}
+    assert estados(m,alta(m,5,{2:[.9,1],3:[.9,1]}))=={281:1}
     azar=random.Random(20)
     for i in range(400):
         p={k:[round(azar.random(),3),1] for k in azar.sample(sorted(temas.TEMAS),6)}
         e=estados(m,alta(m,100+i,p,privado=int(11 in p)))
-        assert 11 not in e and len(e)<=1 and all(p[k][0]==max(v[0] for j,v in p.items() if j!=11 and temas.TEMAS[j][3]!="ref") for k in e)
-    print("400 combinaciones al azar. Como mucho un tema por foto y siempre el de más evidencia.")
+        assert 11 not in e and len(e)==1 and set(e.values())=={1} and all(k==281 and not any(j!=11 and temas.TEMAS[j][3]!="ref" for j in p) or p[k][0]==max(v[0] for j,v in p.items() if j!=11 and temas.TEMAS[j][3]!="ref") for k in e)
+    print("400 combinaciones al azar. Un tema por foto, ni más ni menos, y siempre el de más evidencia.")
 
 def aprender(m):
     """Un ejemplo corregido a mano cuenta según la escala del modelo."""
@@ -95,7 +103,7 @@ def aprender(m):
 def cuadricula(m):
     m.sql("DELETE FROM grupos");m.sql("DELETE FROM etiquetas");m.sql("UPDATE rutas SET activo=0")
     azar=random.Random(7)
-    esperado,dudas,secretos,sobran={},{},set(),0
+    esperado,secretos,sobran={},set(),0
     for i in range(1000,1600):
         k=azar.choice([12,221,14,231,6,4,7,10])
         v=azar.choice([.9,.8,.5,.2])
@@ -106,36 +114,26 @@ def cuadricula(m):
         g=alta(m,i,{k:[v,1]} if estado=="OK" else {},1 if estado!="OK" else privado,estado,luz=azar.choice([10,120]),copias=copias)
         if privado or estado!="OK":
             secretos.add(m.escalar("SELECT primero FROM grupos WHERE gid=?",(g,)))
-        if v>=.68 and estado=="OK":
+        if estado=="OK":
             esperado.setdefault(k,[0,0])[0]+=1
             esperado[k][1]+=privado
-        elif v==.5 and estado=="OK":
-            dudas[k]=dudas.get(k,0)+1
     m.sql("UPDATE rutas SET tam=7 WHERE activo=1")
     m.guardar("listo",True)
     m.guardar("epoca",m.cargar("epoca",0)+1)
     r=m.rejilla()
     hojas={h["k"]:h for c in r["carpetas"] for h in c["hojas"]}
     assert {k:[h["n"],h["protegidas"]] for k,h in hojas.items()}==esperado
-    assert {k:h["dudas"] for k,h in hojas.items() if h["dudas"]}==dudas
     assert r["repetidas"]==sobran and r["repetidas_bytes"]==7*sobran
     for c in r["carpetas"]:
-        assert all(c[x]==sum(h[x] for h in c["hojas"]) for x in ("n","protegidas","dudas"))
+        assert all(c[x]==sum(h[x] for h in c["hojas"]) for x in ("n","protegidas"))
         assert m.consulta(dict(carpeta_tema=c["c"]))["total"]==c["n"]
-        assert m.consulta(dict(carpeta_tema=c["c"],dudosas=True))["total"]==c["n"]+c["dudas"]
         for h in c["hojas"]:
             assert m.consulta(dict(k=h["k"],estado_tema="aceptadas"))["total"]==h["n"]
-            assert m.consulta(dict(k=h["k"],estado_tema="candidatas"))["total"]==h["dudas"]
-            # Abierta, la carpeta enseña también las dudosas, y van delante.
-            todo=m.consulta(dict(k=h["k"],estado_tema="aceptadas",dudosas=True,limite=120),True)
-            assert todo["total"]==h["n"]+h["dudas"]
-            orden=[any(ok==1 for *_,ok in f["etiquetas"]) for f in todo["filas"]]
-            assert orden==sorted(orden) and orden.count(False)==min(120,h["dudas"])
+            assert m.consulta(dict(k=h["k"]))["total"]==h["n"]
     for x in (*r["carpetas"],*hojas.values()):
         assert x["portada"] and (not x["n"] or (x["portada"] in secretos)==(x["n"]==x["protegidas"]))
-    assert sum(h["n"] for h in hojas.values())+sum(r["revisar"].values())==r["total"]==600
-    for clave,vista in (("dudosas","Por revisar"),("sin_tema","Sin clasificar"),("fallidas","No se pudo analizar")):
-        assert m.consulta(dict(vista=vista))["total"]==r["revisar"][clave]>0
+    assert sum(h["n"] for h in hojas.values())+r["fallidas"]==r["total"]==600
+    assert m.consulta(dict(vista="No se pudo analizar"))["total"]==r["fallidas"]>0
     # Lo sensible solo trae ruta si se pide de forma expresa y nunca su vista sin pedirla.
     for revelar in (False,True):
         filas=m.consulta(dict(k=7),revelar)["filas"]
@@ -146,7 +144,7 @@ def cuadricula(m):
         assert e.codigo=="PRIVADO"
     else:
         raise AssertionError("Vista sensible sin pedirla")
-    print("Cuadrícula cotejada con las consultas. Con tema más las tres listas suman el total. Portadas públicas primero.")
+    print("Cuadrícula cotejada con las consultas. Las carpetas y lo que no se abrió suman el total. Portadas públicas primero.")
     # Mover deja un solo tema y se deshace entero.
     g=m.sql("SELECT gid FROM etiquetas WHERE k=12 AND aceptada=1 AND gid IN (SELECT gid FROM grupos WHERE privado=0)").fetchone()[0]
     manual=lambda: sorted(tuple(x) for x in m.sql("SELECT k,v FROM manual WHERE gid=?",(g,)))
@@ -165,8 +163,8 @@ def cuadricula(m):
         assert m.escalar("SELECT privado FROM grupos WHERE gid=?",(x,))==1
         m.accion(dict(accion="mover",k=8,valor=1,grupos=[x]))
         assert m.escalar("SELECT privado FROM grupos WHERE gid=?",(x,))==1
-    for q in (dict(carpeta_tema="otra"),dict(carpeta_tema="animales",k=12),dict(dudosas=True),dict(k=12,dudosas=True),dict(k=12,estado_tema="candidatas",dudosas=True),
-              dict(k=12,estado_tema="aceptadas",dudosas=1)):
+    for q in (dict(carpeta_tema="otra"),dict(carpeta_tema="animales",k=12),dict(k=12,estado_tema="candidatas"),
+              dict(vista="Por revisar"),dict(vista="Sin clasificar")):
         try:
             m.consulta(q)
         except Fallo as e:
@@ -326,12 +324,18 @@ def segunda_mirada(m):
         assert len(m.por_comprobar())==n
     m.grafica,m.potencia=False,"auto"
     d,otros=asistente.decidir,asistente.ELEGIBLES["Otros objetos"]
-    # La regla. En una duda elige la segunda entre las tres.
-    assert [d([12,221],"duda",*x) for x in ((12,.4),(221,.9),(221,.5),(7,1.),(0,1.))]==[12,221,221,12,12]
-    # Lo claro solo cambia si está segurísima.
-    assert [d([12,221],"claro",*x) for x in ((221,.98),(221,.99),(7,1.),(12,.3))]==[12,221,12,12]
+    # La ligera, en una duda, elige entre las tres. Lo claro no lo cambia.
+    assert [d([12,221],.5,*x) for x in ((12,.4),(221,.9),(221,.5),(7,1.),(0,1.))]==[12,221,221,12,12]
+    assert [d([12,221],.7,*x) for x in ((221,1.),(7,1.),(12,.3))]==[12,12,12]
+    # La más precisa puede elegir cualquiera. Cuanto más segura la primera, más se le pide.
+    assert [d([12,221],v,7,s,"fuerte") for v,s in ((.5,.1),(.7,.79),(.7,.8),(.9,.98),(.9,.99))]==[7,12,7,12,7]
     # Si la primera no veía nada, mira sin pistas. Nunca se queda sin sitio.
-    assert [d([12,221],"nada",221,.5),d([12,221],"nada",7,1.),d([12,221],"nada",0,1.),d([],"nada",0,1.)]==[221,7,otros,otros]
+    for ia in ("ligera","fuerte"):
+        assert [d([12,221],.2,221,.5,ia),d([12,221],.2,7,1.,ia),d([12,221],.2,0,1.,ia),d([],0,0,1.,ia)]==[221,7,otros,otros]
+    # A la más precisa se le enseñan siempre todas las carpetas.
+    s=asistente.segun
+    assert s("ligera","entre","x","y")==("entre","x","y") and s("fuerte","cotejar","x","y")==("cotejar","x","y")
+    assert s("fuerte","entre","x","y")==("elegir","",asistente.miradas("fuerte")["elegir"][1])
     # Un ejemplo que ha puesto la persona pesa más que la segunda.
     r=dict(m.resultado(claras[0]),repaso=221)
     m.etiquetar(claras[0],r)
@@ -386,12 +390,12 @@ def segunda_mirada(m):
     m.guardar("listo",True)
     try:
         # La red desaparece a mitad y tampoco vuelve al abrirla otra vez.
-        # Lo ya mirado queda colocado y el resto sigue dudoso.
+        # Lo ya mirado queda decidido y el resto sigue donde lo puso la primera.
         epoca=m.cargar("epoca",0)
         for _ in m.repasar():
             pass
         assert m.por_repasar()==lote[3:] and m.cargar("epoca")==epoca+1 and m.cargar("listo")
-        assert [estados(m,g) for g in lote]==[{12:1},{221:1},{12:1},{12:0},{12:0},{}]
+        assert [estados(m,g) for g in lote]==[{12:1},{221:1},{12:1},{12:1},{12:1},{12:1}]
         assert not vidas
         vidas[:]=[9]
         paso=m.repasar()

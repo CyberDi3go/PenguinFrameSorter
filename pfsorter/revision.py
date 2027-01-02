@@ -12,10 +12,10 @@ from base import *
 from caras import Caras,LADO_CARAS
 from conceptos import muestra_tema,PERFILES
 from inventario import interrumpir_canales
-from temas import TEMAS,CARPETAS,DOCUMENTOS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CARPETA
+from temas import TEMAS,CARPETAS,HOJAS,PROTEGEN,PALABRAS,PALABRAS_CARPETA
 
-# Por debajo no se enseña ni como duda.
-DUDA=.35
+# Donde va lo que no encaja en ningún otro tema.
+SIN_NADA=281
 # Por encima, la segunda IA ya no mejora a la primera y no se le pregunta.
 MUY_SEGURA=.92
 # Parecido entre vectores a partir del que un ejemplo corregido a mano cuenta.
@@ -25,13 +25,11 @@ EJEMPLO={"preciso":.78}
 MARGEN_EJEMPLO,PENDIENTE_EJEMPLO=.04,2.5
 _PROTEGEN=",".join(map(str,PROTEGEN))
 
-# Las tres listas no se solapan. Con lo que ya tiene tema suman el total.
-_CON="EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada=1)"
-VISTAS_REVISAR={
- "No se pudo analizar":"g.estado NOT IN ('OK','PENDIENTE') AND NOT "+_CON,
- "Por revisar":"g.estado='OK' AND NOT "+_CON+" AND EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada=0)",
- "Sin clasificar":"g.estado='OK' AND NOT EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada>=0)",
-}
+# Las listas que se pueden pedir. Cualquier otra se rechaza.
+LISTAS=("Biblioteca","Repetidas","Similares y ráfagas","No se pudo analizar","Revisión privada",
+        "Apartadas","Conservadas","Con personas","Todas las rutas")
+# Lo que no se pudo abrir y nadie ha colocado a mano. Todo lo demás tiene su carpeta.
+SIN_ABRIR="g.estado NOT IN ('OK','PENDIENTE') AND NOT EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND e.aceptada=1)"
 
 def simple(s):
     return "".join(c for c in unicodedata.normalize("NFD",s.casefold()) if not unicodedata.combining(c))
@@ -89,9 +87,10 @@ class Revision:
     def etiquetar(self,g,res):
         """Un solo tema por contenido. Lo que una persona decide manda siempre.
 
-        The best automatic topic is accepted above its threshold, shown as a
-        question below it, and ignored when the evidence is weak. The
-        sensitive-document signal never sends anything to a place of its own.
+        The best automatic topic always wins, however low its score, so nothing
+        is left for the person to review. Low scores are what the second AI
+        looks at. The sensitive-document signal never sends anything to a
+        place of its own.
         """
         puntos={int(k):list(v) for k,v in res.get("puntos",{}).items()}
         if self.referencias and res.get("vector"):
@@ -110,17 +109,20 @@ class Revision:
                         puntos[k]=[ev,5]
         manual={k:int(v) for k,v in self.sql("SELECT k,v FROM manual WHERE gid=? AND k>0",(g,))}
         etiquetas={k:(float(v),6,v) for k,v in manual.items() if k in self.umbrales}
-        sensible=puntos.pop(11,None)
+        # Lo sensible nunca es un sitio aparte. La protección va en grupos.privado.
+        puntos.pop(11,None)
         if not any(v==1 for v in manual.values()):
             libres=[(-v,k,m) for k,(v,m) in puntos.items() if k in self.umbrales and k not in manual
                     and not (k in TEMAS and TEMAS[k][3]=="ref")]
             if libres:
                 valor,k,motivo=min(libres)
-                if -valor>=DUDA:
-                    # Un texto de carné, cuenta o contraseña confirma que es un papel o una captura.
-                    # Lo sensible nunca es un sitio aparte. La protección va en grupos.privado.
-                    firme=sensible is not None and sensible[0]>=.68 and k in (4,*DOCUMENTOS)
-                    etiquetas[k]=(-valor,motivo,int(firme or -valor>=self.umbrales[k]))
+                etiquetas[k]=(-valor,motivo,1)
+            elif "puntos" in res and res.get("estado","OK")=="OK":
+                # No se ve nada, o la persona dijo que ahí no va. Le toca el siguiente más probable.
+                k=next((k for k in (*res.get("cerca",[]),SIN_NADA,*sorted(self.umbrales))
+                        if k in self.umbrales and k not in manual and not (k in TEMAS and TEMAS[k][3] in ("ref","priv"))),0)
+                if k:
+                    etiquetas[k]=(0.,1,1)
             # Lo que ha dicho la segunda IA. Un ejemplo de la persona pesa más.
             visto=res.get("repaso")
             if visto in self.umbrales and visto not in manual and not any(a==1 and m==5 for _,m,a in etiquetas.values()):
@@ -133,7 +135,7 @@ class Revision:
                  (max((v for v,_,ok in etiquetas.values() if ok==1),default=0),g))
 
     def rejilla(self):
-        """Carpetas con sus fotos, una portada y lo que queda por revisar.
+        """Carpetas con sus fotos y una portada, y cuántos archivos no se abrieron.
 
         One pass over the labels, in distinct contents. The reply holds no
         path, name, date or text. A cover is only an identifier: asking for
@@ -146,7 +148,7 @@ class Revision:
             return self.rejilla_actual[1]
         hojas,carpetas={},{}
         def ficha(donde,clave):
-            return donde.setdefault(clave,dict(n=0,protegidas=0,dudas=0,portada="",mejor=None,ultimo=None))
+            return donde.setdefault(clave,dict(n=0,protegidas=0,portada="",mejor=None,ultimo=None))
         def sumar(d,gid,privado,mejor,u):
             if d["ultimo"]!=gid:
                 d["ultimo"]=gid
@@ -154,31 +156,17 @@ class Revision:
                 d["protegidas"]+=privado
                 if d["mejor"] is None or mejor<d["mejor"]:
                     d.update(mejor=mejor,portada=u)
-        con_tema=set()
-        dudosas=[]
-        for gid,k,valor,ok,privado,u,marca,luz,nitidez in self.sql("""
-                SELECT e.gid,e.k,e.valor,e.aceptada,g.privado,g.primero,g.marca,g.luz,g.nitidez
+        for gid,k,valor,privado,u,marca,luz,nitidez in self.sql("""
+                SELECT e.gid,e.k,e.valor,g.privado,g.primero,g.marca,g.luz,g.nitidez
                 FROM etiquetas e CROSS JOIN grupos g ON g.gid=e.gid
-                WHERE e.aceptada>=0 AND g.estado<>'PENDIENTE' ORDER BY e.gid,e.k"""):
-            if not ok:
-                dudosas.append((gid,k,u))
-                continue
-            con_tema.add(gid)
+                WHERE e.aceptada=1 AND g.estado<>'PENDIENTE' ORDER BY e.gid,e.k"""):
             clara=48<=luz<=235 and nitidez>=26
             mejor=(marca<0,privado,not clara,-valor,u)
             sumar(ficha(hojas,k),gid,privado,mejor,u)
             if k in TEMAS:
                 sumar(ficha(carpetas,TEMAS[k][0]),gid,privado,mejor,u)
-        for gid,k,u in dudosas:
-            if gid not in con_tema:
-                d=ficha(hojas,k)
-                d["dudas"]+=1
-                d["portada"]=d["portada"] or u
-                if k in TEMAS:
-                    ficha(carpetas,TEMAS[k][0])["dudas"]+=1
         def fila(d):
-            return {c:d[c] for c in ("n","protegidas","dudas","portada")}
-        cuenta=lambda c: self.escalar("SELECT count(*) FROM grupos g WHERE "+VISTAS_REVISAR[c])
+            return {c:d[c] for c in ("n","protegidas","portada")}
         portada=self.escalar("""SELECT primero FROM grupos WHERE estado='OK' AND marca>=0
              ORDER BY privado,luz BETWEEN 48 AND 235 AND nitidez>=26 DESC,rowid LIMIT 1""",defecto="")
         r=dict(epoca=epoca,total=self.escalar("SELECT count(*) FROM grupos"),portada=portada,
@@ -186,8 +174,7 @@ class Revision:
                carpetas=[dict(fila(carpetas[c]),c=c,hojas=[dict(fila(hojas[k]),k=k)
                          for k,t in TEMAS.items() if t[0]==c and k in hojas]) for c,_,_ in CARPETAS if c in carpetas],
                propias=[dict(fila(hojas[k]),k=k) for k in sorted(hojas) if k not in TEMAS],
-               revisar={"dudosas":cuenta("Por revisar"),"sin_tema":cuenta("Sin clasificar"),"fallidas":cuenta("No se pudo analizar")},
-               repasables=len(self.por_repasar()),
+               fallidas=self.escalar("SELECT count(*) FROM grupos g WHERE "+SIN_ABRIR),
                repetidas=self.escalar("SELECT sum(n-1) FROM grupos"),
                repetidas_bytes=self.escalar("""SELECT sum(r.tam) FROM grupos g CROSS JOIN rutas r ON r.gid=g.gid
                     WHERE g.n>1 AND r.activo=1 AND r.u<>g.primero AND r.tipo IN ('foto','video')"""),
@@ -646,6 +633,7 @@ class Revision:
 
     def predicado(self,f,pagina=False):
         vista=f.get("vista","Biblioteca")
+        comprobar(vista in LISTAS,"SELECCION")
         principal=vista not in ("Repetidas","Todas las rutas")
         c=[]
         args=[]
@@ -653,8 +641,8 @@ class Revision:
             c+=["g.estado<>'PENDIENTE'"]
         if vista=="Repetidas":
             c+=["r.u<>g.primero"]
-        if vista in VISTAS_REVISAR:
-            c+=[VISTAS_REVISAR[vista]]
+        if vista=="No se pudo analizar":
+            c+=[SIN_ABRIR]
         if vista=="Revisión privada":
             c+=["g.privado=1"]
         if vista=="Similares y ráfagas":
@@ -693,15 +681,11 @@ class Revision:
                  "Baja calidad":"(g.nitidez<26 OR g.w*g.h BETWEEN 1 AND 640000)"}[f["calidad"]]]
         tema=f.get("k",0)
         estado_tema=f.get("estado_tema","")
-        comprobar(type(tema) is int and tema>=0 and estado_tema in ("","aceptadas","candidatas")
+        comprobar(type(tema) is int and tema>=0 and estado_tema in ("","aceptadas")
                   and (tema or not estado_tema),"SELECCION")
-        # Una carpeta enseña también las que podrían ir en ella, sin mezclar las cuentas.
-        con_dudas=f.get("dudosas",False)
-        comprobar(type(con_dudas) is bool and (not con_dudas or estado_tema=="aceptadas" or f.get("carpeta_tema")),"SELECCION")
-        suyas="aceptada=1"+(" OR aceptada=0 AND NOT EXISTS(SELECT 1 FROM etiquetas x WHERE x.gid=etiquetas.gid AND x.aceptada=1)" if con_dudas else "")
         if f.get("confianza") and not tema:
             c+=[{"Alta":"g.maximo>=.75","Media":"g.maximo>=.48 AND g.maximo<.75",
-                 "Baja":"g.maximo<.48","Candidata":"EXISTS(SELECT 1 FROM etiquetas e WHERE e.gid=g.gid AND aceptada=0)"}[f["confianza"]]]
+                 "Baja":"g.maximo<.48"}[f["confianza"]]]
         if f.get("fecha"):
             c+=["g.fecha LIKE ?"];args.append(f["fecha"][:10]+"%")
         if f.get("dispositivo"):
@@ -733,24 +717,22 @@ class Revision:
                 c+=["r.raiz=?"]
                 args.append(self.id("nombre:"+palabras.casefold()))
         if tema:
-            # Keep all topic criteria on the same row. An unrelated uncertain
-            # label must never enter a batch of candidates for this topic.
-            estado={"":"aceptada>=0","aceptadas":"("+suyas+")","candidatas":"aceptada=0"}[estado_tema]
+            # Keep all topic criteria on the same row.
             evidencia={"Alta":" AND valor>=.75","Media":" AND valor>=.48 AND valor<.75",
-                       "Baja":" AND valor<.48","Candidata":" AND aceptada=0","":""}
+                       "Baja":" AND valor<.48","":""}
             nivel=f.get("confianza","")
             comprobar(nivel in evidencia,"SELECCION")
-            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE k=? AND "+estado+evidencia[nivel]+")"]
+            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE k=? AND aceptada=1"+evidencia[nivel]+")"]
             args.append(tema)
         carpeta_tema=f.get("carpeta_tema","")
         comprobar(carpeta_tema=="" or carpeta_tema in HOJAS and not tema,"SELECCION")
         if carpeta_tema:
             grupo=[k for k,t in TEMAS.items() if t[0]==carpeta_tema]
-            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE ("+suyas+") AND k IN ("+",".join("?"*len(grupo))+"))"]
+            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE aceptada=1 AND k IN ("+",".join("?"*len(grupo))+"))"]
             args+=grupo
         if ks:
             # Cada contenido tiene un tema. Dos palabras amplían la búsqueda.
-            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE aceptada>=0 AND k IN ("+",".join("?"*len(ks))+"))"]
+            c+=["g.gid IN (SELECT gid FROM etiquetas WHERE aceptada=1 AND k IN ("+",".join("?"*len(ks))+"))"]
             args+=ks
         # Los criterios son fragmentos constantes. Si todos se aplican al
         # contenido, paginar directamente sobre los grupos. Solo se recuperan
@@ -784,9 +766,6 @@ class Revision:
             n=self.escalar("SELECT count(*)"+base,args)
         orden={"Repetidas":"r.gid,r.u","Similares y ráfagas":"g.similar,g.gid","Todas las rutas":"r.gid,r.u",
                "No se pudo analizar":"g.rowid"}.get(vista,"g.fecha DESC,g.rowid")
-        if f.get("dudosas"):
-            # Las dudosas van delante. Así se encuentran aunque la carpeta sea enorme.
-            orden="EXISTS(SELECT 1 FROM etiquetas x WHERE x.gid=g.gid AND x.aceptada=1),"+orden
         if f.get("pedidos"):
             orden="(SELECT orden FROM como WHERE como.gid=g.gid)"
         if vista in ("Repetidas","Todas las rutas") and not f.get("carpeta") and not f.get("conjunto"):
@@ -835,7 +814,7 @@ class Revision:
              WHERE a=? OR b=? LIMIT 50""",(r["u"],r["u"]))]
         return dict(u=r["u"],gid=g,ruta=ruta_visible(self.leer(r["ruta"]),None),grupo=dict(a),
             tipo=r["tipo"],formato=r["formato"],tam=r["tam"],meta=res.get("meta",{}),
-            etiquetas=self.tags(g),tema=self.tema_copias(g),relaciones=rel,conjunto=r["conjunto"],momentos=res.get("momentos",[]),
+            etiquetas=self.tags(g),cerca=res.get("cerca",[]),tema=self.tema_copias(g),relaciones=rel,conjunto=r["conjunto"],momentos=res.get("momentos",[]),
             firma=json.loads(r["firma"]),ocr=res.get("ocr",False),
             personas=[p for p, in self.sql("SELECT DISTINCT persona FROM rostros WHERE gid=? AND persona<>'' LIMIT 20",(g,))],
             rutas=[[u,ruta_visible(self.leer(p))] for u,p in self.sql(
@@ -891,10 +870,10 @@ class Revision:
         if not k:
             k=1+max(14,self.escalar("SELECT max(k) FROM categorias WHERE k<=128"))
             comprobar(k<=128,"LIMITE")
-        u=max(.32,min(.96,float(q["umbral"])))
+        # La columna se conserva por los catálogos ya hechos. Nada la usa para dejar fotos fuera.
+        u=max(.32,min(.96,float(q.get("umbral",.68))))
         self.sql("INSERT OR REPLACE INTO categorias VALUES(?,?,?)",(k,self.cod(n),u))
         self.umbrales[k]=u
-        self.sql("""UPDATE etiquetas SET aceptada=(valor>=?) WHERE k=? AND razon NOT IN (6,7,9)""",(u,k))
         self.guardar("epoca",1+self.cargar("epoca",0))
         self.confirmar()
         return {"k":k,"categorias":self.categorias()}

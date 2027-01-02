@@ -182,7 +182,7 @@ def modelos(d,info):
             renglon(tr("Fotos de móvil"),"HEIC, HEIF, AVIF, JPEG XL"),
             renglon(tr("Cámaras (RAW)"),CAMARAS),
             renglon(tr("Vídeos"),"MP4, MOV, MKV, WebM, AVI, MTS, 3GP, MPEG"),
-            detalle=tr("Lo que no se pueda abrir aparece en Por revisar. No se cambia ni se pierde.")))
+            detalle=tr("Lo que no se pueda abrir aparece en «No se abrieron». No se cambia ni se pierde.")))
 
 def acerca(padre,version):
     d=Hoja(padre)
@@ -232,7 +232,7 @@ def opciones_ui(v):
     if info.get("carpetas_fp"):
         detalle=etiqueta(v.estado_grafica(),"menor",True)
         def calcular(x):
-            # El análisis empieza con lo elegido. El repaso de las dudosas se cambia en marcha.
+            # El análisis empieza con lo elegido. El repaso se cambia en marcha.
             if x==v.preferencias.get("calculo","auto"):
                 return
             v.recordar(calculo=x)

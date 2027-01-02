@@ -76,6 +76,9 @@ TEMAS={
 DOCUMENTOS=(7,272,273)
 PROTEGEN=(*DOCUMENTOS,11)
 
+# Seguridad de la primera IA. Desde ACEPTA acierta casi siempre y por debajo de DUDA no reconoce nada.
+ACEPTA,DUDA=.68,.35
+
 # Nombres de fábrica de la 1.0. Solo se renombran si nadie los cambió.
 ANTERIORES={1:"Personas y retratos",2:"Aves de referencia",3:"Perro de referencia",4:"Capturas y recortes",
  5:"Tecnología y equipos",6:"Ocio interactivo",7:"Documentos y apuntes",8:"Paisajes y viajes",

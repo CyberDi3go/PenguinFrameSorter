@@ -227,8 +227,7 @@ class Visor(QDialog):
         m=d["meta"]
         self.titulo.setText(QFontMetrics(tipografia(17,True)).elidedText(d["ruta"].rsplit("/",1)[-1],Qt.ElideMiddle,315))
         self.info.setText(descripcion(d)+"\n"+bytes_humanos(d["tam"])+"  ·  "+d["formato"].upper())
-        self.categorias.setText("\n".join(self.g.nombres.get(k,"")+("" if ok else tr("  ·  dudosa")) for k,v,motivo,ok in d["etiquetas"][:4]
-                                          if ok>=0) or tr("Sin tema"))
+        self.categorias.setText("\n".join(self.g.nombres.get(k,"") for k,_,_,ok in d["etiquetas"][:4] if ok==1) or tr("No se abrió"))
         notas=[]
         if m.get("codec"):
             equipo=m.get("decodificador","")
@@ -236,7 +235,7 @@ class Visor(QDialog):
             if equipo and equipo!=m["codec"]:
                 notas.append(tr("Decodificador · {0}",equipo))
         if d["relaciones"]:
-            notas+=sorted({relacion_legible(z[2])+(tr(" · por revisar") if not z[3] else "") for z in d["relaciones"]})
+            notas+=sorted({relacion_legible(z[2])+(tr(" · sin confirmar") if not z[3] else "") for z in d["relaciones"]})
         if m.get("movimiento"):
             notas.append(tr("Movimiento integrado · ")+m["video_integrado"] if m.get("video_integrado") else tr("Foto con movimiento · solo imagen fija"))
         if m.get("solo_previa"):
@@ -379,7 +378,7 @@ class Visor(QDialog):
                 l.addTopLevelItem(item)
                 for u,ruta,tipo,clase,segura in a["enlaces"]:
                     hijo=QTreeWidgetItem([ruta,{"LIVE":"Live Photo","RAW_JPEG":tr("RAW y JPEG")}.get(clase,clase),
-                                          tr("Vinculada") if segura else tr("Por revisar")])
+                                          tr("Vinculada") if segura else tr("Sin confirmar")])
                     hijo.setData(0,Qt.UserRole,[u if tipo!="aux" else "",a["conjunto"] if segura else ""])
                     item.addChild(hijo)
                 item.setExpanded(True)

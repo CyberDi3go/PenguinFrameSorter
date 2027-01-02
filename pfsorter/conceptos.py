@@ -70,4 +70,4 @@ RAZONES = {1:"Coincidencia visual",2:"Detector de caras",3:"Indicios de texto o 
            7:"Tratada como sensible por precaución",8:"Coincidencia probable con referencias",
            9:"Lo ha confirmado la segunda IA",
            10:"Es la carpeta más probable"}
-VERSION="pfsorter-r24-siglip2.so400m-temas.5-yunet.202303-sface.202112-ocr.spa.6f2e04d0.eng.7d4322bd"
+VERSION="pfsorter-r24-siglip2.so400m-temas.6-yunet.202303-sface.202112-ocr.spa.6f2e04d0.eng.7d4322bd"

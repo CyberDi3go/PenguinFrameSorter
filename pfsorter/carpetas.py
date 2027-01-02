@@ -1,4 +1,4 @@
-"""Cuadrícula de carpetas, rueda suave y página de lo que queda por revisar.
+"""Cuadrícula de carpetas, rueda suave y página de las personas.
 
 Covers stay in RAM and follow the same reveal rules as any other preview.
 """
@@ -74,8 +74,6 @@ class Dibujante(QStyledItemDelegate):
                        p.fontMetrics().elidedText(s,Qt.ElideRight,int(r.width()-10)))
         texto(125,d["nombre"],13,True,"texto")
         texto(144,d["detalle"],12,False,"tenue")
-        if d.get("dudas"):
-            texto(162,d["dudas"],12,False,"aviso")
         p.restore()
 
 class Suave(QListWidget):
@@ -273,7 +271,7 @@ class Cuadricula(Suave):
         for d in filas:
             q=QListWidgetItem()
             q.setData(Qt.UserRole,d)
-            q.setData(Qt.AccessibleTextRole,", ".join(d[c] for c in ("nombre","detalle","dudas") if d.get(c)))
+            q.setData(Qt.AccessibleTextRole,", ".join(d[c] for c in ("nombre","detalle") if d.get(c)))
             self.addItem(q)
         self.pendientes=[i for i,d in enumerate(filas) if d.get("portada") and d["portada"] not in self.pix]
         self.setCurrentRow(0)
@@ -333,46 +331,6 @@ class Cuadricula(Suave):
     def resizeEvent(self,ev):
         super().resizeEvent(ev)
         QTimer.singleShot(0,self.siguiente)
-
-class PorRevisar(QWidget):
-    """Las carpetas con fotos que la IA no tiene claras. Se abre una y se dice si son de ahí."""
-    def __init__(self,owner,abrir):
-        super().__init__()
-        self.listo=etiqueta("","texto",True)
-        self.carpetas=Cuadricula(owner)
-        self.carpetas.abierta.connect(abrir)
-        # Solo aparece si quedan dudosas que la segunda IA no ha mirado.
-        self.repasar=boton(tr("Colocarlas todas"),lambda:owner.repasar(),"","duda")
-        self.repasar.hide()
-        self.hay_segunda=owner.hay_segunda
-        self.repasando=lambda:owner.detras
-        arriba=fila((self.listo,1),self.repasar,espacio=12)
-        arriba.setContentsMargins(0,0,24,0)
-        self.setLayout(columna(arriba,(self.carpetas,1),espacio=10))
-        self.repasables=0
-        self.sueltas=0
-    def poner(self,filas,sueltas):
-        self.sueltas=sueltas
-        self.explicar(bool(filas))
-        self.carpetas.poner(filas)
-    def explicar(self,hay):
-        self.listo.setText(tr("No queda nada por revisar. Todo está en su carpeta.") if not hay else
-            tr("Todo está en su carpeta, menos lo que no se pudo abrir.") if not self.sueltas else
-            tr("La segunda IA las está colocando. No tienes que hacer nada.") if self.repasando() else
-            tr("Faltan estas por colocar. Pulsa el botón y se colocan solas.") if self.repasables and self.hay_segunda() else
-            tr("Faltan estas por colocar. Abre una carpeta y elige tú."))
-    def vaciar(self):
-        self.carpetas.vaciar()
-    def ofrecer_repaso(self):
-        self.repasar.setVisible(bool(self.repasables) and self.hay_segunda() and not self.repasando())
-        self.explicar(self.carpetas.count()>0)
-    def showEvent(self,ev):
-        # Los resultados pueden llegar antes de saber qué modelos hay.
-        super().showEvent(ev)
-        self.ofrecer_repaso()
-    def contar(self,r):
-        self.repasables=r["repasables"]
-        self.ofrecer_repaso()
 
 class Retratos(Cuadricula):
     """Las caras, recortadas de una foto de cada persona. Nada se guarda en disco."""

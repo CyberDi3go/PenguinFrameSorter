@@ -23,7 +23,7 @@ Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proye
 
 ### Decisiones de diseño de la 2.0
 
-- **Cuatro secciones.** Carpetas, Personas, Repetidas y Por revisar. Las opciones raras están plegadas en **Opciones avanzadas** o en el menú. No añadas secciones sin una razón fuerte.
+- **Tres secciones.** Carpetas, Personas y Repetidas. Toda foto está siempre en una carpeta y no hay lista de dudosas. Lo que no se pudo abrir sale como una carpeta más, solo si lo hay. Las opciones raras están plegadas en **Opciones avanzadas** o en el menú. No añadas secciones sin una razón fuerte.
 - **Sin carpeta privada aparte.** Los documentos y lo delicado van a su tema. Al crear copias se pregunta una vez si se incluyen. Hay una opción para taparlos en pantalla.
 - **Repetidas son solo copias exactas.** Las parecidas van en otra lista y nunca se apartan solas. Las copias de más se guardan en **Repetidas apartadas**, no se pierden.
 - **El progreso vive en `~/.penguinFrameSorter`.** Es la única carpeta con permiso fijo en el Flatpak.
@@ -34,7 +34,7 @@ Penguin Frame Sorter ordena fotos y vídeos por temas en el propio equipo. Proye
 - **El asistente propone y el código decide.** La red contesta con una forma fija. `asistente.py` quita todo lo que no esté en la frase y arregla sus descuidos con reglas escritas, que se comprueban en `pruebas/ordenes.py`. Los cambios se enseñan antes de aplicarse.
 - **Abrir sin repetir.** Una carpeta terminada se abre desde lo guardado. Se recorre para ver qué cambió, pero solo se leen las fotos nuevas o distintas, y solo si se pide.
 - **Personas.** `caras.py` junta caras por parecido medio y nunca dos de la misma foto. Los nombres y las correcciones de la persona mandan y sobreviven a otro análisis.
-- **Un tema por foto.** La red da una lista de números y una capa lineal propia elige el tema. Los umbrales separan seguro, dudoso y sin tema. Detalles y cifras en [MODELOS.md](manual/MODELOS.md).
+- **Un tema por foto.** La red da una lista de números y una capa lineal propia elige el tema. La foto va siempre al más probable, y la seguridad solo decide cuáles mira la segunda IA. Detalles y cifras en [MODELOS.md](manual/MODELOS.md).
 - **Aspecto de GNOME.** Colores de Adwaita, iconos de Papirus, letra Inter, listas con tarjetas y botones grandes. Se dibuja con Qt dentro del paquete, sin servicios del escritorio.
 
 ### La tarjeta gráfica
@@ -89,7 +89,7 @@ Penguin Frame Sorter organizes photos and videos by topic on the user's own comp
 
 ### Design decisions in 2.0
 
-- **Four sections.** Folders, People, Duplicates and To review. Rare options are folded under **Advanced options** or in the menu. Do not add sections without a strong reason.
+- **Three sections.** Folders, People and Duplicates. Every photo is always in a folder and there is no list of unsure ones. What could not be opened shows as one more folder, only if there is any. Rare options are folded under **Advanced options** or in the menu. Do not add sections without a strong reason.
 - **No separate private folder.** Documents and delicate items go to their topic. Creating copies asks once whether to include them. A preference covers them on screen.
 - **Duplicates are exact copies only.** Similar photos have their own list and are never set aside automatically. Extra copies are kept in **Duplicates set aside**.
 - **Progress lives in `~/.penguinFrameSorter`.** It is the only folder with a permanent Flatpak grant.
@@ -100,7 +100,7 @@ Penguin Frame Sorter organizes photos and videos by topic on the user's own comp
 - **The assistant proposes and the code decides.** The network answers in a fixed shape. `asistente.py` removes anything that is not in the phrase and repairs its slips with written rules, checked in `pruebas/ordenes.py`. Changes are shown before they are applied.
 - **Opening without repeating.** A finished folder opens from what is saved. It is walked to see what changed, but only new or different photos are read, and only when asked.
 - **People.** `caras.py` joins faces by average similarity and never two from the same photo. The person's names and corrections rule and survive another analysis.
-- **One topic per photo.** The network returns numbers and our own linear layer picks the topic. Thresholds separate sure, unsure and no topic. See [MODELOS.md](manual/MODELOS.md#english).
+- **One topic per photo.** The network returns numbers and our own linear layer picks the topic. The photo always goes to the most likely one, and the confidence only decides which ones the second AI looks at. See [MODELOS.md](manual/MODELOS.md#english).
 - **GNOME look.** Adwaita colors, Papirus icons, Inter font, card lists and large buttons. Drawn with Qt inside the package, with no desktop services.
 
 ### The graphics card

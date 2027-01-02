@@ -34,18 +34,17 @@ Flathub solo se usa para descargar la plataforma compartida de Freedesktop. Si t
 
 En ningún caso se borra, se sobrescribe ni se modifica una foto. Las copias exactas de más van a **Repetidas apartadas**.
 
-### Las cuatro secciones
+### Las tres secciones
 
 | Sección | Qué hay |
 |---|---|
 | **Carpetas** | Tus fotos por temas. Animales, Personas, Paisajes, Espacio, Ciudad, Vehículos, Tecnología, Videojuegos, Pantalla, Documentos, Comida y Objetos |
 | **Personas** | Una cara por persona. Ábrela para ver todas sus fotos y ponerle nombre |
 | **Repetidas** | Solo copias exactas, comprobadas por SHA-256 y byte a byte. Al ordenar, una va a su tema y las demás a **Repetidas apartadas** |
-| **Por revisar** | Los archivos que no se pudieron abrir. Mientras la segunda IA trabaja, también lo que le falta por colocar |
 
 **Corregir.** Elige una o varias fotos y pulsa **Cambiar de carpeta**. Las carpetas más probables salen primero, y al escribir un nombre nuevo se crea. `Ctrl+Z` deshace el último cambio. Los archivos no se mueven hasta que pulsas **Ordenar**.
 
-**Dudosas.** En cada carpeta, las que podrían ir ahí salen delante, con borde amarillo. Pulsa **Están bien todas**, o elige las que no lo estén y cámbialas de carpeta.
+**Nada por revisar.** Cada foto está siempre en una carpeta. Si alguna no se puede abrir, aparece al final una carpeta llamada **No se abrieron**.
 
 **Personas.** Abre una cara y pulsa **¿Quién es?** para ponerle nombre. Si alguien sale en dos grupos, escribe el mismo nombre en los dos y se juntan. También puedes pulsar una cara o varias fotos con el botón derecho y elegir quién es entre los nombres que ya has puesto. Si te equivocas en alguna letra de un nombre que ya existe, se corrige solo. Si puede ser otra persona, te pregunta. Si una foto no es suya, elígela y pulsa **No es esta persona**. Solo cuentan las caras que se ven bien.
 
@@ -94,7 +93,7 @@ En el menú principal (`F10`) eliges tema claro, oscuro o negro para pantallas O
 - **Agrupar por personas.** Junta las fotos de cada persona en **Personas**. Solo tú pones nombres. Si no lo activas, puedes pedirlo después desde esa sección, sin repetir el análisis.
 - **Recorrer las fotos** (Opciones). Con la rueda, todas seguidas, o por páginas con botones.
 - **Ocultar lo sensible** (Opciones). Tapa documentos e imágenes delicadas hasta que pulses en ellas.
-- **Repasar con la segunda IA** (Opciones). Al terminar, una segunda IA coloca las fotos dudosas y las que se quedaron sin tema. Con la tarjeta gráfica también comprueba las colocadas con seguridad media, y solo cambia una si lo ve clarísimo. No tienes que hacer nada. Trabaja mientras usas la aplicación. Si creas copias u ordenas, se para, y sigue al volver a abrir la carpeta.
+- **Repasar con la segunda IA** (Opciones). Al terminar, una segunda IA decide dónde van las fotos menos claras. Con la tarjeta gráfica también comprueba las colocadas con seguridad media, y solo cambia una si lo ve clarísimo. No tienes que hacer nada. Trabaja mientras usas la aplicación. Si creas copias u ordenas, se para, y sigue al volver a abrir la carpeta.
 - **Segunda IA** (Opciones). **Automática** usa la más precisa que quepa en tu tarjeta. **Precisa** usa siempre la grande, también en el procesador, donde tarda mucho. **Ligera** es para tarjetas con menos memoria y acierta algo menos.
 - **Calcular con** (Opciones). Elige **Tarjeta gráfica** o **Procesador**. Viene la tarjeta. Sirve con AMD, con Intel y con NVIDIA si usa el controlador libre, y se comprueba en cada análisis. Un análisis en marcha termina con lo que empezó. Abajo a la izquierda pone **GPU** o **CPU**. Mientras trabaja, es quien calcula de verdad. Púlsalo para cambiarlo.
 
@@ -154,18 +153,17 @@ Flathub is only used to fetch the shared Freedesktop platform. Version 1.0 updat
 
 No photo is ever deleted, overwritten or modified. Extra exact copies go to **Duplicates set aside**.
 
-### The four sections
+### The three sections
 
 | Section | What it holds |
 |---|---|
 | **Folders** | Your photos by topic |
 | **People** | One face per person. Open it to see all their photos and give it a name |
 | **Duplicates** | Exact copies only, checked by SHA-256 and byte by byte. When organizing, one goes to its topic and the rest to **Duplicates set aside** |
-| **To review** | Files that could not be opened. While the second AI works, also what it still has to file |
 
 **Correct.** Select one or more photos and press **Change folder**. The most likely folders come first, and typing a new name creates it. `Ctrl+Z` undoes the last change. Files do not move until you press **Organize**.
 
-**Unsure ones.** In each folder, those that could belong there come first, with a yellow border. Press **They are all right**, or select the ones that are not and change their folder.
+**Nothing to review.** Every photo is always in a folder. If one cannot be opened, a folder named **Could not be opened** shows at the end.
 
 **People.** Open a face and press **Who is this?** to name it. If someone appears in two groups, type the same name in both and they are joined. You can also right-click a face, or several photos, and choose who it is among the names you have already given. A small typo in an existing name is corrected for you. If it could be someone else, you are asked. If a photo is not theirs, select it and press **Not this person**. Only clearly visible faces count.
 
@@ -214,7 +212,7 @@ The main menu (`F10`) offers light, dark and OLED black themes, language and siz
 - **Group by people.** Gathers each person's photos in **People**. Only you provide names. If it is off, you can ask for it later from that section, without repeating the analysis.
 - **Browsing photos** (Preferences). By scrolling, all in a row, or by pages with buttons.
 - **Hide sensitive content** (Preferences). Covers documents and delicate images until you click them.
-- **Check with the second AI** (Preferences). At the end, a second AI files the unsure photos and those left without a topic. With the graphics card it also checks the ones filed with medium confidence, and only changes one when it is almost certain. You do not have to do anything. It works while you use the app. If you create copies or organize, it stops, and it goes on when you open the folder again.
+- **Check with the second AI** (Preferences). At the end, a second AI decides where the less clear photos go. With the graphics card it also checks the ones filed with medium confidence, and only changes one when it is almost certain. You do not have to do anything. It works while you use the app. If you create copies or organize, it stops, and it goes on when you open the folder again.
 - **Second AI** (Preferences). **Automatic** uses the most precise one that fits your card. **Accurate** always uses the large one, on the processor too, where it takes very long. **Light** is for cards with less memory and is a little less accurate.
 - **Compute with** (Preferences). Choose **Graphics card** or **Processor**. The card is the default. For AMD, Intel, and NVIDIA with the free driver, and checked on every analysis. A running analysis ends with what it started. The bottom left corner shows **GPU** or **CPU**. While it works, that is what really does the computing. Press it to change it.
 

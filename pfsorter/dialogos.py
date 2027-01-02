@@ -414,29 +414,22 @@ class Etiquetas(QDialog):
         self.owner=owner
         self.setWindowTitle(tr("Gestionar carpetas"))
         self.setMinimumWidth(460)
-        self.d={k:(n,u) for k,n,u in owner.galeria.res["categorias"]}
-        self.lista=opciones([(nombre_categoria(k,n),k) for k,(n,_) in self.d.items()]+[(tr("+ Carpeta nueva"),0)])
+        self.d={k:n for k,n,_ in owner.galeria.res["categorias"]}
+        self.lista=opciones([(nombre_categoria(k,n),k) for k,n in self.d.items()]+[(tr("+ Carpeta nueva"),0)])
         self.nuevo=campo(tr("Nombre de la carpeta"))
-        self.umbral=QDoubleSpinBox()
-        self.umbral.setDecimals(2)
-        self.umbral.setSingleStep(.04)
-        self.umbral.setRange(.32,.96)
         self.lista.currentIndexChanged.connect(self.cargar)
         self.cargar()
         self.setLayout(caja([etiqueta(tr("Gestionar carpetas"),"h2"),self.lista,self.nuevo,
-             fila(etiqueta(tr("Seguridad mínima de la IA")),self.umbral),
-             etiqueta(tr("Con un valor más alto acierta más y deja más fotos en Por revisar."),"menor",True),
              etiqueta(tr("Las carpetas que crees tú se llenan cuando mueves fotos a ellas. La IA aprende de esos ejemplos en el siguiente análisis."),"cuidado",True),
              fila(boton(tr("Cancelar"),self.reject),1,boton(tr("Guardar"),self.aplicar,"primario"))],margen=22,espacio=14))
     def cargar(self):
-        n,v=self.d.get(self.lista.currentData(),("",.68))
-        self.nuevo.setText(nombre_categoria(self.lista.currentData(),n))
-        self.umbral.setValue(v)
+        k=self.lista.currentData()
+        self.nuevo.setText(nombre_categoria(k,self.d.get(k,"")))
     def aplicar(self):
         k=self.lista.currentData()
         nombre=self.nuevo.text()
-        # A threshold-only edit must preserve the catalog's original name.
-        if k in self.d and nombre==nombre_categoria(k,self.d[k][0]):
-            nombre=self.d[k][0]
-        if self.owner.peticion("categoria",k=k,nombre=nombre,umbral=self.umbral.value()):
+        # Saving without changes must preserve the catalog's original name.
+        if k in self.d and nombre==nombre_categoria(k,self.d[k]):
+            nombre=self.d[k]
+        if self.owner.peticion("categoria",k=k,nombre=nombre):
             self.accept()

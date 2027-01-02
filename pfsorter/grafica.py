@@ -350,6 +350,7 @@ class Segunda:
         self.hechas=self.iguales=self.distintas=self.serie=0
         if self.motores and self.pasos:
             self.modelo,rapida=self.pasos.pop(0)
+            self.base,_,_=asistente.segun(self.modelo,self.base,"","")
             lista,forma=self.fijos[self.modelo][self.base]
             turno=asistente.PLANTILLAS[self.modelo][2:]
             self.sock=self.motores.pop(0)
@@ -395,6 +396,7 @@ class Segunda:
 
     def preguntar(self,base,texto,forma,rgb,w,h):
         comprobar(0<w<=self.lado and 0<h<=self.lado and len(rgb)==w*h*3)
+        base,texto,forma=asistente.segun(self.modelo,base,texto,forma)
         if base!=self.base:
             lista=self.fijos[self.modelo][base][0]
             self.turno(0,len(lista),_trozos(lista))

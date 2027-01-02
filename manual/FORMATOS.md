@@ -17,11 +17,11 @@ Ver una foto y copiarla son cosas distintas. La copia es siempre el archivo ente
 | Motion Photo, foto con vídeo dentro | Sí, las dos partes | Sí, en una pieza |
 | Live Photo, RAW con JPEG | Sí, como conjunto | Sí, juntos cuando van al mismo tema |
 | XMP, AAE y JSON que acompañan a una foto | No se interpretan | Sí, junto a su foto |
-| Archivos dañados o sin lector | Van a **Por revisar** | Sí, si se pueden leer los bytes |
+| Archivos dañados o sin lector | Van a **No se abrieron** | Sí, si se pueden leer los bytes |
 | PDF, Office, texto, programas | No se abren | No |
 
 - **Extensiones falsas.** El tipo se decide por el contenido, no por el nombre.
-- **Límites.** 120 millones de píxeles por imagen. Un archivo que los supera aparece en **Por revisar**.
+- **Límites.** 120 millones de píxeles por imagen. Un archivo que los supera aparece en **No se abrieron**.
 - **Repetidas.** Mismo tamaño, mismo SHA-256 y comparación completa. Una foto editada, o con otra fecha dentro, no es una repetida.
 - **Fechas.** Las copias conservan la fecha de modificación y los atributos compatibles. Las diferencias aparecen en **Informes**.
 - **Color.** La vista HDR se adapta a una pantalla normal. El archivo no cambia.
@@ -43,11 +43,11 @@ Viewing a photo and copying it are separate things. A copy is always the whole f
 | Motion Photo, photo with video inside | Yes, both parts | Yes, as one file |
 | Live Photo, RAW plus JPEG | Yes, as a set | Yes, together when they share a topic |
 | XMP, AAE and JSON companions | Not interpreted | Yes, next to their photo |
-| Damaged files or files with no reader | Shown in **To review** | Yes, if the bytes can be read |
+| Damaged files or files with no reader | Shown in **Could not be opened** | Yes, if the bytes can be read |
 | PDF, office files, text, programs | Never opened | No |
 
 - **Wrong extensions.** The type is decided by content, not by name.
-- **Limits.** 120 million pixels per image. Larger files appear in **To review**.
+- **Limits.** 120 million pixels per image. Larger files appear in **Could not be opened**.
 - **Duplicates.** Same size, same SHA-256 and a full comparison. An edited photo, or one with another embedded date, is not a duplicate.
 - **Dates.** Copies keep modification dates and compatible attributes. Differences are listed in **Reports**.
 - **Color.** HDR previews are adapted to a normal screen. The file does not change.

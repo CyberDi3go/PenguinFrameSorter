@@ -166,7 +166,7 @@ def ordenar(p):
     p.pulsar("Excluir")
     p.esperar("Carpetas fuera 2")
     p.pulsar("Empezar")
-    p.esperar("Por revisar",timeout=300)
+    p.esperar("Repetidas",timeout=300)
     p.esperar("Ordenar",timeout=300)
     print("Análisis terminado desde la interfaz, con dos carpetas excluidas.",flush=True)
     p.portapapeles()
@@ -201,7 +201,7 @@ def reabrir(p):
     p.esperar("Carpetas fuera 2")
     # El texto también dice Continuar. El botón es el que está abajo a la derecha.
     p.clic(p.w-96,p.h-40)
-    p.esperar("Por revisar",timeout=90)
+    p.esperar("Repetidas",timeout=90)
     p.grabar("reabierta")
     print("La segunda sesión encuentra el progreso guardado.",flush=True)
 

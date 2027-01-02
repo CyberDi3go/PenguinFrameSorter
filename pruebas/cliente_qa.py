@@ -1340,29 +1340,21 @@ class Cliente:
             consulta=self.p("consulta",filtro={"buscar":"personas"})["filas"]
             encontradas={v["gid"] for v in consulta}
             assert encontradas=={ids[i] for i,x in predicciones.items() if x.get(1) in (0,1)}
-            revisar={v["gid"] for v in self.p("consulta",filtro={"vista":"Por revisar"})["filas"]}
             objetivo={ids[i] for i in positivos[1]}
             assert all(not fila.get("ruta") for fila in consulta if fila["privado"])
-            contar(["personas",len(consulta),len(encontradas&objetivo),len(revisar&objetivo)])
+            contar(["personas",len(consulta),len(encontradas&objetivo)])
         for k,pos in positivos.items():
             # Compare the real topic filter to the sealed decisions *before*
-            # recording ground truth. A suggestion is never a true positive
-            # for automatic classification. Also count its review burden.
+            # recording ground truth.
             aceptadas={i for i,x in predicciones.items() if x.get(k)==1}
-            dudas={i for i,x in predicciones.items() if x.get(k)==0}
+            assert not any(x.get(k)==0 for x in predicciones.values())
             pagina=self.p("consulta",filtro={"k":k,"limite":120})
             encontradas={v["gid"] for v in pagina["filas"]}
             assert pagina["total"]==len(encontradas)<=120
-            assert encontradas=={ids[i] for i in aceptadas|dudas}
+            assert encontradas=={ids[i] for i in aceptadas}
             assert all(not fila.get("ruta") for fila in pagina["filas"] if fila["privado"])
-            assert r["candidatas"].get(str(k),0)==len(dudas)
-            for estado,indices in (("aceptadas",aceptadas),("candidatas",dudas)):
-                parte=self.p("consulta",filtro={"k":k,"estado_tema":estado,"limite":120})
-                assert parte["total"]==len(indices)
-                assert {x["gid"] for x in parte["filas"]}=={ids[i] for i in indices}
-                assert all(not x.get("ruta") for x in parte["filas"] if x["privado"])
-            contar(["filtro",k,len(encontradas),len(pos&aceptadas),len(pos&dudas),
-                    len(dudas-pos),len(pos-aceptadas-dudas)])
+            assert self.p("consulta",filtro={"k":k,"estado_tema":"aceptadas","limite":120})["total"]==len(aceptadas)
+            contar(["filtro",k,len(encontradas),len(pos&aceptadas),len(pos-aceptadas)])
             for signo in (1,-1):
                 grupos=[g for i,g in ids.items() if (i in pos)==(signo==1)]
                 if grupos:
@@ -1529,19 +1521,21 @@ class Cliente:
         contar("ORDEN_DESHECHO")
 
     def repaso(self):
-        """Coloca todo lo dudoso sin tocar lo demás, y lo corregido a mano se queda."""
+        """Mira todo lo poco claro sin tocar lo demás, y lo corregido a mano se queda."""
         self.abrir()
         self.iniciar()
         self.esperar()
         def fichas():
             d={}
             for f in self.p("consulta",filtro=dict(vista="Todas las rutas",limite=120),revelar=True)["filas"]:
-                d[f["ruta"]]={k:(v,a) for k,v,_,a in self.p("detalle",u=f["u"],revelar=True)["etiquetas"]}
+                d[f["ruta"]]={k:(v,r,a) for k,v,r,a in self.p("detalle",u=f["u"],revelar=True)["etiquetas"]}
             return d
         antes=fichas()
-        dudas={r for r,e in antes.items() if e and not any(a==1 for _,a in e.values())}
-        contar(["dudosas",len(dudas),"de",len(antes)])
-        assert dudas and self.p("rejilla")["repasables"]==len(dudas)
+        # Desde el primer momento, cada una tiene ya su carpeta.
+        assert all(sum(a==1 for *_,a in e.values())==1 for e in antes.values())
+        dudas={r for r,e in antes.items() if any(v<.68 and m==1 for v,m,_ in e.values())}
+        contar(["poco claras",len(dudas),"de",len(antes)])
+        assert dudas
         # Mientras repasa se puede mirar, filtrar y corregir. Lo corregido a mano se queda así.
         mia=sorted(dudas)[-1]
         ficha=next(f for f in self.p("consulta",filtro=dict(vista="Todas las rutas",limite=120),revelar=True)["filas"] if f["ruta"]==mia)
@@ -1551,9 +1545,8 @@ class Cliente:
         self.p("valores",campo="fecha")
         e=self.esperar(tope=1500)
         despues=fichas()
-        assert despues[mia][8][1]==1 and [k for k,(_,a) in despues[mia].items() if a==1]==[8]
+        assert despues[mia][8][2]==1 and [k for k,(*_,a) in despues[mia].items() if a==1]==[8]
         assert e["operacion"]=="repaso" and e["listo"] and e["progreso"]["hechos"]==len(dudas)
-        assert self.p("rejilla")["repasables"]==0
         resueltas=[]
         for r,e in antes.items():
             if r==mia:
@@ -1562,11 +1555,11 @@ class Cliente:
                 assert despues[r]==e,r
                 continue
             # Nada se queda suelto. Cada una acaba en una sola carpeta.
-            (k,(_,a)),=despues[r].items()
-            assert a==1,r
+            (k,(_,m,a)),=despues[r].items()
+            assert a==1 and m in (9,10),r
             resueltas.append([r,k])
-        q=self.p("rejilla")["revisar"]
-        assert not q["dudosas"] and not q["sin_tema"],q
+        q=self.p("rejilla")
+        assert q["total"]==sum(h["n"] for c in q["carpetas"] for h in c["hojas"])+sum(h["n"] for h in q["propias"]) and not q["fallidas"]
         contar(["colocadas",len(resueltas),resueltas])
         contar("REPASO_BIEN")
 

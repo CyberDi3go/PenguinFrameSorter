@@ -46,7 +46,7 @@ def comprobar():
     dinamicos.update(["En espera","Interrumpido","Cancelado","Finalizado","PENDIENTE","EN_CURSO",
                       "Interpretando la búsqueda","Ordenando por parecido","Buscando por tema",
                       "VERIFICADA","INCIDENCIA","RESERVADA","CAMBIO","COINCIDEN","NO_INTERPRETABLE",
-                      "AUXILIAR","Principal","Adicional","Auxiliar","Alta","Media","Baja","Candidata",
+                      "AUXILIAR","Principal","Adicional","Auxiliar","Alta","Media","Baja",
                       "Oscuras","Borrosa","Resolución baja","MODO","NACIMIENTO","FECHAS","PERMISOS"])
     literales=set()
     for m,arbol in modulos.items():

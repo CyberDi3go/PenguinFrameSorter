@@ -14,7 +14,7 @@ import hashlib
 import json
 import re
 import unicodedata
-from temas import CARPETAS,TEMAS
+from temas import ACEPTA,CARPETAS,DUDA,TEMAS
 
 ORDENES=("ver","contar","mover","quitar","apartar","conservar","desmarcar","deshacer","mirar","parecidas",
          "misma_persona","llamar","copiar","hablar")
@@ -180,7 +180,7 @@ def libre(frase,ingles,foto=None,modelo="ligera"):
         r.append(foto)
     return r+[("\n"+texto+"\n\n"+frase,False),(luego,True)]
 
-# Segunda mirada a una foto dudosa. Aquí la red no conversa, solo elige un tema.
+# Segunda mirada a una foto poco clara. Aquí la red no conversa, solo elige un tema.
 REPASO="""Mira la foto y elige la carpeta a la que pertenece por lo que es lo principal en ella. \
 Responde solo con el nombre de la carpeta. Si ninguna le va bien, responde Ninguna."""
 _ACLARAN={4:"captura de pantalla de una aplicación, web, chat o escritorio",
@@ -205,11 +205,55 @@ SI_NO='root ::= "Sí" | "No"\n'
 # Entre las pocas carpetas que la primera IA ve posibles.
 ENTRE="""Eres un archivero de fotos muy preciso. Ves una foto y unas pocas carpetas posibles. Fíjate en qué es lo principal \
 de la foto, lo que alguien diría que enseña, y elige la carpeta que mejor le va. Responde solo con el nombre de la carpeta."""
-# Lo que la primera IA daba por bueno solo cambia si la segunda no tiene ninguna duda.
-FIRME=.99
+# La más precisa acierta más si ve todas las carpetas y qué va en cada una.
+PRECISO="""Eres un archivero de fotos muy preciso. Mira la foto y elige la carpeta donde su dueño la buscaría. Fíjate primero en \
+si es una foto, un videojuego, un dibujo, un papel o una captura de pantalla, y después en qué es lo principal. No te \
+dejes llevar por cosas pequeñas o del fondo. Responde solo con el nombre de la carpeta. Si ninguna le va bien, \
+responde Ninguna."""
+_DETALLAN={
+ 13:"loros, cacatúas y periquitos",
+ 14:"cualquier otra ave",
+ 229:"mamíferos, peces, insectos, reptiles",
+ 1:"una o pocas personas que posan o salen de cerca",
+ 211:"mucha gente, conciertos, deporte, bodas",
+ 232:"montañas como tema principal",
+ 231:"costa, playa, mar",
+ 234:"cielo, nubes, puestas de sol",
+ 233:"plantas o flores de cerca",
+ 8:"campo, bosque, ríos, nieve",
+ 235:"luna, estrellas, galaxias, cielo negro con puntos de luz",
+ 236:"cohetes, naves espaciales, astronautas",
+ 237:"telescopios, observatorios, radiotelescopios",
+ 241:"edificios por fuera, ciudades, puentes",
+ 243:"habitaciones y locales por dentro",
+ 261:"coches, camiones, autobuses y sus partes",
+ 262:"motos, bicicletas, patinetes",
+ 263:"aviones y helicópteros",
+ 264:"barcos, trenes, tranvías",
+ 5:"ordenadores, portátiles, monitores y servidores enteros",
+ 251:"teclados, ratones, auriculares, micrófonos, altavoces",
+ 255:"placas, tarjetas, discos, chips sueltos",
+ 254:"cables, enchufes, conexiones eléctricas",
+ 256:"piezas impresas en 3D, impresoras 3D, modelos en un programa 3D",
+ 253:"electrodomésticos, cámaras, teléfonos, televisores y máquinas",
+ 6:"imagen de dentro de un videojuego, aunque parezca una foto",
+ 252:"consolas, mandos, recreativas",
+ 4:"captura de pantalla de una aplicación, web, chat o escritorio",
+ 9:"imagen con texto de broma",
+ 271:"dibujos, pinturas, ilustraciones, carteles",
+ 7:"documentos impresos, libros, gráficos, mapas",
+ 273:"notas escritas a mano",
+ 272:"tiques y facturas",
+ 10:"platos, fruta, bebidas",
+ 282:"herramientas, tornillos y material de taller",
+ 283:"cajas y embalajes",
+ 284:"piedras, minerales, meteoritos, fósiles",
+ 281:"ropa, joyas, relojes, muebles, instrumentos, juguetes y cosas que no están en otra"}
+# Seguridad que necesita la más precisa para cambiar una foto, según la que tenía la primera.
+PIDE=((.68,0.),(.85,.8),(1.,.99))
 
-def _renglones(temas):
-    return "\n".join("- "+TEMAS[k][1]+(": "+_ACLARAN[k] if k in _ACLARAN else "") for k in temas)
+def _renglones(temas,aclaran=_ACLARAN):
+    return "\n".join("- "+TEMAS[k][1]+(": "+aclaran[k] if k in aclaran else "") for k in temas)
 def _forma(nombres):
     return "root ::= "+" | ".join('"'+n+'"' for n in nombres)+"\n"
 
@@ -218,7 +262,8 @@ def miradas(modelo="ligera"):
     y la forma de la respuesta: el nombre de un tema o «Ninguna», uno de unos pocos, o sí o no."""
     a,b,_,_=PLANTILLAS[modelo]
     return {k:([(a,True),(texto,False),(b,True)],forma) for k,(texto,forma) in dict(
-        elegir=(REPASO+"\nCarpetas:\n"+_renglones(ELEGIBLES.values()),_forma((*ELEGIBLES,"Ninguna"))),
+        elegir=((PRECISO+"\nCarpetas:\n"+_renglones(ELEGIBLES.values(),_DETALLAN)) if modelo=="fuerte" else
+                (REPASO+"\nCarpetas:\n"+_renglones(ELEGIBLES.values())),_forma((*ELEGIBLES,"Ninguna"))),
         entre=(ENTRE,_forma(ELEGIBLES)),
         cotejar=(COTEJO,SI_NO)).items()}
 
@@ -226,20 +271,27 @@ def entre(temas):
     """Pregunta y respuestas posibles con las carpetas que la primera IA ve más probables."""
     return "\nCarpetas posibles:\n"+_renglones(sorted(temas)),_forma(TEMAS[k][1] for k in temas)
 
+def segun(modelo,base,texto,forma):
+    """La más precisa elige siempre entre todas. La ligera acierta más con pocas."""
+    return ("elegir","",_forma((*ELEGIBLES,"Ninguna"))) if modelo=="fuerte" and base=="entre" else (base,texto,forma)
+
 def busca(frase):
     """Pregunta y respuestas posibles para comprobar si en la foto sale lo que se busca."""
     return "\nSe busca: "+frase,SI_NO
 
-def decidir(probables,visto,tema,seguro):
+def decidir(probables,valor,tema,seguro,ia="ligera"):
     """Tema que se da por bueno tras la segunda mirada. Siempre hay uno.
 
-    «probables» son los temas de la primera IA, del más al menos probable, y «visto»
-    es lo que dijo la primera: «claro», «duda» o «nada». Lo claro solo cambia con una
-    respuesta muy segura. En una duda elige la segunda. Si la primera no veía nada,
-    vale lo que diga la segunda mirando sin pistas, y si tampoco, va a Otros objetos."""
-    if visto=="nada" or not probables:
-        return tema or ELEGIBLES["Otros objetos"]
-    return tema if tema in probables and (visto=="duda" or seguro>=FIRME) else probables[0]
+    «probables» son los temas de la primera IA, del más al menos probable, y «valor»
+    la seguridad del primero. Cuanto más segura estaba la primera, más se le pide a la
+    segunda para cambiarlo. La ligera solo decide entre los probables, y solo si la
+    primera dudaba. Si la primera no veía nada, vale lo que diga la segunda."""
+    tema=tema or ELEGIBLES["Otros objetos"]
+    if not probables:
+        return tema
+    if ia=="fuerte":
+        return tema if seguro>=next((pide for tope,pide in PIDE if valor<tope),2) else probables[0]
+    return tema if valor<DUDA or tema in probables and valor<ACEPTA else probables[0]
 
 def turno(caso,frase,modelo="ligera"):
     _,_,antes,luego=PLANTILLAS[modelo]
@@ -991,8 +1043,7 @@ def de_repetidas(frase,orden):
 
 # Sitios de la aplicación que no son carpetas de tema.
 _LUGARES=((r"repetid[oa]s?|duplicad[oa]s?|duplicates?|duplicated","Repetidas"),
-          (r"sin (?:tema|clasificar|carpeta)|unsorted|without (?:a )?(?:topic|folder)","Sin clasificar"),
-          (r"por revisar|dudos[oa]s?|to review|unsure|doubtful","Dudas"),
+          (r"sin (?:tema|clasificar|carpeta)|unsorted|without (?:a )?(?:topic|folder)|por revisar|dudos[oa]s?|to review|unsure|doubtful","Dudas"),
           (r"apartad[oa]s?|set aside","Apartadas"),
           (r"conservad[oa]s?|favorit[oa]s?|favou?rites?|kept","Conservadas"),
           (r"(?:no se (?:pudieron|han podido|pueden|abrieron)|no abren|broken|corrupt)[a-z ]*","No se pudo analizar"))

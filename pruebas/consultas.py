@@ -42,7 +42,7 @@ def probar(carpeta):
         if i%2==0:
             m.sql("INSERT INTO etiquetas VALUES(?,12,.8,1,1)",(g,))
         if i%3==0:
-            m.sql("INSERT INTO etiquetas VALUES(?,5,.4,1,0)",(g,))
+            m.sql("INSERT INTO etiquetas VALUES(?,5,.4,1,1)",(g,))
         if i%4==0 and not privado:
             m.sql("INSERT INTO rostros VALUES(?,?,?,x'01','[]',0)",(m.id("cara"+str(i)),g,"persona"))
         if i%12==3:
@@ -61,22 +61,20 @@ def probar(carpeta):
     print("Nueve pares de consultas en español e inglés generan el mismo filtro.")
     # Each even item has a strong dog match. Every third item has a weak
     # device match, including some with a strong dog. Check exact sets.
-    for k,n,aceptada in ((12,2,True),(5,3,False)):
+    for k,n,alta in ((12,2,True),(5,3,False)):
         esperados={m.id("prueba-"+str(i)) for i in range(250) if i%n==0}
-        actual="aceptadas" if aceptada else "candidatas"
-        opuesto="candidatas" if aceptada else "aceptadas"
-        for extra in (dict(estado_tema=actual),dict(confianza="Alta" if aceptada else "Baja"),
-                      dict(estado_tema=actual,confianza="Alta" if aceptada else "Baja")):
+        nivel="Alta" if alta else "Baja"
+        for extra in (dict(estado_tema="aceptadas"),dict(confianza=nivel),dict(estado_tema="aceptadas",confianza=nivel)):
             filas=[]
             for pos in (0,80):
                 pagina=m.consulta(dict(k=k,pos=pos,limite=80,**extra))
                 assert pagina["total"]==len(esperados)
                 filas.extend(r["gid"] for r in pagina["filas"])
             assert set(filas)==esperados and len(filas)==len(esperados)
-        assert m.consulta(dict(k=k,estado_tema=opuesto))["total"]==0
-        assert m.consulta(dict(k=k,confianza="Candidata"))["total"]==(0 if aceptada else len(esperados))
+        assert m.consulta(dict(k=k,confianza="Baja" if alta else "Alta"))["total"]==0
         assert m.consulta(dict(k=k,confianza="Media"))["total"]==0
-    for filtro in (dict(estado_tema="candidatas"),dict(k=12,estado_tema="otro"),
+    for filtro in (dict(estado_tema="aceptadas"),dict(k=12,estado_tema="candidatas"),dict(k=12,confianza="Candidata"),
+                   dict(vista="Por revisar"),dict(k=12,estado_tema="otro"),
                    dict(k=-2),dict(k=True),dict(k=5,confianza="invalida")):
         try:
             m.consulta(filtro)
@@ -84,15 +82,15 @@ def probar(carpeta):
             assert e.codigo=="SELECCION"
         else:
             raise AssertionError("El filtro amplió la selección")
-    print("Dos temas simultáneos. Estado y evidencia del tema correctos y cinco combinaciones inválidas rechazadas.")
+    print("Dos temas simultáneos. Estado y evidencia del tema correctos y ocho combinaciones inválidas rechazadas.")
     vistas=("Biblioteca","Repetidas","Todas las rutas","Con personas","Similares y ráfagas",
-            "Revisión privada","Por revisar","Sin clasificar","No se pudo analizar","Apartadas","Conservadas")
+            "Revisión privada","No se pudo analizar","Apartadas","Conservadas")
     filtros=[{},{"buscar":"perro junto al ordenador"},{"k":12},{"k":5,"tipo":"video"},
              {"calidad":"Oscuras"},{"calidad":"Borrosa","k":5},{"calidad":"Resolución baja"},
-             {"persona":"persona"},{"fecha":"2014"},{"confianza":"Candidata"},{"reserva":1},
+             {"persona":"persona"},{"fecha":"2014"},{"reserva":1},
              {"confianza":"Alta"},{"confianza":"Media"},{"confianza":"Baja"},
-             {"k":5,"estado_tema":"candidatas"},{"k":12,"estado_tema":"aceptadas"},
-             {"k":5,"estado_tema":"candidatas","confianza":"Baja","buscar":"perro"},
+             {"k":5,"estado_tema":"aceptadas"},{"k":12,"estado_tema":"aceptadas"},
+             {"k":5,"estado_tema":"aceptadas","confianza":"Baja","buscar":"perro"},
              {"carpeta":"Grupo 3"},{"dispositivo":"Prueba 2"},{"grupo":m.id("prueba-3")},
              {"buscar":"RECUERDO 3-0.PNG"},{"buscar":"RECUERDO 5-2.PNG"}]
     cnt=0
@@ -129,12 +127,12 @@ def probar(carpeta):
                 assert a==b
     print("Listas de carpetas, meses y cámaras cotejadas. Solo se contaron rutas activas y públicas.")
     previo=m.totales()
-    assert previo["por_categoria"]=={5:84,12:125} and previo["candidatas"]=={5:84}
+    assert previo["por_categoria"]=={5:84,12:125}
     assert previo["rutas"]==499 and previo["principales"]==250 and previo==m.totales()
     m.guardar("posicion",91)
     assert m.totales()["pos"]==91
-    m.categoria(dict(k=5,nombre="Ilustración de prueba",umbral=.32))
-    assert m.totales()["etiquetas"]>previo["etiquetas"]
+    m.categoria(dict(k=5,nombre="Ilustración de prueba"))
+    assert m.totales()["etiquetas"]==previo["etiquetas"] and [5,"Ilustración de prueba",.68] in [list(c) for c in m.totales()["categorias"]]
     assert m.totales()["personas"][0][2]>1
     p=next(iter(m.consulta({"persona":"persona"})["filas"]))
     m.accion(dict(accion="etiqueta",valor=1,k=11,grupos=[p["gid"]]))
@@ -153,7 +151,7 @@ def probar(carpeta):
     assert not m.consulta({})["filas"] and not m.consulta({"vista":"Todas las rutas"})["filas"]
     m.cerrar()
     os.close(sello)
-    print("Cifrado, cambio de posición, umbral, protección sobrevenida e invalidación de perfil comprobados.")
+    print("Cifrado, cambio de posición y de nombre, protección sobrevenida e invalidación de perfil comprobados.")
 
 if __name__=="__main__":
     assert __debug__ and os.getuid()!=0 and len(Path("/proc/net/dev").read_text().splitlines())==3

@@ -405,7 +405,7 @@ class Conversacion(QFrame):
         if especial:
             vista=especial
             if vista=="Dudas":
-                return ("revisar",)
+                return ("dudas",)
         elif o["carpeta"] and o["fotos"]!="elegidas":
             d=self.sitios().get(o["carpeta"])
             if d is None:
@@ -511,9 +511,8 @@ class Conversacion(QFrame):
         lugar=self.sitio(o)
         if lugar is None:
             return self.decir(tr("No encuentro esa carpeta o persona."))
-        if lugar[0]=="revisar":
-            self.owner.ir("Revisar")
-            return self.decir(tr("Esto es lo que queda por revisar."))
+        if lugar[0]=="dudas":
+            return self.decir(tr("No queda nada por revisar. Todo está en su carpeta."))
         n=self.contar(lugar)
         if n is None:
             return
@@ -530,7 +529,7 @@ class Conversacion(QFrame):
     def ampliar(self,o,n):
         """Lo que se parece menos, solo si la persona lo pide."""
         mas=(self.contar(self.sitio(o,True)) or 0)-n if o["busca"] and not o["cuantas"] else 0
-        return [(tr("Ver también {0} dudosas",formato(mas)) if mas>1 else tr("Ver también 1 dudosa"),
+        return [(tr("Ver también {0} menos claras",formato(mas)) if mas>1 else tr("Ver también 1 menos clara"),
                  lambda:self.ensenar(self.sitio(o,True)),"")] if mas>0 else []
     def verlas(self,o,lugar):
         return [(tr("Verlas"),lambda:self.ensenar(lugar),"")] if o["orden"]=="contar" else []
@@ -638,8 +637,8 @@ class Conversacion(QFrame):
             lugar=self.sitio(o)
             if lugar is None:
                 return self.decir(tr("No encuentro esa carpeta o persona."))
-            if lugar[0]=="revisar":
-                lugar=g.sitio("Por revisar")
+            if lugar[0]=="dudas":
+                return self.decir(tr("No queda nada por revisar. Todo está en su carpeta."))
             if o["fotos"]=="todas" and lugar==g.sitio():
                 return self.decir(tr("Dime cuáles. Por ejemplo, «las que salgan ordenadores»."))
             n=self.contar(lugar)
@@ -687,7 +686,7 @@ class Conversacion(QFrame):
             return self.decir(tr("La lista ha cambiado mientras tanto. Pídemelo otra vez."))
         orden=o["orden"]
         if orden=="mover" and not k:
-            r=self.owner.peticion("categoria",k=0,nombre=o["destino"][:78],umbral=.68)
+            r=self.owner.peticion("categoria",k=0,nombre=o["destino"][:78])
             if r is None:
                 return
             k=r["k"]

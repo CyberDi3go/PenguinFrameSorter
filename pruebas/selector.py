@@ -270,13 +270,13 @@ def arbol(idioma):
     print(idioma,"· dos conflictos, cancelación, 2.013 carpetas en tres consultas explícitas y selección por teclado")
 
 def resumen_falso():
-    """Cuentas inventadas: dos temas de animales, uno de personas y dudas de loros."""
-    ficha=lambda n,dudas=0,**k:dict(n=n,protegidas=0,dudas=dudas,portada="",**k)
+    """Cuentas inventadas: dos temas de animales y uno de personas."""
+    ficha=lambda n,**k:dict(n=n,protegidas=0,portada="",**k)
     categorias=[(1,"Caras y retratos",.68),(12,"Perros",.68),(13,"Loros",.68)]
     return dict(rutas=20,principales=20,adicionales=0,privadas=0,muestra=False,categorias=categorias),dict(
         epoca=1,total=20,portada="",protegidas=0,propias=[],repetidas=0,repetidas_bytes=0,parecidas=0,
-        revisar=dict(dudosas=10,sin_tema=0,fallidas=0),repasables=0,carpetas=[
-            ficha(7,10,c="animales",hojas=[ficha(2,k=12),ficha(5,10,k=13)]),ficha(3,c="personas",hojas=[ficha(3,k=1)])])
+        fallidas=2,carpetas=[
+            ficha(15,c="animales",hojas=[ficha(5,k=12),ficha(10,k=13)]),ficha(3,c="personas",hojas=[ficha(3,k=1)])])
 
 def fotogramas(g,idioma):
     from visor import Visor,Comparar,Lienzo
@@ -348,7 +348,7 @@ def fotogramas(g,idioma):
 
 
 def navegar(idioma):
-    """Carpetas, temas, dudosas y vuelta atrás con un catálogo inventado."""
+    """Carpetas, temas y vuelta atrás con un catálogo inventado."""
     elegir_idioma(idioma)
     owner=QWidget()
     owner.bts={}
@@ -368,12 +368,9 @@ def navegar(idioma):
         assert op=="consulta" and datos["revelar"] is True
         f=datos["filtro"]
         llamadas.append(f)
-        n=15 if f["buscar"] or f.get("pedidos") else {"":20,"candidatas":10,"aceptadas":5}[f["estado_tema"]]
-        # Con una carpeta abierta, las dudosas llegan delante.
-        dudas=10 if f.get("dudosas") else 0
-        n+=dudas if f["k"] else 0
+        n=15 if f["buscar"] or f.get("pedidos") else {"":20,"aceptadas":10}[f["estado_tema"]]
         return dict(total=n,filas=[dict(privado=False,gid=i,u=i,estado="OK",tipo="video",n=1,marca=0,ruta=f"{i}.mp4",
-            etiquetas=[[13,.5,1,0]] if i<dudas else [[12 if i%2 and not f["k"] else 13,.9,1,1]]) for i in range(n)])
+            etiquetas=[[12 if i%2 and not f["k"] else 13,.9,1,1]]) for i in range(n)])
     owner.peticion=peticion
     g=Galeria(owner)
     resumen,datos=resumen_falso()
@@ -382,7 +379,7 @@ def navegar(idioma):
     q=g.cuadricula
     fichas=lambda:[q.item(i).data(Qt.UserRole) for i in range(q.count())]
     print([f["nombre"] for f in fichas()],llamadas,flush=True)
-    assert not llamadas and [f["nombre"] for f in fichas()]==(["All","Animals","People"] if idioma=="en" else ["Todas","Animales","Personas"])
+    assert not llamadas and [f["nombre"] for f in fichas()]==(["All","Animals","People","Could not be opened"] if idioma=="en" else ["Todas","Animales","Personas","No se abrieron"])
     assert not cabeceras[-1][2]
     g.entrar(fichas()[1])
     assert llamadas[-1]["carpeta_tema"]=="animales" and g.total==20 and cabeceras[-1][2]
@@ -391,20 +388,13 @@ def navegar(idioma):
     assert [b.isChecked() for b in botones]==[True,False,False]
     loros=next(b for b in botones if b.text().startswith(g.nombres[13]))
     loros.click()
-    assert g.k==13 and g.estado=="aceptadas" and g.total==15 and g.filtro()==llamadas[-1] and llamadas[-1]["dudosas"] is True
-    assert g.boton_banda.text()==("Show only the unsure ones" if idioma=="en" else "Ver solo las dudosas") and g.mensaje.text()
-    # Una dudosa se confirma ahí mismo. Mezclada con una segura, no.
+    assert g.k==13 and g.estado=="aceptadas" and g.total==10 and g.filtro()==llamadas[-1] and not g.pix
+    # Dentro no hay avisos ni nada que confirmar. Al elegir una, se puede cambiar de carpeta.
+    assert not g.mensaje.text() and g.banda.isHidden()
     g.lista.item(0).setSelected(True)
-    assert g.propuesta()==13 and not g.confirmar.isHidden() and not g.mover.isHidden()
+    assert not g.mover.isHidden()
     g.resize(900,600)
-    g.grab().save("build/dudosas-"+idioma+".png")
-    g.lista.item(12).setSelected(True)
-    assert g.propuesta()==0 and g.confirmar.isHidden() and not g.mover.isHidden()
-    g.quitar_seleccion()
-    g.boton_banda.click()
-    assert g.estado=="candidatas" and g.total==10 and not g.pix
-    g.lista.item(0).setSelected(True)
-    assert not g.confirmar.isHidden() and not g.mover.isHidden() and g.boton_banda.text()==tr("El resto está bien")
+    g.grab().save("build/carpeta-"+idioma+".png")
     g.todos.click()
     assert g.todos.isChecked()
     g.buscar.setText("ejemplo")
@@ -421,20 +411,25 @@ def navegar(idioma):
     f=g.ultimo_filtro
     assert g.todos.isEnabled() and f["buscar"]=="ejemplo.jpg" and not f.get("pedidos") and f["k"]==0 and g.total==15
     g.atras()
-    assert g.estado=="candidatas" and not g.buscar.text() and g.total==10
-    g.atras()
-    assert g.k==13 and g.estado=="aceptadas"
+    assert g.k==13 and g.estado=="aceptadas" and not g.buscar.text() and g.total==10
     fotogramas(g,idioma)
     while g.camino:
         g.atras()
-    assert g.lugar==("inicio",) and len(fichas())==3
+    assert g.lugar==("inicio",) and len(fichas())==4
+    # Lo que no se abrió tiene su propio sitio, y solo sale si lo hay.
+    g.entrar(fichas()[3])
+    assert g.vista_actual=="No se pudo analizar"
+    g.atras()
+    g.actualizar_resumen(resumen,dict(datos,fallidas=0))
+    g.mostrar()
+    assert len(fichas())==3
     # Mover ofrece cada tema una vez con su carpeta delante.
     destinos=g.destinos()
     assert {k for k,_ in destinos}=={1,12,13} and len({n for _,n in destinos})==3
     g.descartar_perfil()
     # La conversación también se olvida al cambiar de colección.
     assert olvidos and not g.datos and not q.count() and not g.total and not g.todos.isEnabled() and not g.camino
-    print(idioma,"· carpetas, temas, dudosas, búsqueda sin aplicar, atrás y cambio de perfil comprobados")
+    print(idioma,"· carpetas, temas, búsqueda sin aplicar, atrás y cambio de perfil comprobados")
 
 def recorrer(idioma):
     """Bajar por miles de fotos con la rueda: llegan solas, sin repetirse, y lo elegido sigue elegido."""
@@ -566,14 +561,14 @@ def destino(idioma):
     owner.peticion=lambda op,**q:creadas.append((op,q["nombre"])) or dict(k=900)
     g=Galeria(owner)
     g.actualizar_resumen(*resumen_falso())
-    elegida=dict(u="a",gid="a",etiquetas=[[13,.5,1,0],[12,.2,1,0]])
-    d=MoverA(g,[elegida],quitar=True)
-    assert [f["destino"] for f in d.filas]==[13,12,1,NINGUNA] and d.nueva.isHidden()
+    elegida=dict(u="a",gid="a",cerca=[13,12])
+    d=MoverA(g,[elegida])
+    assert [f["destino"] for f in d.filas]==[13,12,1] and d.nueva.isHidden()
     d.filtro.setText(g.nombres[1][:5].upper())
     assert [f["destino"] for f in d.visibles]==[1]
     d.carpetas.abrir(d.carpetas.item(0))
     assert d.k==1 and d.result()==1 and g.recientes==[1]
-    d=MoverA(g,[dict(elegida,etiquetas=[])],quitar=False)
+    d=MoverA(g,[dict(elegida,cerca=[])])
     assert [f["destino"] for f in d.filas]==[1,13,12]
     d.filtro.setText("Recetas")
     assert not d.visibles and not d.nueva.isHidden()
@@ -687,7 +682,7 @@ with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
     from dialogos import Copias
     from PyQt5.QtCore import QPoint,QPointF,QRect
     from PyQt5.QtGui import QWheelEvent
-    from galeria import Galeria,MoverA,NINGUNA
+    from galeria import Galeria,MoverA
     from idioma import tr
     from explorar import EntradaIA
     app=QApplication([])

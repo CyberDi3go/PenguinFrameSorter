@@ -13,7 +13,7 @@ too. Nothing is learnt here and nothing from the collection is kept.
 import numpy as np
 from base import comprobar
 from clases import GRUPOS
-from temas import TEMAS,CARPETAS
+from temas import ACEPTA,TEMAS,CARPETAS
 
 CLAVES=tuple(dict.fromkeys(k for k,_ in GRUPOS if k and k!=11))
 SENSIBLE=tuple(i for i,(k,_) in enumerate(GRUPOS) if k==11)
@@ -21,9 +21,8 @@ AJENOS=tuple(i for i,(k,_) in enumerate(GRUPOS) if k==0)
 _MIEMBROS=tuple(tuple(i for i,(k,_) in enumerate(GRUPOS) if k==c) for c in CLAVES)
 _CARPETA=np.array([[TEMAS[k][0]==c for k in CLAVES] for c,_,_ in CARPETAS],dtype="f")
 _PAPELES=tuple(i for i,(k,_) in enumerate(GRUPOS) if k in (7,272,273))
-# Confianza con la que un tema se acepta en la interfaz. Cada matriz trae su
-# propio umbral medido y aquí se lleva a esta escala común.
-ACEPTA=.68
+# Cada matriz trae su propio umbral medido. Aquí se lleva a la escala común, temas.ACEPTA.
+
 
 # Ejemplos públicos. Bytes por ejemplo, cuántos se miran, cuánto pesa la
 # cercanía y qué parte de la decisión les toca. Medido al ajustar la matriz.

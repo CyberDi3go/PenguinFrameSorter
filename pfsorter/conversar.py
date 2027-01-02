@@ -68,6 +68,7 @@ class Charla:
 
     def mirar(self,base,texto,forma,rgb,w,h):
         """Lo mismo que contesta la tarjeta, calculado en el procesador."""
+        base,texto,forma=asistente.segun(self.modelo,base,texto,forma)
         if self.fijo!=base:
             self.fijo=None
             comprobar(self.lib.charla_base(self.h,*partes(asistente.miradas(self.modelo)[base][0]))>0,"CHARLA")

@@ -269,7 +269,7 @@ class Ventana(Marco,QMainWindow):
         self.nombre=etiqueta("Penguin\nFrame Sorter","h3")
         self.lateral.setLayout(caja([fila(self.marca,self.nombre,1,espacio=10),
             seccion("Biblioteca",tr("Carpetas"),"carpeta"),seccion("Personas",tr("Personas"),"personas"),seccion("Repetidas",tr("Repetidas"),"copias"),
-            seccion("Revisar",tr("Por revisar"),"duda"),1,self.calculo],margen=10,espacio=4))
+            1,self.calculo],margen=10,espacio=4))
         self.lateral.layout().setContentsMargins(9,13,9,13)
         self.lateral.layout().insertSpacing(1,10)
         # Cabecera
@@ -440,7 +440,7 @@ class Ventana(Marco,QMainWindow):
             self.cerrar_menu()
         return super().eventFilter(obj,ev)
 
-    # Repaso de las dudosas, mientras se usa lo demás ----------------------
+    # Repaso con la segunda IA, mientras se usa lo demás -------------------
     def crear_tarea(self):
         self.tarea_barra=QProgressBar()
         self.tarea_barra.setTextVisible(False)
@@ -471,7 +471,6 @@ class Ventana(Marco,QMainWindow):
         if nueva:
             self.disponible=True
             self.alcance.modo.model().item(2).setEnabled(True)
-            self.galeria.revisar.ofrecer_repaso()
             self.navegacion()
             if acababa:
                 QApplication.alert(self)
@@ -483,7 +482,7 @@ class Ventana(Marco,QMainWindow):
             self.cerrar_menu()
         self.anillo.hide()
     def repasar(self):
-        """Lo pide la persona desde «Por revisar». No tapa lo que está mirando."""
+        """Empieza de nuevo con lo que se acaba de elegir en los ajustes."""
         self.enviar_estado("repasar",**self.calcular_con())
     def pausar_tarea(self):
         a=self.peticion("pausa",valor=not self.tarea_en_pausa)
@@ -605,7 +604,7 @@ class Ventana(Marco,QMainWindow):
             self.pagina_actual(0)
     def marcar_seccion(self,clave):
         self.nav.setExclusive(False)
-        for k in ("Biblioteca","Personas","Repetidas","Revisar"):
+        for k in ("Biblioteca","Personas","Repetidas"):
             self.bts[k].setChecked(k==clave)
         self.nav.setExclusive(True)
 
@@ -926,15 +925,15 @@ class Ventana(Marco,QMainWindow):
         elif self.disponible:
             g=self.galeria
             self.pagina_actual(2)
-            if vista in ("Biblioteca","Revisar","Personas"):
+            if vista in ("Biblioteca","Personas"):
                 self.marcar_seccion(vista)
-                g.ir_a({"Biblioteca":("inicio",),"Revisar":("revisar",)}.get(vista,("personas",)),False)
+                g.ir_a(("inicio",) if vista=="Biblioteca" else ("personas",),False)
             elif vista=="Repetidas":
                 self.marcar_seccion(vista)
                 g.ir_a(g.sitio(vista),False)
             else:
-                self.marcar_seccion("Revisar")
-                g.camino=[("revisar",)]
+                self.marcar_seccion("Biblioteca")
+                g.camino=[("inicio",)]
                 g.colocar(g.sitio(vista))
 
     def ejecutar(self,op,**kw):
@@ -1091,8 +1090,6 @@ class Ventana(Marco,QMainWindow):
             return
         self.galeria.actualizar_resumen(d,r)
         self.cuentas["Repetidas"].setText(formato(r["repetidas"]) if r["repetidas"] else "")
-        pendientes=sum(r["revisar"].values())
-        self.cuentas["Revisar"].setText(formato(pendientes) if pendientes else "")
 
     def exportar(self):
         if self.memoria:
@@ -1205,7 +1202,7 @@ class Ventana(Marco,QMainWindow):
         return all(self.info.get("modelos",{}).get(k) for k in CHARLA)
 
     def usar_repaso(self):
-        """Que la segunda IA mire las dudosas al terminar. Activado de fábrica."""
+        """Que la segunda IA mire las menos claras al terminar. Activado de fábrica."""
         return self.hay_segunda() and self.preferencias.get("repaso",True) is not False
 
     def usar_grafica(self):
@@ -1292,7 +1289,7 @@ class Ventana(Marco,QMainWindow):
             tr("1. Elige la carpeta donde están tus fotos y vídeos. Al analizarla solo se lee.\n\n"
             "2. Si hay carpetas que no quieres tocar, márcalas. La aplicación no las abrirá. Después pulsa Empezar.\n\n"
             "3. Al terminar, cada foto está en la carpeta de su tema. Si una no encaja, elígela y pulsa «Cambiar de carpeta». Ctrl+Z deshace.\n\n"
-            "4. En Personas están las fotos de cada persona. En Por revisar, lo poco que la IA no tiene claro.\n\n"
+            "4. En Personas están las fotos de cada persona.\n\n"
             "5. Pulsa Ordenar para mover cada foto a su carpeta ahí mismo o para crear copias ordenadas en otro sitio. Las repetidas van aparte, a «Repetidas apartadas». Nunca se borra nada y puedes deshacerlo.\n\n"
             "6. Puedes cerrar en cualquier momento. Al elegir la misma carpeta, sigue por donde iba."))
     def detener(self):

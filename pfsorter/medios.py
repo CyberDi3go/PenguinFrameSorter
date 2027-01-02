@@ -26,7 +26,7 @@ HILOS=max(1,min(16,_CPU if _CPU<=4 else _CPU//2))
 # Un vector de norma 1 en números de 8 bits. Ningún componente llega al tope.
 ESCALA=230
 
-# Partes a partir de las que el contenido se protege aunque el tema sea dudoso.
+# Partes a partir de las que el contenido se protege aunque el tema sea poco claro.
 PAPEL,PANTALLA,DELICADO=.30,.45,.25
 
 def cargar_matriz(modelo):

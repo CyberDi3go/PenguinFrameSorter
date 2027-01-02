@@ -1,29 +1,21 @@
 """Carpetas por tema, mosaicos que se recorren con la rueda, filtros y correcciones por lote."""
 from estilo import *
 import asistente
-from carpetas import Cuadricula,Gente,PorRevisar,Retratos,Suave
+from carpetas import Cuadricula,Gente,Retratos,Suave
 from idioma import nombre_carpeta
 from nombres import arreglar
 from temas import TEMAS,CARPETAS
 
-VISTAS=["Biblioteca","Repetidas","Similares y ráfagas","Por revisar","Sin clasificar",
-        "No se pudo analizar","Revisión privada","Apartadas","Conservadas","Todas las rutas"]
-TITULOS={"Biblioteca":"Todas","Similares y ráfagas":"Parecidas","Por revisar":"Dudosas","Sin clasificar":"Sin tema",
+VISTAS=["Biblioteca","Repetidas","Similares y ráfagas","No se pudo analizar","Revisión privada","Apartadas","Conservadas","Todas las rutas"]
+TITULOS={"Biblioteca":"Todas","Similares y ráfagas":"Parecidas",
          "No se pudo analizar":"No se abrieron","Revisión privada":"Contenido sensible"}
 # Listas en las que importa dónde está cada archivo.
 CON_NOMBRE=("Repetidas","Todas las rutas","No se pudo analizar")
 # Fotos que llegan de una vez al bajar, y las que caben en una consulta.
 TANDA,TOPE_CONSULTA=96,480
-# Destino de las que no van en ninguna carpeta.
-NINGUNA=-1
 
 def cuantas(n):
     return tr("1 elemento") if n==1 else tr("{0} elementos",formato(n))
-
-def sin_confirmar(d):
-    """Hay un tema posible y ninguno seguro."""
-    temas=d.get("etiquetas") or []
-    return bool(temas) and not any(ok==1 for *_,ok in temas)
 
 class Tarjeta(QStyledItemDelegate):
     def __init__(self,contenedor):
@@ -107,19 +99,6 @@ class Tarjeta(QStyledItemDelegate):
                 placa(foto.x()+8,foto.bottom()-28,f"▶ {t//60}:{t%60:02d}" if t else "▶")
             if d["marca"]:
                 placa(foto.x()+8,foto.y()+34 if d["n"]>1 else foto.y()+8,tr("Apartada") if d["marca"]<0 else tr("Conservada"))
-            if self.g.con_dudosas() and sin_confirmar(d):
-                # Una dudosa entre las demás se ve de lejos.
-                p.setBrush(Qt.NoBrush)
-                p.setPen(QPen(QColor("#f5c211"),3))
-                p.drawPath(forma)
-                p.setFont(tipografia(11,True))
-                w=p.fontMetrics().horizontalAdvance(tr("¿Es de aquí?"))+18
-                p.setPen(Qt.NoPen)
-                p.setBrush(QColor("#f5c211"))
-                rotulo=QRectF(foto.right()-w-8,foto.bottom()-29,w,21)
-                p.drawRoundedRect(rotulo,10.5,10.5)
-                p.setPen(QColor("#241f00"))
-                p.drawText(rotulo,Qt.AlignCenter,tr("¿Es de aquí?"))
         if elegida or op.state & QStyle.State_MouseOver:
             c=self.circulo(QRectF(op.rect))
             p.setPen(QPen(QColor("#ffffff"),1.6))
@@ -234,7 +213,7 @@ class QueCara(QDialog):
 
 class MoverA(QDialog):
     """Las carpetas a la vista, con las más probables delante. Un clic y listo."""
-    def __init__(self,g,elegidas,cuantas=0,quitar=False):
+    def __init__(self,g,elegidas,cuantas=0):
         super().__init__(g)
         self.g=g
         self.k=0
@@ -245,8 +224,6 @@ class MoverA(QDialog):
         self.carpetas=Cuadricula(g.owner)
         self.carpetas.abierta.connect(self.usar)
         self.filas=g.fichas_destino(elegidas)
-        if quitar:
-            self.filas.append(dict(nombre=tr("Ninguna"),madre="",detalle=tr("Se queda en «Sin tema»"),portada="",simbolo="cerrar",destino=NINGUNA))
         # Lo que se va a mover, para no perderlo de vista.
         muestra=[]
         for d in elegidas[:4]:
@@ -282,15 +259,14 @@ class MoverA(QDialog):
         elif not self.nueva.isHidden():
             self.crear()
     def crear(self):
-        r=self.g.owner.peticion("categoria",k=0,nombre=self.filtro.text().strip(),umbral=.68)
+        r=self.g.owner.peticion("categoria",k=0,nombre=self.filtro.text().strip())
         if r is not None:
             self.elegir(r["k"])
     def usar(self,d):
         self.elegir(d["destino"])
     def elegir(self,k):
         self.k=k
-        if k!=NINGUNA:
-            self.g.recientes=[k,*(x for x in self.g.recientes if x!=k)][:3]
+        self.g.recientes=[k,*(x for x in self.g.recientes if x!=k)][:3]
         self.accept()
     def done(self,n):
         super().done(n)
@@ -421,7 +397,6 @@ class Galeria(QWidget):
         self.buscar.returnPressed.connect(self.buscar_todo)
         self.cuadricula=Cuadricula(owner)
         self.cuadricula.abierta.connect(self.entrar)
-        self.revisar=PorRevisar(owner,self.entrar)
         self.gente=Gente(owner,self.entrar)
         self.gente.caras.opciones.connect(self.menu_cara)
         # En las fotos de una persona, su nombre se escribe ahí mismo.
@@ -475,7 +450,6 @@ class Galeria(QWidget):
         self.vacio.setLayout(caja([1,(Dibujo("foto"),0,Qt.AlignCenter),(etiqueta(tr("Aquí no hay nada"),"h2"),0,Qt.AlignCenter),
             (etiqueta(tr("Prueba con otra palabra o quita los filtros."),"texto"),0,Qt.AlignCenter),2],espacio=12))
         self.seleccionadas=etiqueta("","h3")
-        self.confirmar=simbolo(boton(tr("Están bien aquí"),lambda:self.corregir("etiqueta",1,self.propuesta()),"primario","confirmarTema"),"hecho")
         self.mover=simbolo(boton(" "+tr("Cambiar de carpeta"),self.mover_a,nombre="moverA"),"carpeta")
         self.ajena=simbolo(boton(" "+tr("No es esta persona"),self.separar,nombre="otraPersona"),"cerrar")
         # Lo que se usa de vez en cuando no compite con lo de siempre.
@@ -484,7 +458,7 @@ class Galeria(QWidget):
         # Al elegir fotos, sus botones ocupan el sitio de las herramientas. Nada tapa las fotos.
         self.barra=QWidget()
         # Con el asistente abierto y la ventana pequeña no caben en una línea.
-        self.barra.setLayout(Renglones((self.seleccionadas,self.confirmar,self.ajena,self.mover,self.mas,self.soltar)))
+        self.barra.setLayout(Renglones((self.seleccionadas,self.ajena,self.mover,self.mas,self.soltar)))
         self.herramientas=QWidget()
         self.herramientas.setLayout(fila((self.aviso,1),self.deshacer,self.bfiltros,self.tam))
         # Al elegir, las fotos no se mueven de su sitio.
@@ -500,7 +474,7 @@ class Galeria(QWidget):
         superior.setContentsMargins(0,0,24,0)
         rejilla.setLayout(columna(superior,(self.lista,1),(self.vacio,1),espacio=8))
         self.interior=QStackedWidget()
-        for w in (self.cuadricula,rejilla,self.revisar,self.gente):
+        for w in (self.cuadricula,rejilla,self.gente):
             self.interior.addWidget(w)
         self.setLayout(caja([self.interior]))
         QShortcut(QKeySequence("Ctrl+Z"),self,activated=self.volver_atras)
@@ -552,23 +526,8 @@ class Galeria(QWidget):
             self.cargar()
             return
         d=self.datos
-        if clase=="revisar":
-            self.interior.setCurrentIndex(2)
-            q=d["revisar"]
-            self.encabezar(tr("Por revisar"),cuantas(sum(q.values())))
-            filas=[]
-            for h in sorted((*(h for c in d["carpetas"] for h in c["hojas"]),*d["propias"]),key=lambda h:-h["dudas"]):
-                if h["dudas"]:
-                    filas.append(dict(nombre=tr("¿{0}?",self.nombres.get(h["k"],"")),detalle=cuantas(h["dudas"]),portada=h["portada"],
-                                      destino=self.sitio(k=h["k"],estado="candidatas")))
-            for n,nombre,vista,dibujo in ((q["sin_tema"],tr("Sin tema"),"Sin clasificar","duda"),
-                                          (q["fallidas"],tr("No se abrieron"),"No se pudo analizar","alerta")):
-                if n:
-                    filas.append(dict(nombre=nombre,detalle=cuantas(n),portada="",simbolo=dibujo,destino=self.sitio(vista)))
-            self.revisar.poner(filas,q["dudosas"]+q["sin_tema"])
-            return
         if clase in ("personas","sueltas"):
-            self.interior.setCurrentIndex(3)
+            self.interior.setCurrentIndex(2)
             self.mostrar_gente(clase=="sueltas")
             return
         self.vista_actual="Biblioteca"
@@ -576,9 +535,7 @@ class Galeria(QWidget):
         filas=[]
         def poner(nombre,x,destino,simbolo_carpeta="",cuenta=None):
             n=x["n"] if cuenta is None else cuenta
-            dudas=x.get("dudas",0)
-            filas.append(dict(nombre=nombre,detalle=cuantas(n),portada=x["portada"],simbolo=simbolo_carpeta,destino=destino,
-                 dudas=tr("1 dudosa") if dudas==1 else tr("{0} dudosas",formato(dudas)) if dudas else ""))
+            filas.append(dict(nombre=nombre,detalle=cuantas(n),portada=x["portada"],simbolo=simbolo_carpeta,destino=destino))
         hoja=lambda k,estado: self.sitio(k=k,estado=estado)
         poner(tr("Todas"),dict(n=d["total"],portada=d["portada"]),self.sitio())
         for c in sorted(d["carpetas"],key=lambda c:-c["n"]):
@@ -586,9 +543,8 @@ class Galeria(QWidget):
             poner(nombre_carpeta(c["c"]),c,self.sitio(carpeta=c["c"]) if len(hojas)>1 else hoja(hojas[0]["k"],"aceptadas"))
         for h in d["propias"]:
             poner(self.nombres.get(h["k"],""),h,hoja(h["k"],"aceptadas"))
-        sin=d["revisar"]["sin_tema"]
-        if sin:
-            poner(tr("Sin tema"),dict(n=sin,portada=""),self.sitio("Sin clasificar"),"duda")
+        if d["fallidas"]:
+            poner(tr("No se abrieron"),dict(n=d["fallidas"],portada=""),self.sitio("No se pudo analizar"),"alerta")
         self.encabezar(tr("Carpetas"),tr("{0} fotos y vídeos",formato(d["total"])))
         self.cuadricula.poner(filas)
         self.cuadricula.setFocus()
@@ -740,8 +696,7 @@ class Galeria(QWidget):
         if self.k and self.madre():
             return nombre_carpeta(TEMAS[self.k][0])
         if self.k:
-            n=self.nombres.get(self.k,"")
-            return tr("{0} · por confirmar",n) if self.estado=="candidatas" else n
+            return self.nombres.get(self.k,"")
         if self.carpeta:
             return nombre_carpeta(self.carpeta)
         return tr(TITULOS.get(self.vista_actual,self.vista_actual))
@@ -759,8 +714,8 @@ class Galeria(QWidget):
         """Las mismas, como carpetas: las que propone la IA, las últimas usadas y el resto por tamaño."""
         hojas={h["k"]:h for h in (*(h for c in self.datos["carpetas"] for h in c["hojas"]),*self.datos["propias"])}
         propuestas={}
-        for d in elegidas[:200]:
-            for orden,(k,*_) in enumerate((d.get("etiquetas") or [])[:3]):
+        for d in elegidas[:3]:
+            for orden,k in enumerate(d.get("cerca",())):
                 propuestas[k]=propuestas.get(k,0)+1/(1+orden)
         propuestas=sorted((k for k in propuestas if k!=self.k),key=lambda k:-propuestas[k])[:3]
         filas=[]
@@ -814,7 +769,6 @@ class Galeria(QWidget):
         self.lugar=("inicio",)
         self.camino=[]
         self.recientes=[]
-        self.revisar.vaciar()
         self.gente.vaciar()
         self.buscar.clear()
         self.pos=0
@@ -825,7 +779,6 @@ class Galeria(QWidget):
         self.res=r
         self.datos=datos
         self.nombres={k:nombre_categoria(k,n) for k,n,u in r.get("categorias",[])}
-        self.revisar.contar(datos)
     def consulta_editada(self):
         # Editar la frase no cambia lo que ya se ve. Tampoco puede ampliar un lote.
         self.todos.setChecked(False)
@@ -877,19 +830,12 @@ class Galeria(QWidget):
         q.setCaseSensitivity(Qt.CaseInsensitive)
         q.setFilterMode(Qt.MatchContains)
         self.quien.setCompleter(q)
-    def con_dudosas(self):
-        """Una carpeta abierta enseña también las que podrían ir en ella, delante y marcadas."""
-        return (self.vista_actual=="Biblioteca" and (bool(self.carpeta) or bool(self.k) and self.estado=="aceptadas") and
-                not self.filtros and not self.palabra())
     def filtro(self):
-        f=self.filtro_base()
-        return dict(f,dudosas=True) if self.con_dudosas() else f
-    def filtro_base(self):
         return dict(self.filtros,vista=self.vista_actual,k=self.k,estado_tema=self.estado,carpeta_tema=self.carpeta,
                     buscar=self.palabra(),pos=self.pos,limite=self.pag)
     def madre(self):
         """Carpeta abierta con sus temas, si tiene más de uno."""
-        if self.vista_actual!="Biblioteca" or self.estado=="candidatas" or self.palabra() or self.filtros:
+        if self.vista_actual!="Biblioteca" or self.palabra() or self.filtros:
             return None
         clave=self.carpeta or (TEMAS[self.k][0] if self.k in TEMAS else "")
         c=next((c for c in self.datos["carpetas"] if c["c"]==clave),None)
@@ -904,9 +850,9 @@ class Galeria(QWidget):
             b.setCheckable(True)
             b.setChecked(puesta)
             return b
-        botones=[ficha(tr("Todo"),c["n"]+c["dudas"],self.sitio(carpeta=c["c"]),not self.k)]
-        botones+=[ficha(self.nombres.get(h["k"],""),h["n"]+h["dudas"],self.sitio(k=h["k"],estado="aceptadas"),h["k"]==self.k)
-                  for h in sorted(c["hojas"],key=lambda h:-h["n"]) if h["n"] or h["k"]==self.k or h["dudas"]]
+        botones=[ficha(tr("Todo"),c["n"],self.sitio(carpeta=c["c"]),not self.k)]
+        botones+=[ficha(self.nombres.get(h["k"],""),h["n"],self.sitio(k=h["k"],estado="aceptadas"),h["k"]==self.k)
+                  for h in sorted(c["hojas"],key=lambda h:-h["n"]) if h["n"] or h["k"]==self.k]
         w=QWidget()
         w.setLayout(fila(*botones,1,espacio=6))
         self.temas.setWidget(w)
@@ -916,7 +862,6 @@ class Galeria(QWidget):
     def avisar(self):
         """La banda de arriba explica la lista y ofrece como mucho un paso."""
         texto,rotulo,accion="","",None
-        hoja=next((h for c in (*self.datos["carpetas"],dict(hojas=self.datos["propias"])) for h in c["hojas"] if h["k"]==self.k),None)
         if self.res.get("muestra"):
             texto=tr("Solo se ha analizado una muestra. Reanuda el análisis para ver el resto.")
         elif {k for k,v in self.filtros.items() if v}=={"pedidos"}:
@@ -936,18 +881,6 @@ class Galeria(QWidget):
             texto=tr("Copias exactas de otra foto, comprobadas byte a byte. Ocupan {0}. Al ordenar, una de cada va a la carpeta de su tema y estas a «Repetidas apartadas».",bytes_humanos(self.datos["repetidas_bytes"]))
         elif self.vista_actual=="Similares y ráfagas":
             texto=tr("Las que llevan el mismo código se parecen. No son copias exactas y nunca se apartan solas.")
-        elif self.estado=="candidatas":
-            texto=tr("¿Están bien en «{0}»? Elige las que no y cámbialas de carpeta.",self.nombres.get(self.k,""))
-            if self.total and not any(self.filtros.values()):
-                rotulo,accion=self.rotulo_resto(),self.aceptar_todas
-        elif self.con_dudosas():
-            madre=next((c for c in self.datos["carpetas"] if c["c"]==self.carpeta),None) if self.carpeta else hoja
-            n=madre["dudas"] if madre else 0
-            if n:
-                texto=(tr("La IA duda de la que tiene el borde amarillo. Elígela y di si está bien aquí.") if n==1 else
-                       tr("La IA duda de las {0} que tienen el borde amarillo. Elígelas y di si están bien aquí.",formato(n)))
-                if self.k:
-                    rotulo,accion=tr("Ver solo las dudosas"),lambda:self.ir_a(self.sitio(k=self.k,estado="candidatas"))
         self.mensaje.setText(texto)
         self.quien.setVisible(accion==self.nombrar)
         self.boton_banda.setText(rotulo)
@@ -1147,17 +1080,6 @@ class Galeria(QWidget):
     # Selección y correcciones -------------------------------------------
     def indices(self):
         return sorted(self.lista.row(i) for i in self.lista.selectedItems())
-    def propuesta(self):
-        """El tema que se confirma con la selección, o 0 si no todas son dudosas del mismo."""
-        if self.estado=="candidatas":
-            return self.k
-        if self.todos.isChecked() or not self.con_dudosas():
-            return 0
-        temas=set()
-        for i in self.indices():
-            d=self.filas[i]
-            temas.add(d["etiquetas"][0][0] if sin_confirmar(d) else 0)
-        return temas.pop() if len(temas)==1 else 0
     def eligiendo(self):
         # Elegir una a mano deja de ser «todas».
         if self.todos.isChecked() and self.lista.selectedItems():
@@ -1184,13 +1106,8 @@ class Galeria(QWidget):
         self.barra.setVisible(bool(k))
         self.herramientas.setVisible(not k)
         self.lista.viewport().update()
-        k_dudosa=self.propuesta() if k else 0
-        self.confirmar.setVisible(bool(k_dudosa))
-        self.confirmar.setText(" "+(tr("Está bien aquí") if k==1 else tr("Están bien aquí")))
         self.ajena.setVisible(bool(self.persona()) and not todos and n<=1000)
         self.mas.setVisible(bool(self.acciones()) or self.con_caras())
-        if self.estado=="candidatas":
-            self.boton_banda.setText(self.rotulo_resto())
         if hasattr(self.owner,"charla"):
             self.owner.charla.seleccion()
     def acciones(self):
@@ -1222,8 +1139,6 @@ class Galeria(QWidget):
         """Las mismas acciones desde el botón y con el botón derecho."""
         menu=self.menu_propio()
         if punto is not None and not self.todos.isChecked():
-            if self.propuesta():
-                menu.addAction(self.confirmar.text().strip(),self.confirmar.click)
             menu.addAction(tr("Cambiar de carpeta"),self.mover_a)
             menu.addSeparator()
         for texto,hacer in self.acciones():
@@ -1267,31 +1182,16 @@ class Galeria(QWidget):
     def corregir(self,accion,valor,k=None):
         if self.accion(accion,valor,self.k if k is None else k):
             self.owner.resultados()
-    def rotulo_resto(self):
-        return tr("El resto está bien") if self.indices() and not self.todos.isChecked() else tr("Están bien todas")
-    def aceptar_todas(self):
-        """Confirmar de una vez una carpeta entera de dudosas, menos las elegidas. Se puede deshacer."""
-        fuera=[] if self.todos.isChecked() else [self.filas[i]["gid"] for i in self.indices()]
-        n=self.total-len(fuera)
-        nombre=self.nombres.get(self.k,"")
-        if not confirmar(self,tr("Confirmar la carpeta"),
-                         (tr("{0} elementos se quedarán en «{1}».",formato(n),nombre) if n!=1 else tr("1 elemento se quedará en «{0}».",nombre))+
-                         (" "+tr("Los que has elegido, no.") if fuera else ""),tr("Confirmar")):
-            return
-        if fuera and not self.accion("etiqueta",-1,self.k,fuera):
-            return
-        if n<1 or self.aplicar("etiqueta",1,self.k,[],True):
-            # Vuelve a la lista de dudosas, lista para la siguiente carpeta.
-            self.lugar=self.camino.pop() if self.camino else ("revisar",)
-            self.pos=0
-            self.owner.resultados()
-            self.decir(tr("1 foto en «{0}».",nombre) if n==1 else tr("{0} fotos en «{1}».",formato(n),nombre))
     def mover_a(self):
         todos=self.todos.isChecked()
-        actual=self.propuesta() or self.k
-        d=MoverA(self,[] if todos else [self.filas[i] for i in self.indices()],self.total if todos else 0,bool(actual))
+        elegidas=[] if todos else [self.filas[i] for i in self.indices()]
+        for d in elegidas[:3]:
+            # Los otros temas que veía posibles la IA salen los primeros.
+            if "cerca" not in d:
+                d["cerca"]=(self.owner.peticion("detalle",u=d["u"],revelar=True) or {}).get("cerca",[])
+        d=MoverA(self,elegidas,self.total if todos else 0)
         if d.exec_() and d.k:
-            self.corregir("etiqueta",-1,actual) if d.k==NINGUNA else self.corregir("mover",1,d.k)
+            self.corregir("mover",1,d.k)
     def volver_atras(self):
         resultado=self.owner.peticion("accion",accion="deshacer")
         if resultado and resultado["cambios"]:

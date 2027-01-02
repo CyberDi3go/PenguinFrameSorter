@@ -132,16 +132,8 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
                        privadas=self.escalar("SELECT count(*) FROM grupos WHERE privado=1"),
                        similares=self.escalar("SELECT count(*) FROM grupos WHERE similar<>''"),
                        categorias=self.categorias(),personas=self.personas())
-            # One scan of the covering index. Retain the split so the user
-            # can focus on the uncertain suggestions of a single topic.
-            por_categoria={}
-            candidatas={}
-            for k,aceptada,n in self.sql("""SELECT k,aceptada,count(*) FROM etiquetas
-                                            WHERE aceptada>=0 GROUP BY k,aceptada"""):
-                por_categoria[k]=por_categoria.get(k,0)+n
-                if not aceptada:
-                    candidatas[k]=n
-            res.update(por_categoria=por_categoria,candidatas=candidatas)
+            # One scan of the covering index.
+            res.update(por_categoria=dict(self.sql("SELECT k,count(*) FROM etiquetas WHERE aceptada=1 GROUP BY k").fetchall()))
             if res["muestra"]:
                 res["procesados"]=self.escalar("SELECT count(*) FROM grupos WHERE estado<>'PENDIENTE'")
                 res["privadas_muestra"]=self.escalar("SELECT count(*) FROM grupos WHERE privado=1 AND estado<>'PENDIENTE'")
@@ -236,7 +228,7 @@ class Motor(Almacen,Inventario,Revision,Planes,Encargos,Ordenes):
         comprobar(op not in ("nueva_frase","pagina_ia","vista_ia"),"NUEVA_BUSQUEDA")
         if op=="consulta":
             return self.consulta(q["filtro"],q.get("revelar") is True)
-        # El repaso de las dudosas va por detrás y deja usar la biblioteca. Una tarea
+        # El repaso de la segunda IA va por detrás y deja usar la biblioteca. Una tarea
         # nueva ocupa su sitio. Lo que le faltaba sigue pendiente para otra vez.
         detras=self.trabajo is not None and self.operacion=="repaso"
         if detras and op in TAREAS:

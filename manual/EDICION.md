@@ -61,12 +61,11 @@ La 2.0 se volvió a compilar antes de publicarla, con el mismo número. Las huel
 - **Segunda IA más precisa.** Gemma 4 12B de Google, si la tarjeta tiene unos 9 GB libres. Con menos memoria se usa la ligera, Qwen3-VL 4B. Se elige en **Opciones → Segunda IA**.
 - **Segunda IA en la tarjeta.** Usa la tarjeta gráfica si tiene unos 6 GB de memoria propia. La lleva un segundo programa con las mismas barreras. Arrancó y respondió con una AMD simulada. Con las simuladas de Intel y nouveau no llegó a arrancar, y entonces trabaja el procesador.
 - **Tarjeta o procesador.** Se elige en Opciones. Abajo a la izquierda ya no pone «Sin conexión», solo **GPU** o **CPU**, y al pulsarlo se cambia.
-- **Dudosas en su carpeta.** Salen delante, con borde amarillo, y se confirman o se mueven ahí mismo.
 - **Memoria.** Se midió una caché mayor del catálogo y pedir los archivos por adelantado. Ninguna aceleró nada, porque Linux ya usa la RAM libre para eso. No se han incluido.
 - **Bajar con la rueda.** Las fotos salen todas seguidas y el desplazamiento es continuo. Lo elegido se mantiene al bajar. Las páginas siguen como opción.
 - **Más sitio para las fotos.** La barra lateral se encoge a iconos con `F9`. Los botones están arriba y nada tapa las fotos por abajo. La barra de desplazamiento va pegada al borde.
 - **Cambiar de carpeta.** Una ventana con las carpetas más probables delante y un solo clic. Al escribir un nombre nuevo, se crea.
-- **Por revisar.** Solo los archivos que no se pudieron abrir y, mientras la segunda IA trabaja, lo que le falta por colocar. Al acabar no queda nada pendiente.
+- **Sin «Por revisar».** Toda foto está siempre en una carpeta, así que esa sección, los avisos de duda y los botones de confirmar desaparecen. Si un archivo no se pudo abrir, sale una carpeta llamada **No se abrieron**.
 - **Personas.** Sección nueva con una cara por persona. Las caras se describen desde la foto a 1280 puntos y se juntan por parecido medio. En un conjunto público de 12.365 caras, el 99,7 % de las parejas juntadas eran de la misma persona y se encontró el 97,3 %. Antes se encontraba el 35,8 %. Con el botón derecho sobre una cara, o sobre varias fotos, se elige quién es entre los nombres ya puestos. Un nombre con una letra equivocada se corrige solo, y si puede ser otra persona se pregunta.
 - **Abrir lo ya analizado.** Una carpeta terminada se abre al momento. **Buscar fotos nuevas** analiza solo las que faltan y **Borrar…** en Opciones empieza de cero.
 - **Opciones.** Ordenadas en apariencia, inteligencia artificial y tus datos. **Abrir carpeta** funciona y la lista de modelos y formatos se ha rehecho.
@@ -157,12 +156,11 @@ Literal results in [ensayos-2-0.txt](../pruebas/evidencia/ensayos-2-0.txt) and [
 - **More precise second AI.** Google's Gemma 4 12B, if the card has about 9 GB free. With less memory the light one is used, Qwen3-VL 4B. Choose it in **Preferences → Second AI**.
 - **Second AI on the card.** It uses the graphics card if it has about 6 GB of its own memory. A second program with the same barriers runs it. It started and answered with a simulated AMD. With the simulated Intel and nouveau ones it did not start, and then the processor does the work.
 - **Card or processor.** Chosen in Preferences. The bottom left corner no longer says "Offline", only **GPU** or **CPU**, and pressing it lets you change it.
-- **Unsure ones in their folder.** They come first, with a yellow border, and are confirmed or moved right there.
 - **Memory.** A larger catalog cache and requesting files ahead were measured. Neither sped anything up, because Linux already uses free RAM for that. They were left out.
 - **Scrolling.** Photos are all in a row and scrolling is continuous. The selection stays while scrolling. Pages remain as an option.
 - **More room for photos.** The sidebar shrinks to icons with `F9`. Buttons are at the top and nothing covers the photos at the bottom. The scroll bar sits next to the edge.
 - **Change folder.** One window with the most likely folders first and a single click. Typing a new name creates it.
-- **To review.** Only the files that could not be opened and, while the second AI works, what it still has to file. Nothing is left pending at the end.
+- **No “To review”.** Every photo is always in a folder, so that section, the doubt notices and the confirm buttons are gone. If a file could not be opened, a folder named **Could not be opened** shows up.
 - **People.** A new section with one face per person. Faces are described from the photo at 1280 points and joined by average similarity. In a public set of 12,365 faces, 99.7% of the joined pairs were the same person and 97.3% of them were found. Before, 35.8% were found. Right-clicking a face, or several photos, lets you choose who it is among the names already given. A name with one wrong letter is corrected, and if it could be someone else you are asked.
 - **Opening what was already analyzed.** A finished folder opens right away. **Look for new photos** analyzes only the missing ones and **Delete…** in Preferences starts from scratch.
 - **Preferences.** Grouped into appearance, artificial intelligence and your data. **Open folder** works and the list of models and formats was redone.
