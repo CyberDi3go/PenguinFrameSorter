@@ -14,6 +14,20 @@ CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Ast
 GENTE=["Ana","Abuelo","María José"]
 # La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
 SOLAS=(
+ (30,0,"las borrosas fuera","apartar",dict(orden="apartar",fotos="todas",calidad="borrosa")),
+ (30,0,"los memes fuera","apartar",dict(orden="apartar",fotos="todas",carpeta="Memes")),
+ (30,0,"borra las que no sirvan","apartar",dict(orden="apartar",fotos="todas")),
+ (30,0,"bórralas que no las necesito","apartar",dict(orden="apartar",fotos="estas")),
+ (30,0,"quita las que no son perros","quitar",dict(orden="quitar",fotos="estas",sin="perros")),
+ (30,0,"las que no tienen perros fuera","quitar",dict(orden="quitar",fotos="estas",sin="perros")),
+ (30,0,"quita las que no van aquí","quitar",dict(orden="quitar",fotos="todas")),
+ (30,0,"mueve los que no son gatos a Otros animales","mover",dict(orden="mover",fotos="estas",sin="gatos",destino="Otros animales")),
+ (0,0,"las que no tengan perros","ver",dict(orden="ver",fotos="todas",sin="perros")),
+ (0,0,"las que no se ven bien","ver",dict(orden="ver",fotos="todas",calidad="baja")),
+ (30,0,"hay perros aquí?","ver",dict(orden="ver",fotos="estas",busca="perros")),
+ (0,0,"hay perros aquí?","ver",dict(orden="ver",fotos="todas",busca="perros")),
+ (30,0,"mueve las que están en pantalla a Viajes","mover",dict(orden="mover",fotos="estas",destino="Viajes")),
+ (30,0,"cuántos gatos hay aquí","contar",dict(orden="contar",fotos="estas",busca="gatos")),
  (30,4,"mándalas a Viajes","mover",dict(orden="mover",fotos="elegidas",destino="Viajes")),
  (30,4,"todas estas son de Recibos","mover",dict(orden="mover",fotos="elegidas",destino="Recibos")),
  (0,0,"fotos del 2023/05/10","ver",dict(orden="ver",fotos="todas",desde="2023-05-10",hasta="2023-05-10")),
@@ -269,6 +283,12 @@ def run():
     for pantalla,valor,segunda,queda in ((True,.97,7,4),(True,.77,281,4),(True,.97,232,232),(True,.5,7,7),(False,.97,7,7)):
         assert a.decidir([4],valor,segunda,"fuerte",pantalla)==queda,(pantalla,valor,segunda)
     # Las palabras corrientes no se cambian por su raíz.
+    # Las que no enseñan nada tienen su carpeta. Y hay preguntas que no van de fotos.
+    for frase in ("fotos donde no se ve nada","las hechas sin querer","photos where you can't see anything","fotos sacadas por error"):
+        r=a.asentar(frase,dict(a.VACIA,orden="ver"),[*CARPETAS,"Hechas sin querer"],GENTE)
+        assert (r["carpeta"],r["busca"],r["sin"])==("Hechas sin querer","",""),(frase,r)
+    assert [a.de_cuantas(f) for f in ("¿cuántas carpetas hay?","cuántas personas distintas reconoces","how many folders do I have","cuántas carpetas de coches hay","cuántos perros hay")]==["carpetas","personas","carpetas","",""]
+    assert [a.de_mi(f) for f in ("fotos en las que salgo yo","pictures of me","fotos de mi perro","show me dogs","dame un consejo")]==[True,True,False,False,False] and not a.de_mi("donde salgo yo",["Yo"])
     assert all(sin_faltas(p,a.conocidas(),CARPETAS,GENTE)==p for p in ("nombre","puede","siempre","solamente","hazme"))
     assert a.asentar("fotos de gatos",dict(a.VACIA,orden="ver",busca="gatos",calidad="otra"),CARPETAS,GENTE)["calidad"]==""
     for frase,queda in (("las 10 fotos más recientes de mi perro",(1,10,"de mi perro")),("mis últimas fotos",(1,0,"")),("la última foto",(1,1,"")),("the oldest photo of Ana",(-1,1,"of Ana")),

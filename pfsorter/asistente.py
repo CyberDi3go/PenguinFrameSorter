@@ -541,7 +541,7 @@ def concepto(frase):
 _MALA=re.compile(r"""\s*(?:\b(?:con|de|y|que\s+tengan?|with|of|in|having)\s+)*\b(?:muy\s+|very\s+)?(?:
    (?:baja|mala|poca|menos|menor|peor|p[eé]sima|low|bad|poor|worst)\s+(?:calidad|definici[oó]n|nitidez|quality|definition)|
    (?:poco|menos|little|low|few)\s+details?\b|(?:poco|menos)\s+detalles?\b|poco\s+detallad[oa]s?|pixelad[oa]s?|pixelated|
-   que\s+(?:se\s+ve[ai]?n?\s+(?:(?:muy\s+)?mal|fatal|horribles?|de\s+pena)|no\s+se\s+ve[ai]?n?\s+bien)|that\s+look\s+(?:bad|awful|terrible))\b""",re.I|re.X)
+   que\s+(?:se\s+ve[ai]?n?\s+(?:(?:muy\s+)?mal|fatal|horribles?|de\s+pena)|no\s+(?:se\s+ve[ai]?n?|salen?|salieron|han\s+salido|quedaron|est[aá]n?)\s+bien)|that\s+look\s+(?:bad|awful|terrible))\b""",re.I|re.X)
 
 def mala_calidad(frase):
     """«Astrofotografía con poco detalle» busca astrofotografía y además pide mala calidad."""
@@ -1019,16 +1019,22 @@ def medidas(frase):
     return r," ".join(frase.split())
 
 # Lo que no debe salir: «perros sin gente», «playas donde no haya nadie», «dogs but not puppies».
-_SIN=re.compile(r"(?:\s*,)?\s*(?:\b(?:pero|y|but|and)\s+)?\b(?:(?:(?:en\s+)?(?:las?|los?)\s+|donde\s+|en\s+)?que\s+no\s+(?:se\s+)?(?:salgan?|aparezcan?|haya|hay|tengan?|sean?|vean?|lleven?)|"
+_SIN=re.compile(r"(?:\s*,)?\s*(?:\b(?:pero|y|but|and)\s+)?\b(?:(?:(?:en\s+)?(?:las?|los?)\s+|donde\s+|en\s+)?que\s+no\s+(?:se\s+)?(?:salgan?|aparezcan?|haya|hay|tengan?|sean?|vean?|lleven?|son|es|tienen?|salen?|aparecen?|ven?|llevan?)|"
                 r"donde\s+no\s+(?:se\s+)?(?:salgan?|aparezcan?|haya|hay|vean?)|sin\s+que\s+(?:se\s+)?(?:salgan?|aparezcan?|haya|vean?)|sin|excepto|salvo|(?<!\bal )(?<!\blo )(?<!\bo )menos(?!\s+(?:de|mal|que)\b)|(?:that|which|who)\s+(?:(?:are|is|do|does)(?:\s+not|n['’]t)(?:\s+(?:have|show|contain))?)|(?:with|con)\s+no\b|ningun[oa]?\b|without|but\s+not?|pero\s+no(?!\s+(?:l[ao]s?|me|te|se|s[eé]|hay|tengo|tienes|quiero|pasa|en)\b)|except(?:\s+for)?)"
-                r"\s+(?:(?:ning[uú]n[ao]?s?|las?|los?|el|una?|de|any|the|a|an)\s+)*(?=\w)(.+)$",re.I)
+                r"\s+(?:(?:nada\s+de|ning[uú]n[ao]?s?|las?|los?|el|una?|de|any|the|a|an)\s+)*(?=\w)(.+)$",re.I)
 # «Sin tema» o «sin falta» no describen la foto.
-_SIN_MAS=re.compile(r"(?:tema|clasificar|carpeta|nombre|falta|prisa|duda|embargo|mas|problema|ordenar|topic|folder|name|doubt)\b")
+_SIN_MAS=re.compile(r"(?:bien|querer|nada(?! de)|tema|clasificar|carpeta|nombre|falta|prisa|duda|embargo|mas|problema|ordenar|topic|folder|name|doubt)\b")
 def separar(frase):
     """La petición sin la parte que dice qué no debe salir, y esa parte."""
     x=_SIN.search(frase)
-    if not x or _SIN_MAS.match(simple(x[1])) or len(_raices(frase[:x.start()]))<1:
+    if not x or _SIN_MAS.match(simple(x[1])):
         return frase,""
+    if not _raices(frase[:x.start()]):
+        # «Las que no tengan perros» son todas las demás. «Sin gente», a secas, sigue a lo que se ve.
+        if not re.match(r"\s*(?:las?|los?)\s+que\s+no\b",frase,re.I):
+            return frase,""
+        frase="fotos "+frase
+        x=_SIN.search(frase)
     fuera=x[1].strip(" .,;:!¡?¿«»\"“”'")
     # «Mueve los perros sin collar a Perros» y «perros sin gente de 2020»: lo demás sigue contando.
     resto=re.search(r"\s+(?:(?:a|en|to|into|in)\s+(?:la\s+|el\s+|una?\s+|the\s+|a\s+)?(?:nueva\s+|new\s+)?(?:carpeta\b|folder\b|[A-ZÁÉÍÓÚÑ])|(?:de|del|from|en|in)\s+(?:(?:el\s+)?(?:a[nñ]o\s+)?(?:19|20)\d\d\b|"+
@@ -1079,7 +1085,7 @@ def por_fecha(frase):
 
 # «Las que salieron movidas», «vídeos muy oscuros» o «blurry photos»: dicho de las fotos, no de lo que enseñan.
 _ESTADO=re.compile(r"\b(?:fotos?|videos?|imagenes|las|los|photos?|pictures|pics|the ones|ones)(?:\s+(?:que|that|which))?(?:\s+(?:me|se|te))?(?:\s+(?:estan?|esten|salieron|salen|salgan|han salido|quedaron|are|is|came out|look|turned out))?"
-                   r"(?:\s+(?:muy|mas|demasiado|un poco|algo|very|too|a bit))?\s+(borros\w+|movid[oa]s?|desenfocad\w+|blurry|blurred|out of focus|oscur[oa]s?|dark)(?=\s*$|\s+(?:de|del|en|y|que|a|from|of|in|and|to)\b)"
+                   r"(?:\s+(?:muy|mas|demasiado|un poco|algo|very|too|a bit))?\s+(borros\w+|movid[oa]s?|desenfocad\w+|blurry|blurred|out of focus|oscur[oa]s?|dark)(?=\s*$|\s+(?:de|del|en|y|que|a|al|fuera|aparte|tambien|ya|no|todas|todos|tod[oa]|primero|(?:apart|borr|elimin|quit|tir|muev|sac|pas|pon|met|llev|delet|remov|mov|put|set)\w*|from|of|in|and|to|out|away|too|also|first)\b)"
                    r"|\b(blurry|blurred|dark)\s+(?:photos?|videos?|pictures?|pics?|ones|shots)\b")
 # «De esas, las que tengan agua», «¿cuántas hay aquí?» o «ahora solo las de noche».
 _DE_ESAS=re.compile(r"\b(?:de|entre|from|of|among)\s+(?:todas\s+|all\s+)?(?:estas|esas|estos|esos|ellas|ellos|these|those|them)(?=\s+(?:las|los|que|solo|cual\w*|cuantas|cuantos|the|which|only|show|ensen\w*|dame|quit\w*|apart\w*|muev\w*|pas\w*|pon\w*)\b|\s*$)"
@@ -1328,6 +1334,23 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
     if r["calidad"] not in CALIDADES:
         r["calidad"]=""
     frase=re.sub(r"^\s*(?:todas|todos|all)\s+(?:of\s+)?(?=(?:est[ao]s|es[ao]s|these|those)\b)","",frase,flags=re.I)
+    if r["orden"] in ("apartar","quitar"):
+        frase=_FUERA.sub("",frase)
+    # «En pantalla» son las que se ven, y no la carpeta Pantalla.
+    frase=re.sub(r"\b(?:en|on)\s+(?:pantalla|screen|the\s+screen)\b(?=\s*[?.!]*$|\s+(?:a|en|to|into|in|que|y|and)\b)|(?<=hay )en la pantalla\b|(?<=están )en la pantalla\b","aquí",frase,flags=re.I)
+    x=_NADA_SE_VE.search(frase) if r["orden"] in ("ver","contar","mover","apartar","conservar") and not escrito(frase) else None
+    suya=next((n for c in CARPETAS if c[0]=="sinquerer" for n in c[1:3] if n in carpetas),"") if x else ""
+    if suya:
+        # Las que no enseñan nada tienen su carpeta.
+        frase,r["busca"],r["sin"],r["calidad"]=" ".join((frase[:x.start()]+" "+suya+" "+frase[x.end():]).split()),"","",""
+        r["carpeta"]=suya
+    de_aqui=False
+    if not elegidas and r["orden"] in ("ver","contar","mover","apartar","conservar"):
+        # «Los perros que hay aquí» son los perros, de entre las que se ven.
+        resto=" ".join(_AQUI.sub(" ",frase).split())
+        sobran=_NADA|_RELLENO|_ESTAS|_PEDIR|_SALIR|_ARTICULOS|_PRONOMBRES|set(simple(r["destino"]).split())
+        if resto!=" ".join(frase.split()) and any(p not in sobran and _singular(p) not in _CORTESIA and not _VERBO.match(p) for p in simple(resto).split()):
+            frase,r["busca"],de_aqui=resto," ".join(_AQUI.sub(" ",r["busca"]).split()),pantalla>0
     frase=_DONDE_LOS.sub(r"\1 en ",del_derecho(carpeta_dicha(frase)))
     x=_QUE_ESTEN.match(frase) if elegidas or pantalla else None
     if x and r["orden"] not in ("hablar","deshacer"):
@@ -1370,7 +1393,7 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         frase=re.sub(r"\s+(?:aparte|a un lado|aside|apart)\s*[.!]*$","",frase,flags=re.I)
     if rescatar(frase,r,carpetas,elegidas,gente,pantalla):
         return r
-    if r["orden"] in ("ver","contar","mover","apartar","conservar") and not escrito(frase):
+    if (r["orden"] in ("ver","contar","mover","apartar","conservar") or r["orden"]=="quitar" and not elegidas and re.search(r"\bque\s+no\b",frase,re.I)) and not escrito(frase):
         sigue=_Y_SIN.match(frase) if pantalla else None
         frase,sobra=separar("estas "+frase[sigue.end():] if sigue else frase)
         if sobra:
@@ -1550,6 +1573,8 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
             igual=carpeta_de(cosa,carpetas)
             if igual and igual!=r["destino"]:
                 r["carpeta"],r["busca"]=igual,""
+        if r["busca"] and all(p in _NADA|_RELLENO|_ESTAS or _singular(p) in _CORTESIA for p in simple(r["busca"]).split()):
+            r["busca"]=""
     if r["orden"] in ("ver","contar") and not any(r[k] for k in ("busca","texto","carpeta","persona","tipo","desde","hasta","calidad")):
         # La red dejó fuera lo que se pide. Se busca con las palabras de la persona.
         r["busca"]=sin_relleno(frase)
@@ -1606,15 +1631,29 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         # Con fotos elegidas son ellas, que son menos, salvo que pida todas.
         enteras=re.search(r"\b(?:todas|todos|todo|pantalla|all|everything|screen)\b",simple(frase)) and r["fotos"]=="estas"
         r["fotos"]="elegidas" if elegidas and not enteras else "estas"
+        faltan=sin_atender(frase,r) if not elegidas and _LAS_QUE.search(simple(frase)) else []
+        if r["orden"]=="quitar" and not re.search(r"\bque no\b",simple(frase)) and any(concepto(p)[0] or simple(p) in _GENTE for p in faltan):
+            # «Quita las que salga gente» no las quita todas.
+            r["busca"]=" ".join(faltan)
+        elif faltan or not elegidas and re.search(r"\bque no\b",simple(frase)) and _LAS_QUE.search(simple(frase)):
+            # «Las que no sirvan» no dice cuáles. Se pregunta, en vez de tomar todas las que se ven.
+            r["fotos"]="todas"
     if r["fotos"]=="estas" and not pantalla and concreta:
         # No hay ninguna a la vista, así que son todas las que cumplen.
         r["fotos"]="todas"
     if r["fotos"]=="elegidas" and not elegidas and r["orden"] not in CON_FOTOS and pantalla:
         r["fotos"]="estas"
+    if de_aqui and r["fotos"]=="todas":
+        r["fotos"]="estas"
     if fuera_de_foto and r["orden"] in ("ver","contar","mover","apartar","conservar"):
         r["sin"]=", ".join([*fuera_de_foto,*([r["sin"]] if r["sin"] else [])])
     return r
 
+_AQUI=re.compile(r"\b(?:(?:(?:que|that)\s+)?(?:hay|est[aá]n?|se\s+ven?|salen?|tengo|aparecen?|are|is)\s+|(?:de|from|of)\s+(?=aqu|ah|here))?(?:aqu[ií]|ah[ií]|(?:en|de)\s+esta\s+(?:carpeta|vista|pantalla)|(?:on|in|from)\s+this\s+(?:folder|screen|view)|here)(?!\w)",re.I)
+_NADA_SE_VE=re.compile(r"(?:\b(?:en|donde|que|las|los|fotos|v[ií]deos|photos|pictures|videos|ones|where|that)\s+)*\b(?:no\s+se\s+(?:ve|vea|ven|distingue|distinga|aprecia|entiende)\s+(?:absolutamente\s+)?nada|(?:you\s+)?can(?:['’]?t|not)\s+see\s+anything|nothing\s+(?:is\s+visible|can\s+be\s+seen)|(?:hech|sacad|tomad)[ao]s\s+(?:sin\s+querer|por\s+(?:error|accidente))|taken\s+by\s+(?:accident|mistake)|accidental(?:\s+(?:photos|pictures))?)\b",re.I)
+_LAS_QUE=re.compile(r"\b(?:las|los|aquellas|aquellos|ones|those|photos|pictures|videos) (?:que|that|which)\b")
+# «Los memes fuera» es apartarlos. «Por fuera» no.
+_FUERA=re.compile(r"(?<!\bpor)[\s,]+(?:fuera|a la (?:basura|papelera)|out|away|in the (?:bin|trash))\s*[.!]*\s*$",re.I)
 # Señalar lo que se ve o lo elegido: «estas», «muévelas», «de ahí», «solo las de noche», «las borrosas».
 _SENALA=re.compile(r"\b(?:est[aeo]s?|es[aeo]s?|aquel(?:la|los|las)?|ell[ao]s?|pantalla|vista|aqui|ahi|alli|elegid\w+|seleccionad\w+|marcad\w+|resultados?|solo|solamente|todas|todos|"
                    r"this|these|that|those|them|it|here|screen|shown|selected|only|ones?|results?|all)\b|^(?:no\s+|not\s+)?(?:es|son|is|are)\b|^(?:y|and) (?:en|con|sin|in|on|with|without)\b|"
@@ -1716,13 +1755,24 @@ def es_nombre(frase):
         return ""
     return p[:78]
 
+def de_cuantas(frase):
+    """«¿Cuántas carpetas hay?» pregunta por ellas y no por fotos. «carpetas», «personas» o vacía."""
+    x=re.match(r"(?:(?:y|oye|dime|sabes|and|tell me) )*(?:cuant[ao]s|how many) (?:(carpetas?|temas?|folders?|topics?)|(personas?|gente|people|persons?))(?: (?:distint[ao]s|diferentes|different|en total|tengo|hay|has (?:hecho|creado|encontrado|reconocido)|conoces|reconoces|aparecen|salen|are there|do i have|do you know|did you find|have you found|in total))*$",simple(frase))
+    return "" if not x else "carpetas" if x[1] else "personas"
+
+def de_mi(frase,gente=()):
+    """«Donde salgo yo». El programa no sabe quién habla, salvo que alguien se llame «Yo»."""
+    if {"yo","me"}&{simple(n) for n in gente}:
+        return False
+    return bool(re.search(r"\b(?:salgo|salga yo|aparezco|aparezca yo|estoy yo|este yo|fotos? mi[ao]s?|videos? mi[oa]s?|(?:de|con|sin) mi(?= *$| y )|(?:photos?|pictures?|pics?|videos?) (?:of|with|without) me|(?:where|that) i(?:'m| am)? (?:in|appear)|i appear)\b",simple(frase)))
+
 def de_repetidas(frase,orden):
     """«Borra las repetidas». Las copias exactas ya se apartan solas al ordenar."""
     return orden["orden"] in ("apartar","quitar") and orden["fotos"]!="elegidas" and lugar(frase,dict(orden,orden="ver"))=="Repetidas"
 
 # Sitios de la aplicación que no son carpetas de tema.
 _LUGARES=((r"repetid[oa]s?|duplicad[oa]s?|duplicates?|duplicated","Repetidas"),
-          (r"sin (?:tema|clasificar|carpeta)|unsorted|without (?:a )?(?:topic|folder)|por revisar|dudos[oa]s?|to review|unsure|doubtful","Dudas"),
+          (r"sin (?:tema|clasificar|carpeta)|no tienen? (?:tema|carpeta)|unsorted|without (?:a )?(?:topic|folder)|por revisar|dudos[oa]s?|to review|unsure|doubtful","Dudas"),
           (r"apartad[oa]s?|set aside","Apartadas"),
           (r"conservad[oa]s?|favorit[oa]s?|favou?rites?|kept","Conservadas"),
           (r"(?:no se (?:pudieron|han podido|pueden|abrieron)|no abren|broken|corrupt)[a-z ]*","No se pudo analizar"))

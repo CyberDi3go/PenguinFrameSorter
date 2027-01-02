@@ -136,6 +136,12 @@ assert f["fuera"]==["p3"] and not any("sin" in p for p in f.get("pedidos",[])) a
 pide("Ana y Marcos sin nadie más",3,0,orden="ver",fotos="todas",persona="Ana")
 f=dato("consulta")["filtro"]
 assert (f["persona"],f["junto"],f["solos"])==("p3",["p1"],True) and textos()[-1]=="Aquí tienes 3 fotos y vídeos con Ana y Marcos, sin nadie más.",(f,textos()[-1])
+# Lo que no va de fotos se contesta sin buscar nada.
+dueno.galeria.datos=dict(carpetas=[dict(n=9),dict(n=0),dict(n=2)],propias=[dict(n=4)])
+assert pide("¿cuántas carpetas hay?",0,0,orden="contar",fotos="todas")==[] and textos()[-1]=="Hay 3 carpetas con fotos.",textos()[-1]
+assert pide("cuántas personas hay",0,0,orden="contar",fotos="todas")==[] and textos()[-1]=="Hay 3 personas, 2 con nombre.",textos()[-1]
+assert pide("fotos en las que salgo yo",0,0,orden="ver",fotos="todas",busca="salgo yo")==[] and textos()[-1].startswith("No sé quién eres tú."),textos()[-1]
+assert pide("borra las que no sirvan",9,9,orden="apartar",fotos="todas")==[] and textos()[-1].startswith("Dime cuáles."),textos()[-1]
 # «Las más recientes» son por fecha. Con una cantidad no se sigue buscando.
 assert pide("las 3 fotos más recientes de gatos",3,0,orden="ver",fotos="todas",busca="gatos",cuantas=3)==["consulta"]
 assert {k:dato("consulta")["filtro"]["pedidos"][0][k] for k in ("tope","fecha")}==dict(tope=3,fecha=1) and "primero las más recientes" in textos()[-1]

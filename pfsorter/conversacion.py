@@ -366,6 +366,14 @@ class Conversacion(QFrame):
         self.habilitar()
 
     # Carpetas y personas por su nombre --------------------------------------
+    def cuantas_hay(self,que):
+        """Cuántas carpetas o personas hay, con lo que ya se ve en la barra lateral."""
+        if que=="personas":
+            n=len(self.g.res.get("personas",[]))
+            con=sum(1 for _,nombre,_ in self.g.res.get("personas",[]) if nombre)
+            return tr("No hay personas agrupadas.") if not n else tr("Hay 1 persona.") if n==1 else tr("Hay {0} personas, {1} con nombre.",formato(n),formato(con))
+        n=sum(1 for c in (*self.g.datos["carpetas"],*self.g.datos["propias"]) if c["n"])
+        return tr("Hay 1 carpeta con fotos.") if n==1 else tr("Hay {0} carpetas con fotos.",formato(n))
     def sitios(self):
         """Nombre de cada carpeta y su filtro. Las que reúnen temas van primero."""
         g=self.g
@@ -540,6 +548,10 @@ class Conversacion(QFrame):
         if asistente.de_repetidas(frase,o):
             self.decir(tr("No borro nada. Al ordenar en carpetas, una de cada se queda en su tema y las copias exactas van a «Repetidas apartadas». Estas son."))
             return self.ensenar(self.g.sitio("Repetidas"))
+        if asistente.de_mi(frase,[n for _,n,_ in self.g.res.get("personas",[]) if n]):
+            return self.decir(tr("No sé quién eres tú. En Personas, ponle tu nombre a tu cara y pídemelo con él."))
+        if orden in ("ver","contar","hablar") and asistente.de_cuantas(frase):
+            return self.decir(self.cuantas_hay(asistente.de_cuantas(frase)))
         if orden in ("ver","contar"):
             return self.ver(o)
         if orden in ("mover","quitar","apartar","conservar","desmarcar"):
