@@ -14,6 +14,16 @@ CARPETAS="Animales|Perros|Gatos|Loros|Personas|Paisajes|Montaña|Playa y mar|Ast
 GENTE=["Ana","Abuelo","María José"]
 # La red solo ha acertado el verbo, o ni eso. Lo demás lo dice la frase.
 SOLAS=(
+ (0,0,"fotos del 3 al 10 de julio de 2023","ver",dict(orden="ver",fotos="todas",desde="2023-07-03",hasta="2023-07-10")),
+ (0,0,"photos from july 4th 2022","ver",dict(orden="ver",fotos="todas",desde="2022-07-04",hasta="2022-07-04")),
+ (0,0,"de 2024 en adelante","ver",dict(orden="ver",fotos="todas",desde="2024-01-01")),
+ (0,0,"desde 2020 hasta hoy","ver",dict(orden="ver",fotos="todas",desde="2020-01-01")),
+ (0,0,"Ana","hablar",dict(orden="ver",fotos="todas",persona="Ana")),
+ (0,0,"Perros","hablar",dict(orden="ver",fotos="todas",carpeta="Perros")),
+ (30,0,"quita todas las capturas","quitar",dict(orden="apartar",fotos="todas",carpeta="Capturas")),
+ (30,0,"mueve todos los gatos a Viajes","mover",dict(orden="mover",fotos="todas",carpeta="Gatos",destino="Viajes")),
+ (0,0,"deshazte de los tickets viejos","deshacer",dict(orden="apartar",fotos="todas",busca="tickets viejos")),
+ (30,1,"no es un perro, es una captura","mover",dict(orden="mover",fotos="elegidas",destino="Capturas")),
  (30,3,"ponlas donde los perros","mover",dict(orden="mover",fotos="elegidas",destino="Perros")),
  (30,3,"quiero que estén en Viajes","ver",dict(orden="mover",fotos="elegidas",destino="Viajes")),
  (30,3,"tíralas","apartar",dict(orden="apartar",fotos="elegidas")),
