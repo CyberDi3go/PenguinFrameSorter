@@ -27,14 +27,22 @@ TEMAS={
 
 # Capturas de los README, hechas con las fotos CC0 de manual/CAPTURAS.md.
 CAPTURAS={
-    "assets/animales.en.webp":("d75a8a8e38164d31c6d2608a4bf3b4dedf90155429e4b5d2f5f7b7369314ec24",),
-    "assets/animales.es.webp":("682b0dd1d848bc0c8cf60218b8525b2497e19860c7940d2d33e380903ddb16bd",),
-    "assets/asistente.en.webp":("bc1a0955600424200cc84bdca9e6a00db5f1c49494097f7735dbd878aac83cea",),
-    "assets/asistente.es.webp":("0ea37a2366d38b6b7a6d80f0395f80d96d2177fef2e5df9f8bad3281a5a39355",),
-    "assets/carpetas.en.webp":("a7c9bda7359370317b9ece2d5ad852269c161656cab049332ff34bc863ff90b4",),
-    "assets/carpetas.es.webp":("e999d5bed17a17277f861e9462716409d925e54c75c846340f989f0ec7e2c78a",),
-    "assets/claro.en.webp":("ee3b7bcb3d216927ec5f51f52d872530b5230f78843dbce30f6fe00b60e57554",),
-    "assets/claro.es.webp":("e60a612c5e9589e13ab2a6a983fcfca76f6b01595ac68b0733bede9771ec5c67",),
+    "assets/animales.en.webp":("55f23308b07cf371c4e6bbe745f68d3a5c5674d67323f5aa287f2b04a95bc503",
+        "d75a8a8e38164d31c6d2608a4bf3b4dedf90155429e4b5d2f5f7b7369314ec24",),
+    "assets/animales.es.webp":("789bda5030efb069e50d289d924441e9156ff5d68f2c19b627a6687b04e604f2",
+        "682b0dd1d848bc0c8cf60218b8525b2497e19860c7940d2d33e380903ddb16bd",),
+    "assets/asistente.en.webp":("e388d18840a8aaf2bad014e5fc19d83950a1ad5d2b864c2dde0b8cecaee4d667",
+        "bc1a0955600424200cc84bdca9e6a00db5f1c49494097f7735dbd878aac83cea",),
+    "assets/asistente.es.webp":("cefac3c76fdff4b2813d0723031cb8bdf667cba367535f0cd9cb2dca54da8b2b",
+        "0ea37a2366d38b6b7a6d80f0395f80d96d2177fef2e5df9f8bad3281a5a39355",),
+    "assets/carpetas.en.webp":("b981a561b29ffd22fad01b8dc3647ce0cb6533d2eb4aa84599e43b774f9655f7",
+        "a7c9bda7359370317b9ece2d5ad852269c161656cab049332ff34bc863ff90b4",),
+    "assets/carpetas.es.webp":("c58fe5165505d6edc1df82a41f2796a933990c4a32d3e4b2279894f38093a840",
+        "e999d5bed17a17277f861e9462716409d925e54c75c846340f989f0ec7e2c78a",),
+    "assets/claro.en.webp":("1f463194a1e3a21f6851bb9f82d467506545cbceeb0cf7b6feb9c8806c933d50",
+        "ee3b7bcb3d216927ec5f51f52d872530b5230f78843dbce30f6fe00b60e57554",),
+    "assets/claro.es.webp":("63f3c162c2c08611a9efa48d8e641c11f556e0ccf389c7d594921e34e2730a8b",
+        "e60a612c5e9589e13ab2a6a983fcfca76f6b01595ac68b0733bede9771ec5c67",),
 }
 BINARIOS={**TEMAS,**CAPTURAS}
 
