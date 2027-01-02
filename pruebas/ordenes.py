@@ -21,6 +21,12 @@ SOLAS=(
  (30,3,"esto es la playa","mirar",dict(orden="mover",fotos="elegidas",destino="Playa y mar")),
  (30,3,"llévalas a la playa","mover",dict(orden="mover",fotos="elegidas",destino="Playa y mar")),
  (30,1,"es el abuelo","mirar",dict(orden="llamar",fotos="elegidas",destino="Abuelo")),
+ (40,4,"estas cuatro son de mi abuela","conservar",dict(orden="llamar",fotos="elegidas",destino="Abuela")),
+ (40,1,"this is my brother","mirar",dict(orden="llamar",fotos="elegidas",destino="Brother")),
+ (40,0,"no, esas no","ver",dict(orden="hablar",fotos="todas")),
+ (40,0,"no son esas","ver",dict(orden="hablar",fotos="todas")),
+ (0,0,"la foto donde se lee \"Calle Mayor\"","ver",dict(orden="ver",fotos="todas",texto="Calle Mayor")),
+ (0,0,"qué fotos tengo que se vean fatal","ver",dict(orden="ver",fotos="todas",calidad="baja")),
  (30,1,"esto no es un perro","quitar",dict(orden="quitar",fotos="elegidas")),
  (30,2,"estas no son de Ana","quitar",dict(orden="quitar",fotos="elegidas",persona="Ana")),
  (0,0,"mete en Motos las fotos de motos","mover",dict(orden="mover",fotos="todas",busca="motos",destino="Motos")),
@@ -227,6 +233,8 @@ def run():
     for frase,si in (("borra las fotos repetidas",True),("aparta las repetidas",True),("aparta los perros",False)):
         assert a.de_repetidas(frase,dict(a.VACIA,orden="apartar",fotos="estas"))==si,frase
     assert a.mala_calidad("coches rojos")==("coches rojos",False)
+    # La red repite en otro idioma lo que no debe salir. Vale lo que dice la frase.
+    assert a.asentar("photos of the beach without people",dict(orden="ver",fotos="todas",busca="playa",sin="personas"),CARPETAS.split("|") if type(CARPETAS) is str else CARPETAS,GENTE)["sin"]=="people"
     assert a.abre_carpeta("abre coches") and a.abre_carpeta("la carpeta de coches") and not a.abre_carpeta("coches")
     # Las faltas corrientes se arreglan. Lo que existe, los nombres y lo que va entre comillas no se toca.
     def limpia(frase):

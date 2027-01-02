@@ -499,7 +499,7 @@ def concepto(frase):
 _MALA=re.compile(r"""\s*(?:\b(?:con|de|y|que\s+tengan?|with|of|in|having)\s+)*\b(?:muy\s+|very\s+)?(?:
    (?:baja|mala|poca|menos|menor|peor|p[eé]sima|low|bad|poor|worst)\s+(?:calidad|definici[oó]n|nitidez|quality|definition)|
    (?:poco|menos|little|low|few)\s+details?\b|(?:poco|menos)\s+detalles?\b|poco\s+detallad[oa]s?|pixelad[oa]s?|pixelated|
-   que\s+(?:se\s+ve[ai]?n?\s+(?:muy\s+)?mal|no\s+se\s+ve[ai]?n?\s+bien)|that\s+look\s+bad)\b""",re.I|re.X)
+   que\s+(?:se\s+ve[ai]?n?\s+(?:(?:muy\s+)?mal|fatal|horribles?|de\s+pena)|no\s+se\s+ve[ai]?n?\s+bien)|that\s+look\s+(?:bad|awful|terrible))\b""",re.I|re.X)
 
 def mala_calidad(frase):
     """«Astrofotografía con poco detalle» busca astrofotografía y además pide mala calidad."""
@@ -681,8 +681,8 @@ _LLAMADA=re.compile(r"\s+(?:a|en|to|into|in)\s+(?:una?|otra|la|a|the|another)\s+
 _ORDENAR=re.compile(r"\s+(?:(?:p[aá]s|mu[eé]v|m[eé]t|gu[aá]rd|ll[eé]v|ap[aá]rt)[ae]l[ao]s?|p[oó]nl[ao]s?|(?:muev|met|pon|guard|pas|apart)[ae]?|move|put)\b.*$",re.I)
 _DONDE=re.compile(r"\s+(?:en|in)\s+(?:un|una|el|la|alg[uú]n|alguna|a|the|some)\s+(?:documento|papel|cartel|texto|foto|captura|letrero|"
                   r"pantalla|document|paper|sign|photo|screenshot)s?\s*[.!?]*$",re.I)
-_ESCRITO=re.compile(r"\b(?:ponga|pone|pongan|ponen|diga|dice|digan|dicen|lea|escrit[oa]s?|con (?:el|la) (?:texto|palabra|frase)|"
-                    r"la palabra|el texto|says?|saying|written|with the (?:text|words?))\b(?:\s+(?:algo de|algo como|que|the word|la palabra))?"
+_ESCRITO=re.compile(r"\b(?:ponga|pone|pongan|ponen|diga|dice|digan|dicen|(?:lean?|se leen?)(?!\s+(?:muy\s+)?(?:bien|mal)\b)|escrit[oa]s?|con (?:el|la) (?:texto|palabra|frase)|"
+                    r"la palabra|el texto|says?|saying|(?:that|which) reads?|written|with the (?:text|words?))\b(?:\s+(?:algo de|algo como|que|the word|la palabra))?"
                     r"\s+(.+)$",re.I)
 _HABLA=re.compile(r"\b(?:documentos?|papel(?:es)?|cartas?|apuntes|escaneos?|documents?|papers?|letters?|notes)\b.*?\b(?:hablen?|traten?|mencionen?|"
                   r"contengan?|talk(?:ing|s)?|mention(?:ing|s)?)\b(?:\s+(?:de|del|sobre|acerca|about|un|una|el|la|los|las|a|an|the))*\s+(.+)$",re.I)
@@ -886,9 +886,23 @@ def tantas(frase):
     n=int(n) if n.isdigit() else _NUMEROS.get(n,0)
     return (n,frase[:x.end(1)]+frase[x.end():]) if 1<n<1900 and (not x[1] or simple(x[1]).split()[0] in _PEDIR|{"give","give me","pon","muestra","coge"}) else (0,frase)
 
+# «Estas cuatro son de mi abuela» le pone ese nombre a quien sale.
+_PARIENTE=re.compile(r"^(?:est[aeo]s?|es[aeo]s?|[eé]l|ella|this|that|these|those|he|she)\b(?:\s+(?:\w+|de la foto|de aqu[ií]))?\s+(?:es|son|is|are)\s+(?:de\s+|of\s+)?(?:mi|my)\s+"
+    r"(abuel[oa]|madre|mam[aá]|padre|pap[aá]|herman[oa]|hij[oa]|t[ií][oa]|prim[oa]|sobrin[oa]|niet[oa]|suegr[oa]|cuñad[oa]|novi[oa]|mujer|marido|pareja|"
+    r"grandma|grandpa|grandmother|grandfather|mother|mom|mum|father|dad|brother|sister|son|daughter|uncle|aunt|cousin|wife|husband|girlfriend|boyfriend|partner)\s*[.!]*$",re.I)
+# «No, esas no» rechaza lo que se ve. No es una búsqueda.
+_ESAS_NO=re.compile(r"^no\b[\s,.]*(?:(?:est[aeo]s?|es[aeo]s?)\s+no|(?:(?:quiero|son|eran?|es|me\s+(?:valen?|sirven?|gustan?))\s+)(?:est[aeo]s?|es[aeo]s?)|not\s+(?:those|these|that|this)(?:\s+ones?)?)\s*[.!]*$",re.I)
+
 def rescatar(frase,r,carpetas,elegidas,gente=(),pantalla=0):
     """Arreglar los descuidos de la red cuando la frase no deja dudas."""
     s=simple(frase)
+    if _ESAS_NO.match(frase) and r["orden"] not in ("quitar","deshacer"):
+        r.update(VACIA)
+        return True
+    x=_PARIENTE.match(frase) if elegidas else None
+    if x:
+        r.update(VACIA,orden="llamar",fotos="elegidas",destino=next((n for n in gente if simple(n)==simple(x[1])),x[1].capitalize()))
+        return True
     if r["orden"] not in ("copiar","mover","deshacer") and _ORDENALO.search(s):
         r["orden"]="copiar"
     if r["orden"] in ("ver","hablar"):
@@ -1006,7 +1020,8 @@ def asentar(frase,datos,carpetas,gente,elegidas=0,pantalla=0,hoy="2027-01-01"):
         frase,sobra=separar("estas "+frase[sigue.end():] if sigue else frase)
         if sobra:
             r["fotos"]=("elegidas" if elegidas>1 else "estas") if sigue else r["fotos"]
-            r["sin"]=r["sin"] or sobra
+            # Manda lo que dice la frase. La red a veces lo repite en otro idioma.
+            r["sin"]=r["sin"] if set(_raices(r["sin"]))&set(_raices(sobra)) else sobra
             r["busca"]=separar(r["busca"])[0]
         # «Las 10 más recientes de mi perro» ya ha dicho cuáles y cuántas.
         sentido,_,frase=por_fecha(frase)
