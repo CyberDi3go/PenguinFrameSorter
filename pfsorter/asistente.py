@@ -283,11 +283,12 @@ def entre(temas):
     """Pregunta y respuestas posibles con las carpetas que la primera IA ve más probables."""
     return "\nCarpetas posibles:\n"+_renglones(sorted(temas)),_forma(TEMAS[k][1] for k in temas)
 
-def mirar(modelo,base,texto,forma,cree,varios,preguntar):
+def mirar(modelo,base,texto,forma,cree,varios,segura,preguntar):
     """La respuesta de una segunda mirada y su seguridad. «preguntar(base,texto,forma)» la hace.
 
     La ligera acierta más con pocas carpetas. La más precisa elige siempre entre todas, y si
     duda o no coincide con «cree», el tema de la primera IA, describe la foto y elige otra vez.
+    Con «segura», la primera lo veía claro y basta con que las dos coincidan.
     Con «varios», la imagen junta momentos de un vídeo. La descripción no se guarda ni sale
     del proceso."""
     aviso=VARIOS if varios else ""
@@ -295,7 +296,7 @@ def mirar(modelo,base,texto,forma,cree,varios,preguntar):
         return preguntar(base,aviso+texto,forma)
     corta=miradas("fuerte")["elegir"][1]
     r,seguro=preguntar("elegir",aviso+DIRECTA,corta)
-    if seguro<FIRME or _TEMA_DE.get(r)!=cree:
+    if _TEMA_DE.get(r)!=cree or seguro<FIRME and not segura:
         larga='root ::= [^\\n]{4,150} "\\n" tema\ntema'+corta[4:]
         r,seguro=preguntar("elegir",aviso+DESPACIO,larga)
         r=r.rsplit("\n",1)[-1].strip()

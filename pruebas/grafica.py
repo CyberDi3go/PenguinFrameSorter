@@ -342,8 +342,8 @@ def segunda_ia():
         fijos=asistente.miradas()
         s=G.Segunda([a for a,_ in vivos],modelos)
         propias=[0]
-        def propio(base,texto,forma,rgb,w,h,cree,varios):
-            assert cree==0 and varios is False
+        def propio(base,texto,forma,rgb,w,h,cree,varios,segura):
+            assert cree==0 and varios is segura is False
             propias[0]+=1
             time.sleep(pausa)
             return tema_de(rgb,texto),.25

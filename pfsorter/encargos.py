@@ -621,7 +621,7 @@ class Encargos:
                 # Con pocas dudas no compensa preparar la tarjeta, salvo para usar la IA más precisa.
                 res=yield from self.mirar_con_segunda(v,self.potencia!="ligera" or len(lista)>=MINIMO_TARJETA,
                     **(dict(clase="entre",temas=probables) if valor>=DUDA and probables else dict(clase="elegir")),
-                    **({"varios":True} if v.get("varios") else {}))
+                    **({"varios":True} if v.get("varios") else {}),**({"segura":True} if probables and valor>=ACEPTA else {}))
                 if res is None:
                     # Sin memoria o sin respuesta. Lo que falta se queda donde lo puso la primera.
                     break

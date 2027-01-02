@@ -66,11 +66,11 @@ class Charla:
             self.fijo=(carpetas,gente,hoy)
             self.forma=asistente.gramatica(carpetas,gente)
 
-    def mirar(self,base,texto,forma,rgb,w,h,cree=0,varios=False):
+    def mirar(self,base,texto,forma,rgb,w,h,cree=0,varios=False,segura=False):
         """Lo mismo que contesta la tarjeta, calculado en el procesador."""
         if self.modelo!="fuerte":
             rgb,w,h=grafica.mitad(rgb,w,h)
-        return asistente.mirar(self.modelo,base,texto,forma,cree,varios,lambda *q:self.preguntar(*q,rgb,w,h))
+        return asistente.mirar(self.modelo,base,texto,forma,cree,varios,segura,lambda *q:self.preguntar(*q,rgb,w,h))
 
     def preguntar(self,base,texto,forma,rgb,w,h):
         if self.fijo!=base:
@@ -122,7 +122,7 @@ def repasar(sock,hilos,peso,potencia,propio,motores=()):
         elif clase=="cotejar":
             comprobar(type(q["frase"]) is str and 0<len(q["frase"])<=200 and q["frase"].isprintable(),"FRASE")
             texto,forma=asistente.busca(q["frase"])
-        r,seguro=tarjeta.responder(clase,texto,forma,bytes(q["_bin"]),q["w"],q["h"],mirar,cree,q.get("varios") is True)
+        r,seguro=tarjeta.responder(clase,texto,forma,bytes(q["_bin"]),q["w"],q["h"],mirar,cree,q.get("varios") is True,q.get("segura") is True)
         estado=tarjeta.estado()
         if estado["grafica"]=="procesador":
             estado["ia"]=propio

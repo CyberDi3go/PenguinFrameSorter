@@ -402,12 +402,16 @@ def segunda_mirada(m):
     def contesta(*q):
         hechas.append(q)
         return ("Aves",.95) if q[1].endswith(asistente.DIRECTA) else ("Un pájaro en una rama.\nAnimales",.8)
-    s=lambda *q,varios=False:(hechas.clear(),asistente.mirar(*q,varios,contesta),len(hechas))[1:]
+    s=lambda *q,varios=False,segura=False:(hechas.clear(),asistente.mirar(*q,varios,segura,contesta),len(hechas))[1:]
     assert s("ligera","entre","x","y",14)==(("Un pájaro en una rama.\nAnimales",.8),1) and hechas==[("entre","x","y")]
     assert s("fuerte","cotejar","x","y",14)[1]==1 and hechas==[("cotejar","x","y")]
     # Si coincide con la primera y está segura, basta con una pregunta. Si no, describe la foto y vuelve a elegir.
     assert s("fuerte","entre","x","y",14)==(("Otras aves",.95),1) and hechas[0][0]=="elegir"
     assert s("fuerte","entre","x","y",221)==s("fuerte","elegir","","",0)==(("Otros animales",.8),2)
+    # Si la primera lo veía claro y coinciden, no hace falta más aunque la segunda dude.
+    FIRME,asistente.FIRME=asistente.FIRME,.97
+    assert [s("fuerte","entre","x","y",14,segura=x)[1] for x in (True,False)]==[1,2] and s("fuerte","entre","x","y",221,segura=True)[1]==2
+    asistente.FIRME=FIRME
     # De un vídeo se avisa de que son varios momentos, en las dos preguntas y con los dos modelos.
     assert s("fuerte","entre","x","y",221,varios=True)[1]==2 and all(q[1].startswith(asistente.VARIOS) for q in hechas)
     assert s("ligera","entre","x","y",14,varios=True)[1]==1 and hechas==[("entre",asistente.VARIOS+"x","y")]
@@ -443,7 +447,7 @@ def segunda_mirada(m):
                     continue
                 i=q["_bin"][0]
                 if i>=6:
-                    assert q["clase"]=="entre" and q["temas"]==[12,221]
+                    assert q["clase"]=="entre" and q["temas"]==[12,221] and q["segura"] is True
                     enviar(s,dict(tema=221,seguro=.8 if i==7 else .4,ia=marca[0]))
                     continue
                 assert q["clase"]==("entre" if i<5 else "elegir") and q.get("temas")==([12,221,13] if i<5 else None)
