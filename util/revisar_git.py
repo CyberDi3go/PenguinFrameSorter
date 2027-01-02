@@ -103,7 +103,7 @@ def revisar(repo,estricto=False):
             k=ruta.decode("ascii")
             if (not sep or k in vistos or not (k in admisibles or pos and k in RETIRADOS) or tipo!=b"blob"
                     or modo not in (b"100644",b"100755") or modo==b"100755" and k not in EJECUTABLES
-                    or not peso.isdigit() or int(peso)>512*1024):
+                    or not peso.isdigit() or int(peso)>((8<<20) if k in BINARIOS else 512*1024)):
                 raise ValueError("Revisar rutas, modos y tamaños en "+rev[:12])
             vistos.add(k)
             if (k,obj) not in visitados:
