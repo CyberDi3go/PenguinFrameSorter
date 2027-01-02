@@ -124,6 +124,18 @@ assert (f["persona"],f["junto"],f.get("alguien"))==("p1",["p3"],None) and textos
 pide("perros que no estén borrosos",4,0,orden="ver",fotos="todas",carpeta="Perros")
 f=dato("consulta")["filtro"]
 assert (f["sin_calidad"],f.get("calidad"))==("Borrosa",None) and textos()[-1]=="Aquí tienes 4 fotos y vídeos en «Perros», sin las borrosas.",(f,textos()[-1])
+# Lo que mide el archivo, y las personas que no deben salir.
+pide("borra los vídeos de más de 5 minutos",3,0,orden="apartar",fotos="todas",tipo="video")
+f=dato("consulta")["filtro"]
+assert f["medidas"]==dict(duracion=[300,0]) and textos()[-1].startswith("Voy a apartar 3 vídeos de más de 5 min."),(f,textos()[-1])
+pide("fotos verticales de más de 20 megas",3,0,orden="ver",fotos="todas")
+assert dato("consulta")["filtro"]["medidas"]==dict(forma="vertical",peso=[20<<20,0]) and textos()[-1]=="Aquí tienes 3 fotos y vídeos en vertical de más de 20 MB.",textos()[-1]
+pide("perros sin Ana",3,0,orden="ver",fotos="todas",carpeta="Perros",sin="Ana")
+f=dato("consulta")["filtro"]
+assert f["fuera"]==["p3"] and not any("sin" in p for p in f.get("pedidos",[])) and textos()[-1]=="Aquí tienes 3 fotos y vídeos sin «Ana» en «Perros».",(f,textos()[-1])
+pide("Ana y Marcos sin nadie más",3,0,orden="ver",fotos="todas",persona="Ana")
+f=dato("consulta")["filtro"]
+assert (f["persona"],f["junto"],f["solos"])==("p3",["p1"],True) and textos()[-1]=="Aquí tienes 3 fotos y vídeos con Ana y Marcos, sin nadie más.",(f,textos()[-1])
 # «Las más recientes» son por fecha. Con una cantidad no se sigue buscando.
 assert pide("las 3 fotos más recientes de gatos",3,0,orden="ver",fotos="todas",busca="gatos",cuantas=3)==["consulta"]
 assert {k:dato("consulta")["filtro"]["pedidos"][0][k] for k in ("tope","fecha")}==dict(tope=3,fecha=1) and "primero las más recientes" in textos()[-1]
