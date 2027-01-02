@@ -107,6 +107,7 @@ Los nombres internos están en español. Rutas relativas a `pfsorter/` salvo que
 ```
 
 - Con solo cambios de Python, `--rapido` ahorra tiempo al rehacer la variante. / For Python-only changes, `--rapido` speeds up the rebuild.
+- `aislamiento` copia todos los modelos a `/dev/shm`. Necesita unos 16 GB de RAM libres, o el sistema corta el análisis. / `aislamiento` copies every model to `/dev/shm`. It needs about 16 GB of free RAM, or the system kills the analysis.
 - No recorras `/dev/shm` ni uses `find /` mientras se prueba. Los ensayos comparan fechas de acceso. / Do not walk `/dev/shm` or run `find /` during tests. They compare access times.
 - `ejemplos`, `camaras`, `movimiento`, `breves` y `busqueda` usan muestras públicas que se preparan aparte y se identifican en `terceros/`. / These groups use public samples prepared separately and identified in `terceros/`.
 - `ordenes` comprueba las reglas del asistente sin la red. `panel` comprueba su ventana y que un cambio espera a la comprobación y a la persona. `mudanza` y `ordenar` comprueban que mover nunca borra ni pisa y que se puede volver atrás. / `ordenes` checks the assistant rules without the model. `panel` checks its window and that a change waits for the check and the person. `mudanza` and `ordenar` check that moving never deletes or overwrites and can be undone.
